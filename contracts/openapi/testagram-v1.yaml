@@ -93,6 +93,19 @@ paths:
               schema: { $ref: '#/components/schemas/GenericAuthMessage' }
         '400':
           description: "Invalid email, username, or password. If terms_accepted, privacy_accepted, or age_confirmed is missing or false, the API returns error code LEGAL_ACCEPTANCE_REQUIRED before password validation or account writes."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              examples:
+                legalAcceptanceRequired:
+                  summary: One or more required signup acceptances are missing or false
+                  value:
+                    ok: false
+                    data: null
+                    error:
+                      code: LEGAL_ACCEPTANCE_REQUIRED
+                      message: Confirm the age declaration and accept the current Terms of Service and Privacy Notice to create an account
+                    request_id: ta-example-request-id
         '403': { description: Request origin is not allowed. }
         '405': { description: Method not allowed; POST is required. }
         '409': { description: Username is already in use. }
