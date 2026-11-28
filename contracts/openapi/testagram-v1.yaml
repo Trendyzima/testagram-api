@@ -2031,7 +2031,7 @@ paths:
                   data:
                     type: object
                     additionalProperties: false
-                    required: [id, user_id, username, display_name, bio, website, location, social_links, avatar_key, avatar_url, cover_key, cover_url, protected_account, followers_count, following_count, follow_status, is_following, is_followed_by, can_view_posts, is_self]
+                    required: [id, user_id, username, display_name, bio, website, location, headline, pronouns, profile_category, profile_fields, social_links, avatar_key, avatar_url, avatar_storage_provider, cover_key, cover_url, protected_account, followers_count, following_count, follow_status, is_following, is_followed_by, can_view_posts, is_self]
                     properties:
                       id: { type: string, format: uuid }
                       user_id: { type: string, format: uuid }
@@ -2040,17 +2040,28 @@ paths:
                       bio: { type: string }
                       website: { type: string }
                       location: { type: string, maxLength: 120 }
+                      headline: { type: string, maxLength: 120 }
+                      pronouns: { type: string, maxLength: 40 }
+                      profile_category: { type: string, maxLength: 40 }
+                      profile_fields:
+                        type: object
+                        additionalProperties: { type: string, maxLength: 120 }
+                        maxProperties: 4
                       social_links:
                         type: object
                         additionalProperties: false
+                        maxProperties: 7
                         properties:
                           x: { type: string, maxLength: 256 }
                           twitter: { type: string, maxLength: 256 }
                           instagram: { type: string, maxLength: 256 }
                           linkedin: { type: string, maxLength: 256 }
                           facebook: { type: string, maxLength: 256 }
+                          mastodon: { type: string, maxLength: 256 }
+                          bluesky: { type: string, maxLength: 256 }
                       avatar_key: { type: string }
                       avatar_url: { type: string }
+                      avatar_storage_provider: { type: string }
                       cover_key: { type: string }
                       cover_url: { type: string }
                       protected_account: { type: boolean }
@@ -2088,16 +2099,25 @@ paths:
                 location: { type: string, maxLength: 120 }
                 avatar_key: { type: string, maxLength: 512 }
                 cover_key: { type: string, maxLength: 512 }
+                headline: { type: string, maxLength: 120 }
+                pronouns: { type: string, maxLength: 40 }
+                profile_category: { type: string, maxLength: 40 }
+                profile_fields:
+                  type: object
+                  additionalProperties: { type: string, maxLength: 120 }
+                  maxProperties: 4
                 social_links:
                   type: object
                   additionalProperties: false
-                  maxProperties: 5
+                  maxProperties: 7
                   properties:
                     x: { type: string, maxLength: 256 }
                     twitter: { type: string, maxLength: 256 }
                     instagram: { type: string, maxLength: 256 }
                     linkedin: { type: string, maxLength: 256 }
                     facebook: { type: string, maxLength: 256 }
+                    mastodon: { type: string, maxLength: 256 }
+                    bluesky: { type: string, maxLength: 256 }
       responses:
         '200':
           description: Updated canonical profile.
