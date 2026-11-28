@@ -19,15 +19,13 @@ const login = openapi.slice(loginStart, refreshStart);
 const identity = openapi.slice(identityStart, openapi.indexOf("\n  /", identityStart + 5) > 0 ? openapi.indexOf("\n  /", identityStart + 5) : undefined);
 const noIdentityRequirement = /does not require a government ID, ID number, selfie, identity evidence, identity review, or identity approval/i;
 assert.match(signup, noIdentityRequirement, "ordinary signup contract must explicitly prohibit identity prerequisites");
-for (const required of ["terms_accepted", "privacy_accepted", "age_confirmed"]) {
-  assert.ok(signup.includes(required), `signup API contract must require ${required}`);
+for (const declaration of ["terms_accepted", "privacy_accepted", "age_confirmed"]) {
+  assert.ok(signup.includes(declaration), `signup API contract must describe optional ${declaration} metadata`);
 }
-assert.match(signup, /LEGAL_ACCEPTANCE_REQUIRED/,
-  "signup API contract must name the server-side missing-consent error and its validation order");
-assert.ok(signup.includes("schema: { $ref: '#/components/schemas/ApiError' }"),
-  "signup 400 responses must use the Backend's standard machine-readable error envelope");
-assert.match(signup, /code: LEGAL_ACCEPTANCE_REQUIRED/,
-  "signup 400 example must expose the exact legal-acceptance error code");
+assert.match(signup, /optional metadata/i,
+  "ordinary signup declarations must be documented as optional metadata");
+assert.doesNotMatch(signup, /LEGAL_ACCEPTANCE_REQUIRED/,
+  "ordinary signup contract must not advertise the removed legal-acceptance gate");
 assert.match(login, /no identity application, ID document, selfie, evidence review, or identity approval is required/i,
   "ordinary login contract must explicitly prohibit identity prerequisites");
 assert.match(identity, /separate optional identity-assurance application/i,
