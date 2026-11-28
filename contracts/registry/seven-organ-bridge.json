@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4fe9e3757102eea601cb2a61cf2f9699113b3ab1"
   },
-  "status": "Seven-organ identity-independent signup/login and optional identity-evidence deployment boundaries are merged across all six runtime organs and the API Control Plane. Exact source pins include Backend PR #609. Production deployment and live mailbox/device acceptance remain separate release gates.",
+  "status": "Seven-organ identity-independent signup/login and optional identity-evidence deployment boundaries are merged across all six runtime organs and the API Control Plane. Backend PR #620 is merged and its exact merge commit is pinned. Production deployment and live mailbox/device acceptance remain separate release gates.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -14,7 +14,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "flutter-client",
-      "mainCommit": "ac9db495e2adee3dd5395edd6c56179b1e6ebe28",
+      "mainCommit": "b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4",
       "mergedPullRequests": [
         109,
         112,
@@ -44,7 +44,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "89fd2201a6848d891cf3e6615f49447df254b4c4",
+      "mainCommit": "1746284ec63f002ecc06440e0085a3cce404c7f0",
       "mergedPullRequests": [
         418,
         419,
@@ -95,7 +95,11 @@
         606,
         607,
         609,
-        610
+        610,
+        620,
+        623,
+        615,
+        625
       ]
     },
     {
@@ -104,7 +108,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "data-centre",
-      "mainCommit": "f1b168776d44fa6b64bf1644257893596cdb6925",
+      "mainCommit": "7a8ddb912453f249676738afa4fc224abb30b70d",
       "mergedPullRequests": [
         111,
         112,
@@ -177,7 +181,7 @@
       "defaultBranch": "main",
       "kind": "governance",
       "sourcePinKey": null,
-      "mainCommit": "59553612184076d6eea22992eef88495a26ae28d",
+      "mainCommit": "3097f6971aca556142f54b15a2a4a30e52b77391",
       "mergedPullRequests": [
         115,
         117,

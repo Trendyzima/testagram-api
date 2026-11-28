@@ -31,9 +31,9 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `ac9db495e2adee3dd5395edd6c56179b1e6ebe28` (2026-11-28 merged PR #168; public signup journey explicitly excludes government ID, selfie, evidence and identity approval) |
-| Backend | `89fd2201a6848d891cf3e6615f49447df254b4c4` (2026-11-28 current mainline; native signup, sessions, refresh, access-token validation and readiness no longer depend on optional identity-provisioning schema; canonical account disablement remains enforced; PR #610 scopes identity-approval error wording to protected capabilities) |
-| Data Centre | `f1b168776d44fa6b64bf1644257893596cdb6925` (2026-11-28 current mainline; identity-evidence API/storage is optional, disabled routes and workers remain isolated, ordinary media remains separately gated) |
+| Flutter | `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4` (2026-11-28 mainline; includes native auth callback, rich hybrid profile and Backend-only mail boundary follow-ups; no live release attestation) |
+| Backend | `1746284ec63f002ecc06440e0085a3cce404c7f0` (2026-11-28 mainline; verified email/password signup, native mail integration coverage, rich hybrid profile API and guarded profile migration; production deployment remains unverified) |
+| Data Centre | `7a8ddb912453f249676738afa4fc224abb30b70d` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
 | Testagram API control plane | `4fe9e3757102eea601cb2a61cf2f9699113b3ab1` (2026-11-28 mainline; governance-only contract CI enforces identity-independent public signup/login) |
 | Algorithm | `a0bb5b0b3923a28a8aecf91a199f3567190cec6a` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
 | Federation | `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `89fd2201a6848d891cf3e6615f49447df254b4c4`, Data Centre `f1b168776d44fa6b64bf1644257893596cdb6925`, Flutter `ac9db495e2adee3dd5395edd6c56179b1e6ebe28`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `1746284ec63f002ecc06440e0085a3cce404c7f0`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
 
 The merged Flutter baseline now includes the creator-tip journey: recipient resolution, explicit user confirmation, KES amount bounds, retry-stable idempotency, and the existing Backend wallet ledger capability. This is source/CI evidence only; it does not attest live wallet funding, settlement, payout, or production availability.
 
@@ -83,7 +83,7 @@ A gate passes only with a reproducible test against the exact deployed build and
 - Flutter uses only the Testagram-native Backend login/refresh/recovery/session path. No external identity-provider endpoint, SDK, JWT, database, server key, session, or fallback is permitted in the supported runtime.
 - Access JWTs remain short-lived and in memory; only opaque rotating refresh tokens are stored in platform secure storage.
 - Backend validates signature, issuer, audience, expiry, token version, session ID, canonical user ID, live PostgreSQL session, canonical account enabled/disabled state, verified email and password-reset state. Native session creation, refresh, access-token validation and readiness do not query or require the optional identity-provisioning schema.
-- Exercise ordinary public registration through `POST /api/auth/signup` using email, username, password, Terms acceptance, Privacy acceptance and age self-declaration; complete email verification before login, then test refresh rotation, logout, logout-all, password recovery and session restoration. Government ID, ID number, selfie, identity evidence, manual review and identity approval are not signup/login prerequisites.
+- Exercise ordinary public registration through `POST /api/auth/signup` using email, username and password; optional Terms, Privacy and age declarations must not block account creation; complete email verification before login, then test refresh rotation, logout, logout-all, password recovery and session restoration. Government ID, ID number, selfie, identity evidence, manual review and identity approval are not signup/login prerequisites.
 - Exercise authenticated profile read/update, post create/read, feed retrieval, media grant retrieval and denial for expired/revoked/foreign credentials.
 - Verify web and Android builds on real browsers/devices; prove no service token, storage key, private host, or database credential is bundled into the client.
 
@@ -843,3 +843,8 @@ Merged source changes: Flutter #168; Backend #606, #607 and #610; Data Centre #1
 **Production acceptance is still separate.** Green source CI does not prove that these exact images are deployed, that real signup mail reaches an inbox, that the user can verify and log in on production, or that web/mobile builds have passed a live device journey. No production deployment is claimed by this source-policy update.
 
 **2026-11-28 Backend identity-independence pin refresh:** Backend PR #609 clarified that missing/unavailable optional identity-evidence storage fails closed only for identity-assurance endpoints and never for ordinary signup, email verification, login or sessions. Backend PR #610 clarified that identity approval errors apply only to protected capabilities and do not imply a basic account-access requirement. The current Backend source pin is `89fd2201a6848d891cf3e6615f49447df254b4c4`. This is a source/documentation update, not a production deployment or live mailbox acceptance attestation.
+
+
+## Backend legal-acceptance gate and release provenance — 2026-11-28
+
+Backend PR #620 is merged into Backend main at `75b462362544a4968528a81f3917551bac3f385d`. The seven-organ bridge registry, immutable Backend source lock and Backend public-route inventory are synchronized to that exact merge commit. Backend CI, PostgreSQL integration, security checks, container publishing, self-hosted stack validation and workflow syntax checks passed for the PR head. The associated InstaBox workflow ran validation-only: deployment, native-mail network diagnostic and production signup verification jobs were skipped. The public `/health` and `/healthz` endpoints currently return healthy status but expose no build revision in the observed response. Therefore production revision parity, external mailbox delivery, real registration, email verification and login remain NOT ACCEPTED pending an explicitly approved deployment and controlled mailbox test.
