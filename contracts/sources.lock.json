@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "00e6083790f46e05b568adeab9fa76f021d8d40f",
+      "ref": "75b462362544a4968528a81f3917551bac3f385d",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
