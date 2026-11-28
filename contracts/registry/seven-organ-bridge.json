@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4fe9e3757102eea601cb2a61cf2f9699113b3ab1"
   },
-  "status": "Seven-organ identity-independent signup/login and optional identity-evidence deployment boundaries are merged across all six runtime organs and the API Control Plane. Exact source pins include Backend PR #609. Production deployment and live mailbox/device acceptance remain separate release gates.",
+  "status": "Seven-organ identity-independent signup/login and optional identity-evidence deployment boundaries are merged across all six runtime organs and the API Control Plane. Backend PR #620 is merged and its exact merge commit is pinned. Production deployment and live mailbox/device acceptance remain separate release gates.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -44,7 +44,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "00e6083790f46e05b568adeab9fa76f021d8d40f",
+      "mainCommit": "75b462362544a4968528a81f3917551bac3f385d",
       "mergedPullRequests": [
         418,
         419,
@@ -95,7 +95,8 @@
         606,
         607,
         609,
-        610
+        610,
+        620
       ]
     },
     {
