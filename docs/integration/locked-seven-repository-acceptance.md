@@ -32,7 +32,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Repository | Baseline commit |
 |---|---|
 | Flutter | `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4` (2026-11-28 mainline; includes native auth callback, rich hybrid profile and Backend-only mail boundary follow-ups; no live release attestation) |
-| Backend | `adf588d79ea2503e0d0315e016f358888a9d6b75` (2026-11-28 mainline; verified email/password signup, native mail integration coverage, rich hybrid profile API and guarded profile migration; production deployment remains unverified) |
+| Backend | `1746284ec63f002ecc06440e0085a3cce404c7f0` (2026-11-28 mainline; verified email/password signup, native mail integration coverage, rich hybrid profile API and guarded profile migration; production deployment remains unverified) |
 | Data Centre | `7a8ddb912453f249676738afa4fc224abb30b70d` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
 | Testagram API control plane | `4fe9e3757102eea601cb2a61cf2f9699113b3ab1` (2026-11-28 mainline; governance-only contract CI enforces identity-independent public signup/login) |
 | Algorithm | `a0bb5b0b3923a28a8aecf91a199f3567190cec6a` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `adf588d79ea2503e0d0315e016f358888a9d6b75`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `1746284ec63f002ecc06440e0085a3cce404c7f0`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
 
 The merged Flutter baseline now includes the creator-tip journey: recipient resolution, explicit user confirmation, KES amount bounds, retry-stable idempotency, and the existing Backend wallet ledger capability. This is source/CI evidence only; it does not attest live wallet funding, settlement, payout, or production availability.
 
