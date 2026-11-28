@@ -31,9 +31,9 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `ac9db495e2adee3dd5395edd6c56179b1e6ebe28` (2026-11-28 merged PR #168; public signup journey explicitly excludes government ID, selfie, evidence and identity approval) |
-| Backend | `89fd2201a6848d891cf3e6615f49447df254b4c4` (2026-11-28 current mainline; native signup, sessions, refresh, access-token validation and readiness no longer depend on optional identity-provisioning schema; canonical account disablement remains enforced; PR #610 scopes identity-approval error wording to protected capabilities) |
-| Data Centre | `f1b168776d44fa6b64bf1644257893596cdb6925` (2026-11-28 current mainline; identity-evidence API/storage is optional, disabled routes and workers remain isolated, ordinary media remains separately gated) |
+| Flutter | `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4` (2026-11-28 mainline; includes native auth callback, rich hybrid profile and Backend-only mail boundary follow-ups; no live release attestation) |
+| Backend | `00e6083790f46e05b568adeab9fa76f021d8d40f` (2026-11-28 mainline; verified email/password signup, native mail integration coverage, rich hybrid profile API and guarded profile migration; production deployment remains unverified) |
+| Data Centre | `7a8ddb912453f249676738afa4fc224abb30b70d` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
 | Testagram API control plane | `4fe9e3757102eea601cb2a61cf2f9699113b3ab1` (2026-11-28 mainline; governance-only contract CI enforces identity-independent public signup/login) |
 | Algorithm | `a0bb5b0b3923a28a8aecf91a199f3567190cec6a` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
 | Federation | `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `89fd2201a6848d891cf3e6615f49447df254b4c4`, Data Centre `f1b168776d44fa6b64bf1644257893596cdb6925`, Flutter `ac9db495e2adee3dd5395edd6c56179b1e6ebe28`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `00e6083790f46e05b568adeab9fa76f021d8d40f`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
 
 The merged Flutter baseline now includes the creator-tip journey: recipient resolution, explicit user confirmation, KES amount bounds, retry-stable idempotency, and the existing Backend wallet ledger capability. This is source/CI evidence only; it does not attest live wallet funding, settlement, payout, or production availability.
 
