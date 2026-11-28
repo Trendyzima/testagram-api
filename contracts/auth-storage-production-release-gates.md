@@ -40,7 +40,7 @@ The Backend validates signature, issuer, audience, role, canonical subject UUID,
 - Two distinct matching identity reviewers and two distinct account approvers are required before native provisioning.
 - Provisioning creates the canonical Testagram identity and profile transactionally, consumes the application-scoped authorization once, and records the provisioning ledger.
 - Email verification must complete before a session can be issued.
-- The optional identity-assurance workflow remains fail-closed until its dedicated PostgreSQL, private evidence storage, verified replication, policy and staff-approval prerequisites are configured and tested. Ordinary public signup depends on its own native account, consent-ledger, email-verification and PostgreSQL requirements only.
+- The optional identity-assurance workflow remains fail-closed until its dedicated PostgreSQL, private evidence storage, verified replication, policy and staff-approval prerequisites are configured and tested. Ordinary public signup depends on its native account, email-verification and PostgreSQL requirements. The declaration ledger is optional metadata: it records only affirmative Terms, Privacy or age declarations supplied by the person and must never block ordinary signup.
 
 ## Media upload contract
 
@@ -72,7 +72,7 @@ Provider ETags are opaque transport metadata, not a portable checksum.
 - Backend: native auth route matrix, session/recovery/revocation tests, identity provisioning and evidence-retention integration tests, transactional outbox/replica ledger, private/public media authorization tests.
 - Data Centre: native session verification for video and notifications, provider smoke tests for MinIO/R2/B2, leased replication/reconciliation, restore and delete drills.
 - CDN: private cache bypass, public classification, origin auth and checksum-safe failover, HEAD/Range/HLS.
-- Flutter: native email/password signup, consent gates, email verification, login/restart/refresh/logout/recovery tests, plus separate tests proving no identity-evidence prompt or identity-review dependency on ordinary signup; upload checksum, retry, playback and deletion tests.
+- Flutter: native email/password signup without a mandatory legal-declaration gate, optional declaration recording, email verification, login/restart/refresh/logout/recovery tests, plus separate tests proving no identity-evidence prompt or identity-review dependency on ordinary signup; upload checksum, retry, playback and deletion tests.
 - API: schema compatibility, generated client drift, exact source commit pins and route inventory parity.
 - Staff console: native login, encrypted session cookie, session validation and PostgreSQL role/MFA checks are implemented. Complete the fail-closed invitation and two-person staff-role onboarding workflow before opening staff enrollment.
 
