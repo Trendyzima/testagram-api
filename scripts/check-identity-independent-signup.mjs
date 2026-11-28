@@ -24,6 +24,10 @@ for (const required of ["terms_accepted", "privacy_accepted", "age_confirmed"]) 
 }
 assert.match(signup, /LEGAL_ACCEPTANCE_REQUIRED/,
   "signup API contract must name the server-side missing-consent error and its validation order");
+assert.match(signup, /schema: \{ \$ref: '#\\/components\\/schemas\\/ApiError' \}/,
+  "signup 400 responses must use the Backend's standard machine-readable error envelope");
+assert.match(signup, /code: LEGAL_ACCEPTANCE_REQUIRED/,
+  "signup 400 example must expose the exact legal-acceptance error code");
 assert.match(login, /no identity application, ID document, selfie, evidence review, or identity approval is required/i,
   "ordinary login contract must explicitly prohibit identity prerequisites");
 assert.match(identity, /separate optional identity-assurance application/i,
