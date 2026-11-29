@@ -357,6 +357,19 @@ if (!topicRankingContract.includes("required: [limit, candidates]") || !topicRan
   fail.push("Algorithm topic OpenAPI must bound Backend-authorized candidates and require a result limit");
 }
 
+// The Algorithm exposes only two authenticated ranking operations plus
+// explicit liveness/readiness probes. Keep every method/path pair in sync.
+const algorithmRouteParity = [
+  { method: "GET", path: "/healthz", source: 'HandleFunc("GET /healthz"', spec: algorithmOpenAPI },
+  { method: "GET", path: "/readyz", source: 'HandleFunc("GET /readyz"', spec: algorithmOpenAPI },
+  { method: "POST", path: "/v1/feed/rank", source: 'HandleFunc("POST /v1/feed/rank"', spec: algorithmOpenAPI },
+  { method: "POST", path: "/v1/topics/rank", source: 'HandleFunc("POST /v1/topics/rank"', spec: algorithmOpenAPI },
+];
+for (const route of algorithmRouteParity) {
+  if (!algorithmServer.includes(route.source)) fail.push(`Algorithm provider route missing: ${route.method} ${route.path}`);
+  if (!hasOpenAPIOperation(route.spec, route.path, route.method.toLowerCase())) fail.push(`Algorithm OpenAPI method/path missing: ${route.method} ${route.path}`);
+}
+
 const backendFederationClient = [
   readFileSync(resolve(lock.repositories.backend.checkoutPath, "internal/federationclient/client.go"), "utf8"),
   readFileSync(resolve(lock.repositories.backend.checkoutPath, "internal/federationclient/remote_subscription.go"), "utf8"),
