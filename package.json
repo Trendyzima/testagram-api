@@ -23,7 +23,7 @@
     "audit:native-auth-only": "node scripts/check-native-auth-only.mjs",
     "audit:identity-independent-signup": "node scripts/check-identity-independent-signup.mjs",
     "audit:instabox-recovery": "node scripts/check-instabox-recovery-contract.mjs",
-    "lint:upstream-openapi": "redocly lint contracts/upstream/cdn/openapi.yaml && redocly lint contracts/upstream/datacentre/media-lifecycle-v1.openapi.yaml && redocly lint contracts/upstream/datacentre/internal-platform.openapi.yaml && redocly lint contracts/upstream/algorithm/openapi.yaml && redocly lint contracts/upstream/federation/public-activitypub.openapi.yaml && redocly lint contracts/upstream/federation/backend-private-v1.openapi.yaml"
+    "lint:upstream-openapi": "redocly lint --config redocly-upstream.yaml contracts/upstream/cdn/openapi.yaml && redocly lint --config redocly-upstream.yaml contracts/upstream/datacentre/media-lifecycle-v1.openapi.yaml && redocly lint --config redocly-upstream.yaml contracts/upstream/datacentre/internal-platform.openapi.yaml && redocly lint --config redocly-upstream.yaml contracts/upstream/algorithm/openapi.yaml && redocly lint --config redocly-upstream.yaml contracts/upstream/federation/public-activitypub.openapi.yaml && redocly lint --config redocly-upstream.yaml contracts/upstream/federation/backend-private-v1.openapi.yaml"
   },
   "devDependencies": {
     "@redocly/cli": "^2.77.0",
