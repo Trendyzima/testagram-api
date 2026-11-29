@@ -17,6 +17,7 @@ Supported Backend capabilities:
 - `testagram.wallet.transactions.list`
 - `testagram.wallet.recipient.resolve`
 - `testagram.wallet.transfer`
+- `testagram.wallet.transfer.status`
 - `testagram.wallet.tip`
 - `testagram.wallet.mpesa.stk_push`
 - `testagram.wallet.mpesa.status`
@@ -35,6 +36,13 @@ A request accepted by Safaricom is not a successful deposit. Pending, failed and
 ### Internal transfers
 
 Backend resolves the recipient, locks both wallet rows in deterministic order, checks active wallet state and available funds, enforces KES currency and an idempotency-key/request-hash pair, then commits the sender debit, recipient credit and paired ledger records in one transaction. A duplicate request with the same key and payload is safe; reusing a key with a different payload is a conflict.
+
+### Transfer recovery after lost responses
+
+- Flutter stores the exact confirmed recipient, amount, currency, note and idempotency key in secure storage before submitting a transfer.
+- `testagram.wallet.transfer.status` is a read-only capability scoped to the authenticated sender and the original idempotency key. It returns a committed transfer only; it does not mutate the ledger.
+- If the status lookup returns `TRANSFER_NOT_FOUND`, Flutter may replay only the exact stored request with the same idempotency key. Backend wallet-row locks and the idempotency record serialize a concurrent original request and prevent a second debit/credit.
+- A different transfer must remain blocked while the original confirmed intent is unresolved. The client must not generate a new key simply because an HTTP response was lost.
 
 ### Withdrawal availability
 
