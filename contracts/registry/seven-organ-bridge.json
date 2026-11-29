@@ -172,14 +172,15 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "algorithm",
-      "mainCommit": "6940325b4b3ea028c2147e57418fe0a7f0422a1e",
+      "mainCommit": "c8c132654ece985f1150cdd5f7fc79f0a70664d3",
       "mergedPullRequests": [
         27,
         28,
         29,
         33,
         34,
-        35
+        35,
+        36
       ]
     },
     {
