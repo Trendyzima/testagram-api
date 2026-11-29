@@ -516,7 +516,10 @@
         "internal/httpapi/worker_status.go",
         "internal/store/followers.go",
         "internal/store/schema.sql",
+        "internal/store/store.go",
         "internal/store/store_test.go",
+        "internal/worker/delivery.go",
+        "internal/worker/delivery_test.go",
         "internal/worker/inbox.go",
         "internal/worker/inbox_test.go"
       ]
