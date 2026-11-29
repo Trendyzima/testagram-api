@@ -851,3 +851,38 @@ Backend PR #620 is merged into Backend main at `75b462362544a4968528a81f3917551b
 
 
 The 2026-11-29 reconciliation also adds the newly introduced Backend Gmail-egress regression test and Flutter signup-readiness policy script to the checked source-path inventory. The API control-plane registry now records the merged identity-independent signup policy and the Gmail-first release gate. This governance update is source evidence only; it does not run the InstaBox diagnostic, perform the canonical Cloudflare API-route transfer, deploy production, or prove Gmail delivery.
+
+
+## G8 — InstaBox event-driven wake and cross-organ recovery
+
+**Purpose:** a genuine inbound activity must reach an always-available edge, wake the exact approved InstaBox machine when it is legitimately idle-paused, wait for both provider runtime and private Backend/PostgreSQL readiness, then safely resume the user's operation. The machine being awake is not by itself proof that Testagram is ready.
+
+**Canonical contract:** `contracts/operations/instabox-wake-recovery-v1.json`. This contract governs all six runtime repositories; the seventh repository (`testagram-api`) validates it at build/release time only and must never become a runtime gateway.
+
+- **Flutter Client:** every supported safe-read path uses bounded retry behavior and honors Retry-After. A `ready` marker is not permission to replay a mutation. Preserve the exact user-confirmed payload and idempotency key for reconciliation.
+- **Backend:** the canonical public API gateway must invoke the same guarded lifecycle recovery contract as the CDN edge. Require exact provider machine identity, durable per-machine coordination, provider runtime readiness and separately authenticated private application/PostgreSQL readiness. Retry GET/HEAD at most once. Never automatically replay writes.
+- **CDN:** every configured public origin entry point (API, media, apex and WWW where routed through this edge) must share the same recovery semantics. A successful provider operation is not ready until the private Backend readiness capability confirms the database and application.
+- **Data Centre:** private platform, storage, media and notification services do not hold provider lifecycle credentials and do not attempt to wake the machine themselves. Durable jobs/outboxes must survive process/container restarts, retain stable event identity, use leases and bounded retry, and acknowledge only after durable acceptance.
+- **Federation:** signed inbox acceptance is persisted before HTTP 202. Outbox and delivery work retains stable activity/delivery IDs, lease ownership, bounded retries and dead-letter state. Federation workers do not call provider lifecycle APIs or acknowledge undurable work.
+- **Algorithm:** remains private and stateless. Backend treats ranker unavailability as an optional dependency and uses its safe chronological fallback; ranking failure must never widen authorization or block account access.
+- **Testagram API control plane:** validates the shared contract, registry references, immutable source pins and locked acceptance evidence. It is not a public proxy, wake relay or runtime dependency.
+
+**Wire semantics:**
+- `x-testagram-recovery: attempted` means recovery has not yet been proven ready. A retryable response must carry `Retry-After`. Clients may retry only safe GET/HEAD reads with bounded backoff.
+- `x-testagram-recovery: ready` means provider runtime and private Backend/PostgreSQL readiness have both been independently confirmed. The original non-replayable request was not replayed. The caller must reconcile its outcome and, only if safe, retry with the exact original idempotency key and payload.
+- A Backend-generated application 503 (identified by its service identity) is not automatically classified as a sleeping-machine failure.
+
+**Required tests and live evidence:**
+1. Place the machine into its supported idle-paused state, issue one real API read and verify exact machine wake, provider readiness, PostgreSQL/application readiness and one successful original-read retry.
+2. Repeat through each configured public entry point: API, media, apex and WWW. Verify the actual Cloudflare route owner before attributing the result to a Worker.
+3. Send concurrent first requests and prove one durable lifecycle operation/epoch is shared; duplicate provider events and repeated webhooks must not duplicate side effects.
+4. Prove a provider-confirmed manual stop is not overridden, missing/invalid capabilities fail closed, and provider rate limits/cooldowns preserve Retry-After.
+5. Prove ambiguous POSTs (signup, login, logout, post, message, wallet, M-Pesa, email, federation and webhook) are never automatically replayed. The ready marker must be understood by the client and reconciliation must preserve the original idempotency key.
+6. Verify email Queue events are retried until the Backend durably accepts them, and provider_event_id uniqueness suppresses duplicate delivery.
+7. Verify Federation inbox/outbox and Data Centre media/notification jobs survive a machine/container restart without losing leases, acknowledging undurable work or duplicating effects.
+8. Stop the Algorithm service and verify Backend returns its safe chronological fallback without widening visibility or authorization.
+9. Record deployed image digests, source SHAs, actual Cloudflare route ownership, machine ID, redacted readiness evidence, request IDs and test results. A source merge, unit test, Worker deployment or healthy liveness endpoint alone does not pass G8.
+
+**Safety:** no artificial keep-alives, scheduled wake pings, client provider credentials, arbitrary write replay, manual-stop override, unverified route transfer or production deployment is authorized by this gate.
+
+**Acceptance status: NOT ACCEPTED.** Source-level PRs and mocked tests are supporting evidence only. G8 passes only after the protected production/staging cold-start matrix is executed against the exact deployed revisions and all six runtime organs.
