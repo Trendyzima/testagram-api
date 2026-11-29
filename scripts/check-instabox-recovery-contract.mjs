@@ -21,7 +21,8 @@ for (const service of registry.services) {
   assert.ok(service.contracts.includes("contracts/operations/instabox-wake-recovery-v1.json"), "missing wake contract reference: " + service.id);
 }
 assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"]);
-assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, false);
+assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only");
+assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [{ method: "POST", path: "/api/social/posts", requiresBackendEnforcedIdempotencyKey: true, exactSamePayloadAndKey: true, backendContract: "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure." }]);
 assert.equal(contract.edgeRecovery.readiness.providerReadyIsNotApplicationReady, true);
 assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryEpoch, true);
 assert.ok(contract.edgeRecovery.prohibitions.some((item) => item.includes("keep-alives")));
