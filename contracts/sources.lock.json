@@ -14,6 +14,7 @@
         ".github/workflows/identity-evidence-staging-smoke.yml",
         ".github/workflows/instabox-deploy.yml",
         ".github/workflows/instabox-production-backup.yml",
+        ".github/workflows/instabox-vps-watchdog.yml",
         ".github/workflows/media-provider-smoke.yml",
         ".github/workflows/native-auth-staging-smoke.yml",
         ".github/workflows/self-hosted-stack.yml",
