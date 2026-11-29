@@ -27,17 +27,17 @@ Backend + PostgreSQL remain the sole authority for Testagram users, sessions, ca
 
 ## 2. Immutable baseline
 
-The six runtime source pins are recorded in `contracts/sources.lock.json`; all declared source paths were checked against their immutable Git trees. This revision refreshes the baseline to the exact observed mainline commits of all six runtime repositories and the control-plane mainline as of 2026-11-28. The merged source policy now explicitly makes ordinary signup and sessions independent of identity evidence and review. These pins are immutable source references; unmerged feature PRs are excluded until merged. The native self-service signup release and Flutter web release gates are merged; trending words and momentum-aware topic discovery are merged into the API Control Plane. The current pins are source baselines, not deployment attestations. This is an integration-review source baseline, not a deployment attestation. A migration present in a pinned source tree is source evidence, not proof that production has applied it.
+The six runtime source pins are recorded in `contracts/sources.lock.json`; all declared source paths were checked against their immutable Git trees. This revision refreshes the baseline to the exact observed mainline commits of all six runtime repositories and the control-plane mainline as of 2026-11-29. The merged source policy now explicitly makes ordinary signup and sessions independent of identity evidence and review. These pins are immutable source references; unmerged feature PRs are excluded until merged. The native self-service signup release and Flutter web release gates are merged; trending words and momentum-aware topic discovery are merged into the API Control Plane. The current pins are source baselines, not deployment attestations. This is an integration-review source baseline, not a deployment attestation. A migration present in a pinned source tree is source evidence, not proof that production has applied it.
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4` (2026-11-28 mainline; includes native auth callback, rich hybrid profile and Backend-only mail boundary follow-ups; no live release attestation) |
-| Backend | `1746284ec63f002ecc06440e0085a3cce404c7f0` (2026-11-28 mainline; verified email/password signup, native mail integration coverage, rich hybrid profile API and guarded profile migration; production deployment remains unverified) |
+| Flutter | `adc9351dc86aa155dc855d810e18ab08d2ffe737` (2026-11-29 mainline; includes optional signup declarations, native auth callback, rich hybrid profile and Backend-only mail boundary; PR-head CI green, no live release attestation) |
+| Backend | `d3715bf4a03c3fa83974c85480f72a0a08817d58` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
 | Data Centre | `7a8ddb912453f249676738afa4fc224abb30b70d` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
-| Testagram API control plane | `4fe9e3757102eea601cb2a61cf2f9699113b3ab1` (2026-11-28 mainline; governance-only contract CI enforces identity-independent public signup/login) |
+| Testagram API control plane | `97f9587363627762395e679a717079ab7fee6e73` (2026-11-29 mainline; governance-only contract CI and synchronized seven-organ baseline) |
 | Algorithm | `a0bb5b0b3923a28a8aecf91a199f3567190cec6a` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
 | Federation | `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
-| CDN | `09babc38c77b65b41d076221017a96b2387ac72c` (2026-11-28 current mainline; CDN remains a byte-delivery organ, not an identity authority) |
+| CDN | `c0e31e02751ddf220aa8e44dc040787471a97b0b` (2026-11-29 mainline; guarded exact-owner legacy API route transfer is merged, but production host cutover remains unverified) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-28 source-pin reconciliation:** the current immutable pins are Backend `1746284ec63f002ecc06440e0085a3cce404c7f0`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4`, CDN `09babc38c77b65b41d076221017a96b2387ac72c`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `d3715bf4a03c3fa83974c85480f72a0a08817d58`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `adc9351dc86aa155dc855d810e18ab08d2ffe737`, CDN `c0e31e02751ddf220aa8e44dc040787471a97b0b`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
 
 The merged Flutter baseline now includes the creator-tip journey: recipient resolution, explicit user confirmation, KES amount bounds, retry-stable idempotency, and the existing Backend wallet ledger capability. This is source/CI evidence only; it does not attest live wallet funding, settlement, payout, or production availability.
 
@@ -848,3 +848,6 @@ Merged source changes: Flutter #168; Backend #606, #607 and #610; Data Centre #1
 ## Backend legal-acceptance gate and release provenance — 2026-11-28
 
 Backend PR #620 is merged into Backend main at `75b462362544a4968528a81f3917551bac3f385d`. The seven-organ bridge registry, immutable Backend source lock and Backend public-route inventory are synchronized to that exact merge commit. Backend CI, PostgreSQL integration, security checks, container publishing, self-hosted stack validation and workflow syntax checks passed for the PR head. The associated InstaBox workflow ran validation-only: deployment, native-mail network diagnostic and production signup verification jobs were skipped. The public `/health` and `/healthz` endpoints currently return healthy status but expose no build revision in the observed response. Therefore production revision parity, external mailbox delivery, real registration, email verification and login remain NOT ACCEPTED pending an explicitly approved deployment and controlled mailbox test.
+
+
+The 2026-11-29 reconciliation also adds the newly introduced Backend Gmail-egress regression test and Flutter signup-readiness policy script to the checked source-path inventory. The API control-plane registry now records the merged identity-independent signup policy and the Gmail-first release gate. This governance update is source evidence only; it does not run the InstaBox diagnostic, perform the canonical Cloudflare API-route transfer, deploy production, or prove Gmail delivery.
