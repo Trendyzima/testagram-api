@@ -162,6 +162,37 @@
         "action": "Do not invoke provider wake; preserve the intentional fail-closed 503.",
         "reason": "Federation is deliberately disabled until its own acceptance gate passes."
       }
+    ],
+    "asynchronousIngress": [
+      {
+        "source": "Cloudflare Email Sending Queue",
+        "owner": "Backend API Worker Queue consumer",
+        "serviceBinding": "CANONICAL_RECOVERY_EDGE",
+        "method": "POST",
+        "path": "/internal/mail/events",
+        "wakeBehavior": "Forward through the canonical CDN Worker so a real email lifecycle event can wake an idle-paused machine.",
+        "replay": "Never replay this POST at the edge; if the edge returns a wake/readiness 503, retry the Queue message.",
+        "acknowledgement": "Acknowledge only after Backend returns HTTP 202 for durable event acceptance.",
+        "idempotency": "Backend provider_event_id uniqueness suppresses duplicate Queue deliveries."
+      },
+      {
+        "source": "Cloudflare Email Bounce Worker",
+        "owner": "Dedicated bounce Worker",
+        "method": "POST",
+        "path": "https://api.testagram.site/internal/mail/bounce",
+        "wakeBehavior": "Public API hostname traverses the canonical CDN recovery edge.",
+        "replay": "Never replay the signed RFC 5322 bounce POST at the edge; propagate transient failures so Cloudflare retries.",
+        "idempotency": "Backend bounce correlation and duplicate-report suppression remain authoritative."
+      },
+      {
+        "source": "M-Pesa and external payment webhooks",
+        "owner": "Backend public API",
+        "method": "POST",
+        "path": "/api/wallet/* webhook routes",
+        "wakeBehavior": "Public API ingress traverses the canonical CDN recovery edge.",
+        "replay": "Never replay payment or wallet mutations at the edge.",
+        "idempotency": "Backend provider event IDs and payment transaction idempotency remain authoritative."
+      }
     ]
   }
 }
