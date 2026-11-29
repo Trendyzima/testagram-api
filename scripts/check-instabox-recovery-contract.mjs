@@ -45,6 +45,7 @@ assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source =
 const [
   backendGateway,
   backendWrangler,
+  backendGatewayWorkflow,
   backendMain,
   bounceWorker,
   bounceHandler,
@@ -59,6 +60,7 @@ const [
 ] = await Promise.all([
   read("../source-repos/backend/infra/cloudflare-api-gateway/src/index.mjs"),
   read("../source-repos/backend/infra/cloudflare-api-gateway/wrangler.toml"),
+  read("../source-repos/backend/.github/workflows/cloudflare-api-gateway.yml"),
   read("../source-repos/backend/cmd/api/main.go"),
   read("../source-repos/backend/cloudflare/email-bounce-worker/src/index.ts"),
   read("../source-repos/backend/cmd/api/mail_bounce_http.go"),
@@ -77,6 +79,9 @@ assert.match(backendGateway, /canonicalEdge\.fetch/);
 assert.doesNotMatch(backendGateway, /export class RecoveryCoordinator|function wakeMachine|async queue\(batch, env\)/);
 assert.match(backendWrangler, /service = "testagram-cdn"/);
 assert.doesNotMatch(backendWrangler, /queues\.consumers/);
+assert.doesNotMatch(backendGatewayWorkflow, /queues subscription create testagram-mail-delivery-events/);
+assert.match(backendGatewayWorkflow, /queues subscription update testagram-mail-delivery-events --id/);
+assert.match(backendGatewayWorkflow, /--enabled false/);
 assert.match(backendMain, /nativeBounceIngressPath/);
 assert.match(backendMain, /nativeBounceHTTP/);
 assert.match(bounceWorker, /TESTAGRAM_BOUNCE_INGRESS_URL/);
