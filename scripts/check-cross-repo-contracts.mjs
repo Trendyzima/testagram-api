@@ -357,6 +357,19 @@ if (!topicRankingContract.includes("required: [limit, candidates]") || !topicRan
   fail.push("Algorithm topic OpenAPI must bound Backend-authorized candidates and require a result limit");
 }
 
+// The Algorithm exposes only two authenticated ranking operations plus
+// explicit liveness/readiness probes. Keep every method/path pair in sync.
+const algorithmRouteParity = [
+  { method: "GET", path: "/healthz", source: 'HandleFunc("GET /healthz"', spec: algorithmOpenAPI },
+  { method: "GET", path: "/readyz", source: 'HandleFunc("GET /readyz"', spec: algorithmOpenAPI },
+  { method: "POST", path: "/v1/feed/rank", source: 'HandleFunc("POST /v1/feed/rank"', spec: algorithmOpenAPI },
+  { method: "POST", path: "/v1/topics/rank", source: 'HandleFunc("POST /v1/topics/rank"', spec: algorithmOpenAPI },
+];
+for (const route of algorithmRouteParity) {
+  if (!algorithmServer.includes(route.source)) fail.push(`Algorithm provider route missing: ${route.method} ${route.path}`);
+  if (!hasOpenAPIOperation(route.spec, route.path, route.method.toLowerCase())) fail.push(`Algorithm OpenAPI method/path missing: ${route.method} ${route.path}`);
+}
+
 const backendFederationClient = [
   readFileSync(resolve(lock.repositories.backend.checkoutPath, "internal/federationclient/client.go"), "utf8"),
   readFileSync(resolve(lock.repositories.backend.checkoutPath, "internal/federationclient/remote_subscription.go"), "utf8"),
@@ -450,16 +463,30 @@ for (const [label, source, marker] of [
 }
 if (!backendFederationClient.includes('req.Header.Set("X-Testagram-API-Version", "1")') || !backendFederationClient.includes('req.Header.Set("X-Request-ID", requestID)') || !backendFederationClient.includes("Idempotency-Key")) fail.push("Backend Federation client must send version, request ID and idempotency identity");
 
+// Every registered Federation HTTP endpoint must have a matching method/path
+// in its corresponding OpenAPI document, including all public and private routes.
 const federationRouteParity = [
+  { method: "GET", path: "/healthz", source: 'HandleFunc("GET /healthz"', spec: federationPublicOpenAPI },
+  { method: "GET", path: "/readyz", source: 'HandleFunc("GET /readyz"', spec: federationPublicOpenAPI },
+  { method: "GET", path: "/.well-known/webfinger", source: 'HandleFunc("GET /.well-known/webfinger"', spec: federationPublicOpenAPI },
   { method: "GET", path: "/.well-known/nodeinfo", source: 'HandleFunc("GET /.well-known/nodeinfo"', spec: federationPublicOpenAPI },
   { method: "GET", path: "/nodeinfo/2.1", source: 'HandleFunc("GET /nodeinfo/2.1"', spec: federationPublicOpenAPI },
+  { method: "GET", path: "/users/{username}", source: 'HandleFunc("GET /users/{username}"', spec: federationPublicOpenAPI },
+  { method: "GET", path: "/users/{username}/outbox", source: 'HandleFunc("GET /users/{username}/outbox"', spec: federationPublicOpenAPI },
+  { method: "GET", path: "/users/{username}/followers", source: 'HandleFunc("GET /users/{username}/followers"', spec: federationPublicOpenAPI },
+  { method: "GET", path: "/objects/{post_id}", source: 'HandleFunc("GET /objects/{post_id}"', spec: federationPublicOpenAPI },
+  { method: "POST", path: "/users/{username}/inbox", source: 'HandleFunc("POST /users/{username}/inbox"', spec: federationPublicOpenAPI },
   { method: "GET", path: "/v1/atproto/actors/{handle}", source: 'HandleFunc("GET /v1/atproto/actors/{handle}"', spec: federationPublicOpenAPI },
   { method: "GET", path: "/v1/atproto/actors/{handle}/feed", source: 'HandleFunc("GET /v1/atproto/actors/{handle}/feed"', spec: federationPublicOpenAPI },
   { method: "GET", path: "/internal/v1/worker-status", source: 'HandleFunc("GET /internal/v1/worker-status"', spec: federationPrivateOpenAPI },
+  { method: "POST", path: "/internal/v1/activities", source: 'HandleFunc("POST /internal/v1/activities"', spec: federationPrivateOpenAPI },
+  { method: "POST", path: "/internal/v1/atproto/feed", source: 'HandleFunc("POST /internal/v1/atproto/feed"', spec: federationPrivateOpenAPI },
+  { method: "POST", path: "/internal/v1/remote-objects", source: 'HandleFunc("POST /internal/v1/remote-objects"', spec: federationPrivateOpenAPI },
+  { method: "POST", path: "/internal/v1/remote-subscriptions/verify", source: 'HandleFunc("POST /internal/v1/remote-subscriptions/verify"', spec: federationPrivateOpenAPI },
 ];
 for (const route of federationRouteParity) {
   if (!federationServer.includes(route.source)) fail.push(`Federation provider route missing: ${route.method} ${route.path}`);
-  if (!route.spec.includes(`  ${route.path}:\n    ${route.method.toLowerCase()}:`)) fail.push(`Federation OpenAPI method/path missing: ${route.method} ${route.path}`);
+  if (!hasOpenAPIOperation(route.spec, route.path, route.method.toLowerCase())) fail.push(`Federation OpenAPI method/path missing: ${route.method} ${route.path}`);
 }
 if (!federationPrivateOpenAPI.includes("federationServiceBearer") || !federationPrivateOpenAPI.includes("X-Testagram-API-Version")) fail.push("Federation private OpenAPI must document the dedicated service bearer and API version header");
 if (!federationTests.includes("TestInternalActivityEndpointRejectsMissingServiceCredential") || !federationTests.includes("TestInternalActivityEndpointUsesDedicatedIngressCredential")) {
