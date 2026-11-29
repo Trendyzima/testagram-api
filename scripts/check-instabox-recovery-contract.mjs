@@ -58,6 +58,8 @@ const [
   backendGatewayWorkflow,
   backendMain,
   backendMpesa,
+  backendEnvExample,
+  backendCompose,
   bounceWorker,
   bounceHandler,
   cdnWorker,
@@ -74,6 +76,8 @@ const [
   read("../source-repos/backend/.github/workflows/cloudflare-api-gateway.yml"),
   read("../source-repos/backend/cmd/api/main.go"),
   read("../source-repos/backend/cmd/api/wallet_mpesa.go"),
+  read("../source-repos/backend/deploy/self-hosted/.env.example"),
+  read("../source-repos/backend/deploy/self-hosted/docker-compose.yml"),
   read("../source-repos/backend/cloudflare/email-bounce-worker/src/index.ts"),
   read("../source-repos/backend/cmd/api/mail_bounce_http.go"),
   read("../source-repos/cdn/cloudflare/worker.js"),
@@ -99,6 +103,8 @@ assert.match(backendMain, /nativeBounceHTTP/);
 assert.match(backendMpesa, /verifyMpesaSuccess/);
 assert.match(backendMpesa, /SELECT status FROM testagram_local.wallet_topups WHERE id=\$1 FOR UPDATE/);
 assert.match(backendMpesa, /Already settled/);
+assert.ok(backendEnvExample.includes("MPESA_CALLBACK_URL=https://api.testagram.site/api/wallet/mpesa/callback"));
+assert.match(backendCompose, /MPESA_CALLBACK_URL: \$\{MPESA_CALLBACK_URL:-\}/);
 assert.match(bounceWorker, /TESTAGRAM_BOUNCE_INGRESS_URL/);
 assert.match(bounceWorker, /MAX_DELIVERY_ATTEMPTS/);
 assert.match(bounceWorker, /setAlarm/);
