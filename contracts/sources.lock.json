@@ -4,16 +4,18 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "c6c96f7db32f67f6aae9ef9b2c6ef3d26f31dcf7",
+      "ref": "90b441e8422f994fd7cc2105b17b4f5fb2e8be1c",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
         ".github/workflows/ci.yml",
         ".github/workflows/cloudflare-api-gateway.yml",
         ".github/workflows/cloudflare-domain-routing-audit.yml",
+        ".github/workflows/federation-edge-validation.yml",
         ".github/workflows/identity-evidence-staging-smoke.yml",
         ".github/workflows/instabox-deploy.yml",
         ".github/workflows/instabox-production-backup.yml",
+        ".github/workflows/instabox-unpublish-api-public-port.yml",
         ".github/workflows/instabox-vps-watchdog.yml",
         ".github/workflows/media-provider-smoke.yml",
         ".github/workflows/native-auth-staging-smoke.yml",
@@ -346,7 +348,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "87e0f43f9c195433ca57a8d51c6260795dcb76d5",
+      "ref": "25a34c9a91e834f2d67127ca2280033fa0b88a4c",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
