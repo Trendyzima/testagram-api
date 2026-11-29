@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "d00628378f10df190ba4f4356e7b2085c531b551",
+      "ref": "be6342d417c0185f519f352fb02d0c9948be19da",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -98,6 +98,7 @@
         "cmd/api/notification_preferences_test.go",
         "cmd/api/notification_stream.go",
         "cmd/api/notification_stream_test.go",
+        "cmd/api/platform_events.go",
         "cmd/api/polls.go",
         "cmd/api/post_views.go",
         "cmd/api/profile_avatar.go",
@@ -184,6 +185,8 @@
         "internal/nativeauth/elevation_test.go",
         "internal/nativeauth/webauthn_config.go",
         "internal/nativeauth/webauthn_config_test.go",
+        "internal/platformclient/client.go",
+        "internal/platformclient/client_test.go",
         "internal/videoclient/client.go",
         "internal/videoclient/client_test.go",
         "internal/virtualstorage/identity_replication_live_test.go",
