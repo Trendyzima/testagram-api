@@ -877,7 +877,7 @@ The 2026-11-29 reconciliation also adds the newly introduced Backend Gmail-egres
 2. Repeat through each configured public entry point: API, media, apex and WWW. Verify the actual Cloudflare route owner before attributing the result to a Worker.
 3. Send concurrent first requests and prove one durable lifecycle operation/epoch is shared; duplicate provider events and repeated webhooks must not duplicate side effects.
 4. Prove a provider-confirmed manual stop is not overridden, missing/invalid capabilities fail closed, and provider rate limits/cooldowns preserve Retry-After.
-5. Prove ambiguous POSTs (signup, login, logout, post, message, wallet, M-Pesa, email, federation and webhook) are never automatically replayed. The ready marker must be understood by the client and reconciliation must preserve the original idempotency key.
+5. Prove ambiguous POSTs (signup, login, logout, replies, comments, messages, wallet, M-Pesa, email, federation, webhook and all other mutations) are never automatically replayed. The sole edge replay allowlist is POST /api/social/posts with a non-empty Backend-enforced idempotency key and the exact same payload/key on the one permitted retry. The ready marker must be understood by the client and reconciliation must preserve the original idempotency key.
 6. Verify email Queue events are retried until the Backend durably accepts them, and provider_event_id uniqueness suppresses duplicate delivery.
 7. Verify Federation inbox/outbox and Data Centre media/notification jobs survive a machine/container restart without losing leases, acknowledging undurable work or duplicating effects.
 8. Stop the Algorithm service and verify Backend returns its safe chronological fallback without widening visibility or authorization.
