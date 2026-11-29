@@ -353,12 +353,13 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "00e1e5ca28d9eccd4c0d508c8c427043aa42a023",
+      "ref": "b831c29589633ce625dbef7f3345ff11b3a92ffc",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
         ".github/workflows/cleanup-detached-api-worker.yml",
         ".github/workflows/deploy-private-r2-worker.yml",
+        ".github/workflows/media-production-contract-monitor.yml",
         ".github/workflows/production-media-smoke.yml",
         ".github/workflows/restore-canonical-host-routing.yml",
         "Dockerfile.runtime",
