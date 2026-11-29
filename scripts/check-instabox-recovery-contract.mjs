@@ -22,9 +22,6 @@ for (const service of registry.services) {
 }
 assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"]);
 assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only");
-assert.match(lockedAcceptance, /complete edge write-replay allowlist contains exactly two entries/);
-assert.match(lockedAcceptance, /POST \/api\/wallet\/mpesa\/callback/);
-assert.doesNotMatch(lockedAcceptance, /The sole edge replay allowlist is POST \/api\/social\/posts/);
 assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [
   {
     "method": "POST",
@@ -96,6 +93,10 @@ const [
   read("../source-repos/federation/.env.example"),
   read("../source-repos/algorithm/testagram-feed/API-CONTRACT.md"),
 ]);
+
+assert.match(lockedAcceptance, /complete edge write-replay allowlist contains exactly two entries/);
+assert.match(lockedAcceptance, /POST \/api\/wallet\/mpesa\/callback/);
+assert.doesNotMatch(lockedAcceptance, /The sole edge replay allowlist is POST \/api\/social\/posts/);
 
 assert.match(backendGateway, /CANONICAL_RECOVERY_EDGE/);
 assert.match(backendGateway, /canonicalEdge\.fetch/);
