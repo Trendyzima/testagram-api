@@ -97,9 +97,18 @@
         "GET",
         "HEAD"
       ],
-      "automaticWriteReplay": false,
+      "automaticWriteReplay": "allowlist-only",
       "oneSafeReadRetryMaximum": true,
-      "writeRule": "Never automatically replay signup, login, logout, post, comment, message, wallet transfer, M-Pesa, email, federation activity, webhook, upload or any other mutation."
+      "writeRule": "No other write is automatically replayed. The exact post-create allowlist requires a non-empty idempotency key and byte-for-byte same request payload/key on the one permitted replay.",
+      "idempotentMutationAllowlist": [
+        {
+          "method": "POST",
+          "path": "/api/social/posts",
+          "requiresBackendEnforcedIdempotencyKey": true,
+          "exactSamePayloadAndKey": true,
+          "backendContract": "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure."
+        }
+      ]
     },
     "coordination": {
       "oneProviderOperationPerRecoveryEpoch": true,
