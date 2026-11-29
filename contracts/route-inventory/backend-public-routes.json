@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "1746284ec63f002ecc06440e0085a3cce404c7f0",
+  "sourceRef": "d3715bf4a03c3fa83974c85480f72a0a08817d58",
   "sourceFile": "cmd/api/main.go",
-  "note": "Static public/API route registrations across production Go files in cmd/api at Backend mainline commit 1746284ec63f002ecc06440e0085a3cce404c7f0. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. This route inventory is a source snapshot, not production deployment evidence.",
+  "note": "Static public/API route registrations across production Go files in cmd/api at Backend mainline commit d3715bf4a03c3fa83974c85480f72a0a08817d58. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. This route inventory is a source snapshot, not production deployment evidence.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",

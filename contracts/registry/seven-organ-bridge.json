@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4fe9e3757102eea601cb2a61cf2f9699113b3ab1"
   },
-  "status": "Seven-organ identity-independent signup/login and optional identity-evidence deployment boundaries are merged across all six runtime organs and the API Control Plane. Backend PR #620 is merged and its exact merge commit is pinned. Production deployment and live mailbox/device acceptance remain separate release gates.",
+  "status": "The current seven-organ source baseline includes merged identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and the guarded canonical API route-handoff change. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -14,7 +14,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "flutter-client",
-      "mainCommit": "b51e5ebbf3e7832f2c8bf94d6c9ab8c7096e34c4",
+      "mainCommit": "adc9351dc86aa155dc855d810e18ab08d2ffe737",
       "mergedPullRequests": [
         109,
         112,
@@ -35,7 +35,9 @@
         163,
         164,
         165,
-        168
+        168,
+        170,
+        171
       ]
     },
     {
@@ -44,7 +46,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "1746284ec63f002ecc06440e0085a3cce404c7f0",
+      "mainCommit": "d3715bf4a03c3fa83974c85480f72a0a08817d58",
       "mergedPullRequests": [
         418,
         419,
@@ -96,10 +98,13 @@
         607,
         609,
         610,
+        615,
         620,
         623,
-        615,
-        625
+        624,
+        625,
+        626,
+        627
       ]
     },
     {
@@ -124,7 +129,8 @@
         129,
         130,
         141,
-        142
+        142,
+        143
       ]
     },
     {
@@ -133,14 +139,15 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "cdn",
-      "mainCommit": "09babc38c77b65b41d076221017a96b2387ac72c",
+      "mainCommit": "c0e31e02751ddf220aa8e44dc040787471a97b0b",
       "mergedPullRequests": [
         122,
         123,
         124,
         125,
         130,
-        131
+        131,
+        132
       ]
     },
     {
@@ -181,7 +188,7 @@
       "defaultBranch": "main",
       "kind": "governance",
       "sourcePinKey": null,
-      "mainCommit": "3097f6971aca556142f54b15a2a4a30e52b77391",
+      "mainCommit": "97f9587363627762395e679a717079ab7fee6e73",
       "mergedPullRequests": [
         115,
         117,
@@ -191,7 +198,9 @@
         175,
         176,
         177,
-        179
+        179,
+        182,
+        184
       ]
     }
   ],
@@ -278,9 +287,9 @@
   "excludedFromAcceptance": [
     "Backend PR #548 was closed without merge; its overlapping notification-category work was superseded by merged PR #549. Backend #549 is accepted mainline and adds social discovery, saved timelines and notification category APIs.",
     "Flutter PRs #155 (profile privacy/media pagination) and #157 (social route coverage, saved timelines and client API wiring) are merged and represented by the exact Flutter mainline pin. Stacked PR #156 was closed without merge; its intended delta was transplanted into #157. Merge and CI success do not constitute a production web deployment.",
-    "Backend production deployment run 45038404739 is historical evidence for the previously deployed release only. The latest mainline push validation run 45709231112 passed validation but intentionally skipped the production deploy job because production deployment requires an explicit manual confirmation.",
+    "Backend production deployment run 45038404739 is historical evidence for the previously deployed release only. The latest mainline push validation run 45709231112 passed validation but intentionally skipped the production deploy job because production deployment requires an explicit manual confirmation. Backend PR #627 (mainline d3715bf4a03c3fa83974c85480f72a0a08817d58) passed PR-head CI, but its pull_request workflow skipped the read-only InstaBox diagnostic, production deploy and production web-authentication jobs. The native-mail diagnostic and production deployment remain unverified.",
     "Backend PR #606 aligned the consent integration assertion with the current Terms version; Backend PR #607 removed optional identity-provisioning schema reads from session creation, refresh, access-token validation and native-auth readiness while preserving canonical disabled-account enforcement. Source CI passes; live production deployment, mailbox delivery and device acceptance remain separate. Backend PR #610 also corrected the shared native-auth error message so identity approval is scoped to a protected capability and explicitly does not gate basic account access.",
-    "The deployed release keeps public registration, staff enrollment and Federation delivery workers fail-closed until their independent acceptance gates pass. Successful source CI or a historical deployment is not proof of native-auth migration, WebAuthn live acceptance, ActivityPub interoperability or production registration readiness.",
+    "Production activation state remains unverified. Current source mainlines implement identity-independent ordinary email/password signup, email verification and login; live production registration still requires a separate approved deployment and real acceptance test. Staff enrollment and Federation delivery workers remain independently gated until their own acceptance criteria pass.",
     "CDN PR #125 is merged at 21a254e9f67dc7a8e55dca37151a6db532405e53. Go CDN origin is installed and healthy; Cloudflare Worker deployment and canonical hostname routing remain separate production cutover gates and are not inferred from source CI.",
     "Data Centre PR #119 and Algorithm PR #33 are merged into their respective main branches and included in the exact current mainline pins.",
     "Merged source revisions and healthy VPS containers do not prove end-user device acceptance, M-Pesa settlement, full media durability/restore, cross-instance Federation interoperability or disaster recovery.",
@@ -297,9 +306,6 @@
         "email",
         "username",
         "password",
-        "terms_accepted",
-        "privacy_accepted",
-        "age_confirmed",
         "email_verification_before_login"
       ],
       "forbiddenPrerequisites": [
@@ -311,6 +317,11 @@
         "identity_approval",
         "identity_evidence_bucket",
         "identity_service_readiness"
+      ],
+      "optionalMetadata": [
+        "terms_accepted",
+        "privacy_accepted",
+        "age_confirmed"
       ]
     },
     "ordinaryLogin": {
