@@ -347,7 +347,8 @@
         "vps/backup.sh",
         "vps/docker-compose.yml",
         "vps/fresh.env.example",
-        "vps/restore-drill.sh"
+        "vps/restore-drill.sh",
+        "scripts/validate-platform-openapi.py"
       ]
     },
     "cdn": {
