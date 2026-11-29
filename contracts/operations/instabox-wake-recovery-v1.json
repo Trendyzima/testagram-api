@@ -197,6 +197,15 @@
       "wake": "The bounce Worker uses the canonical api.testagram.site ingress, which delegates to testagram-cdn; the CDN edge owns the one provider wake and readiness coordinator.",
       "replay": "Bounce POSTs are never replayed by the edge. On x-testagram-recovery: ready or other transient failure, the bounce Worker retries; Backend token/report-hash idempotency prevents duplicate processing.",
       "obsolete": "Cloudflare Email Sending Queue events are not the active native SMTP transport and must not be treated as the native delivery feedback source. Its stale subscription is disabled on the next explicitly approved deployment; queue resources are retained for audit."
+    },
+    "watchdog": {
+      "schedule": "disabled",
+      "trigger": "operator-dispatched only",
+      "dryRunDefault": true,
+      "automaticLifecycleRecoveryDefault": false,
+      "idlePause": "Use InstaBox native wake-on-request from genuine external traffic; never run scheduled health pings or forced resume cycles.",
+      "runningMachine": "Watchdog may observe public liveness but must not restart a running machine.",
+      "operatorIntent": "Do not start or resume when provider desiredState is not running; never override an intentional stop or suspension."
     }
   }
 }
