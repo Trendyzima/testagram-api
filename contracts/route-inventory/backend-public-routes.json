@@ -656,12 +656,12 @@
       "status": "contracted"
     },
     {
-      "method": "DELETE",
+      "method": "GET",
       "path": "/api/video/uploads/{video_id}",
       "status": "contracted"
     },
     {
-      "method": "GET",
+      "method": "DELETE",
       "path": "/api/video/uploads/{video_id}",
       "status": "contracted"
     },
