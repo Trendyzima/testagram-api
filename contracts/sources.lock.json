@@ -274,7 +274,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "379930d23344c5e88ed855a5f519d8a4ab387e1a",
+      "ref": "0d80b23eca233dcde7632e699dba680fd59f11b8",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
@@ -494,7 +494,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "8e31da9965515cd8e9a6f1815777c58f617bdc0b",
+      "ref": "a7977cc74a8e2519ee732a7f25d95ddabf805a14",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
