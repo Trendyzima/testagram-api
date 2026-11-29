@@ -76,7 +76,37 @@
     "readiness": {
       "provider": "Exact machine ID, state=running, desiredState=running and runtime.ready=true",
       "application": "Private authenticated Backend recovery-readiness capability must independently confirm API and PostgreSQL readiness",
-      "providerReadyIsNotApplicationReady": true
+      "providerReadyIsNotApplicationReady": true,
+      "targetService": {
+        "requiredFor": [
+          "media.testagram.site",
+          "testagram.site",
+          "www.testagram.site"
+        ],
+        "checks": [
+          {
+            "host": "media.testagram.site",
+            "originVariable": "CDN_ORIGIN",
+            "path": "/healthz",
+            "requiredService": "testagram-cdn"
+          },
+          {
+            "host": "testagram.site",
+            "originVariable": "APEX_ORIGIN",
+            "path": "/_testagram/edge-health",
+            "requiredService": "testagram-apex-edge"
+          },
+          {
+            "host": "www.testagram.site",
+            "originVariable": "APEX_ORIGIN",
+            "path": "/healthz",
+            "forwardedHost": "www.testagram.site",
+            "requiredStatus": 200
+          }
+        ],
+        "apiHost": "Private Backend/PostgreSQL readiness capability is the target readiness check for api.testagram.site.",
+        "replayRule": "Do not replay the original safe read until the target service that received it is independently ready."
+      }
     },
     "responseSignals": {
       "attempted": {
@@ -124,6 +154,14 @@
       "No public exposure of private readiness endpoints",
       "No acknowledgement of a queue/outbox event before durable acceptance",
       "No retry that changes a user's confirmed mutation payload or idempotency key"
+    ],
+    "excludedOriginFailures": [
+      {
+        "header": "x-testagram-service",
+        "value": "testagram-federation-disabled",
+        "action": "Do not invoke provider wake; preserve the intentional fail-closed 503.",
+        "reason": "Federation is deliberately disabled until its own acceptance gate passes."
+      }
     ]
   }
 }
