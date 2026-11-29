@@ -24,6 +24,9 @@ assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"])
 assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only");
 assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [{ method: "POST", path: "/api/social/posts", requiresBackendEnforcedIdempotencyKey: true, exactSamePayloadAndKey: true, backendContract: "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure." }]);
 assert.equal(contract.edgeRecovery.readiness.providerReadyIsNotApplicationReady, true);
+assert.deepEqual(contract.edgeRecovery.readiness.targetService.requiredFor, ["media.testagram.site", "testagram.site", "www.testagram.site"]);
+assert.equal(contract.edgeRecovery.excludedOriginFailures[0].value, "testagram-federation-disabled");
+assert.equal(contract.edgeRecovery.excludedOriginFailures[0].action, "Do not invoke provider wake; preserve the intentional fail-closed 503.");
 assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryEpoch, true);
 assert.equal(contract.edgeRecovery.provider.coordinatorOwner, "Trendyzima/cdn- Worker service testagram-cdn");
 assert.equal(contract.edgeRecovery.coordination.namespaceOwner, "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding.");
