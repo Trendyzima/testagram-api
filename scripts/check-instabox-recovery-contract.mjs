@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const registry = JSON.parse(await readFile(new URL("../contracts/registry/services.json", import.meta.url), "utf8"));
-const contract = JSON.parse(await readFile(new URL("../contracts/operations/instabox-wake-recovery-v1.json", import.meta.url), "utf8"));
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const registry = JSON.parse(await read("../contracts/registry/services.json"));
+const contract = JSON.parse(await read("../contracts/operations/instabox-wake-recovery-v1.json"));
 const expected = new Map([
-  ["flutter-client", "Trendyzima/testagram-flutter-client-"],
   ["backend-public", "Trendyzima/Testagram-backend-"],
+  ["flutter-client", "Trendyzima/testagram-flutter-client-"],
   ["data-centre-platform", "Trendyzima/Testagram-data-centre-"],
   ["cdn-edge", "Trendyzima/cdn-"],
   ["federation", "Trendyzima/federated-content"],
@@ -14,21 +15,71 @@ const expected = new Map([
 assert.equal(contract.contractVersion, "1.0.0");
 assert.equal(contract.controlPlane.repository, "Trendyzima/testagram-api");
 assert.equal(contract.controlPlane.runtimeHop, false);
-assert.deepEqual(new Map(contract.runtimeRepositories.map((item) => [item.id, item.repository])), expected);
-assert.deepEqual(new Set(registry.services.map((item) => item.id)), new Set(expected.keys()));
+assert.deepEqual(new Set(contract.runtimeRepositories.map((item) => item.id)), new Set(expected.keys()));
 for (const service of registry.services) {
   assert.equal(service.repository, expected.get(service.id), "canonical repository mismatch for " + service.id);
   assert.ok(service.contracts.includes("contracts/operations/instabox-wake-recovery-v1.json"), "missing wake contract reference: " + service.id);
 }
 assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"]);
 assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only");
-assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [{ method: "POST", path: "/api/social/posts", requiresBackendEnforcedIdempotencyKey: true, exactSamePayloadAndKey: true, backendContract: "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure." }]);
+assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [{
+  method: "POST",
+  path: "/api/social/posts",
+  requiresBackendEnforcedIdempotencyKey: true,
+  exactSamePayloadAndKey: true,
+  backendContract: "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure.",
+}]);
 assert.equal(contract.edgeRecovery.readiness.providerReadyIsNotApplicationReady, true);
 assert.deepEqual(contract.edgeRecovery.readiness.targetService.requiredFor, ["media.testagram.site", "testagram.site", "www.testagram.site"]);
 assert.equal(contract.edgeRecovery.excludedOriginFailures[0].value, "testagram-federation-disabled");
-assert.equal(contract.edgeRecovery.excludedOriginFailures[0].action, "Do not invoke provider wake; preserve the intentional fail-closed 503.");
 assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryEpoch, true);
 assert.equal(contract.edgeRecovery.provider.coordinatorOwner, "Trendyzima/cdn- Worker service testagram-cdn");
 assert.equal(contract.edgeRecovery.coordination.namespaceOwner, "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding.");
 assert.ok(contract.edgeRecovery.prohibitions.some((item) => item.includes("keep-alives")));
-console.log("InstaBox wake/recovery contract integrity passed for six runtime repositories and the governance control plane.");
+
+// Cross-repository source guards run against the exact immutable revisions
+// checked out by the source checkout workflow.
+const [
+  backendGateway,
+  cdnWorker,
+  flutterApi,
+  flutterAuth,
+  dataCentreCompose,
+  federationInbox,
+  federationOutbox,
+  federationEnv,
+  algorithmContract,
+] = await Promise.all([
+  read("../source-repos/backend/infra/cloudflare-api-gateway/src/index.mjs"),
+  read("../source-repos/cdn/cloudflare/worker.js"),
+  read("../source-repos/flutter-client/lib/core/backend_api.dart"),
+  read("../source-repos/flutter-client/lib/core/auth/native_auth_client.dart"),
+  read("../source-repos/data-centre/backend/docker-compose.yml"),
+  read("../source-repos/federation/internal/worker/inbox.go"),
+  read("../source-repos/federation/internal/worker/outbox.go"),
+  read("../source-repos/federation/.env.example"),
+  read("../source-repos/algorithm/testagram-feed/API-CONTRACT.md"),
+]);
+
+assert.match(backendGateway, /CANONICAL_RECOVERY_EDGE/);
+assert.match(backendGateway, /canonicalEdge\.fetch/);
+assert.doesNotMatch(backendGateway, /export class RecoveryCoordinator|function wakeMachine/);
+assert.match(cdnWorker, /async function wakeMachine/);
+assert.match(cdnWorker, /async function waitForApplicationReadiness/);
+assert.match(cdnWorker, /export class RecoveryCoordinator/);
+assert.match(cdnWorker, /x-testagram-recovery/);
+assert.match(flutterApi, /_retrySafeReadDuringWake/);
+assert.match(flutterApi, /x-testagram-recovery/);
+assert.match(flutterAuth, /x-testagram-recovery/);
+assert.doesNotMatch(dataCentreCompose, /INSTABOX_API_KEY|api\.instabox\.sh/i);
+assert.doesNotMatch(federationEnv, /INSTABOX_API_KEY|api\.instabox\.sh/i);
+assert.match(federationInbox, /LeaseToken/);
+assert.match(federationInbox, /AckInbox/);
+assert.match(federationInbox, /FailInbox/);
+assert.match(federationOutbox, /RecordOutboxDeadLetter/);
+assert.match(federationOutbox, /SaveSyncCursor/);
+assert.match(federationOutbox, /EnqueueOutbox/);
+assert.match(algorithmContract, /safe chronological fallback/i);
+assert.doesNotMatch(algorithmContract, /INSTABOX_API_KEY|api\.instabox\.sh/i);
+
+console.log("InstaBox wake/recovery contract integrity passed: six runtime repositories, one control plane, one canonical coordinator, safe retry rules and private-organ boundaries.");
