@@ -558,6 +558,44 @@ if (backendApiEdgeWrangler.includes("routes =")) {
 }
 
 const cdnServer = readFileSync(resolve(lock.repositories.cdn.checkoutPath, "internal/edge/server.go"), "utf8");
+
+const cdnTVServer = readFileSync(resolve(lock.repositories.cdn.checkoutPath, "internal/edge/tv.go"), "utf8");
+const cdnOpenAPI = readFileSync("contracts/upstream/cdn/openapi.yaml", "utf8");
+const cdnInternalHandler = cdnServer.slice(cdnServer.indexOf("func(s *Server)InternalHandler()"), cdnServer.indexOf("func(s *Server)health"));
+const cdnPublicRoutes = [
+  ["/healthz", "get", 'm.HandleFunc("/healthz",s.health)'],
+  ["/route", "get", 'm.HandleFunc("/route",s.route)'],
+  ["/api/cache/purge", "post", 'm.HandleFunc("/api/cache/purge",s.purge)'],
+  ["/api/cache/purge", "delete", 'm.HandleFunc("/api/cache/purge",s.purge)'],
+  ["/v1/", "get", 'm.HandleFunc("/v1/",s.asset)'],
+  ["/v1/", "head", 'm.HandleFunc("/v1/",s.asset)'],
+  ["/v1/tv/", "get", 'm.HandleFunc("/v1/tv/",s.tvAsset)'],
+  ["/v1/media/url", "get", 'm.HandleFunc("/v1/media/url",s.mediaURL)'],
+  ["/api/media/url", "get", 'm.HandleFunc("/api/media/url",s.mediaURL)'],
+  ...["/media/", "/users/", "/profiles/", "/uploads/", "/avatars/", "/covers/", "/photos/", "/videos/"].flatMap((path) => [
+    [path, "get", `m.HandleFunc("${path}",s.mediaAlias)`],
+    [path, "head", `m.HandleFunc("${path}",s.mediaAlias)`],
+  ]),
+];
+for (const [path, method, registration] of cdnPublicRoutes) {
+  if (!cdnServer.includes(registration)) fail.push(`CDN public handler missing route registration: ${method.toUpperCase()} ${path}`);
+  if (!cdnOpenAPI.includes(`  ${path}:\\n    ${method}:`)) fail.push(`CDN OpenAPI missing method/path: ${method.toUpperCase()} ${path}`);
+}
+for (const [path, handler] of [["/readyz", "s.ready"], ["/metrics", "s.metrics"]]) {
+  if (!cdnInternalHandler.includes(`m.HandleFunc("${path}",${handler})`)) fail.push(`CDN private listener missing route: GET ${path}`);
+  if (!cdnOpenAPI.includes(`  ${path}:\\n    get:`)) fail.push(`CDN OpenAPI missing private listener route: GET ${path}`);
+}
+for (const [label, source, marker] of [
+  ["CDN OpenAPI", cdnOpenAPI, "PurgeBearer"],
+  ["CDN purge handler", cdnServer, "s.cfg.PurgeToken"],
+  ["CDN private delivery", cdnServer, '"private, no-store"'],
+  ["CDN retired URL handler", cdnServer, "http.StatusGone"],
+  ["CDN disabled TV handler", cdnTVServer, "http.StatusServiceUnavailable"],
+  ["CDN private listener", cdnServer, "InternalHandler()"],
+]) {
+  if (!source.includes(marker)) fail.push(`${label} missing required API boundary marker: ${marker}`);
+}
+
 const cdnTests = readFileSync(resolve(lock.repositories.cdn.checkoutPath, "internal/edge/server_test.go"), "utf8");
 for (const [label, source, marker] of [
   ["CDN server", cdnServer, 'strings.TrimSpace(s.cfg.OriginAuthToken)==""'],
