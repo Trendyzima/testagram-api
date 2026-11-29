@@ -28,7 +28,7 @@ assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [
     "path": "/api/social/posts",
     "requiresBackendEnforcedIdempotencyKey": true,
     "exactSamePayloadAndKey": true,
-    "backendContract": "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure."
+    "backendContract": "This canonical post-create endpoint is one of exactly two explicit edge-replayable writes. It requires the original Backend-enforced idempotency key and identical payload on at most one retry; no other post or generic keyed mutation is replayable."
   },
   {
     "method": "POST",
