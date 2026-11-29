@@ -36,6 +36,9 @@ assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryE
 assert.equal(contract.edgeRecovery.provider.coordinatorOwner, "Trendyzima/cdn- Worker service testagram-cdn");
 assert.equal(contract.edgeRecovery.coordination.namespaceOwner, "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding.");
 assert.ok(contract.edgeRecovery.prohibitions.some((item) => item.includes("keep-alives")));
+assert.equal(contract.edgeRecovery.emailTransport.current, "Backend native direct-MX SMTP");
+assert.ok(contract.edgeRecovery.emailTransport.feedback.includes("/internal/mail/bounce"));
+assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source === "Cloudflare Email Bounce Worker" && item.path === "https://api.testagram.site/internal/mail/bounce"));
 
 // Cross-repository source guards run against the exact immutable revisions
 // checked out by the source checkout workflow.
