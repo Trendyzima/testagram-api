@@ -274,7 +274,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "4fd895d7681dcd7c870762bc401fbee4b5e64ada",
+      "ref": "379930d23344c5e88ed855a5f519d8a4ab387e1a",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
@@ -347,7 +347,8 @@
         "vps/backup.sh",
         "vps/docker-compose.yml",
         "vps/fresh.env.example",
-        "vps/restore-drill.sh"
+        "vps/restore-drill.sh",
+        "scripts/validate-platform-openapi.py"
       ]
     },
     "cdn": {
@@ -492,7 +493,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "b229a871d3a837f54feb37d6197be92b5d291256",
+      "ref": "8e31da9965515cd8e9a6f1815777c58f617bdc0b",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
