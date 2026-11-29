@@ -17,7 +17,7 @@
       "id": "backend-public",
       "repository": "Trendyzima/Testagram-backend-",
       "role": "public-api-and-orchestrator",
-      "rule": "Own the public API gateway recovery path, authenticate all users, wait for PostgreSQL/application readiness, preserve idempotent writes and coordinate private services."
+      "rule": "Delegate public API ingress to the canonical testagram-cdn Worker through the Cloudflare service binding and inject the API-origin capability token; do not duplicate provider lifecycle logic or create a second recovery coordinator."
     },
     {
       "id": "data-centre-platform",
@@ -29,7 +29,7 @@
       "id": "cdn-edge",
       "repository": "Trendyzima/cdn-",
       "role": "public-media-and-edge-gateway",
-      "rule": "Wake on genuine inbound origin failure for configured public hosts; wait for provider and private application readiness; replay only explicitly safe reads."
+      "rule": "Sole public provider-lifecycle recovery owner for API, media, apex and WWW ingress; use one Durable Object namespace, exact machine identity and private application readiness before resuming safe requests."
     },
     {
       "id": "federation",
@@ -70,7 +70,8 @@
       "wakeOperation": "POST /v1/machines/{machine_id}/wake",
       "fallbackStart": "Only when provider reports stopped while desiredState remains running",
       "manualStopPolicy": "Never override a provider-confirmed manual stop or non-running desired state",
-      "coordination": "Durable per-machine recovery epoch, leases and lifecycle idempotency keys"
+      "coordination": "Durable per-machine recovery epoch, leases and lifecycle idempotency keys",
+      "coordinatorOwner": "Trendyzima/cdn- Worker service testagram-cdn"
     },
     "readiness": {
       "provider": "Exact machine ID, state=running, desiredState=running and runtime.ready=true",
@@ -114,7 +115,8 @@
       "oneProviderOperationPerRecoveryEpoch": true,
       "leaseTtlSeconds": 300,
       "releaseAfterProviderAndApplicationReadiness": true,
-      "duplicateEventsMustBeIdempotent": true
+      "duplicateEventsMustBeIdempotent": true,
+      "namespaceOwner": "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding."
     },
     "prohibitions": [
       "No scheduled keep-alives or artificial traffic to defeat idle suspension",
