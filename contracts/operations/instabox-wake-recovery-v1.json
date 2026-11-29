@@ -177,8 +177,8 @@
         "source": "M-Pesa and external payment webhooks",
         "owner": "Backend public API",
         "method": "POST",
-        "path": "/api/wallet/* webhook routes",
-        "wakeBehavior": "Public API ingress traverses the canonical CDN recovery edge.",
+        "path": "/api/wallet/mpesa/callback",
+        "wakeBehavior": "The canonical api.testagram.site ingress delegates to testagram-cdn and wakes the exact machine when required.",
         "replay": "Never replay payment or wallet mutations at the edge.",
         "idempotency": "Backend provider event IDs and payment transaction idempotency remain authoritative."
       }
