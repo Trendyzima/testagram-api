@@ -7,16 +7,16 @@ const registry = JSON.parse(readFileSync("contracts/registry/services.json", "ut
 const required = ["backend", "data-centre", "cdn", "flutter-client", "federation", "algorithm"];
 const fail = [];
 function normalizeOpenAPIPath(path) {
-  return path.replace(/\\{[^}]+\\}/g, "{}");
+  return path.replace(/\{[^}]+\}/g, "{}");
 }
 function hasOpenAPIOperation(spec, path, method) {
   const wanted = normalizeOpenAPIPath(path);
-  const lines = spec.split(/\\r?\\n/);
+  const lines = spec.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
-    const match = lines[index].match(/^  (\\/[^:]+):$/);
+    const match = lines[index].match(/^  (\/[^:]+):$/);
     if (!match || normalizeOpenAPIPath(match[1]) !== wanted) continue;
     let end = index + 1;
-    while (end < lines.length && !/^  \\//.test(lines[end])) end += 1;
+    while (end < lines.length && !/^  \//.test(lines[end])) end += 1;
     return lines.slice(index, end).some((line) => line.trim() === method + ":");
   }
   return false;
