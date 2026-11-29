@@ -800,6 +800,17 @@ if (/^  \/internal\//m.test(publicSpec) || publicSpec.includes("/api/cache/purge
   fail.push("Private service or operator-only route leaked into public Backend OpenAPI");
 }
 
+const backendPublicRouteSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
+for (const route of backendRouteInventory.routes.filter((item) => item.status === "contracted")) {
+  const operation = route.method.toUpperCase() + " " + route.path;
+  if (!backendPublicRouteSource.includes(`"${operation}"`)) {
+    fail.push(`Contracted Backend route is missing from the canonical ServeMux: ${operation}`);
+  }
+  if (!hasOpenAPIOperation(publicSpec, route.path, route.method.toLowerCase())) {
+    fail.push(`Contracted Backend route is missing from public OpenAPI: ${operation}`);
+  }
+}
+
 const backendSocialCapabilities = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/capability_social.go"), "utf8");
 const backendSocialProfiles = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/social_profile.go"), "utf8");
 const backendWalletMpesa = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/wallet_mpesa.go"), "utf8");
