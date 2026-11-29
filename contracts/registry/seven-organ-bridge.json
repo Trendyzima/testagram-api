@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4fe9e3757102eea601cb2a61cf2f9699113b3ab1"
   },
-  "status": "The current seven-organ source baseline includes merged identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and the guarded canonical API route-handoff change. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates.",
+  "status": "The current seven-organ source baseline includes merged identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and the guarded canonical API route-handoff change. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates. Backend PR #646 adds the private Data Centre platform API consumer and best-effort native-mail acceptance telemetry; production credential wiring and live event acceptance remain separate operational checks.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -48,7 +48,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "d00628378f10df190ba4f4356e7b2085c531b551",
+      "mainCommit": "d505daf4ba9f9e11abfd79bdd96c4d3f41f28c83",
       "mergedPullRequests": [
         418,
         419,
@@ -112,7 +112,8 @@
         635,
         641,
         642,
-        644
+        644,
+        646
       ]
     },
     {
@@ -246,7 +247,7 @@
     {
       "from": "backend",
       "to": "data-centre",
-      "contract": "Private video/media APIs and storage mechanics; identity-evidence APIs are a separate optional capability with a dedicated credential and are disabled by default. Ordinary signup, email verification, login and sessions never depend on Data Centre identity storage. All private organs resume after the canonical edge confirms machine and application readiness; no private organ owns provider lifecycle credentials."
+      "contract": "Private Data Centre platform API (:8095) with typed feature-flag, event and audit operations; native MX acceptance telemetry is best-effort after the Backend outbox commit and cannot block core requests. Separate private video/media APIs and storage mechanics; identity-evidence APIs remain a distinct optional capability with dedicated credentials. Backend owns all product identity and notification truth; no private service token reaches clients."
     },
     {
       "from": "backend",
