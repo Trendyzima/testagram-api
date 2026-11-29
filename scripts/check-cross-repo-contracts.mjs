@@ -11,7 +11,7 @@ function hasOpenAPIOperation(spec, path, method) {
   if (start < 0) return false;
   const next = spec.indexOf("\n  /", start + 1);
   const block = spec.slice(start, next < 0 ? spec.length : next);
-  return block.split(/\r?\n/).some((line) => line.trim() === method);
+  return block.split(/\r?\n/).some((line) => line.trim() === method + ":");
 }
 
 const keys = Object.keys(lock.repositories).sort();
