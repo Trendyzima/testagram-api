@@ -17,7 +17,7 @@
       "id": "backend-public",
       "repository": "Trendyzima/Testagram-backend-",
       "role": "public-api-and-orchestrator",
-      "rule": "Delegate public API ingress to the canonical testagram-cdn Worker through the Cloudflare service binding and inject the API-origin capability token; do not duplicate provider lifecycle logic or create a second recovery coordinator. Keep native direct-MX SMTP as the active mail transport; signed DSN/complaint bounce reports must traverse the same public recovery edge, and the obsolete Cloudflare Email Sending Queue path must remain disabled."
+      "rule": "Delegate public API ingress to the canonical testagram-cdn Worker through the Cloudflare service binding and inject the API-origin capability token; do not duplicate provider lifecycle logic or create a second recovery coordinator. Keep native direct-MX SMTP as the active mail transport; signed DSN/complaint bounce reports must traverse the same public recovery edge without edge replay. The exact M-Pesa callback route may be replayed once only because Backend verifies Safaricom's result and serializes settlement by CheckoutRequestID; all other wallet/payment writes remain non-replayable. The obsolete Cloudflare Email Sending Queue path must remain disabled."
     },
     {
       "id": "data-centre-platform",
@@ -138,6 +138,14 @@
           "requiresBackendEnforcedIdempotencyKey": true,
           "exactSamePayloadAndKey": true,
           "backendContract": "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure."
+        },
+        {
+          "method": "POST",
+          "path": "/api/wallet/mpesa/callback",
+          "requiresBackendEnforcedIdempotencyKey": false,
+          "exactSamePayloadAndKey": true,
+          "maxEdgeReplays": 1,
+          "backendContract": "CheckoutRequestID identifies the top-up; Backend independently verifies the ResultCode with Safaricom STK Push Query, serializes settlement with SELECT FOR UPDATE, and returns Already settled for duplicates."
         }
       ]
     },
@@ -179,7 +187,7 @@
         "method": "POST",
         "path": "/api/wallet/mpesa/callback",
         "wakeBehavior": "The canonical api.testagram.site ingress delegates to testagram-cdn and wakes the exact machine when required.",
-        "replay": "Never replay payment or wallet mutations at the edge.",
+        "replay": "Only POST /api/wallet/mpesa/callback is replayed once after wake: Backend independently verifies the callback with Safaricom STK Push Query and locks the top-up row by CheckoutRequestID; all other wallet/payment mutations remain non-replayable.",
         "idempotency": "Backend provider event IDs and payment transaction idempotency remain authoritative."
       }
     ],
