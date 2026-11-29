@@ -14,7 +14,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "flutter-client",
-      "mainCommit": "adc9351dc86aa155dc855d810e18ab08d2ffe737",
+      "mainCommit": "5b956a305aed4503d00a03269698bb96f3180f09",
       "mergedPullRequests": [
         109,
         112,
@@ -37,7 +37,8 @@
         165,
         168,
         170,
-        171
+        171,
+        174
       ]
     },
     {
@@ -46,7 +47,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "d3715bf4a03c3fa83974c85480f72a0a08817d58",
+      "mainCommit": "c6c96f7db32f67f6aae9ef9b2c6ef3d26f31dcf7",
       "mergedPullRequests": [
         418,
         419,
@@ -104,7 +105,10 @@
         624,
         625,
         626,
-        627
+        627,
+        635,
+        641,
+        642
       ]
     },
     {
@@ -113,7 +117,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "data-centre",
-      "mainCommit": "7a8ddb912453f249676738afa4fc224abb30b70d",
+      "mainCommit": "4fd895d7681dcd7c870762bc401fbee4b5e64ada",
       "mergedPullRequests": [
         111,
         112,
@@ -130,7 +134,8 @@
         130,
         141,
         142,
-        143
+        143,
+        144
       ]
     },
     {
@@ -139,7 +144,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "cdn",
-      "mainCommit": "c0e31e02751ddf220aa8e44dc040787471a97b0b",
+      "mainCommit": "029e84e26df911c79152c3c775ba722074dc1f33",
       "mergedPullRequests": [
         122,
         123,
@@ -147,7 +152,9 @@
         125,
         130,
         131,
-        132
+        132,
+        137,
+        138
       ]
     },
     {
@@ -156,13 +163,14 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "algorithm",
-      "mainCommit": "a0bb5b0b3923a28a8aecf91a199f3567190cec6a",
+      "mainCommit": "6940325b4b3ea028c2147e57418fe0a7f0422a1e",
       "mergedPullRequests": [
         27,
         28,
         29,
         33,
-        34
+        34,
+        35
       ]
     },
     {
@@ -171,7 +179,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "federation",
-      "mainCommit": "c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6",
+      "mainCommit": "c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba",
       "mergedPullRequests": [
         49,
         50,
@@ -179,7 +187,8 @@
         52,
         53,
         54,
-        55
+        55,
+        57
       ]
     },
     {
@@ -208,7 +217,7 @@
     {
       "from": "flutter-client",
       "to": "backend",
-      "contract": "public HTTPS API; Testagram-native user session"
+      "contract": "Canonical public HTTPS API; bounded recovery-marker retries for safe reads/streams; no arbitrary mutation replay; exact M-Pesa callback replay is edge-allowlisted once after provider/app readiness."
     },
     {
       "from": "flutter-client",
@@ -218,12 +227,12 @@
     {
       "from": "backend",
       "to": "data-centre",
-      "contract": "Private video/media APIs and storage mechanics; identity-evidence APIs are a separate optional capability with a dedicated credential and are disabled by default. Ordinary signup, email verification, login and sessions never depend on Data Centre identity storage."
+      "contract": "Private video/media APIs and storage mechanics; identity-evidence APIs are a separate optional capability with a dedicated credential and are disabled by default. Ordinary signup, email verification, login and sessions never depend on Data Centre identity storage. All private organs resume after the canonical edge confirms machine and application readiness; no private organ owns provider lifecycle credentials."
     },
     {
       "from": "backend",
       "to": "cdn",
-      "contract": "viewer assertions and separate origin authentication"
+      "contract": "API Worker injects the Caddy origin capability and delegates through CANONICAL_RECOVERY_EDGE service binding to testagram-cdn; CDN alone owns provider lifecycle wake, per-machine Durable Object coordination, PostgreSQL/application readiness and per-host target readiness."
     },
     {
       "from": "backend",
@@ -282,7 +291,12 @@
     "The video service has no host-published port; only Backend API, PostgreSQL and the Data Centre video service join the internal video-private network, while Caddy remains off it.",
     "Video deletion commits product metadata removal and a durable media-cleanup outbox intent atomically; physical media cleanup is asynchronous, lease-recoverable and retryable.",
     "Ordinary public signup, email verification, password login, session refresh, recovery and logout never require government ID, ID number, selfie, identity evidence, identity review, identity approval, or identity-evidence storage; optional identity assurance may gate only specifically designated sensitive capabilities.",
-    "Ordinary native session creation, refresh, access-token validation and readiness require only canonical Testagram auth/profile relations; they never query or require the optional identity-provisioning schema. Canonical account disablement remains enforced."
+    "Ordinary native session creation, refresh, access-token validation and readiness require only canonical Testagram auth/profile relations; they never query or require the optional identity-provisioning schema. Canonical account disablement remains enforced.",
+    "The canonical testagram-cdn Worker is the sole provider lifecycle wake owner and sole Durable Object recovery coordinator for API, media, apex and WWW ingress; the Backend API Worker delegates through a Cloudflare service binding.",
+    "Provider runtime readiness, private Backend/PostgreSQL readiness and media/apex/WWW target-service readiness are separate gates; safe reads are replayed only after the exact target is ready.",
+    "Only POST /api/social/posts with the original Backend-enforced idempotency key/payload and POST /api/wallet/mpesa/callback with CheckoutRequestID/provider-query/row-lock idempotency are edge-replayable writes, each at most once.",
+    "Native direct-MX SMTP is the active mail transport; signed DSN bounce reports are durably retained/retried by the bounce Worker through the canonical public API edge. The obsolete Cloudflare Email Sending Queue consumer/subscription is retired.",
+    "No scheduled keep-alives or artificial activity are used to defeat InstaBox idle suspension; real external requests and durable bounce delivery events initiate recovery."
   ],
   "excludedFromAcceptance": [
     "Backend PR #548 was closed without merge; its overlapping notification-category work was superseded by merged PR #549. Backend #549 is accepted mainline and adds social discovery, saved timelines and notification category APIs.",
