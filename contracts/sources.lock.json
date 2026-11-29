@@ -345,7 +345,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "d5d502c6f3ffaf2895e98b0e9d0336cb54538a58",
+      "ref": "029e84e26df911c79152c3c775ba722074dc1f33",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
