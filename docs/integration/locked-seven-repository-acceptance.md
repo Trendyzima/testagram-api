@@ -913,3 +913,6 @@ The pin refresh updates source provenance only. It does not prove production Wor
 
 
 **2026-11-29 native-mail diagnostic workflow correction:** Backend PR #648 is merged at `09e290371488f10f0c743cac3a0d006f6e4b8723`. The diagnostic now persists the resolved non-secret InstaBox machine ID between steps. The prior failed diagnostic did not reach SMTP probing, so it cannot be used to infer outbound TCP/25 or STARTTLS status. The next explicit diagnostic must independently verify IPv4/PTR/A alignment, TCP/25 and certificate-verified STARTTLS to Gmail, Outlook and Yahoo before native email acceptance can advance.
+
+
+**2026-11-29 Backend source-pin refresh (supersedes the previous Backend row and pin reconciliation):** Backend PR #649 merged at `62316789b64e252fbee2c09d48995dfd8b4448dd`. It fixes the InstaBox SMTP diagnostic step boundary by explicitly passing the machine ID resolved by the preceding inventory step into the remote diagnostic step. Exact-head Backend CI and workflow syntax checks passed. This closes the workflow's local unbound-variable defect; it does not establish public IPv4/PTR/TCP-25/STARTTLS, provider static-IP confirmation, production container token acceptance, or native mailbox delivery. Those remain live operational checks.
