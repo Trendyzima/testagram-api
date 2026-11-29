@@ -17,7 +17,7 @@
       "id": "backend-public",
       "repository": "Trendyzima/Testagram-backend-",
       "role": "public-api-and-orchestrator",
-      "rule": "Delegate public API ingress to the canonical testagram-cdn Worker through the Cloudflare service binding and inject the API-origin capability token; do not duplicate provider lifecycle logic or create a second recovery coordinator. Keep native direct-MX SMTP as the active mail transport; signed DSN/complaint bounce reports must traverse the same public recovery edge without edge replay. The exact M-Pesa callback route may be replayed once only because Backend verifies Safaricom's result and serializes settlement by CheckoutRequestID; all other wallet/payment writes remain non-replayable. The obsolete Cloudflare Email Sending Queue path must remain disabled."
+      "rule": "Public API ingress is the exact api.testagram.site/* route owned by testagram-api-edge. The edge Worker overwrites client-supplied edge-token headers, delegates through the CANONICAL_RECOVERY_EDGE service binding to testagram-cdn, and never owns provider lifecycle. API/apex use the protected Caddy 8443 origin; direct public API port 8080 is forbidden and deployment must fail while it remains published."
     },
     {
       "id": "data-centre-platform",
@@ -29,7 +29,7 @@
       "id": "cdn-edge",
       "repository": "Trendyzima/cdn-",
       "role": "public-media-and-edge-gateway",
-      "rule": "Sole public provider-lifecycle recovery owner for API, media, apex and WWW ingress; use one Durable Object namespace, exact machine identity and private application readiness before resuming safe requests."
+      "rule": "Sole public provider-lifecycle recovery owner for API, media, apex and WWW ingress; use one Durable Object namespace, exact machine identity and private application/target-service readiness before resuming safe requests. API and apex use the same protected Caddy 8443 origin; media uses 8081. Preserve the Backend testagram-api-edge public route, explicitly clear stale Cron Triggers with crons = [], and verify no periodic schedule remains."
     },
     {
       "id": "federation",
@@ -206,6 +206,60 @@
       "idlePause": "Use InstaBox native wake-on-request from genuine external traffic; never run scheduled health pings or forced resume cycles.",
       "runningMachine": "Watchdog may observe public liveness but must not restart a running machine.",
       "operatorIntent": "Do not start or resume when provider desiredState is not running; never override an intentional stop or suspension."
+    },
+    "originRouting": {
+      "apiEdgeOrigin": "https://8443-{machine_suffix}.instabox.tech",
+      "cdnApiOrigin": "https://8443-{machine_suffix}.instabox.tech",
+      "apexOrigin": "https://8443-{machine_suffix}.instabox.tech",
+      "mediaOrigin": "https://8081-{machine_suffix}.instabox.tech",
+      "apiAndApexShareProtectedCaddyOrigin": true,
+      "directApiPort8080": {
+        "publicPublicationAllowed": false,
+        "mustBeAbsentFromProviderPortInventory": true,
+        "deploymentPreflightFailsWhilePublished": true,
+        "unpublishWorkflow": ".github/workflows/instabox-unpublish-api-public-port.yml",
+        "requiresExplicitNoExternalClientsAndUnpublishConfirmations": true
+      }
+    },
+    "apiRouteOwnership": {
+      "publicPattern": "api.testagram.site/*",
+      "publicWorker": "testagram-api-edge",
+      "canonicalRecoveryServiceBinding": "testagram-cdn",
+      "preserveDuringCdnDeployment": true,
+      "failDeploymentIfMissingOrDifferentOwner": true,
+      "customDomainOwnerAfterApprovedHandoff": "testagram-cdn",
+      "neverDeleteTheBackendApiEdgeRoute": true
+    },
+    "caddyIngress": {
+      "tokenHeader": "X-Testagram-Edge-Token",
+      "tokenStrippedBeforeBackend": true,
+      "port443": {
+        "publicLivenessPath": "/healthz",
+        "allOtherApiRequestsRequireEdgeToken": true,
+        "unauthenticatedFallback": "404"
+      },
+      "port8443": {
+        "publicLivenessPath": "/healthz",
+        "privateReadinessPath": "/internal/edge/recovery-ready",
+        "privateReadinessAuthorization": "Bearer EDGE_RECOVERY_READINESS_TOKEN",
+        "tvCataloguePath": "/internal/tv/catalog",
+        "tvCatalogueAuthorization": "Backend OIDC",
+        "readinessAndTvProbesRequireForwardedHost": "api.testagram.site",
+        "allOtherApiRequestsRequireEdgeToken": true,
+        "privateObservabilityPaths": [
+          "/readyz",
+          "/metrics"
+        ],
+        "privateObservabilityPublicResponse": "404"
+      }
+    },
+    "scheduledTriggers": {
+      "cronExpressions": [],
+      "explicitEmptyCronsInWrangler": true,
+      "postDeployScheduleListMustBeEmpty": true,
+      "scheduledHandler": false,
+      "durableObjectAlarmsForInFlightRecoveryAllowed": true,
+      "periodicMachineKeepaliveAllowed": false
     }
   }
 }
