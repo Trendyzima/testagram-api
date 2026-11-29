@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const registry = JSON.parse(await readFile(new URL("../contracts/registry/services.json", import.meta.url), "utf8"));
+const contract = JSON.parse(await readFile(new URL("../contracts/operations/instabox-wake-recovery-v1.json", import.meta.url), "utf8"));
+const expected = new Map([
+  ["flutter-client", "Trendyzima/testagram-flutter-client-"],
+  ["backend-public", "Trendyzima/Testagram-backend-"],
+  ["data-centre-platform", "Trendyzima/Testagram-data-centre-"],
+  ["cdn-edge", "Trendyzima/cdn-"],
+  ["federation", "Trendyzima/federated-content"],
+  ["algorithm", "Trendyzima/the-algorithm"],
+]);
+assert.equal(contract.contractVersion, "1.0.0");
+assert.equal(contract.controlPlane.repository, "Trendyzima/testagram-api");
+assert.equal(contract.controlPlane.runtimeHop, false);
+assert.deepEqual(new Map(contract.runtimeRepositories.map((item) => [item.id, item.repository])), expected);
+assert.deepEqual(new Set(registry.services.map((item) => item.id)), new Set(expected.keys()));
+for (const service of registry.services) {
+  assert.equal(service.repository, expected.get(service.id), "canonical repository mismatch for " + service.id);
+  assert.ok(service.contracts.includes("contracts/operations/instabox-wake-recovery-v1.json"), "missing wake contract reference: " + service.id);
+}
+assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"]);
+assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, false);
+assert.equal(contract.edgeRecovery.readiness.providerReadyIsNotApplicationReady, true);
+assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryEpoch, true);
+assert.ok(contract.edgeRecovery.prohibitions.some((item) => item.includes("keep-alives")));
+console.log("InstaBox wake/recovery contract integrity passed for six runtime repositories and the governance control plane.");
