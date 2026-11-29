@@ -165,17 +165,6 @@
     ],
     "asynchronousIngress": [
       {
-        "source": "Cloudflare Email Sending Queue",
-        "owner": "Backend API Worker Queue consumer",
-        "serviceBinding": "CANONICAL_RECOVERY_EDGE",
-        "method": "POST",
-        "path": "/internal/mail/events",
-        "wakeBehavior": "Forward through the canonical CDN Worker so a real email lifecycle event can wake an idle-paused machine.",
-        "replay": "Never replay this POST at the edge; if the edge returns a wake/readiness 503, retry the Queue message.",
-        "acknowledgement": "Acknowledge only after Backend returns HTTP 202 for durable event acceptance.",
-        "idempotency": "Backend provider_event_id uniqueness suppresses duplicate Queue deliveries."
-      },
-      {
         "source": "Cloudflare Email Bounce Worker",
         "owner": "Dedicated bounce Worker",
         "method": "POST",
@@ -193,6 +182,13 @@
         "replay": "Never replay payment or wallet mutations at the edge.",
         "idempotency": "Backend provider event IDs and payment transaction idempotency remain authoritative."
       }
-    ]
+    ],
+    "emailTransport": {
+      "current": "Backend native direct-MX SMTP",
+      "feedback": "Signed DSN/complaint reports arrive through the dedicated Cloudflare Email Bounce Worker and POST to /internal/mail/bounce on the public API hostname.",
+      "wake": "The bounce Worker uses the canonical api.testagram.site ingress, which delegates to testagram-cdn; the CDN edge owns the one provider wake and readiness coordinator.",
+      "replay": "Bounce POSTs are never replayed by the edge. On x-testagram-recovery: ready or other transient failure, the bounce Worker retries; Backend token/report-hash idempotency prevents duplicate processing.",
+      "obsolete": "Cloudflare Email Sending Queue events are not the active native SMTP transport and must not be treated as the native delivery feedback source. Its stale subscription is disabled on the next explicitly approved deployment; queue resources are retained for audit."
+    }
   }
 }
