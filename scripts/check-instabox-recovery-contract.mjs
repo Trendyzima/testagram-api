@@ -107,7 +107,7 @@ assert.match(cdnWorker, /async function wakeMachine/);
 assert.match(cdnWorker, /async function waitForApplicationReadiness/);
 assert.match(cdnWorker, /async function waitForTargetOriginReadiness/);
 assert.match(cdnWorker, /idempotentMpesaCallback/);
-assert.match(cdnWorker, /api\\/wallet\\/mpesa\\/callback/);
+assert.ok(cdnWorker.includes("/api/wallet/mpesa/callback"));
 assert.match(cdnWorker, /testagram-federation-disabled/);
 assert.match(cdnWorker, /export class RecoveryCoordinator/);
 assert.match(cdnWorker, /x-testagram-recovery/);
