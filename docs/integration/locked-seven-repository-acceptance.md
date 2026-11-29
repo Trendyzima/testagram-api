@@ -31,13 +31,13 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `adc9351dc86aa155dc855d810e18ab08d2ffe737` (2026-11-29 mainline; includes optional signup declarations, native auth callback, rich hybrid profile and Backend-only mail boundary; PR-head CI green, no live release attestation) |
-| Backend | `d3715bf4a03c3fa83974c85480f72a0a08817d58` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
-| Data Centre | `7a8ddb912453f249676738afa4fc224abb30b70d` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
+| Flutter | `5b956a305aed4503d00a03269698bb96f3180f09` (2026-11-29 mainline; includes optional signup declarations, native auth callback, rich hybrid profile and Backend-only mail boundary; PR-head CI green, no live release attestation) |
+| Backend | `c6c96f7db32f67f6aae9ef9b2c6ef3d26f31dcf7` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
+| Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
 | Testagram API control plane | `97f9587363627762395e679a717079ab7fee6e73` (2026-11-29 mainline; governance-only contract CI and synchronized seven-organ baseline) |
-| Algorithm | `a0bb5b0b3923a28a8aecf91a199f3567190cec6a` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
-| Federation | `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
-| CDN | `c0e31e02751ddf220aa8e44dc040787471a97b0b` (2026-11-29 mainline; guarded exact-owner legacy API route transfer is merged, but production host cutover remains unverified) |
+| Algorithm | `6940325b4b3ea028c2147e57418fe0a7f0422a1e` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
+| Federation | `c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
+| CDN | `029e84e26df911c79152c3c775ba722074dc1f33` (2026-11-29 mainline; guarded exact-owner legacy API route transfer is merged, but production host cutover remains unverified) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
@@ -53,7 +53,11 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `d3715bf4a03c3fa83974c85480f72a0a08817d58`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `adc9351dc86aa155dc855d810e18ab08d2ffe737`, CDN `c0e31e02751ddf220aa8e44dc040787471a97b0b`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `c6c96f7db32f67f6aae9ef9b2c6ef3d26f31dcf7`, Data Centre `4fd895d7681dcd7c870762bc401fbee4b5e64ada`, Flutter `5b956a305aed4503d00a03269698bb96f3180f09`, CDN `029e84e26df911c79152c3c775ba722074dc1f33`, Algorithm `6940325b4b3ea028c2147e57418fe0a7f0422a1e`, and Federation `c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba`. These pins include merged identity-independence policies and regression tests plus the shared InstaBox wake/recovery source work: Backend PRs #635, #641 and #642; Flutter #174; CDN #137 and #138; Data Centre #144; Federation #57; Algorithm #35. The API control-plane wake contract remains under review in PR #187. The pins do not attest production deployment, real mailbox delivery or live-device acceptance.
+
+
+
+**InstaBox wake implementation status (2026-11-29):** the canonical CDN Worker is the sole provider lifecycle and Durable Object recovery owner. The Backend API gateway delegates through a Cloudflare service binding; the native SMTP bounce Worker traverses that same edge; the exact M-Pesa callback is the only additional provider webhook write replayed once because Backend verifies Safaricom status and settles idempotently by CheckoutRequestID. Flutter safe reads and readiness markers are wake-aware. Media, apex and WWW have target-service readiness probes. This is merged source and CI evidence only; no Cloudflare route, Worker, DNS, InstaBox machine or production secret has been changed by this work. G8 remains NOT ACCEPTED pending the approved production cutover and real cold-start matrix.
 
 The merged Flutter baseline now includes the creator-tip journey: recipient resolution, explicit user confirmation, KES amount bounds, retry-stable idempotency, and the existing Backend wallet ledger capability. This is source/CI evidence only; it does not attest live wallet funding, settlement, payout, or production availability.
 
