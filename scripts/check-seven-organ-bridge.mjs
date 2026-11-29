@@ -28,7 +28,6 @@ const expectedRepositories = new Map([
 ]);
 for (const repo of bridge.repositories) {
   assert.equal(repo.fullName, expectedRepositories.get(repo.id), `${repo.id}: repository identity mismatch`);
-  assert.match(repo.mainCommit, /^[0-9a-f]{40}$/, `${repo.id}: invalid immutable main commit`);
   assert.equal(repo.defaultBranch, "main", `${repo.id}: unexpected default branch`);
   assert.ok(repo.fullName.startsWith("Trendyzima/"), `${repo.id}: unexpected repository owner`);
   assert.ok(Array.isArray(repo.mergedPullRequests), `${repo.id}: merged PR evidence must be an array`);
@@ -58,6 +57,7 @@ for (const repo of bridge.repositories) {
     assert.equal(repo.id, "api-control-plane", "only the API control plane may be non-runtime");
     assert.equal(repo.kind, "governance");
     assert.equal(repo.sourcePinKey, null, "control plane must not pin itself as a runtime provider");
+    assert.equal(repo.mainCommit, null, "control plane must not self-pin its own commit; its main branch is authoritative");
   }
 }
 

@@ -819,6 +819,22 @@ for (const route of backendRouteInventory.routes.filter((item) => item.status ==
   }
 }
 
+const backendBounceIngressSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/mail_bounce_http.go"), "utf8");
+for (const route of backendRouteInventory.routes.filter((item) => item.status === "registered-only")) {
+  const operation = route.method.toUpperCase() + " " + route.path;
+  let registered = backendPublicRouteSource.includes(`"${operation}"`);
+  // Bounce ingress is registered through a named constant to keep the private
+  // path centralized; verify both the ServeMux use and constant definition.
+  if (!registered && route.method.toUpperCase() === "POST" && route.path === "/internal/mail/bounce") {
+    registered = backendPublicRouteSource.includes('HandleFunc("POST "+nativeBounceIngressPath') &&
+      backendBounceIngressSource.includes('const nativeBounceIngressPath = "/internal/mail/bounce"');
+  }
+  if (!registered) fail.push(`Registered-only Backend route is missing from its provider registration: ${operation}`);
+  if (hasOpenAPIOperation(publicSpec, route.path, route.method.toLowerCase())) {
+    fail.push(`Registered-only or private Backend route leaked into public OpenAPI: ${operation}`);
+  }
+}
+
 const backendSocialCapabilities = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/capability_social.go"), "utf8");
 const backendSocialProfiles = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/social_profile.go"), "utf8");
 const backendWalletMpesa = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/wallet_mpesa.go"), "utf8");

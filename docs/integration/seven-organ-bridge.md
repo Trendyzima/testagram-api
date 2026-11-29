@@ -4,7 +4,9 @@
 **Control plane:** `Trendyzima/testagram-api`  
 **Status:** Backend #424, Flutter #116 and API bridge #116 exact-head source CI have passed; live runtime acceptance remains pending.
 
-This repository is the build-time governance layer, not a monorepo and not a runtime gateway. The six runtime organs remain independently owned repositories. The API Control Plane coordinates their contracts, immutable source pins, generated SDKs, route inventory and compatibility checks.
+This repository is the build-time governance layer, not a monorepo and not a runtime gateway. The historical snapshots in this page are retained for provenance; the current immutable runtime pins and acceptance baseline are maintained in `contracts/sources.lock.json` and `docs/integration/locked-seven-repository-acceptance.md`. The six runtime organs remain independently owned repositories. The API Control Plane coordinates their contracts, immutable source pins, generated SDKs, route inventory and compatibility checks.
+
+The API control plane is intentionally not self-pinned in the bridge registry (`mainCommit: null`). Its own `main` branch is authoritative; a commit SHA stored inside that same commit would be self-referential and stale immediately after every registry update. Only the six runtime organs receive immutable source pins in `contracts/sources.lock.json`.
 
 ## 1. Seven organs and locked source revisions
 
