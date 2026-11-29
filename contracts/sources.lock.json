@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "90b441e8422f994fd7cc2105b17b4f5fb2e8be1c",
+      "ref": "7b17b0f5abca4ad1e90b6bf98a314b96264d2583",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -265,7 +265,10 @@
         "tests/test_self_hosted_backup_guards.py",
         "tests/test_social_platform_migration_safety.py",
         "tests/test_video_private_network_contract.py",
-        "tests/test_video_staging_acceptance_outputs.py"
+        "tests/test_video_staging_acceptance_outputs.py",
+        ".github/workflows/social-search-readiness-integration.yml",
+        "cmd/api/social_search_readiness.go",
+        "cmd/api/social_search_readiness_integration_test.go"
       ]
     },
     "data-centre": {
