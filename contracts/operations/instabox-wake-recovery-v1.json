@@ -1,0 +1,118 @@
+{
+  "contractVersion": "1.0.0",
+  "id": "testagram.instabox.wake-recovery.v1",
+  "controlPlane": {
+    "repository": "Trendyzima/testagram-api",
+    "role": "contract-governance-only",
+    "runtimeHop": false
+  },
+  "runtimeRepositories": [
+    {
+      "id": "flutter-client",
+      "repository": "Trendyzima/testagram-flutter-client-",
+      "role": "public-client",
+      "rule": "Use bounded recovery retries only for safe reads; never replay a write because a wake marker was received; preserve native session and confirmed payload/idempotency key."
+    },
+    {
+      "id": "backend-public",
+      "repository": "Trendyzima/Testagram-backend-",
+      "role": "public-api-and-orchestrator",
+      "rule": "Own the public API gateway recovery path, authenticate all users, wait for PostgreSQL/application readiness, preserve idempotent writes and coordinate private services."
+    },
+    {
+      "id": "data-centre-platform",
+      "repository": "Trendyzima/Testagram-data-centre-",
+      "role": "private-infrastructure-and-durable-workers",
+      "rule": "Never call provider lifecycle APIs; keep outbox/job work durable, lease-based and retryable across container restarts; readiness requires dependencies."
+    },
+    {
+      "id": "cdn-edge",
+      "repository": "Trendyzima/cdn-",
+      "role": "public-media-and-edge-gateway",
+      "rule": "Wake on genuine inbound origin failure for configured public hosts; wait for provider and private application readiness; replay only explicitly safe reads."
+    },
+    {
+      "id": "federation",
+      "repository": "Trendyzima/federated-content",
+      "role": "protocol-and-delivery-workers",
+      "rule": "Never call provider lifecycle APIs; persist signed inbox acceptance before 202; retain outbox delivery identity, leases, bounded retries and dead-letter state."
+    },
+    {
+      "id": "algorithm",
+      "repository": "Trendyzima/the-algorithm",
+      "role": "private-stateless-ranker",
+      "rule": "Never call provider lifecycle APIs; expose truthful readiness; remain optional and stateless; Backend uses safe chronological fallback on ranker timeout/unavailability."
+    }
+  ],
+  "edgeRecovery": {
+    "publicEntrypoints": [
+      "https://api.testagram.site",
+      "https://media.testagram.site",
+      "https://testagram.site",
+      "https://www.testagram.site"
+    ],
+    "originFailureStatuses": [
+      502,
+      503,
+      504,
+      520,
+      521,
+      522,
+      523,
+      524,
+      525,
+      526
+    ],
+    "transportFailureTriggersRecovery": true,
+    "provider": {
+      "api": "https://api.instabox.sh",
+      "machineIdentity": "exact-provider-machine-id-required",
+      "wakeOperation": "POST /v1/machines/{machine_id}/wake",
+      "fallbackStart": "Only when provider reports stopped while desiredState remains running",
+      "manualStopPolicy": "Never override a provider-confirmed manual stop or non-running desired state",
+      "coordination": "Durable per-machine recovery epoch, leases and lifecycle idempotency keys"
+    },
+    "readiness": {
+      "provider": "Exact machine ID, state=running, desiredState=running and runtime.ready=true",
+      "application": "Private authenticated Backend recovery-readiness capability must independently confirm API and PostgreSQL readiness",
+      "providerReadyIsNotApplicationReady": true
+    },
+    "responseSignals": {
+      "attempted": {
+        "header": "x-testagram-recovery",
+        "value": "attempted",
+        "retryAfter": "Required when response is retryable",
+        "meaning": "Wake/recovery was attempted but application readiness is not yet confirmed",
+        "clientAction": "Only retry safe GET/HEAD reads with bounded backoff and honor Retry-After"
+      },
+      "ready": {
+        "header": "x-testagram-recovery",
+        "value": "ready",
+        "meaning": "Provider runtime and private Backend/PostgreSQL readiness were confirmed; original non-replayable request was not replayed",
+        "clientAction": "Reconcile whether the original action committed; if retry is appropriate, reuse the exact original idempotency key and payload"
+      }
+    },
+    "replay": {
+      "automaticMethods": [
+        "GET",
+        "HEAD"
+      ],
+      "automaticWriteReplay": false,
+      "oneSafeReadRetryMaximum": true,
+      "writeRule": "Never automatically replay signup, login, logout, post, comment, message, wallet transfer, M-Pesa, email, federation activity, webhook, upload or any other mutation."
+    },
+    "coordination": {
+      "oneProviderOperationPerRecoveryEpoch": true,
+      "leaseTtlSeconds": 300,
+      "releaseAfterProviderAndApplicationReadiness": true,
+      "duplicateEventsMustBeIdempotent": true
+    },
+    "prohibitions": [
+      "No scheduled keep-alives or artificial traffic to defeat idle suspension",
+      "No client-side provider credentials or lifecycle calls",
+      "No public exposure of private readiness endpoints",
+      "No acknowledgement of a queue/outbox event before durable acceptance",
+      "No retry that changes a user's confirmed mutation payload or idempotency key"
+    ]
+  }
+}
