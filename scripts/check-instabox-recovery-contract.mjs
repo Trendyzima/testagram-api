@@ -82,7 +82,9 @@ const [
   flutterAuth,
   dataCentreCompose,
   federationInbox,
-  federationOutbox,
+  federationDelivery,
+  federationDeliveryTests,
+  federationStore,
   federationEnv,
   algorithmContract,
 ] = await Promise.all([
@@ -105,7 +107,9 @@ const [
   read("../source-repos/flutter-client/lib/core/auth/native_auth_client.dart"),
   read("../source-repos/data-centre/backend/docker-compose.yml"),
   read("../source-repos/federation/internal/worker/inbox.go"),
-  read("../source-repos/federation/internal/worker/outbox.go"),
+  read("../source-repos/federation/internal/worker/delivery.go"),
+  read("../source-repos/federation/internal/worker/delivery_test.go"),
+  read("../source-repos/federation/internal/store/store.go"),
   read("../source-repos/federation/.env.example"),
   read("../source-repos/algorithm/testagram-feed/API-CONTRACT.md"),
 ]);
@@ -169,9 +173,14 @@ assert.doesNotMatch(federationEnv, /INSTABOX_API_KEY|api\.instabox\.sh/i);
 assert.match(federationInbox, /LeaseToken/);
 assert.match(federationInbox, /AckInbox/);
 assert.match(federationInbox, /FailInbox/);
-assert.match(federationOutbox, /RecordOutboxDeadLetter/);
-assert.match(federationOutbox, /SaveSyncCursor/);
-assert.match(federationOutbox, /EnqueueOutbox/);
+assert.match(federationStore, /RecordOutboxDeadLetter/);
+assert.match(federationStore, /SaveSyncCursor/);
+assert.match(federationStore, /EnqueueOutbox/);
+assert.match(federationDelivery, /ClaimDeliveries/);
+assert.match(federationDelivery, /AckDelivery/);
+assert.match(federationDelivery, /FailDelivery/);
+assert.match(federationDeliveryTests, /TestDeliveryWorkerSignsAndAcknowledgesSuccessfulDelivery/);
+assert.match(federationDeliveryTests, /TestDeliveryWorkerRetriesTemporaryFailuresAndDeadLettersPermanentFailures/);
 assert.match(algorithmContract, /safe chronological fallback/i);
 assert.doesNotMatch(algorithmContract, /INSTABOX_API_KEY|api\.instabox\.sh/i);
 
