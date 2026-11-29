@@ -66,6 +66,8 @@ assert.match(backendGateway, /canonicalEdge\.fetch/);
 assert.doesNotMatch(backendGateway, /export class RecoveryCoordinator|function wakeMachine/);
 assert.match(cdnWorker, /async function wakeMachine/);
 assert.match(cdnWorker, /async function waitForApplicationReadiness/);
+assert.match(cdnWorker, /async function waitForTargetOriginReadiness/);
+assert.match(cdnWorker, /testagram-federation-disabled/);
 assert.match(cdnWorker, /export class RecoveryCoordinator/);
 assert.match(cdnWorker, /x-testagram-recovery/);
 assert.match(flutterApi, /_retrySafeReadDuringWake/);
