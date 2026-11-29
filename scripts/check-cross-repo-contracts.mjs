@@ -786,8 +786,85 @@ const flutterBackendApi = readFileSync(resolve(lock.repositories["flutter-client
 const flutterSafetyTests = readFileSync(resolve(lock.repositories["flutter-client"].checkoutPath, "test/profile_safety_api_test.dart"), "utf8");
 const backendRouteInventory = JSON.parse(readFileSync("contracts/route-inventory/backend-public-routes.json", "utf8"));
 const normalizeClientPath = (path) => path.replace(/\$\{[^}]+\}/g, '{}').replace(/\{[^}]+\}/g, '{}').replace(/\$[A-Za-z_][A-Za-z0-9_]*/g, '{}');
+function matchingClosingParen(source, openIndex) {
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let index = openIndex; index < source.length; index += 1) {
+    const char = source[index];
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (char === "\\") { escaped = true; continue; }
+      if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "'" || char === '"') { quote = char; continue; }
+    if (char === "(") depth += 1;
+    else if (char === ")" && --depth === 0) return index;
+  }
+  return -1;
+}
+
+function extractFlutterBackendOperations(source) {
+  const operations = new Set();
+  const callNames = ["_request", "_requestList", "http.Request", "http.MultipartRequest",
+    "_client.get", "_client.post", "_client.put", "_client.delete"];
+  const resolveMarker = "baseUri.resolve(";
+  for (let index = 0; index < source.length; index += 1) {
+    if (!source.startsWith(resolveMarker, index)) continue;
+    const openIndex = index + resolveMarker.length - 1;
+    const closeIndex = matchingClosingParen(source, openIndex);
+    if (closeIndex < 0) continue;
+    const expression = source.slice(openIndex + 1, closeIndex);
+    const paths = [...expression.matchAll(/['"]([^'"]*\/api\/[^'"]*)['"]/g)].map((match) => match[1]);
+    if (paths.length === 0) continue;
+
+    let parent = null;
+    for (const name of callNames) {
+      let searchFrom = 0;
+      while (true) {
+        const callIndex = source.indexOf(name + "(", searchFrom);
+        if (callIndex < 0 || callIndex > index) break;
+        const callOpen = callIndex + name.length;
+        const callClose = matchingClosingParen(source, callOpen);
+        if (callClose > index && (!parent || callClose < parent.close)) {
+          parent = { name, open: callOpen, close: callClose };
+        }
+        searchFrom = callIndex + 1;
+      }
+    }
+
+    let method = null;
+    if (parent) {
+      const args = source.slice(parent.open + 1, parent.close);
+      const methodMatch = args.match(/^\s*['"](GET|POST|PUT|DELETE|PATCH|HEAD)['"]/);
+      if (methodMatch) method = methodMatch[1];
+      else if (parent.name === "_requestList" || parent.name === "_client.get") method = "GET";
+      else if (parent.name === "_client.post") method = "POST";
+      else if (parent.name === "_client.put") method = "PUT";
+      else if (parent.name === "_client.delete") method = "DELETE";
+    }
+
+    if (!method) {
+      const context = source.slice(Math.max(0, index - 180), Math.min(source.length, closeIndex + 180));
+      if (context.includes("videoManifestUri")) method = "GET";
+      const declaration = source.slice(Math.max(0, index - 80), index).match(/final\s+(\w+)\s*=\s*$/);
+      if (declaration && declaration[1] === "uri") {
+        const tail = source.slice(closeIndex, Math.min(source.length, closeIndex + 2500));
+        const use = tail.match(/_request\(\s*['"](GET|POST|PUT|DELETE)['"]\s*,\s*uri\b/);
+        if (use) method = use[1];
+      }
+    }
+
+    if (method) {
+      for (const path of paths) operations.add(method + " " + normalizeClientPath(path));
+    }
+    index = closeIndex;
+  }
+  return [...operations].sort();
+}
 const contractedBackendOperations = new Set(backendRouteInventory.routes.filter((route) => route.status === 'contracted').map((route) => route.method.toUpperCase() + ' ' + normalizeClientPath(route.path)));
-const flutterBackendOperations = [...flutterBackendApi.matchAll(/_request\('(GET|POST|PUT|DELETE|HEAD)',\s*baseUri\.resolve\('([^']+)'/g)].map((match) => match[1] + ' ' + normalizeClientPath(match[2]));
+const flutterBackendOperations = extractFlutterBackendOperations(flutterBackendApi);
 const uncontractedFlutterOperations = flutterBackendOperations.filter((operation) => !contractedBackendOperations.has(operation));
 if (uncontractedFlutterOperations.length) fail.push("Flutter calls Backend operations that are not public-contract approved: " + uncontractedFlutterOperations.join(", "));
 if (!flutterSafetyTests.includes("blocks and unblocks through the authenticated Backend routes")) fail.push("Flutter block/unblock API tests are missing");
@@ -806,6 +883,15 @@ for (const [label, source, marker] of [
 const publicSpec = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
 if (/^  \/internal\//m.test(publicSpec) || publicSpec.includes("/api/cache/purge")) {
   fail.push("Private service or operator-only route leaked into public Backend OpenAPI");
+}
+
+for (const operation of flutterBackendOperations) {
+  const separator = operation.indexOf(" ");
+  const method = operation.slice(0, separator).toLowerCase();
+  const path = operation.slice(separator + 1);
+  if (!hasOpenAPIOperation(publicSpec, path, method)) {
+    fail.push(`Flutter Backend call is missing from public OpenAPI: ${operation}`);
+  }
 }
 
 const backendPublicRouteSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
