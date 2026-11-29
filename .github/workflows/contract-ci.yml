@@ -33,6 +33,7 @@ jobs:
       - run: npm run audit:seven-organ-bridge
       - run: npm run audit:native-auth-only
       - run: npm run audit:identity-independent-signup
+      - run: npm run audit:instabox-recovery
 
   validate-dart:
     runs-on: ubuntu-latest
