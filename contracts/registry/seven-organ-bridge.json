@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4fe9e3757102eea601cb2a61cf2f9699113b3ab1"
   },
-  "status": "The current seven-organ source baseline includes the merged Backend authenticated push-device lifecycle (PR #651), identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and the guarded canonical API route-handoff change. Push provider dispatch, FCM/APNs delivery, native Flutter token acquisition and real-device acceptance remain separate G8 release gates. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates. Backend PR #646 adds the private Data Centre platform API consumer and best-effort native-mail acceptance telemetry. Backend PR #647 synchronizes the VPS-owned platform token into both protected runtime environments, preserves it across deploys, and adds authenticated positive/negative event probes; live acceptance still requires the explicitly confirmed InstaBox production deployment.",
+  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PR #177 native authenticated push-device API client, plus identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and guarded canonical API route handoff. Push provider dispatch, FCM/APNs token acquisition/delivery, native app entitlements and real-device acceptance remain separate G8 release gates. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -14,7 +14,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "flutter-client",
-      "mainCommit": "ca3f92383e3ddd2a2fbd99736f43eec631b7c129",
+      "mainCommit": "14fdfa152f2bc00e757fa3f3a9389c87f70af033",
       "mergedPullRequests": [
         109,
         112,
@@ -39,7 +39,8 @@
         170,
         171,
         174,
-        176
+        176,
+        177
       ]
     },
     {
