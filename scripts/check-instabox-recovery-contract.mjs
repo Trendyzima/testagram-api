@@ -44,6 +44,10 @@ assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source =
 // checked out by the source checkout workflow.
 const [
   backendGateway,
+  backendWrangler,
+  backendMain,
+  bounceWorker,
+  bounceHandler,
   cdnWorker,
   flutterApi,
   flutterAuth,
@@ -54,6 +58,10 @@ const [
   algorithmContract,
 ] = await Promise.all([
   read("../source-repos/backend/infra/cloudflare-api-gateway/src/index.mjs"),
+  read("../source-repos/backend/infra/cloudflare-api-gateway/wrangler.toml"),
+  read("../source-repos/backend/cmd/api/main.go"),
+  read("../source-repos/backend/cloudflare/email-bounce-worker/src/index.ts"),
+  read("../source-repos/backend/cmd/api/mail_bounce_http.go"),
   read("../source-repos/cdn/cloudflare/worker.js"),
   read("../source-repos/flutter-client/lib/core/backend_api.dart"),
   read("../source-repos/flutter-client/lib/core/auth/native_auth_client.dart"),
@@ -66,7 +74,15 @@ const [
 
 assert.match(backendGateway, /CANONICAL_RECOVERY_EDGE/);
 assert.match(backendGateway, /canonicalEdge\.fetch/);
-assert.doesNotMatch(backendGateway, /export class RecoveryCoordinator|function wakeMachine/);
+assert.doesNotMatch(backendGateway, /export class RecoveryCoordinator|function wakeMachine|async queue\(batch, env\)/);
+assert.match(backendWrangler, /service = "testagram-cdn"/);
+assert.doesNotMatch(backendWrangler, /queues\.consumers/);
+assert.match(backendMain, /nativeBounceIngressPath/);
+assert.match(backendMain, /nativeBounceHTTP/);
+assert.match(bounceWorker, /TESTAGRAM_BOUNCE_INGRESS_URL/);
+assert.match(bounceWorker, /MAX_DELIVERY_ATTEMPTS/);
+assert.match(bounceWorker, /setAlarm/);
+assert.match(bounceHandler, /nativeBounceIngressMAC/);
 assert.match(cdnWorker, /async function wakeMachine/);
 assert.match(cdnWorker, /async function waitForApplicationReadiness/);
 assert.match(cdnWorker, /async function waitForTargetOriginReadiness/);
