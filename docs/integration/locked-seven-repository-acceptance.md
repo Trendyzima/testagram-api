@@ -32,7 +32,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Repository | Baseline commit |
 |---|---|
 | Flutter | `5b956a305aed4503d00a03269698bb96f3180f09` (2026-11-29 mainline; includes optional signup declarations, native auth callback, rich hybrid profile and Backend-only mail boundary; PR-head CI green, no live release attestation) |
-| Backend | `90b441e8422f994fd7cc2105b17b4f5fb2e8be1c` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
+| Backend | `7b17b0f5abca4ad1e90b6bf98a314b96264d2583` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
 | Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
 | Testagram API control plane | `97f9587363627762395e679a717079ab7fee6e73` (2026-11-29 mainline; governance-only contract CI and synchronized seven-organ baseline) |
 | Algorithm | `6940325b4b3ea028c2147e57418fe0a7f0422a1e` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `90b441e8422f994fd7cc2105b17b4f5fb2e8be1c`, Data Centre `4fd895d7681dcd7c870762bc401fbee4b5e64ada`, Flutter `5b956a305aed4503d00a03269698bb96f3180f09`, CDN `25a34c9a91e834f2d67127ca2280033fa0b88a4c`, Algorithm `6940325b4b3ea028c2147e57418fe0a7f0422a1e`, and Federation `c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba`. These pins include merged identity-independence policies and regression tests plus the shared InstaBox wake/recovery source work: Backend PRs #635, #641 and #642; Flutter #174; CDN #137, #138, #139 and #140; Data Centre #144; Federation #57; Algorithm #35. The API control-plane wake contract remains under review in PR #187. The pins do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `7b17b0f5abca4ad1e90b6bf98a314b96264d2583`, Data Centre `4fd895d7681dcd7c870762bc401fbee4b5e64ada`, Flutter `5b956a305aed4503d00a03269698bb96f3180f09`, CDN `25a34c9a91e834f2d67127ca2280033fa0b88a4c`, Algorithm `6940325b4b3ea028c2147e57418fe0a7f0422a1e`, and Federation `c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba`. These pins include merged identity-independence policies and regression tests plus the shared InstaBox wake/recovery source work: Backend PRs #635, #641 and #642; Flutter #174; CDN #137, #138, #139 and #140; Data Centre #144; Federation #57; Algorithm #35. The API control-plane wake contract remains under review in PR #187. The pins do not attest production deployment, real mailbox delivery or live-device acceptance.
 
 
 
