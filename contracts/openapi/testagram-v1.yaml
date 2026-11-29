@@ -3779,6 +3779,429 @@ paths:
         '404': { description: Segment not found }
         '502': { description: Private video service unavailable }
 
+  /api/social/follows/{target_user_id}:
+    parameters:
+      - in: path
+        name: target_user_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getSocialFollowState
+      tags: [Social]
+      summary: Read the authenticated viewer's follow state for a target account
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: unfollowSocialUser
+      tags: [Social]
+      summary: Remove the authenticated viewer's follow relationship to a target account
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/notifications/{notification_id}/read:
+    parameters:
+      - in: path
+        name: notification_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    post:
+      operationId: markSocialNotificationRead
+      tags: [Notifications]
+      summary: Mark an owned notification as read
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/posts/{post_id}/bookmarks:
+    parameters:
+      - in: path
+        name: post_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    post:
+      operationId: bookmarkSocialPost
+      tags: [Social]
+      summary: Bookmark a viewer-authorized post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: unbookmarkSocialPost
+      tags: [Social]
+      summary: Remove a bookmark from a post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/posts/{post_id}/interaction-summary:
+    parameters:
+      - in: path
+        name: post_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getSocialPostInteractionSummary
+      tags: [Social]
+      summary: Read privacy-filtered aggregate interaction counts for a post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/posts/{post_id}/poll:
+    parameters:
+      - in: path
+        name: post_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getPollForSocialPost
+      tags: [Social]
+      summary: Read the poll attached to a privacy-authorized post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/posts/{post_id}/reaction:
+    parameters:
+      - in: path
+        name: post_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getSocialReactionState
+      tags: [Social]
+      summary: Read the authenticated viewer's reaction state for a post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: reactToSocialPost
+      tags: [Social]
+      summary: Create or update the authenticated viewer's post reaction
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [emoji]
+              properties:
+                emoji: { type: string, minLength: 1, maxLength: 8 }
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: removeSocialPostReaction
+      tags: [Social]
+      summary: Remove the authenticated viewer's reaction from a post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/posts/{post_id}/replies:
+    parameters:
+      - in: path
+        name: post_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: listSocialPostReplies
+      tags: [Social]
+      summary: List privacy-authorized replies to a post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: createSocialPostReply
+      tags: [Social]
+      summary: Create a reply on a privacy-authorized post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content]
+              properties:
+                content: { type: string, minLength: 1, maxLength: 10000 }
+                parent_reply_id: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/posts/{post_id}/reposts:
+    parameters:
+      - in: path
+        name: post_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getSocialRepostState
+      tags: [Social]
+      summary: Read the authenticated viewer's repost state for a post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: repostSocialPost
+      tags: [Social]
+      summary: Repost a privacy-authorized post
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                quote: { type: string, maxLength: 10000 }
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: removeSocialPostRepost
+      tags: [Social]
+      summary: Remove the authenticated viewer's repost
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/threads/{thread_id}:
+    parameters:
+      - in: path
+        name: thread_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getThread
+      tags: [Threads]
+      summary: Read a privacy-authorized long-form thread
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: deleteThread
+      tags: [Threads]
+      summary: Delete a thread owned by the authenticated account
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/threads/{thread_id}/likes:
+    parameters:
+      - in: path
+        name: thread_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: listThreadLikes
+      tags: [Threads]
+      summary: List likes for a privacy-authorized thread
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/threads/{thread_id}/likes/state:
+    parameters:
+      - in: path
+        name: thread_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getThreadLikeState
+      tags: [Threads]
+      summary: Read the authenticated viewer's like state for a thread
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/threads/{thread_id}/reposts:
+    parameters:
+      - in: path
+        name: thread_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: listThreadReposts
+      tags: [Threads]
+      summary: List reposts for a privacy-authorized thread
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/threads/{thread_id}/reposts/state:
+    parameters:
+      - in: path
+        name: thread_id
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: getThreadRepostState
+      tags: [Threads]
+      summary: Read the authenticated viewer's repost state for a thread
+      description: This route is registered in the canonical Backend. Its response envelope is intentionally marked provisional until the handler and integration tests are fully translated into a strict DTO. Backend remains the authority for authentication, ownership, privacy and visibility.
+      responses:
+        '200':
+          description: Backend operation completed. Exact response DTO remains provisional.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 components:
   securitySchemes:
     testagramBearer:
