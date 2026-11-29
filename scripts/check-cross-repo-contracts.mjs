@@ -69,6 +69,7 @@ const backendMediaTests = readFileSync(resolve(lock.repositories.backend.checkou
 const dataCentreMediaServer = readFileSync(resolve(lock.repositories["data-centre"].checkoutPath, "backend/services/media/main.go"), "utf8");
 const dataCentreMediaOpenAPI = readFileSync("contracts/upstream/datacentre/media-lifecycle-v1.openapi.yaml", "utf8");
 const mediaRoutes = [
+  { path: "/internal/v1/media/readyz", method: "GET", client: `get(ctx, c.prefix+"/readyz"`, provider: 'mux.HandleFunc("/internal/v1/media/readyz"' },
   { path: "/internal/v1/media/upload-url", method: "POST", client: "post(ctx,", provider: 'mux.HandleFunc("/internal/v1/media/upload-url"' },
   { path: "/internal/v1/media/verify", method: "POST", client: "post(ctx,", provider: 'mux.HandleFunc("/internal/v1/media/verify"' },
   { path: "/internal/v1/media/status", method: "GET", client: "get(ctx,", provider: 'mux.HandleFunc("/internal/v1/media/status"' },
