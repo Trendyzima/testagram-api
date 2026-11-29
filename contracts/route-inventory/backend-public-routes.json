@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "a75a260d463850c4f7e717b1efec34caf199b450",
+  "sourceRef": "3265deed069e546dd5fcdd89124f7f86c7124a38",
   "sourceFile": "cmd/api/main.go",
-  "note": "Static public/API route registrations across production Go files in cmd/api at Backend mainline commit 09e290371488f10f0c743cac3a0d006f6e4b8723. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. This route inventory is a source snapshot, not production deployment evidence. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract.",
+  "note": "Static public/API route registrations across production Go files in cmd/api at Backend mainline commit 3265deed069e546dd5fcdd89124f7f86c7124a38. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. This route inventory is a source snapshot, not production deployment evidence. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -238,6 +238,21 @@
     {
       "method": "PUT",
       "path": "/api/me/profile",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/push-devices",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/push-devices",
+      "status": "contracted"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/me/push-devices/{device_id}",
       "status": "contracted"
     },
     {
@@ -641,12 +656,12 @@
       "status": "contracted"
     },
     {
-      "method": "GET",
+      "method": "DELETE",
       "path": "/api/video/uploads/{video_id}",
       "status": "contracted"
     },
     {
-      "method": "DELETE",
+      "method": "GET",
       "path": "/api/video/uploads/{video_id}",
       "status": "contracted"
     },
