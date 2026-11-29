@@ -22,13 +22,23 @@ for (const service of registry.services) {
 }
 assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"]);
 assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only");
-assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [{
-  method: "POST",
-  path: "/api/social/posts",
-  requiresBackendEnforcedIdempotencyKey: true,
-  exactSamePayloadAndKey: true,
-  backendContract: "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure.",
-}]);
+assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [
+  {
+    "method": "POST",
+    "path": "/api/social/posts",
+    "requiresBackendEnforcedIdempotencyKey": true,
+    "exactSamePayloadAndKey": true,
+    "backendContract": "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure."
+  },
+  {
+    "method": "POST",
+    "path": "/api/wallet/mpesa/callback",
+    "requiresBackendEnforcedIdempotencyKey": false,
+    "exactSamePayloadAndKey": true,
+    "maxEdgeReplays": 1,
+    "backendContract": "CheckoutRequestID identifies the top-up; Backend independently verifies the ResultCode with Safaricom STK Push Query, serializes settlement with SELECT FOR UPDATE, and returns Already settled for duplicates."
+  }
+]);
 assert.equal(contract.edgeRecovery.readiness.providerReadyIsNotApplicationReady, true);
 assert.deepEqual(contract.edgeRecovery.readiness.targetService.requiredFor, ["media.testagram.site", "testagram.site", "www.testagram.site"]);
 assert.equal(contract.edgeRecovery.excludedOriginFailures[0].value, "testagram-federation-disabled");
@@ -47,6 +57,7 @@ const [
   backendWrangler,
   backendGatewayWorkflow,
   backendMain,
+  backendMpesa,
   bounceWorker,
   bounceHandler,
   cdnWorker,
@@ -62,6 +73,7 @@ const [
   read("../source-repos/backend/infra/cloudflare-api-gateway/wrangler.toml"),
   read("../source-repos/backend/.github/workflows/cloudflare-api-gateway.yml"),
   read("../source-repos/backend/cmd/api/main.go"),
+  read("../source-repos/backend/cmd/api/wallet_mpesa.go"),
   read("../source-repos/backend/cloudflare/email-bounce-worker/src/index.ts"),
   read("../source-repos/backend/cmd/api/mail_bounce_http.go"),
   read("../source-repos/cdn/cloudflare/worker.js"),
@@ -84,6 +96,9 @@ assert.match(backendGatewayWorkflow, /queues subscription update testagram-mail-
 assert.match(backendGatewayWorkflow, /--enabled false/);
 assert.match(backendMain, /nativeBounceIngressPath/);
 assert.match(backendMain, /nativeBounceHTTP/);
+assert.match(backendMpesa, /verifyMpesaSuccess/);
+assert.match(backendMpesa, /SELECT status FROM testagram_local.wallet_topups WHERE id=\$1 FOR UPDATE/);
+assert.match(backendMpesa, /Already settled/);
 assert.match(bounceWorker, /TESTAGRAM_BOUNCE_INGRESS_URL/);
 assert.match(bounceWorker, /MAX_DELIVERY_ATTEMPTS/);
 assert.match(bounceWorker, /setAlarm/);
@@ -91,12 +106,15 @@ assert.match(bounceHandler, /nativeBounceIngressMAC/);
 assert.match(cdnWorker, /async function wakeMachine/);
 assert.match(cdnWorker, /async function waitForApplicationReadiness/);
 assert.match(cdnWorker, /async function waitForTargetOriginReadiness/);
+assert.match(cdnWorker, /idempotentMpesaCallback/);
+assert.match(cdnWorker, /api\\/wallet\\/mpesa\\/callback/);
 assert.match(cdnWorker, /testagram-federation-disabled/);
 assert.match(cdnWorker, /export class RecoveryCoordinator/);
 assert.match(cdnWorker, /x-testagram-recovery/);
 assert.match(flutterApi, /_retrySafeReadDuringWake/);
 assert.match(flutterApi, /x-testagram-recovery/);
 assert.match(flutterAuth, /x-testagram-recovery/);
+assert.match((await read("../source-repos/cdn/cloudflare/worker.test.js")), /replays the idempotent M-Pesa provider callback after InstaBox wakes/);
 assert.doesNotMatch(dataCentreCompose, /INSTABOX_API_KEY|api\.instabox\.sh/i);
 assert.doesNotMatch(federationEnv, /INSTABOX_API_KEY|api\.instabox\.sh/i);
 assert.match(federationInbox, /LeaseToken/);
