@@ -54,6 +54,7 @@ assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source =
 // checked out by the source checkout workflow.
 const [
   backendGateway,
+  backendGatewayTests,
   backendWrangler,
   backendGatewayWorkflow,
   backendMain,
@@ -72,6 +73,7 @@ const [
   algorithmContract,
 ] = await Promise.all([
   read("../source-repos/backend/infra/cloudflare-api-gateway/src/index.mjs"),
+  read("../source-repos/backend/infra/cloudflare-api-gateway/test/index.test.mjs"),
   read("../source-repos/backend/infra/cloudflare-api-gateway/wrangler.toml"),
   read("../source-repos/backend/.github/workflows/cloudflare-api-gateway.yml"),
   read("../source-repos/backend/cmd/api/main.go"),
@@ -92,6 +94,10 @@ const [
 
 assert.match(backendGateway, /CANONICAL_RECOVERY_EDGE/);
 assert.match(backendGateway, /canonicalEdge\.fetch/);
+assert.match(backendGatewayTests, /delegates API requests to the canonical CDN Worker with trusted edge headers/);
+assert.match(backendGatewayTests, /rejects an unsafe origin or malformed edge token before calling the canonical Worker/);
+assert.ok(backendGatewayTests.includes("https://8080-agq4me2xgrgx5ge52ts437tqea.instabox.tech"), "Backend edge regression must reject the retired 8080 origin");
+assert.match(backendGatewayTests, /routes native SMTP bounce reports through the canonical recovery edge without replaying the signed POST/);
 assert.doesNotMatch(backendGateway, /export class RecoveryCoordinator|function wakeMachine|async queue\(batch, env\)/);
 assert.match(backendWrangler, /service = "testagram-cdn"/);
 assert.doesNotMatch(backendWrangler, /queues\.consumers/);
