@@ -900,7 +900,7 @@ This section supersedes all earlier source-pin tables and narrative snapshots ab
 | Backend | `d00628378f10df190ba4f4356e7b2085c531b551` | Native mail-content validation regression coverage; no live Gmail acceptance implied. |
 | Flutter | `ca3f92383e3ddd2a2fbd99736f43eec631b7c129` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
 | Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` | Private platform, storage and recovery contract baseline. |
-| CDN | `00e1e5ca28d9eccd4c0d508c8c427043aa42a023` | Canonical edge routing and shared Durable Object recovery source baseline. |
+| CDN | `b831c29589633ce625dbef7f3345ff11b3a92ffc` | Canonical edge routing, shared recovery and Backend-issued private-media production monitor. Monitor remains NOT ARMED until its dedicated account/object fixture is configured. |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` | Private stateless ranking and recovery boundary baseline. |
 
