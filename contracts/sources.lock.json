@@ -518,9 +518,7 @@
         "internal/store/schema.sql",
         "internal/store/store_test.go",
         "internal/worker/inbox.go",
-        "internal/worker/inbox_test.go",
-        "internal/worker/outbox.go",
-        "internal/worker/outbox_test.go"
+        "internal/worker/inbox_test.go"
       ]
     },
     "algorithm": {
