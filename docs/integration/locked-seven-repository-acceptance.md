@@ -35,7 +35,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Backend | `d00628378f10df190ba4f4356e7b2085c531b551` (2026-11-29 mainline; native direct-MX mail, identity-independent signup, wallet and media orchestration; production mail acceptance remains a separate operational check) |
 | Data Centre | `0d80b23eca233dcde7632e699dba680fd59f11b8` (2026-11-29 mainline; media lifecycle readiness contract parity and route-to-handler validation; identity-evidence remains optional) |
 | Testagram API control plane | `02734b29e4986015562b8750ab293bda0b5aed7f` (2026-11-29 mainline; Data Centre/Federation route parity and corrected media contract snapshots) |
-| Algorithm | `6940325b4b3ea028c2147e57418fe0a7f0422a1e` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
+| Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
 | Federation | `a7977cc74a8e2519ee732a7f25d95ddabf805a14` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
 | CDN | `1816c003f0dc21431de445e0cfd6564d46a75948` (2026-11-29 mainline; first complete Go CDN OpenAPI route/listener contract merged in PR #143) |
 
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-29 source-pin reconciliation (supersedes earlier rows in this section):** the current immutable runtime pins are Backend `d00628378f10df190ba4f4356e7b2085c531b551`, Data Centre `0d80b23eca233dcde7632e699dba680fd59f11b8`, Flutter `ca3f92383e3ddd2a2fbd99736f43eec631b7c129`, CDN `1816c003f0dc21431de445e0cfd6564d46a75948`, Algorithm `6940325b4b3ea028c2147e57418fe0a7f0422a1e`, and Federation `a7977cc74a8e2519ee732a7f25d95ddabf805a14`. The API governance mainline is `02734b29e4986015562b8750ab293bda0b5aed7f`. Flutter PR #176 adds a bounded retry for four exact read-only wallet capabilities after the edge confirms readiness; it explicitly does not replay M-Pesa STK Push or wallet transfers. The control-plane pin refresh is PR #189. Pins are source provenance, not deployment attestations, live mailbox delivery or live-device acceptance.
+**2026-11-29 source-pin reconciliation (supersedes earlier rows in this section):** the current immutable runtime pins are Backend `d00628378f10df190ba4f4356e7b2085c531b551`, Data Centre `0d80b23eca233dcde7632e699dba680fd59f11b8`, Flutter `ca3f92383e3ddd2a2fbd99736f43eec631b7c129`, CDN `1816c003f0dc21431de445e0cfd6564d46a75948`, Algorithm `c8c132654ece985f1150cdd5f7fc79f0a70664d3`, and Federation `a7977cc74a8e2519ee732a7f25d95ddabf805a14`. The API governance mainline is `02734b29e4986015562b8750ab293bda0b5aed7f`. Flutter PR #176 adds a bounded retry for four exact read-only wallet capabilities after the edge confirms readiness; it explicitly does not replay M-Pesa STK Push or wallet transfers. The control-plane pin refresh is PR #189. Pins are source provenance, not deployment attestations, live mailbox delivery or live-device acceptance.
 
 
 
@@ -902,6 +902,6 @@ This section supersedes all earlier source-pin tables and narrative snapshots ab
 | Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` | Private platform, storage and recovery contract baseline. |
 | CDN | `1816c003f0dc21431de445e0cfd6564d46a75948` | Canonical edge routing and shared Durable Object recovery source baseline. |
 | Federation | `b229a871d3a837f54feb37d6197be92b5d291256` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
-| Algorithm | `6940325b4b3ea028c2147e57418fe0a7f0422a1e` | Private stateless ranking and recovery boundary baseline. |
+| Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` | Private stateless ranking and recovery boundary baseline. |
 
 The pin refresh updates source provenance only. It does not prove production Worker deployment, InstaBox cold-start recovery, public port retirement, email delivery, M-Pesa settlement, external Federation interoperability, media durability, or live-device acceptance. Those operations remain governed by their risk-specific acceptance evidence; their absence does not block routine implementation elsewhere.
