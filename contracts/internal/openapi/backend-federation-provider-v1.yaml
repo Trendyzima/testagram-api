@@ -160,6 +160,53 @@ paths:
         '403': { description: Backend account eligibility or privacy policy rejected the follow. }
         '409': { description: Remote follow activity conflicts with an existing canonical relationship. }
         '503': { description: Backend database or private authentication is unavailable. }
+  /internal/v1/federation/subscriptions/verify:
+    post:
+      operationId: verifyRemoteAuthorSubscription
+      summary: Persist the result of Federation's remote identity resolution
+      description: |
+        Private Federation-only callback. Backend remains authoritative for the
+        local subscription record and only promotes an active pending subscription
+        matching the exact local owner, protocol and canonical remote identity.
+      parameters:
+        - $ref: '#/components/parameters/ApiVersion'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [local_user_id, protocol, identity, verified]
+              properties:
+                local_user_id: { type: string, format: uuid }
+                protocol: { type: string, enum: [activitypub, bluesky] }
+                identity: { type: string, minLength: 12, maxLength: 2048 }
+                handle: { type: string, maxLength: 256 }
+                verified: { type: boolean }
+                error_code: { type: string, maxLength: 96 }
+      responses:
+        '200':
+          description: Matching pending subscription was promoted or rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, data, error, request_id]
+                properties:
+                  ok: { const: true }
+                  data:
+                    type: object
+                    required: [verification_status]
+                    properties:
+                      verification_status: { type: string, enum: [verified, rejected] }
+                  error: { type: 'null' }
+                  request_id: { type: string }
+        '400': { description: Invalid identity verification payload or API version }
+        '401': { description: Missing or invalid Federation service credential }
+        '409': { description: No active pending subscription matches the exact identity }
+        '503': { description: Backend storage or private authentication is unavailable }
   /internal/v1/federation/remote-follows/undo:
     post:
       operationId: removeVerifiedRemoteFollow

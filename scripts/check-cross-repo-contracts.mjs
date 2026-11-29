@@ -6,6 +6,14 @@ const lock = JSON.parse(readFileSync("contracts/sources.lock.json", "utf8"));
 const registry = JSON.parse(readFileSync("contracts/registry/services.json", "utf8"));
 const required = ["backend", "data-centre", "cdn", "flutter-client", "federation", "algorithm"];
 const fail = [];
+function hasOpenAPIOperation(spec, path, method) {
+  const start = spec.indexOf(`  ${path}:`);
+  if (start < 0) return false;
+  const next = spec.indexOf("\n  /", start + 1);
+  const block = spec.slice(start, next < 0 ? spec.length : next);
+  return block.split(/\r?\n/).some((line) => line.trim() === method + ":");
+}
+
 const keys = Object.keys(lock.repositories).sort();
 const allowedKeys = [...required].sort();
 if (required.some((key) => !keys.includes(key)) || keys.some((key) => !allowedKeys.includes(key))) {
@@ -354,6 +362,39 @@ const backendFederationClient = [
   readFileSync(resolve(lock.repositories.backend.checkoutPath, "internal/federationclient/remote_subscription.go"), "utf8"),
 ].join("\n");
 const federationServer = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/server.go"), "utf8");
+
+const backendFederationProviderOpenAPI = readFileSync("contracts/internal/openapi/backend-federation-provider-v1.yaml", "utf8");
+const backendFederationProviderRoutes = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
+const federationBackendClient = [
+  readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/backend/client.go"), "utf8"),
+  readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/backend/remote_subscription.go"), "utf8"),
+].join("\n");
+const backendFederationRouteParity = [
+  ["GET", "/internal/v1/federation/readyz", "s.federationInternalReady"],
+  ["GET", "/internal/v1/federation/actors/{handle}", "s.federationActorByHandle"],
+  ["GET", "/internal/v1/federation/actors/by-id/{user_id}", "s.federationActorByID"],
+  ["GET", "/internal/v1/federation/objects/{post_id}", "s.federationObject"],
+  ["POST", "/internal/v1/federation/remote-follows", "s.federationRemoteFollow"],
+  ["POST", "/internal/v1/federation/remote-follows/undo", "s.federationRemoteUnfollow"],
+  ["POST", "/internal/v1/federation/subscriptions/verify", "s.verifyRemoteAuthorSubscription"],
+];
+for (const [method, path, handler] of backendFederationRouteParity) {
+  if (!backendFederationProviderRoutes.includes(`mux.HandleFunc("${method} ${path}", ${handler})`)) fail.push(`Backend private Federation provider route missing: ${method} ${path}`);
+  const start = backendFederationProviderOpenAPI.indexOf(`  ${path}:`);
+  const next = backendFederationProviderOpenAPI.indexOf("\n  /", start + 1);
+  const pathBlock = start < 0 ? "" : backendFederationProviderOpenAPI.slice(start, next < 0 ? backendFederationProviderOpenAPI.length : next);
+  if (!hasOpenAPIOperation(backendFederationProviderOpenAPI, path, method.toLowerCase())) fail.push(`Backend private Federation OpenAPI missing method/path: ${method} ${path}`);
+}
+for (const marker of [
+  '"/internal/v1/federation/readyz"',
+  '"/internal/v1/federation/objects/"',
+  '"/internal/v1/federation/remote-follows"',
+  '"/internal/v1/federation/remote-follows/undo"',
+  '"/internal/v1/federation/subscriptions/verify"',
+]) {
+  if (!federationBackendClient.includes(marker)) fail.push(`Federation-to-Backend client missing private provider API: ${marker}`);
+}
+
 const federationATProto = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/atproto_internal.go"), "utf8");
 const federationRemoteObjects = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/remote_objects_internal.go"), "utf8");
 const federationPrivateOpenAPI = readFileSync("contracts/upstream/federation/backend-private-v1.openapi.yaml", "utf8");
@@ -363,6 +404,18 @@ const federationIngress = readFileSync(resolve(lock.repositories.federation.chec
 const federationTests = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/internal_activities_test.go"), "utf8");
 const federationRemoteSubscription = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/remote_subscriptions_internal.go"), "utf8");
 const federationRemoteSubscriptionTests = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/remote_subscriptions_internal_test.go"), "utf8");
+
+const federationBackendRemoteSubscriptionClient = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/backend/remote_subscription.go"), "utf8");
+const federationRemoteSubscriptionRoutes = [
+  ["/internal/v1/remote-subscriptions/verify", "POST", "s.verifyRemoteSubscription"],
+];
+for (const [path, method, handler] of federationRemoteSubscriptionRoutes) {
+  if (!federationServer.includes(`HandleFunc("${method} ${path}", ${handler})`)) fail.push(`Federation remote-subscription route missing: ${method} ${path}`);
+  if (!hasOpenAPIOperation(federationPrivateOpenAPI, path, method.toLowerCase())) fail.push(`Federation private OpenAPI missing remote-subscription route: ${method} ${path}`);
+}
+if (!federationBackendRemoteSubscriptionClient.includes("/internal/v1/federation/subscriptions/verify")) fail.push("Federation callback client missing Backend remote-subscription verification route");
+if (!backendFederationProviderOpenAPI.includes("/internal/v1/federation/subscriptions/verify:")) fail.push("Backend private OpenAPI missing Federation verification callback");
+
 for (const [label, source, marker] of [
   ["Backend Federation client", backendFederationClient, "/internal/v1/activities"],
   ["Backend Federation client", backendFederationClient, 'req.Header.Set("Idempotency-Key", input.ActivityID)'],
@@ -558,6 +611,44 @@ if (backendApiEdgeWrangler.includes("routes =")) {
 }
 
 const cdnServer = readFileSync(resolve(lock.repositories.cdn.checkoutPath, "internal/edge/server.go"), "utf8");
+
+const cdnTVServer = readFileSync(resolve(lock.repositories.cdn.checkoutPath, "internal/edge/tv.go"), "utf8");
+const cdnOpenAPI = readFileSync("contracts/upstream/cdn/openapi.yaml", "utf8");
+const cdnInternalHandler = cdnServer.slice(cdnServer.indexOf("func(s *Server)InternalHandler()"), cdnServer.indexOf("func(s *Server)health"));
+const cdnPublicRoutes = [
+  ["/healthz", "get", 'm.HandleFunc("/healthz",s.health)'],
+  ["/route", "get", 'm.HandleFunc("/route",s.route)'],
+  ["/api/cache/purge", "post", 'm.HandleFunc("/api/cache/purge",s.purge)'],
+  ["/api/cache/purge", "delete", 'm.HandleFunc("/api/cache/purge",s.purge)'],
+  ["/v1/", "get", 'm.HandleFunc("/v1/",s.asset)'],
+  ["/v1/", "head", 'm.HandleFunc("/v1/",s.asset)'],
+  ["/v1/tv/", "get", 'm.HandleFunc("/v1/tv/",s.tvAsset)'],
+  ["/v1/media/url", "get", 'm.HandleFunc("/v1/media/url",s.mediaURL)'],
+  ["/api/media/url", "get", 'm.HandleFunc("/api/media/url",s.mediaURL)'],
+  ...["/media/", "/users/", "/profiles/", "/uploads/", "/avatars/", "/covers/", "/photos/", "/videos/"].flatMap((path) => [
+    [path, "get", `m.HandleFunc("${path}",s.mediaAlias)`],
+    [path, "head", `m.HandleFunc("${path}",s.mediaAlias)`],
+  ]),
+];
+for (const [path, method, registration] of cdnPublicRoutes) {
+  if (!cdnServer.includes(registration)) fail.push(`CDN public handler missing route registration: ${method.toUpperCase()} ${path}`);
+  if (!hasOpenAPIOperation(cdnOpenAPI, path, method)) fail.push(`CDN OpenAPI missing method/path: ${method.toUpperCase()} ${path}`);
+}
+for (const [path, handler] of [["/readyz", "s.ready"], ["/metrics", "s.metrics"]]) {
+  if (!cdnInternalHandler.includes(`m.HandleFunc("${path}",${handler})`)) fail.push(`CDN private listener missing route: GET ${path}`);
+  if (!hasOpenAPIOperation(cdnOpenAPI, path, "get")) fail.push(`CDN OpenAPI missing private listener route: GET ${path}`);
+}
+for (const [label, source, marker] of [
+  ["CDN OpenAPI", cdnOpenAPI, "PurgeBearer"],
+  ["CDN purge handler", cdnServer, "s.cfg.PurgeToken"],
+  ["CDN private delivery", cdnServer, '"private, no-store"'],
+  ["CDN retired URL handler", cdnServer, "http.StatusGone"],
+  ["CDN disabled TV handler", cdnTVServer, "http.StatusServiceUnavailable"],
+  ["CDN private listener", cdnServer, "InternalHandler()"],
+]) {
+  if (!source.includes(marker)) fail.push(`${label} missing required API boundary marker: ${marker}`);
+}
+
 const cdnTests = readFileSync(resolve(lock.repositories.cdn.checkoutPath, "internal/edge/server_test.go"), "utf8");
 for (const [label, source, marker] of [
   ["CDN server", cdnServer, 'strings.TrimSpace(s.cfg.OriginAuthToken)==""'],
