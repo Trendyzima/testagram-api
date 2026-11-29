@@ -37,7 +37,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Testagram API control plane | `fb828e75f4ce14c8ecc5c501885240df5d062768` (2026-11-29 mainline; Data Centre/Federation route parity and corrected media contract snapshots) |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
-| CDN | `00e1e5ca28d9eccd4c0d508c8c427043aa42a023` (2026-11-29 mainline; first complete Go CDN OpenAPI route/listener contract merged in PR #143) |
+| CDN | `b831c29589633ce625dbef7f3345ff11b3a92ffc` (2026-11-29 mainline; first complete Go CDN OpenAPI route/listener contract merged in PR #143) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
@@ -898,10 +898,12 @@ This section supersedes all earlier source-pin tables and narrative snapshots ab
 | Runtime organ | Current immutable mainline revision | Scope of latest source |
 |---|---|---|
 | Backend | `d00628378f10df190ba4f4356e7b2085c531b551` | Native mail-content validation regression coverage; no live Gmail acceptance implied. |
-| Flutter | `f7ecf94d910f1fdf6e7b54fd83298d01f8ec2817` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
-| Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` | Private platform, storage and recovery contract baseline. |
+| Flutter | `ca3f92383e3ddd2a2fbd99736f43eec631b7c129` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
+| Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` | Private platform, storage and recovery contract baseline. |
 | CDN | `00e1e5ca28d9eccd4c0d508c8c427043aa42a023` | Canonical edge routing and shared Durable Object recovery source baseline. |
-| Federation | `b229a871d3a837f54feb37d6197be92b5d291256` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
+| Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` | Private stateless ranking and recovery boundary baseline. |
+
+The six runtime source inventories contain 500 tracked paths in total (Backend 263, Data Centre 72, CDN 21, Flutter 107, Federation 25, Algorithm 12); all 500 paths exist at the exact pinned commits. The API control plane is the seventh governance repository, but is intentionally not self-pinned: its `main` branch is authoritative and it is not a runtime hop.
 
 The pin refresh updates source provenance only. It does not prove production Worker deployment, InstaBox cold-start recovery, public port retirement, email delivery, M-Pesa settlement, external Federation interoperability, media durability, or live-device acceptance. Those operations remain governed by their risk-specific acceptance evidence; their absence does not block routine implementation elsewhere.
