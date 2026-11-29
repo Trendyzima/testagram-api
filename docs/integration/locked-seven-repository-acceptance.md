@@ -37,7 +37,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Testagram API control plane | `02734b29e4986015562b8750ab293bda0b5aed7f` (2026-11-29 mainline; Data Centre/Federation route parity and corrected media contract snapshots) |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
 | Federation | `a7977cc74a8e2519ee732a7f25d95ddabf805a14` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
-| CDN | `1816c003f0dc21431de445e0cfd6564d46a75948` (2026-11-29 mainline; first complete Go CDN OpenAPI route/listener contract merged in PR #143) |
+| CDN | `00e1e5ca28d9eccd4c0d508c8c427043aa42a023` (2026-11-29 mainline; first complete Go CDN OpenAPI route/listener contract merged in PR #143) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
@@ -53,7 +53,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-29 source-pin reconciliation (supersedes earlier rows in this section):** the current immutable runtime pins are Backend `d00628378f10df190ba4f4356e7b2085c531b551`, Data Centre `0d80b23eca233dcde7632e699dba680fd59f11b8`, Flutter `ca3f92383e3ddd2a2fbd99736f43eec631b7c129`, CDN `1816c003f0dc21431de445e0cfd6564d46a75948`, Algorithm `c8c132654ece985f1150cdd5f7fc79f0a70664d3`, and Federation `a7977cc74a8e2519ee732a7f25d95ddabf805a14`. The API governance mainline is `02734b29e4986015562b8750ab293bda0b5aed7f`. Flutter PR #176 adds a bounded retry for four exact read-only wallet capabilities after the edge confirms readiness; it explicitly does not replay M-Pesa STK Push or wallet transfers. The control-plane pin refresh is PR #189. Pins are source provenance, not deployment attestations, live mailbox delivery or live-device acceptance.
+**2026-11-29 source-pin reconciliation (supersedes earlier rows in this section):** the current immutable runtime pins are Backend `d00628378f10df190ba4f4356e7b2085c531b551`, Data Centre `0d80b23eca233dcde7632e699dba680fd59f11b8`, Flutter `ca3f92383e3ddd2a2fbd99736f43eec631b7c129`, CDN `00e1e5ca28d9eccd4c0d508c8c427043aa42a023`, Algorithm `c8c132654ece985f1150cdd5f7fc79f0a70664d3`, and Federation `a7977cc74a8e2519ee732a7f25d95ddabf805a14`. The API governance mainline is `02734b29e4986015562b8750ab293bda0b5aed7f`. Flutter PR #176 adds a bounded retry for four exact read-only wallet capabilities after the edge confirms readiness; it explicitly does not replay M-Pesa STK Push or wallet transfers. The control-plane pin refresh is PR #189. Pins are source provenance, not deployment attestations, live mailbox delivery or live-device acceptance.
 
 
 
@@ -900,7 +900,7 @@ This section supersedes all earlier source-pin tables and narrative snapshots ab
 | Backend | `d00628378f10df190ba4f4356e7b2085c531b551` | Native mail-content validation regression coverage; no live Gmail acceptance implied. |
 | Flutter | `f7ecf94d910f1fdf6e7b54fd83298d01f8ec2817` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
 | Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` | Private platform, storage and recovery contract baseline. |
-| CDN | `1816c003f0dc21431de445e0cfd6564d46a75948` | Canonical edge routing and shared Durable Object recovery source baseline. |
+| CDN | `00e1e5ca28d9eccd4c0d508c8c427043aa42a023` | Canonical edge routing and shared Durable Object recovery source baseline. |
 | Federation | `b229a871d3a837f54feb37d6197be92b5d291256` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` | Private stateless ranking and recovery boundary baseline. |
 
