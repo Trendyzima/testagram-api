@@ -46,6 +46,10 @@ assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryE
 assert.equal(contract.edgeRecovery.provider.coordinatorOwner, "Trendyzima/cdn- Worker service testagram-cdn");
 assert.equal(contract.edgeRecovery.coordination.namespaceOwner, "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding.");
 assert.ok(contract.edgeRecovery.prohibitions.some((item) => item.includes("keep-alives")));
+assert.equal(contract.edgeRecovery.watchdog.schedule, "disabled");
+assert.equal(contract.edgeRecovery.watchdog.trigger, "operator-dispatched only");
+assert.equal(contract.edgeRecovery.watchdog.dryRunDefault, true);
+assert.equal(contract.edgeRecovery.watchdog.automaticLifecycleRecoveryDefault, false);
 assert.equal(contract.edgeRecovery.emailTransport.current, "Backend native direct-MX SMTP");
 assert.ok(contract.edgeRecovery.emailTransport.feedback.includes("/internal/mail/bounce"));
 assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source === "Cloudflare Email Bounce Worker" && item.path === "https://api.testagram.site/internal/mail/bounce"));
@@ -58,6 +62,8 @@ const [
   lockedAcceptance,
   backendWrangler,
   backendGatewayWorkflow,
+  backendWatchdogWorkflow,
+  backendWatchdogScript,
   backendMain,
   backendMpesa,
   backendEnvExample,
@@ -78,6 +84,8 @@ const [
   read("../docs/integration/locked-seven-repository-acceptance.md"),
   read("../source-repos/backend/infra/cloudflare-api-gateway/wrangler.toml"),
   read("../source-repos/backend/.github/workflows/cloudflare-api-gateway.yml"),
+  read("../source-repos/backend/.github/workflows/instabox-vps-watchdog.yml"),
+  read("../source-repos/backend/scripts/instabox_watchdog.py"),
   read("../source-repos/backend/cmd/api/main.go"),
   read("../source-repos/backend/cmd/api/wallet_mpesa.go"),
   read("../source-repos/backend/deploy/self-hosted/.env.example"),
@@ -110,6 +118,13 @@ assert.doesNotMatch(backendWrangler, /queues\.consumers/);
 assert.doesNotMatch(backendGatewayWorkflow, /queues subscription create testagram-mail-delivery-events/);
 assert.match(backendGatewayWorkflow, /queues subscription update testagram-mail-delivery-events --id/);
 assert.match(backendGatewayWorkflow, /--enabled false/);
+assert.doesNotMatch(backendWatchdogWorkflow, /^\s*schedule:/m);
+assert.match(backendWatchdogWorkflow, /if: github\.event_name == 'workflow_dispatch'/);
+assert.match(backendWatchdogWorkflow, /vars\.WATCHDOG_AUTO_RECOVERY_ENABLED \|\| 'false'/);
+assert.match(backendWatchdogWorkflow, /default: true/);
+assert.match(backendWatchdogWorkflow, /No scheduled health pings, pause\/resume cycling, or artificial activity/);
+assert.match(backendWatchdogScript, /if desired != "running":/);
+assert.match(backendWatchdogScript, /Idle pause is handled by InstaBox native wake-on-request, not this watchdog/);
 assert.match(backendMain, /nativeBounceIngressPath/);
 assert.match(backendMain, /nativeBounceHTTP/);
 assert.match(backendMpesa, /verifyMpesaSuccess/);
