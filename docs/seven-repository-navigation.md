@@ -12,7 +12,7 @@ This page is the canonical clickable map for the seven-repository Testagram prod
 | [CDN](https://github.com/Trendyzima/cdn-) | Public media byte delivery, viewer-assertion enforcement, edge routing, caching and HLS/DASH/range transport. It does not decide product visibility or ownership. | [CDN edge contract](./cdn-edge-contract.md) · [Backend viewer assertion contract](../docs/cdn-media-assertion-contract-v1.md) |
 | [Federated Content](https://github.com/Trendyzima/federated-content) | WebFinger, ActivityPub actors/keys, signed ingress, protocol state and remote delivery workers. Backend remains canonical for local identity and product permissions. | [Federation ingress contract](../contracts/internal/openapi/federation-ingress-v1.yaml) · [Backend federation provider contract](../contracts/internal/openapi/backend-federation-provider-v1.yaml) · [Public ActivityPub contract](../contracts/upstream/federation/public-activitypub.openapi.yaml) |
 | [The Algorithm](https://github.com/Trendyzima/the-algorithm) | Private feed ranking over Backend-authorized candidate IDs. It returns ordering/reasons only; Backend rechecks visibility and hydrates canonical records. | [Algorithm OpenAPI](../contracts/upstream/algorithm/openapi.yaml) |
-| **[Testagram API](https://github.com/Trendyzima/testagram-api)** | Contract control plane: OpenAPI, private schemas, event definitions, SDKs, immutable source pins and compatibility CI. **Not a runtime service or gateway.** | [Service registry](../contracts/registry/services.json) · [Source pins](../contracts/sources.lock.json) · [Locked acceptance gates](./integration/locked-seven-repository-acceptance.md) |
+| **[Testagram API](https://github.com/Trendyzima/testagram-api)** | Contract control plane: OpenAPI, private schemas, event definitions, SDKs, immutable source pins and compatibility CI. **Not a runtime service or gateway.** | [Service registry](../contracts/registry/services.json) · [InstaBox wake/recovery contract](../contracts/operations/instabox-wake-recovery-v1.json) · [Source pins](../contracts/sources.lock.json) · [Locked acceptance gates](./integration/locked-seven-repository-acceptance.md) |
 
 ## Runtime dependency graph
 
@@ -43,6 +43,10 @@ The dotted edges are build-time governance, never runtime network calls. There i
 4. **Backend → Federation:** directional private credentials are independent. Federation owns ActivityPub protocol state and signed delivery, while Backend resolves local actors and remains authoritative for local posts, consent, visibility and permissions. Remote peers connect only to public federation protocol endpoints.
 5. **Backend → Algorithm:** only Backend-authorized candidate IDs and bounded ranking context cross the private boundary. The ranker returns ordered IDs/reasons; Backend rechecks access and hydrates records before the client receives content.
 6. **Testagram API → runtime repositories:** CI checks immutable source pins, source snapshots, route/schema compatibility and locked acceptance criteria. It never handles user requests, identity, product data or production traffic.
+
+## Canonical recovery contract
+
+All six runtime repositories implement the same provider-sleep contract defined in [InstaBox wake/recovery v1](../contracts/operations/instabox-wake-recovery-v1.json). Public edge gateways own provider wake coordination; private organs never call provider lifecycle APIs. The control plane validates this contract at build time and is never a runtime hop.
 
 ## Canonical host ownership
 

@@ -1,0 +1,265 @@
+{
+  "contractVersion": "1.0.0",
+  "id": "testagram.instabox.wake-recovery.v1",
+  "controlPlane": {
+    "repository": "Trendyzima/testagram-api",
+    "role": "contract-governance-only",
+    "runtimeHop": false
+  },
+  "runtimeRepositories": [
+    {
+      "id": "flutter-client",
+      "repository": "Trendyzima/testagram-flutter-client-",
+      "role": "public-client",
+      "rule": "Use bounded recovery retries only for safe reads; never replay a write because a wake marker was received; preserve native session and confirmed payload/idempotency key."
+    },
+    {
+      "id": "backend-public",
+      "repository": "Trendyzima/Testagram-backend-",
+      "role": "public-api-and-orchestrator",
+      "rule": "Public API ingress is the exact api.testagram.site/* route owned by testagram-api-edge. The edge Worker overwrites client-supplied edge-token headers, delegates through the CANONICAL_RECOVERY_EDGE service binding to testagram-cdn, and never owns provider lifecycle. API/apex use the protected Caddy 8443 origin; direct public API port 8080 is forbidden and deployment must fail while it remains published."
+    },
+    {
+      "id": "data-centre-platform",
+      "repository": "Trendyzima/Testagram-data-centre-",
+      "role": "private-infrastructure-and-durable-workers",
+      "rule": "Never call provider lifecycle APIs; keep outbox/job work durable, lease-based and retryable across container restarts; readiness requires dependencies."
+    },
+    {
+      "id": "cdn-edge",
+      "repository": "Trendyzima/cdn-",
+      "role": "public-media-and-edge-gateway",
+      "rule": "Sole public provider-lifecycle recovery owner for API, media, apex and WWW ingress; use one Durable Object namespace, exact machine identity and private application/target-service readiness before resuming safe requests. API and apex use the same protected Caddy 8443 origin; media uses 8081. Preserve the Backend testagram-api-edge public route, explicitly clear stale Cron Triggers with crons = [], and verify no periodic schedule remains."
+    },
+    {
+      "id": "federation",
+      "repository": "Trendyzima/federated-content",
+      "role": "protocol-and-delivery-workers",
+      "rule": "Never call provider lifecycle APIs; persist signed inbox acceptance before 202; retain outbox delivery identity, leases, bounded retries and dead-letter state."
+    },
+    {
+      "id": "algorithm",
+      "repository": "Trendyzima/the-algorithm",
+      "role": "private-stateless-ranker",
+      "rule": "Never call provider lifecycle APIs; expose truthful readiness; remain optional and stateless; Backend uses safe chronological fallback on ranker timeout/unavailability."
+    }
+  ],
+  "edgeRecovery": {
+    "publicEntrypoints": [
+      "https://api.testagram.site",
+      "https://media.testagram.site",
+      "https://testagram.site",
+      "https://www.testagram.site"
+    ],
+    "originFailureStatuses": [
+      502,
+      503,
+      504,
+      520,
+      521,
+      522,
+      523,
+      524,
+      525,
+      526
+    ],
+    "transportFailureTriggersRecovery": true,
+    "provider": {
+      "api": "https://api.instabox.sh",
+      "machineIdentity": "exact-provider-machine-id-required",
+      "wakeOperation": "POST /v1/machines/{machine_id}/wake",
+      "fallbackStart": "Only when provider reports stopped while desiredState remains running",
+      "manualStopPolicy": "Never override a provider-confirmed manual stop or non-running desired state",
+      "coordination": "Durable per-machine recovery epoch, leases and lifecycle idempotency keys",
+      "coordinatorOwner": "Trendyzima/cdn- Worker service testagram-cdn"
+    },
+    "readiness": {
+      "provider": "Exact machine ID, state=running, desiredState=running and runtime.ready=true",
+      "application": "Private authenticated Backend recovery-readiness capability must independently confirm API and PostgreSQL readiness",
+      "providerReadyIsNotApplicationReady": true,
+      "targetService": {
+        "requiredFor": [
+          "media.testagram.site",
+          "testagram.site",
+          "www.testagram.site"
+        ],
+        "checks": [
+          {
+            "host": "media.testagram.site",
+            "originVariable": "CDN_ORIGIN",
+            "path": "/healthz",
+            "requiredService": "testagram-cdn"
+          },
+          {
+            "host": "testagram.site",
+            "originVariable": "APEX_ORIGIN",
+            "path": "/_testagram/edge-health",
+            "requiredService": "testagram-apex-edge"
+          },
+          {
+            "host": "www.testagram.site",
+            "originVariable": "APEX_ORIGIN",
+            "path": "/healthz",
+            "forwardedHost": "www.testagram.site",
+            "requiredStatus": 200
+          }
+        ],
+        "apiHost": "Private Backend/PostgreSQL readiness capability is the target readiness check for api.testagram.site.",
+        "replayRule": "Do not replay the original safe read until the target service that received it is independently ready."
+      }
+    },
+    "responseSignals": {
+      "attempted": {
+        "header": "x-testagram-recovery",
+        "value": "attempted",
+        "retryAfter": "Required when response is retryable",
+        "meaning": "Wake/recovery was attempted but application readiness is not yet confirmed",
+        "clientAction": "Only retry safe GET/HEAD reads with bounded backoff and honor Retry-After"
+      },
+      "ready": {
+        "header": "x-testagram-recovery",
+        "value": "ready",
+        "meaning": "Provider runtime and private Backend/PostgreSQL readiness were confirmed; original non-replayable request was not replayed",
+        "clientAction": "Reconcile whether the original action committed; if retry is appropriate, reuse the exact original idempotency key and payload"
+      }
+    },
+    "replay": {
+      "automaticMethods": [
+        "GET",
+        "HEAD"
+      ],
+      "automaticWriteReplay": "allowlist-only",
+      "oneSafeReadRetryMaximum": true,
+      "writeRule": "No other write is automatically replayed. The exact post-create allowlist requires a non-empty idempotency key and byte-for-byte same request payload/key on the one permitted replay.",
+      "idempotentMutationAllowlist": [
+        {
+          "method": "POST",
+          "path": "/api/social/posts",
+          "requiresBackendEnforcedIdempotencyKey": true,
+          "exactSamePayloadAndKey": true,
+          "backendContract": "This canonical post-create endpoint is one of exactly two explicit edge-replayable writes. It requires the original Backend-enforced idempotency key and identical payload on at most one retry; no other post or generic keyed mutation is replayable."
+        },
+        {
+          "method": "POST",
+          "path": "/api/wallet/mpesa/callback",
+          "requiresBackendEnforcedIdempotencyKey": false,
+          "exactSamePayloadAndKey": true,
+          "maxEdgeReplays": 1,
+          "backendContract": "CheckoutRequestID identifies the top-up; Backend independently verifies the ResultCode with Safaricom STK Push Query, serializes settlement with SELECT FOR UPDATE, and returns Already settled for duplicates."
+        }
+      ]
+    },
+    "coordination": {
+      "oneProviderOperationPerRecoveryEpoch": true,
+      "leaseTtlSeconds": 300,
+      "releaseAfterProviderAndApplicationReadiness": true,
+      "duplicateEventsMustBeIdempotent": true,
+      "namespaceOwner": "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding."
+    },
+    "prohibitions": [
+      "No scheduled keep-alives or artificial traffic to defeat idle suspension",
+      "No client-side provider credentials or lifecycle calls",
+      "No public exposure of private readiness endpoints",
+      "No acknowledgement of a queue/outbox event before durable acceptance",
+      "No retry that changes a user's confirmed mutation payload or idempotency key"
+    ],
+    "excludedOriginFailures": [
+      {
+        "header": "x-testagram-service",
+        "value": "testagram-federation-disabled",
+        "action": "Do not invoke provider wake; preserve the intentional fail-closed 503.",
+        "reason": "Federation is deliberately disabled until its own acceptance gate passes."
+      }
+    ],
+    "asynchronousIngress": [
+      {
+        "source": "Cloudflare Email Bounce Worker",
+        "owner": "Dedicated bounce Worker",
+        "method": "POST",
+        "path": "https://api.testagram.site/internal/mail/bounce",
+        "wakeBehavior": "Public API hostname traverses the canonical CDN recovery edge.",
+        "replay": "Never replay the signed RFC 5322 bounce POST at the edge; propagate transient failures so Cloudflare retries.",
+        "idempotency": "Backend bounce correlation and duplicate-report suppression remain authoritative."
+      },
+      {
+        "source": "M-Pesa and external payment webhooks",
+        "owner": "Backend public API",
+        "method": "POST",
+        "path": "/api/wallet/mpesa/callback",
+        "wakeBehavior": "The canonical api.testagram.site ingress delegates to testagram-cdn and wakes the exact machine when required.",
+        "replay": "Only POST /api/wallet/mpesa/callback is replayed once after wake: Backend independently verifies the callback with Safaricom STK Push Query and locks the top-up row by CheckoutRequestID; all other wallet/payment mutations remain non-replayable.",
+        "idempotency": "Backend provider event IDs and payment transaction idempotency remain authoritative."
+      }
+    ],
+    "emailTransport": {
+      "current": "Backend native direct-MX SMTP",
+      "feedback": "Signed DSN/complaint reports arrive through the dedicated Cloudflare Email Bounce Worker and POST to /internal/mail/bounce on the public API hostname.",
+      "wake": "The bounce Worker uses the canonical api.testagram.site ingress, which delegates to testagram-cdn; the CDN edge owns the one provider wake and readiness coordinator.",
+      "replay": "Bounce POSTs are never replayed by the edge. On x-testagram-recovery: ready or other transient failure, the bounce Worker retries; Backend token/report-hash idempotency prevents duplicate processing.",
+      "obsolete": "Cloudflare Email Sending Queue events are not the active native SMTP transport and must not be treated as the native delivery feedback source. Its stale subscription is disabled on the next explicitly approved deployment; queue resources are retained for audit."
+    },
+    "watchdog": {
+      "schedule": "disabled",
+      "trigger": "operator-dispatched only",
+      "dryRunDefault": true,
+      "automaticLifecycleRecoveryDefault": false,
+      "idlePause": "Use InstaBox native wake-on-request from genuine external traffic; never run scheduled health pings or forced resume cycles.",
+      "runningMachine": "Watchdog may observe public liveness but must not restart a running machine.",
+      "operatorIntent": "Do not start or resume when provider desiredState is not running; never override an intentional stop or suspension."
+    },
+    "originRouting": {
+      "apiEdgeOrigin": "https://8443-{machine_suffix}.instabox.tech",
+      "cdnApiOrigin": "https://8443-{machine_suffix}.instabox.tech",
+      "apexOrigin": "https://8443-{machine_suffix}.instabox.tech",
+      "mediaOrigin": "https://8081-{machine_suffix}.instabox.tech",
+      "apiAndApexShareProtectedCaddyOrigin": true,
+      "directApiPort8080": {
+        "publicPublicationAllowed": false,
+        "mustBeAbsentFromProviderPortInventory": true,
+        "deploymentPreflightFailsWhilePublished": true,
+        "unpublishWorkflow": ".github/workflows/instabox-unpublish-api-public-port.yml",
+        "requiresExplicitNoExternalClientsAndUnpublishConfirmations": true
+      }
+    },
+    "apiRouteOwnership": {
+      "publicPattern": "api.testagram.site/*",
+      "publicWorker": "testagram-api-edge",
+      "canonicalRecoveryServiceBinding": "testagram-cdn",
+      "preserveDuringCdnDeployment": true,
+      "failDeploymentIfMissingOrDifferentOwner": true,
+      "customDomainOwnerAfterApprovedHandoff": "testagram-cdn",
+      "neverDeleteTheBackendApiEdgeRoute": true
+    },
+    "caddyIngress": {
+      "tokenHeader": "X-Testagram-Edge-Token",
+      "tokenStrippedBeforeBackend": true,
+      "port443": {
+        "publicLivenessPath": "/healthz",
+        "allOtherApiRequestsRequireEdgeToken": true,
+        "unauthenticatedFallback": "404"
+      },
+      "port8443": {
+        "publicLivenessPath": "/healthz",
+        "privateReadinessPath": "/internal/edge/recovery-ready",
+        "privateReadinessAuthorization": "Bearer EDGE_RECOVERY_READINESS_TOKEN",
+        "tvCataloguePath": "/internal/tv/catalog",
+        "tvCatalogueAuthorization": "Backend OIDC",
+        "readinessAndTvProbesRequireForwardedHost": "api.testagram.site",
+        "allOtherApiRequestsRequireEdgeToken": true,
+        "privateObservabilityPaths": [
+          "/readyz",
+          "/metrics"
+        ],
+        "privateObservabilityPublicResponse": "404"
+      }
+    },
+    "scheduledTriggers": {
+      "cronExpressions": [],
+      "explicitEmptyCronsInWrangler": true,
+      "postDeployScheduleListMustBeEmpty": true,
+      "scheduledHandler": false,
+      "durableObjectAlarmsForInFlightRecoveryAllowed": true,
+      "periodicMachineKeepaliveAllowed": false
+    }
+  }
+}

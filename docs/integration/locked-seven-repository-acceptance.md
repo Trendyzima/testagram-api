@@ -31,13 +31,13 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `adc9351dc86aa155dc855d810e18ab08d2ffe737` (2026-11-29 mainline; includes optional signup declarations, native auth callback, rich hybrid profile and Backend-only mail boundary; PR-head CI green, no live release attestation) |
-| Backend | `d3715bf4a03c3fa83974c85480f72a0a08817d58` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
-| Data Centre | `7a8ddb912453f249676738afa4fc224abb30b70d` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
+| Flutter | `5b956a305aed4503d00a03269698bb96f3180f09` (2026-11-29 mainline; includes optional signup declarations, native auth callback, rich hybrid profile and Backend-only mail boundary; PR-head CI green, no live release attestation) |
+| Backend | `7b17b0f5abca4ad1e90b6bf98a314b96264d2583` (2026-11-29 mainline; Gmail-first native direct-MX deployment gate and identity-independent signup; PR-head CI green, post-merge production deployment and live Gmail acceptance remain unverified) |
+| Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` (2026-11-28 mainline; identity-evidence remains optional and Data Centre no longer owns outbound email delivery) |
 | Testagram API control plane | `97f9587363627762395e679a717079ab7fee6e73` (2026-11-29 mainline; governance-only contract CI and synchronized seven-organ baseline) |
-| Algorithm | `a0bb5b0b3923a28a8aecf91a199f3567190cec6a` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
-| Federation | `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
-| CDN | `c0e31e02751ddf220aa8e44dc040787471a97b0b` (2026-11-29 mainline; guarded exact-owner legacy API route transfer is merged, but production host cutover remains unverified) |
+| Algorithm | `6940325b4b3ea028c2147e57418fe0a7f0422a1e` (2026-11-28 current mainline; ranking does not use identity-assurance as ordinary account eligibility) |
+| Federation | `c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba` (2026-11-28 current mainline; Federation does not provision or authenticate local accounts) |
+| CDN | `25a34c9a91e834f2d67127ca2280033fa0b88a4c` (2026-11-29 mainline; guarded exact-owner legacy API route transfer is merged, but production host cutover remains unverified) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
@@ -53,7 +53,11 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 The original gate lock date remains 2026-11-23. This historical table is retained so later source-baseline refreshes do not erase the prior review record.
 
-**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `d3715bf4a03c3fa83974c85480f72a0a08817d58`, Data Centre `7a8ddb912453f249676738afa4fc224abb30b70d`, Flutter `adc9351dc86aa155dc855d810e18ab08d2ffe737`, CDN `c0e31e02751ddf220aa8e44dc040787471a97b0b`, Algorithm `a0bb5b0b3923a28a8aecf91a199f3567190cec6a`, and Federation `c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6`. These pins include merged identity-independence policies and regression tests; they do not attest production deployment, real mailbox delivery or live-device acceptance.
+**2026-11-29 source-pin reconciliation:** the current immutable pins are Backend `7b17b0f5abca4ad1e90b6bf98a314b96264d2583`, Data Centre `4fd895d7681dcd7c870762bc401fbee4b5e64ada`, Flutter `5b956a305aed4503d00a03269698bb96f3180f09`, CDN `25a34c9a91e834f2d67127ca2280033fa0b88a4c`, Algorithm `6940325b4b3ea028c2147e57418fe0a7f0422a1e`, and Federation `c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba`. These pins include merged identity-independence policies and regression tests plus the shared InstaBox wake/recovery source work: Backend PRs #635, #641 and #642; Flutter #174; CDN #137, #138, #139 and #140; Data Centre #144; Federation #57; Algorithm #35. The API control-plane wake contract remains under review in PR #187. The pins do not attest production deployment, real mailbox delivery or live-device acceptance.
+
+
+
+**InstaBox wake implementation status (2026-11-29):** the canonical CDN Worker is the sole provider lifecycle and Durable Object recovery owner. The Backend API gateway delegates through a Cloudflare service binding; the native SMTP bounce Worker traverses that same edge; the exact M-Pesa callback is the only additional provider webhook write replayed once because Backend verifies Safaricom status and settles idempotently by CheckoutRequestID. Flutter safe reads and readiness markers are wake-aware. Media, apex and WWW have target-service readiness probes. This is merged source and CI evidence only; no Cloudflare route, Worker, DNS, InstaBox machine or production secret has been changed by this work. G8 remains NOT ACCEPTED pending the approved production cutover and real cold-start matrix.
 
 The merged Flutter baseline now includes the creator-tip journey: recipient resolution, explicit user confirmation, KES amount bounds, retry-stable idempotency, and the existing Backend wallet ledger capability. This is source/CI evidence only; it does not attest live wallet funding, settlement, payout, or production availability.
 
@@ -851,3 +855,38 @@ Backend PR #620 is merged into Backend main at `75b462362544a4968528a81f3917551b
 
 
 The 2026-11-29 reconciliation also adds the newly introduced Backend Gmail-egress regression test and Flutter signup-readiness policy script to the checked source-path inventory. The API control-plane registry now records the merged identity-independent signup policy and the Gmail-first release gate. This governance update is source evidence only; it does not run the InstaBox diagnostic, perform the canonical Cloudflare API-route transfer, deploy production, or prove Gmail delivery.
+
+
+## G8 — InstaBox event-driven wake and cross-organ recovery
+
+**Purpose:** a genuine inbound activity must reach an always-available edge, wake the exact approved InstaBox machine when it is legitimately idle-paused, wait for both provider runtime and private Backend/PostgreSQL readiness, then safely resume the user's operation. The machine being awake is not by itself proof that Testagram is ready.
+
+**Canonical contract:** `contracts/operations/instabox-wake-recovery-v1.json`. This contract governs all six runtime repositories; the seventh repository (`testagram-api`) validates it at build/release time only and must never become a runtime gateway.
+
+- **Flutter Client:** every supported safe-read path uses bounded retry behavior and honors Retry-After. A `ready` marker is not permission to replay a mutation. Preserve the exact user-confirmed payload and idempotency key for reconciliation.
+- **Backend:** the API gateway delegates to the canonical `testagram-cdn` Worker through a Cloudflare service binding, preserving the API-origin capability token and recovery response headers. It must not maintain a second provider lifecycle coordinator. The CDN Worker is the sole provider wake/DO owner for all public hosts. Require exact provider machine identity, durable per-machine coordination, provider runtime readiness and separately authenticated private application/PostgreSQL readiness. Retry GET/HEAD at most once; allow only the exact Backend-enforced idempotent `POST /api/social/posts` exception with the same non-empty key and payload. Never automatically replay other writes.
+- **CDN:** every configured public origin entry point (API, media, apex and WWW where routed through this edge) must share the same recovery semantics. A successful provider operation is not ready until the private Backend readiness capability confirms the database and application.
+- **Data Centre:** private platform, storage, media and notification services do not hold provider lifecycle credentials and do not attempt to wake the machine themselves. Durable jobs/outboxes must survive process/container restarts, retain stable event identity, use leases and bounded retry, and acknowledge only after durable acceptance.
+- **Federation:** signed inbox acceptance is persisted before HTTP 202. Outbox and delivery work retains stable activity/delivery IDs, lease ownership, bounded retries and dead-letter state. Federation workers do not call provider lifecycle APIs or acknowledge undurable work.
+- **Algorithm:** remains private and stateless. Backend treats ranker unavailability as an optional dependency and uses its safe chronological fallback; ranking failure must never widen authorization or block account access.
+- **Testagram API control plane:** validates the shared contract, registry references, immutable source pins and locked acceptance evidence. It is not a public proxy, wake relay or runtime dependency.
+
+**Wire semantics:**
+- `x-testagram-recovery: attempted` means recovery has not yet been proven ready. A retryable response must carry `Retry-After`. Clients may retry only safe GET/HEAD reads with bounded backoff.
+- `x-testagram-recovery: ready` means provider runtime and private Backend/PostgreSQL readiness have both been independently confirmed. The original non-replayable request was not replayed. The caller must reconcile its outcome and, only if safe, retry with the exact original idempotency key and payload.
+- A Backend-generated application 503 (identified by its service identity) is not automatically classified as a sleeping-machine failure.
+
+**Required tests and live evidence:**
+1. Place the machine into its supported idle-paused state, issue one real API read and verify exact machine wake, provider readiness, PostgreSQL/application readiness and one successful original-read retry.
+2. Repeat through each configured public entry point: API, media, apex and WWW. Verify the actual Cloudflare route owner before attributing the result to a Worker. For media, apex and WWW, verify the exact target service readiness endpoint before the original read is replayed; API/PostgreSQL readiness alone is insufficient for those services.
+3. Send concurrent first requests and prove one durable lifecycle operation/epoch is shared; duplicate provider events and repeated webhooks must not duplicate side effects.
+4. Prove a provider-confirmed manual stop is not overridden, missing/invalid capabilities fail closed, provider rate limits/cooldowns preserve Retry-After, and the deliberate `x-testagram-service: testagram-federation-disabled` 503 does not trigger a machine wake.
+5. Prove ambiguous POSTs (signup, login, logout, replies, comments, messages, ordinary wallet mutations, email, federation, bounce reports, webhooks and all other writes) are never automatically replayed. The complete edge write-replay allowlist contains exactly two entries: (a) POST /api/social/posts with a non-empty Backend-enforced idempotency key and the exact same payload/key on at most one retry; and (b) POST /api/wallet/mpesa/callback with the exact original payload on at most one retry, because Backend independently verifies the Safaricom STK result and serializes settlement by CheckoutRequestID under a PostgreSQL row lock. No other payment or wallet route is replayable. The ready marker must be understood by the client and reconciliation must preserve the original idempotency key.
+6. Verify native direct-MX SMTP remains the active mail transport. A real signed DSN/complaint report must arrive through the dedicated bounce Worker, traverse the canonical api.testagram.site recovery edge to /internal/mail/bounce, wake the machine if needed, and never be replayed by the edge. Verify the bounce Worker retries after a ready marker and Backend token/report-hash idempotency suppresses duplicate processing. Verify the exact M-Pesa STK callback is replayed once after wake, with Backend Safaricom STK Query verification and CheckoutRequestID row-lock idempotency; verify all other wallet/payment writes remain non-replayable. The obsolete Cloudflare Email Sending Queue subscription must be disabled on the next operator-approved deployment; do not invent an event handler for a transport Testagram does not use.
+7. Verify Federation inbox/outbox and Data Centre media/notification jobs survive a machine/container restart without losing leases, acknowledging undurable work or duplicating effects.
+8. Stop the Algorithm service and verify Backend returns its safe chronological fallback without widening visibility or authorization.
+9. Record deployed image digests, source SHAs, actual Cloudflare route ownership, machine ID, redacted readiness evidence, request IDs and test results. A source merge, unit test, Worker deployment or healthy liveness endpoint alone does not pass G8.
+
+**Safety:** no artificial keep-alives, scheduled wake pings, client provider credentials, arbitrary write replay, manual-stop override, unverified route transfer or production deployment is authorized by this gate.
+
+**Acceptance status: NOT ACCEPTED.** Source-level PRs and mocked tests are supporting evidence only. G8 passes only after the protected production/staging cold-start matrix is executed against the exact deployed revisions and all six runtime organs.
