@@ -6,12 +6,20 @@ const lock = JSON.parse(readFileSync("contracts/sources.lock.json", "utf8"));
 const registry = JSON.parse(readFileSync("contracts/registry/services.json", "utf8"));
 const required = ["backend", "data-centre", "cdn", "flutter-client", "federation", "algorithm"];
 const fail = [];
+function normalizeOpenAPIPath(path) {
+  return path.replace(/\\{[^}]+\\}/g, "{}");
+}
 function hasOpenAPIOperation(spec, path, method) {
-  const start = spec.indexOf(`  ${path}:`);
-  if (start < 0) return false;
-  const next = spec.indexOf("\n  /", start + 1);
-  const block = spec.slice(start, next < 0 ? spec.length : next);
-  return block.split(/\r?\n/).some((line) => line.trim() === method + ":");
+  const wanted = normalizeOpenAPIPath(path);
+  const lines = spec.split(/\\r?\\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = lines[index].match(/^  (\\/[^:]+):$/);
+    if (!match || normalizeOpenAPIPath(match[1]) !== wanted) continue;
+    let end = index + 1;
+    while (end < lines.length && !/^  \\//.test(lines[end])) end += 1;
+    return lines.slice(index, end).some((line) => line.trim() === method + ":");
+  }
+  return false;
 }
 
 const keys = Object.keys(lock.repositories).sort();
