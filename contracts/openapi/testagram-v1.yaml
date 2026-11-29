@@ -885,6 +885,101 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/me/push-devices:
+    get:
+      operationId: listMyPushDevices
+      tags: [Notifications]
+      summary: List the authenticated user's registered push devices
+      description: Returns device metadata only. Provider tokens are never returned. Requires the Testagram-native access JWT.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Registered devices for the authenticated account.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, data, error, request_id]
+                properties:
+                  ok: { const: true }
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [devices]
+                    properties:
+                      devices:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [id, platform, provider, enabled, last_seen_at]
+                          properties:
+                            id: { type: string, format: uuid }
+                            platform: { type: string, enum: [android, ios] }
+                            provider: { type: string, enum: [fcm, apns] }
+                            enabled: { type: boolean }
+                            last_seen_at: { type: string, format: date-time }
+                  error: { type: 'null' }
+                  request_id: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: registerMyPushDevice
+      tags: [Notifications]
+      summary: Register or refresh a push device token
+      description: Android devices must use FCM. iOS devices may use APNs or FCM. The Backend encrypts the token at rest and never returns it. Requires the Testagram-native access JWT.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [platform, provider, token]
+              properties:
+                platform: { type: string, enum: [android, ios] }
+                provider: { type: string, enum: [fcm, apns] }
+                token: { type: string, minLength: 32, maxLength: 4096 }
+      responses:
+        '200':
+          description: Device registration succeeded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: The provider token is already owned by a different account.
+        '429':
+          description: Device registration rate limit exceeded.
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/me/push-devices/{device_id}:
+    delete:
+      operationId: revokeMyPushDevice
+      tags: [Notifications]
+      summary: Revoke one of the authenticated user's push devices
+      description: Revocation is account-scoped and clears the encrypted token material. Requires the Testagram-native access JWT.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: device_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Device was revoked.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/email/unsubscribe:
     get:
       operationId: previewSocialEmailUnsubscribe
