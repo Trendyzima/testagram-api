@@ -25,5 +25,7 @@ assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only"
 assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [{ method: "POST", path: "/api/social/posts", requiresBackendEnforcedIdempotencyKey: true, exactSamePayloadAndKey: true, backendContract: "Only this canonical post-create endpoint may be replayed by the edge after an ambiguous origin failure." }]);
 assert.equal(contract.edgeRecovery.readiness.providerReadyIsNotApplicationReady, true);
 assert.equal(contract.edgeRecovery.coordination.oneProviderOperationPerRecoveryEpoch, true);
+assert.equal(contract.edgeRecovery.provider.coordinatorOwner, "Trendyzima/cdn- Worker service testagram-cdn");
+assert.equal(contract.edgeRecovery.coordination.namespaceOwner, "The canonical testagram-cdn Worker only; the API gateway delegates to this Worker through a Cloudflare service binding.");
 assert.ok(contract.edgeRecovery.prohibitions.some((item) => item.includes("keep-alives")));
 console.log("InstaBox wake/recovery contract integrity passed for six runtime repositories and the governance control plane.");
