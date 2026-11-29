@@ -147,7 +147,7 @@ assert.match(cdnWorker, /testagram-federation-disabled/);
 assert.match(cdnWorker, /export class RecoveryCoordinator/);
 assert.match(cdnWorker, /x-testagram-recovery/);
 assert.deepEqual(contract.edgeRecovery.originFailureStatuses, [502, 503, 504, 520, 521, 522, 523, 524, 525, 526]);
-assert.match(cdnWorker, /const ORIGIN_GATEWAY_FAILURE_STATUSES = new Set\\(\\[/);
+assert.ok(cdnWorker.includes("const ORIGIN_GATEWAY_FAILURE_STATUSES = new Set(["));
 assert.doesNotMatch(cdnWorker, /only currently replay-safe mutation contract/);
 assert.match(cdnWorkerTests, /wakes InstaBox for every configured Cloudflare origin-connectivity status/);
 assert.ok(cdnWorkerTests.includes("[502, 503, 504, 520, 521, 522, 523, 524, 525, 526]"));
