@@ -354,6 +354,36 @@ const backendFederationClient = [
   readFileSync(resolve(lock.repositories.backend.checkoutPath, "internal/federationclient/remote_subscription.go"), "utf8"),
 ].join("\n");
 const federationServer = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/server.go"), "utf8");
+
+const backendFederationProviderOpenAPI = readFileSync("contracts/internal/openapi/backend-federation-provider-v1.yaml", "utf8");
+const backendFederationProviderRoutes = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
+const federationBackendClient = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/backend/client.go"), "utf8");
+const backendFederationRouteParity = [
+  ["GET", "/internal/v1/federation/readyz", "s.federationInternalReady"],
+  ["GET", "/internal/v1/federation/actors/{handle}", "s.federationActorByHandle"],
+  ["GET", "/internal/v1/federation/actors/by-id/{user_id}", "s.federationActorByID"],
+  ["GET", "/internal/v1/federation/objects/{post_id}", "s.federationObject"],
+  ["POST", "/internal/v1/federation/remote-follows", "s.federationRemoteFollow"],
+  ["POST", "/internal/v1/federation/remote-follows/undo", "s.federationRemoteUnfollow"],
+  ["POST", "/internal/v1/federation/subscriptions/verify", "s.verifyRemoteAuthorSubscription"],
+];
+for (const [method, path, handler] of backendFederationRouteParity) {
+  if (!backendFederationProviderRoutes.includes(`mux.HandleFunc("${method} ${path}", ${handler})`)) fail.push(`Backend private Federation provider route missing: ${method} ${path}`);
+  const start = backendFederationProviderOpenAPI.indexOf(`  ${path}:`);
+  const next = backendFederationProviderOpenAPI.indexOf("\n  /", start + 1);
+  const pathBlock = start < 0 ? "" : backendFederationProviderOpenAPI.slice(start, next < 0 ? backendFederationProviderOpenAPI.length : next);
+  if (!pathBlock.includes(`\n    ${method.toLowerCase()}:`)) fail.push(`Backend private Federation OpenAPI missing method/path: ${method} ${path}`);
+}
+for (const marker of [
+  '"/internal/v1/federation/readyz"',
+  '"/internal/v1/federation/objects/"',
+  '"/internal/v1/federation/remote-follows"',
+  '"/internal/v1/federation/remote-follows/undo"',
+  '"/internal/v1/federation/remote-subscriptions/verify"',
+]) {
+  if (!federationBackendClient.includes(marker)) fail.push(`Federation-to-Backend client missing private provider API: ${marker}`);
+}
+
 const federationATProto = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/atproto_internal.go"), "utf8");
 const federationRemoteObjects = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/remote_objects_internal.go"), "utf8");
 const federationPrivateOpenAPI = readFileSync("contracts/upstream/federation/backend-private-v1.openapi.yaml", "utf8");
