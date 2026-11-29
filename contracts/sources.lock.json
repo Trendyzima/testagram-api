@@ -267,7 +267,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "7a8ddb912453f249676738afa4fc224abb30b70d",
+      "ref": "4fd895d7681dcd7c870762bc401fbee4b5e64ada",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
@@ -483,7 +483,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "c9ac83f33c4cfa89353e44d8ffbe5345b1ac9fe6",
+      "ref": "c76b2c2a6d62960871a71ff5dcbf29f47fb6f0ba",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
@@ -513,7 +513,7 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "a0bb5b0b3923a28a8aecf91a199f3567190cec6a",
+      "ref": "6940325b4b3ea028c2147e57418fe0a7f0422a1e",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "docs/testagram-backend-feed-contract.md",
