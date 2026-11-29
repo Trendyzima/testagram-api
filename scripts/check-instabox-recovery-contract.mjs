@@ -50,6 +50,12 @@ assert.equal(contract.edgeRecovery.watchdog.schedule, "disabled");
 assert.equal(contract.edgeRecovery.watchdog.trigger, "operator-dispatched only");
 assert.equal(contract.edgeRecovery.watchdog.dryRunDefault, true);
 assert.equal(contract.edgeRecovery.watchdog.automaticLifecycleRecoveryDefault, false);
+assert.deepEqual(contract.edgeRecovery.publicEntrypoints, [
+  "https://api.testagram.site",
+  "https://media.testagram.site",
+  "https://testagram.site",
+  "https://www.testagram.site",
+]);
 assert.equal(contract.edgeRecovery.emailTransport.current, "Backend native direct-MX SMTP");
 assert.ok(contract.edgeRecovery.emailTransport.feedback.includes("/internal/mail/bounce"));
 assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source === "Cloudflare Email Bounce Worker" && item.path === "https://api.testagram.site/internal/mail/bounce"));
@@ -151,6 +157,8 @@ assert.ok(cdnWorker.includes("const ORIGIN_GATEWAY_FAILURE_STATUSES = new Set(["
 assert.doesNotMatch(cdnWorker, /only currently replay-safe mutation contract/);
 assert.match(cdnWorkerTests, /wakes InstaBox for every configured Cloudflare origin-connectivity status/);
 assert.ok(cdnWorkerTests.includes("[502, 503, 504, 520, 521, 522, 523, 524, 525, 526]"));
+assert.match(cdnWorkerTests, /every public hostname enters the same InstaBox wake path on a genuine origin outage/);
+assert.match(cdnWorkerTests, /does not wake an already-running machine for the deliberate federation-disabled 503/);
 assert.match(flutterApi, /_retrySafeReadDuringWake/);
 assert.match(flutterApi, /x-testagram-recovery/);
 assert.match(flutterAuth, /x-testagram-recovery/);
