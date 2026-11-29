@@ -404,6 +404,18 @@ const federationIngress = readFileSync(resolve(lock.repositories.federation.chec
 const federationTests = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/internal_activities_test.go"), "utf8");
 const federationRemoteSubscription = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/remote_subscriptions_internal.go"), "utf8");
 const federationRemoteSubscriptionTests = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/httpapi/remote_subscriptions_internal_test.go"), "utf8");
+
+const federationBackendRemoteSubscriptionClient = readFileSync(resolve(lock.repositories.federation.checkoutPath, "internal/backend/remote_subscription.go"), "utf8");
+const federationRemoteSubscriptionRoutes = [
+  ["/internal/v1/remote-subscriptions/verify", "POST", "s.verifyRemoteSubscription"],
+];
+for (const [path, method, handler] of federationRemoteSubscriptionRoutes) {
+  if (!federationServer.includes(`HandleFunc("${method} ${path}", ${handler})`)) fail.push(`Federation remote-subscription route missing: ${method} ${path}`);
+  if (!hasOpenAPIOperation(federationPrivateOpenAPI, path, method.toLowerCase())) fail.push(`Federation private OpenAPI missing remote-subscription route: ${method} ${path}`);
+}
+if (!federationBackendRemoteSubscriptionClient.includes("/internal/v1/federation/subscriptions/verify")) fail.push("Federation callback client missing Backend remote-subscription verification route");
+if (!backendFederationProviderOpenAPI.includes("/internal/v1/federation/subscriptions/verify:")) fail.push("Backend private OpenAPI missing Federation verification callback");
+
 for (const [label, source, marker] of [
   ["Backend Federation client", backendFederationClient, "/internal/v1/activities"],
   ["Backend Federation client", backendFederationClient, 'req.Header.Set("Idempotency-Key", input.ActivityID)'],
