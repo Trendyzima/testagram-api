@@ -71,6 +71,7 @@ const [
   bounceWorker,
   bounceHandler,
   cdnWorker,
+  cdnWorkerTests,
   flutterApi,
   flutterAuth,
   dataCentreCompose,
@@ -93,6 +94,7 @@ const [
   read("../source-repos/backend/cloudflare/email-bounce-worker/src/index.ts"),
   read("../source-repos/backend/cmd/api/mail_bounce_http.go"),
   read("../source-repos/cdn/cloudflare/worker.js"),
+  read("../source-repos/cdn/cloudflare/worker.test.js"),
   read("../source-repos/flutter-client/lib/core/backend_api.dart"),
   read("../source-repos/flutter-client/lib/core/auth/native_auth_client.dart"),
   read("../source-repos/data-centre/backend/docker-compose.yml"),
@@ -144,6 +146,11 @@ assert.ok(cdnWorker.includes("/api/wallet/mpesa/callback"));
 assert.match(cdnWorker, /testagram-federation-disabled/);
 assert.match(cdnWorker, /export class RecoveryCoordinator/);
 assert.match(cdnWorker, /x-testagram-recovery/);
+assert.deepEqual(contract.edgeRecovery.originFailureStatuses, [502, 503, 504, 520, 521, 522, 523, 524, 525, 526]);
+assert.match(cdnWorker, /const ORIGIN_GATEWAY_FAILURE_STATUSES = new Set\\(\\[/);
+assert.doesNotMatch(cdnWorker, /only currently replay-safe mutation contract/);
+assert.match(cdnWorkerTests, /wakes InstaBox for every configured Cloudflare origin-connectivity status/);
+assert.ok(cdnWorkerTests.includes("[502, 503, 504, 520, 521, 522, 523, 524, 525, 526]"));
 assert.match(flutterApi, /_retrySafeReadDuringWake/);
 assert.match(flutterApi, /x-testagram-recovery/);
 assert.match(flutterAuth, /x-testagram-recovery/);
