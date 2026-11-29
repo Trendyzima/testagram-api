@@ -502,7 +502,7 @@ for (const [label, source, marker] of [
   ["Backend API edge Worker", backendApiEdgeWorker, 'headers.set("x-forwarded-host", API_HOST)'],
   ["Backend API edge Worker", backendApiEdgeWorker, 'headers.set("x-testagram-edge-token", edgeToken)'],
   ["Backend API edge Worker", backendApiEdgeWorker, 'headers.delete(name)'],
-  ["Backend API edge tests", backendApiEdgeTests, "without trusting client forwarding headers"],
+  ["Backend API edge tests", backendApiEdgeTests, "delegates API requests to the canonical CDN Worker with trusted edge headers"],
   ["Backend API edge tests", backendApiEdgeTests, "rejects an unsafe origin or malformed edge token before calling the canonical Worker"],
   ["Backend API edge tests", backendApiEdgeTests, "preserves canonical recovery markers, Retry-After, CORS and response bodies"],
   ["Backend API edge Worker", backendApiEdgeWorker, "CANONICAL_RECOVERY_EDGE"],
