@@ -22,6 +22,9 @@ for (const service of registry.services) {
 }
 assert.deepEqual(contract.edgeRecovery.replay.automaticMethods, ["GET", "HEAD"]);
 assert.equal(contract.edgeRecovery.replay.automaticWriteReplay, "allowlist-only");
+assert.match(lockedAcceptance, /complete edge write-replay allowlist contains exactly two entries/);
+assert.match(lockedAcceptance, /POST \/api\/wallet\/mpesa\/callback/);
+assert.doesNotMatch(lockedAcceptance, /The sole edge replay allowlist is POST \/api\/social\/posts/);
 assert.deepEqual(contract.edgeRecovery.replay.idempotentMutationAllowlist, [
   {
     "method": "POST",
@@ -55,6 +58,7 @@ assert.ok(contract.edgeRecovery.asynchronousIngress.some((item) => item.source =
 const [
   backendGateway,
   backendGatewayTests,
+  lockedAcceptance,
   backendWrangler,
   backendGatewayWorkflow,
   backendMain,
@@ -74,6 +78,7 @@ const [
 ] = await Promise.all([
   read("../source-repos/backend/infra/cloudflare-api-gateway/src/index.mjs"),
   read("../source-repos/backend/infra/cloudflare-api-gateway/test/index.test.mjs"),
+  read("../docs/integration/locked-seven-repository-acceptance.md"),
   read("../source-repos/backend/infra/cloudflare-api-gateway/wrangler.toml"),
   read("../source-repos/backend/.github/workflows/cloudflare-api-gateway.yml"),
   read("../source-repos/backend/cmd/api/main.go"),
