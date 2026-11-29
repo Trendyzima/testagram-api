@@ -159,8 +159,9 @@ assert.match(cdnWorkerTests, /wakes InstaBox for every configured Cloudflare ori
 assert.ok(cdnWorkerTests.includes("[502, 503, 504, 520, 521, 522, 523, 524, 525, 526]"));
 assert.match(cdnWorkerTests, /every public hostname enters the same InstaBox wake path on a genuine origin outage/);
 assert.match(cdnWorkerTests, /does not wake an already-running machine for the deliberate federation-disabled 503/);
-assert.match(flutterApi, /_retrySafeReadDuringWake/);
+assert.match(flutterApi, /replaySafe/);
 assert.match(flutterApi, /x-testagram-recovery/);
+assert.match(flutterApi, /API_ORIGIN_RETRY_READY/);
 assert.match(flutterAuth, /x-testagram-recovery/);
 assert.match((await read("../source-repos/cdn/cloudflare/worker.test.js")), /replays the idempotent M-Pesa provider callback after InstaBox wakes/);
 assert.doesNotMatch(dataCentreCompose, /INSTABOX_API_KEY|api\.instabox\.sh/i);

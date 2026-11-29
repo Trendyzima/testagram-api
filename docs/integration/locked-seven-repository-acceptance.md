@@ -890,3 +890,18 @@ The 2026-11-29 reconciliation also adds the newly introduced Backend Gmail-egres
 **Safety:** no artificial keep-alives, scheduled wake pings, client provider credentials, arbitrary write replay, manual-stop override, unverified route transfer or production deployment is authorized by this gate.
 
 **Acceptance status: NOT ACCEPTED.** Source-level PRs and mocked tests are supporting evidence only. G8 passes only after the protected production/staging cold-start matrix is executed against the exact deployed revisions and all six runtime organs.
+
+## Current exact source-pin reconciliation — 2026-11-29
+
+This section supersedes all earlier source-pin tables and narrative snapshots above where they conflict. These six immutable revisions were read directly from the runtime repositories' current `main` refs and their tracked source paths were checked against the corresponding Git trees. The Testagram API repository remains build-time contract governance, not a seventh runtime service.
+
+| Runtime organ | Current immutable mainline revision | Scope of latest source |
+|---|---|---|
+| Backend | `d00628378f10df190ba4f4356e7b2085c531b551` | Native mail-content validation regression coverage; no live Gmail acceptance implied. |
+| Flutter | `f7ecf94d910f1fdf6e7b54fd83298d01f8ec2817` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
+| Data Centre | `4fd895d7681dcd7c870762bc401fbee4b5e64ada` | Private platform, storage and recovery contract baseline. |
+| CDN | `25a34c9a91e834f2d67127ca2280033fa0b88a4c` | Canonical edge routing and shared Durable Object recovery source baseline. |
+| Federation | `b229a871d3a837f54feb37d6197be92b5d291256` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
+| Algorithm | `6940325b4b3ea028c2147e57418fe0a7f0422a1e` | Private stateless ranking and recovery boundary baseline. |
+
+The pin refresh updates source provenance only. It does not prove production Worker deployment, InstaBox cold-start recovery, public port retirement, email delivery, M-Pesa settlement, external Federation interoperability, media durability, or live-device acceptance. Those operations remain governed by their risk-specific acceptance evidence; their absence does not block routine implementation elsewhere.
