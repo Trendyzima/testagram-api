@@ -144,7 +144,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "cdn",
-      "mainCommit": "029e84e26df911c79152c3c775ba722074dc1f33",
+      "mainCommit": "8a07d7ee6af553cb3a4fc565466c2bbc71e3fadc",
       "mergedPullRequests": [
         122,
         123,
@@ -154,7 +154,8 @@
         131,
         132,
         137,
-        138
+        138,
+        139
       ]
     },
     {
