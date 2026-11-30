@@ -399,7 +399,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "f64463b5180e42fa64784c32f54c4b7048d4ed5c",
+      "ref": "c5bb95621045918a735ebb091b4bf6e64fa62f0e",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -416,6 +416,7 @@
         "docs/legacy-route-migration-matrix.md",
         "docs/migration-progress.md",
         "docs/native-auth-rollout-boundary.md",
+        "docs/native-push-setup.md",
         "docs/platform/public-account-registration-policy.md",
         "docs/product/deep-link-routing.md",
         "docs/product/hybrid-social-knowledge-screen-system.md",
@@ -428,6 +429,7 @@
         "lib/core/app_config.dart",
         "lib/core/auth/native_auth_client.dart",
         "lib/core/backend_api.dart",
+        "lib/core/firebase_push_registration.dart",
         "lib/core/media/media_upload_policy.dart",
         "lib/core/money/kes_amount.dart",
         "lib/core/testagram_deep_link.dart",
@@ -509,7 +511,9 @@
         "test/profile_safety_api_test.dart",
         "test/profile_screen_test.dart",
         "test/wallet_transfer_idempotency_test.dart",
+        "tool/configure_native_push_platforms.py",
         "tool/signup-readiness-policy.sh",
+        "tool/test_configure_native_push_platforms.py",
         "tool/tv_health_monitor.mjs"
       ]
     },
