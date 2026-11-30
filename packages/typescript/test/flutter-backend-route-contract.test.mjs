@@ -24,6 +24,7 @@ for (let i = 0; i < pathEntries.length; i += 1) {
 
 const required = [
   ["GET", "/api/feed/public"],
+  ["GET", "/api/video/channels/{channel_id}"],
   ["GET", "/api/social/posts/{post_id}/poll"],
   ["GET", "/api/social/posts/{post_id}/reaction"],
   ["GET", "/api/social/posts/{post_id}/reposts"],
