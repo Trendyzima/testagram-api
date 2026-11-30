@@ -507,7 +507,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee",
+      "ref": "8ad369da8ac160c1135311b11ff42e8077b0173d",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
