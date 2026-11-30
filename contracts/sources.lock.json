@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "92a8c1f26845121352167d2bb645aafd686dfc67",
+      "ref": "cfd07ad945126afd9a8fcb84c8461c9554469b3d",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -302,7 +302,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "5a8570c8d87e58652666d21732e6a332b33956f0",
+      "ref": "c148196faff7c9ee9399edcd1768757f92647056",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/deploy-realtime-worker.yml",
@@ -417,7 +417,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "3e7e8aa728ba073cb17df3d0a9eddf54f512e215",
+      "ref": "a5d16857e7fc9d0f73e3dd34e2ebb8c0724ef33b",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -483,6 +483,7 @@
         "lib/features/threads/threads_screen.dart",
         "lib/features/tv/tv_channel_cache_policy.dart",
         "lib/features/tv/tv_playback_policy.dart",
+        "lib/features/video/creator_video_channel_screen.dart",
         "lib/features/video/creator_video_screen.dart",
         "lib/features/video/video_feed_screen.dart",
         "lib/features/wallet/transfer_idempotency.dart",
@@ -528,6 +529,7 @@
         "test/features/settings/email_notification_settings_screen_test.dart",
         "test/features/tv/tv_channel_cache_policy_test.dart",
         "test/features/tv/tv_playback_policy_test.dart",
+        "test/features/video/creator_video_channel_screen_test.dart",
         "test/features/video/creator_video_screen_test.dart",
         "test/features/wallet/wallet_screen_test.dart",
         "test/profile_safety_api_test.dart",
