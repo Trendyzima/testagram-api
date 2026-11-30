@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "80f0a50a12fdbc3746cf506e7d3289b31dc376ff",
+  "sourceRef": "92a8c1f26845121352167d2bb645aafd686dfc67",
   "sourceFile": "cmd/api/main.go",
-  "note": "Static public/API route registrations across production Go files in cmd/api. The sourceRef is refreshed to Backend mainline 80f0a50a12fdbc3746cf506e7d3289b31dc376ff after PR #677; the changes extend read-only posts-search readiness and do not alter route registrations. The route inventory remains a source snapshot, not production deployment evidence. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract.",
+  "note": "Static public/API route registrations across production Go files in cmd/api. The sourceRef is refreshed to Backend mainline 80f0a50a12fdbc3746cf506e7d3289b31dc376ff after PR #677; the changes extend read-only posts-search readiness and do not alter route registrations. The route inventory remains a source snapshot, not production deployment evidence. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract. Creator-channel subscription state, subscribe and unsubscribe routes are now registered on the canonical Backend public listener; Data Centre remains private behind Backend.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -641,8 +641,23 @@
       "status": "contracted"
     },
     {
+      "method": "DELETE",
+      "path": "/api/video/channels/{channel_id}/subscribe",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/video/channels/{channel_id}/subscribe",
+      "status": "contracted"
+    },
+    {
       "method": "GET",
       "path": "/api/video/feed",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/video/subscriptions",
       "status": "contracted"
     },
     {
@@ -656,12 +671,12 @@
       "status": "contracted"
     },
     {
-      "method": "GET",
+      "method": "DELETE",
       "path": "/api/video/uploads/{video_id}",
       "status": "contracted"
     },
     {
-      "method": "DELETE",
+      "method": "GET",
       "path": "/api/video/uploads/{video_id}",
       "status": "contracted"
     },
