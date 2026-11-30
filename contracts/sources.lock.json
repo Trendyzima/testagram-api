@@ -521,13 +521,14 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "f126b6ab15aa94dcfb8ac0b05ab36aea40d5df20",
+      "ref": "d165f4756503e8a7265e26dcc650d0691f756992",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
         "README.md",
         "api/events/post-published.v1.schema.json",
         "api/openapi.yaml",
+        "cmd/federation-api/main.go",
         "docs/backend-integration-contract.md",
         "docs/internal/openapi/backend-private-v1.yaml",
         "docs/release/security-reliability-gates.md",
