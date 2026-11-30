@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4b3d8567a2eb85ada2b7db9fba3f259645655b06"
   },
-  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PR #177 native authenticated push-device API client, plus identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and guarded canonical API route handoff. Push provider dispatch, FCM/APNs token acquisition/delivery, native app entitlements and real-device acceptance remain separate G8 release gates. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates. The 2026-11-30 source-pin reconciliation includes merged Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146; Data Centre PR #149 is now merged and adds encrypted local-video backup plus per-file checksum verification in the isolated restore drill; B2/R2 provider-object bytes remain a separate backup scope. The 2026-11-30 Federation reconciliation is merged: Backend PR #663 removes the unsupported outbox-poller status contract; Data Centre PR #150 removes the corresponding unused environment variable; Federation PR #61 aligns the public identity origin and push-based activity-ingress architecture. The runtime source pins now reference those merged mainline commits. Source CI does not prove live peer interoperability or production deployment.",
+  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PRs #177/#179 for native push-device API and Firebase registration. Backend PRs #665/#669 add durable native FCM/APNs dispatch and generic privacy-safe Android background notification envelopes. Flutter PR #179 registers FCM tokens only after authenticated sign-in and permission grant, handles foreground/opened notifications, revokes the device before sign-out, prevents re-registration races, configures APNs entitlements/background mode, and adds an unsigned iOS build CI job. Its Android, iOS unsigned QA, Flutter web, static analysis and test workflows passed. The dispatcher remains disabled until Firebase/Backend provider configuration, the additive push migration and real-device acceptance are completed. Federation PR #62 adds atomic bounded follower fan-out with idempotent replay; PR #63 removes the temporary formatter workflow. Backend PR #670 separates intentional suspended/idle-paused machine state from automatic recovery: suspended machines remain under native wake-on-request unless a separate explicit watchdog approval is enabled. Exact accepted mainline commits are recorded in contracts/sources.lock.json. E2EE messaging, live calls, complete monetization, provider acceptance and production deployment remain separate release gates. Source CI does not prove live peer interoperability, actual phone delivery, financial settlement or production recovery.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -14,7 +14,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "flutter-client",
-      "mainCommit": "14fdfa152f2bc00e757fa3f3a9389c87f70af033",
+      "mainCommit": "c5bb95621045918a735ebb091b4bf6e64fa62f0e",
       "mergedPullRequests": [
         109,
         112,
@@ -40,7 +40,10 @@
         171,
         174,
         176,
-        177
+        177,
+        178,
+        180,
+        179
       ]
     },
     {
@@ -49,7 +52,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "9a1a53cd27dfe18a5ffd3f887c86b1eda0689840",
+      "mainCommit": "d1da2e23a0d88b1034a503a17cf594bf53dfda97",
       "mergedPullRequests": [
         418,
         419,
@@ -129,7 +132,13 @@
         660,
         661,
         662,
-        663
+        663,
+        664,
+        665,
+        666,
+        667,
+        669,
+        670
       ]
     },
     {
@@ -215,7 +224,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "federation",
-      "mainCommit": "02bec1f53f7202893d8bd32246f0537118e24026",
+      "mainCommit": "f126b6ab15aa94dcfb8ac0b05ab36aea40d5df20",
       "mergedPullRequests": [
         49,
         50,
@@ -227,7 +236,9 @@
         57,
         58,
         59,
-        61
+        61,
+        62,
+        63
       ]
     },
     {
