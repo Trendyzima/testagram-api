@@ -150,7 +150,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "data-centre",
-      "mainCommit": "5a8570c8d87e58652666d21732e6a332b33956f0",
+      "mainCommit": "da224def84e39fe72ec5ed557b01c1cef6c2772c",
       "mergedPullRequests": [
         111,
         112,
