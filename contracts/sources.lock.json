@@ -539,7 +539,7 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "c8c132654ece985f1150cdd5f7fc79f0a70664d3",
+      "ref": "f00a303e4d86c2d96b6756e5fe6db40984b83370",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "docs/testagram-backend-feed-contract.md",
