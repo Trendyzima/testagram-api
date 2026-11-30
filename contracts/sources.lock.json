@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "9a1a53cd27dfe18a5ffd3f887c86b1eda0689840",
+      "ref": "d1da2e23a0d88b1034a503a17cf594bf53dfda97",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -106,6 +106,8 @@
         "cmd/api/post_views.go",
         "cmd/api/profile_avatar.go",
         "cmd/api/profile_avatar_test.go",
+        "cmd/api/push_delivery_worker.go",
+        "cmd/api/push_delivery_worker_test.go",
         "cmd/api/push_devices.go",
         "cmd/api/push_devices_test.go",
         "cmd/api/search_advanced.go",
@@ -152,6 +154,7 @@
         "deploy/self-hosted/apply-federation-outbox-migration.sh",
         "deploy/self-hosted/apply-media-replication-migrations.sh",
         "deploy/self-hosted/apply-native-identity-migrations.sh",
+        "deploy/self-hosted/apply-notification-push-migration.sh",
         "deploy/self-hosted/apply-rich-profile-migration.sh",
         "deploy/self-hosted/apply-social-core-migrations.sh",
         "deploy/self-hosted/apply-social-platform-product-migration.sh",
@@ -242,6 +245,7 @@
         "migrations/20261127_identity_evidence_retention_audit.sql",
         "migrations/20261127_native_staff_lifecycle_executor.sql",
         "migrations/20261128_testagram_rich_profiles.sql",
+        "migrations/20261130_notification_push_attempts.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
         "scripts/check-social-search-schema.sh",
         "scripts/guard-no-render.py",
@@ -395,7 +399,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "14fdfa152f2bc00e757fa3f3a9389c87f70af033",
+      "ref": "c5bb95621045918a735ebb091b4bf6e64fa62f0e",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -412,6 +416,8 @@
         "docs/legacy-route-migration-matrix.md",
         "docs/migration-progress.md",
         "docs/native-auth-rollout-boundary.md",
+        "docs/native-push-notifications.md",
+        "docs/native-push-setup.md",
         "docs/platform/public-account-registration-policy.md",
         "docs/product/deep-link-routing.md",
         "docs/product/hybrid-social-knowledge-screen-system.md",
@@ -424,7 +430,9 @@
         "lib/core/app_config.dart",
         "lib/core/auth/native_auth_client.dart",
         "lib/core/backend_api.dart",
+        "lib/core/firebase_push_registration.dart",
         "lib/core/media/media_upload_policy.dart",
+        "lib/core/money/kes_amount.dart",
         "lib/core/testagram_deep_link.dart",
         "lib/core/testagram_theme.dart",
         "lib/features/auth/auth_entry.dart",
@@ -462,6 +470,7 @@
         "lib/features/wallet/transfer_idempotency.dart",
         "lib/features/wallet/wallet_screen.dart",
         "lib/features/wallet/wallet_transaction_detail_screen.dart",
+        "pubspec.lock",
         "pubspec.yaml",
         "test/app_config_test.dart",
         "test/backend_api_contract_test.dart",
@@ -473,6 +482,7 @@
         "test/core/backend_api_video_test.dart",
         "test/core/backend_api_wallet_test.dart",
         "test/core/communication_api_test.dart",
+        "test/core/kes_amount_test.dart",
         "test/core/media/media_upload_policy_test.dart",
         "test/core/testagram_deep_link_test.dart",
         "test/features/auth/auth_entry_test.dart",
@@ -503,13 +513,15 @@
         "test/profile_safety_api_test.dart",
         "test/profile_screen_test.dart",
         "test/wallet_transfer_idempotency_test.dart",
+        "tool/configure_native_push_platforms.py",
         "tool/signup-readiness-policy.sh",
+        "tool/test_configure_native_push_platforms.py",
         "tool/tv_health_monitor.mjs"
       ]
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "02bec1f53f7202893d8bd32246f0537118e24026",
+      "ref": "f126b6ab15aa94dcfb8ac0b05ab36aea40d5df20",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
