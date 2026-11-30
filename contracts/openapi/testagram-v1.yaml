@@ -157,7 +157,19 @@ paths:
                       type: string
                       minLength: 6
                       maxLength: 6
-                      pattern: '^[0-9]{6}
+                      pattern: '^[0-9]{6}$'
+                      writeOnly: true
+                      description: Six-digit, single-use verification code.
+                - type: object
+                  additionalProperties: false
+                  required: [token]
+                  properties:
+                    token:
+                      type: string
+                      minLength: 32
+                      maxLength: 128
+                      writeOnly: true
+                      description: Single-use verification-link capability.
       responses:
         '200':
           description: Email verified and the canonical local account profile initialized.
