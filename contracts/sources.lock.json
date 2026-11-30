@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "3c2e00a4a9628f3d98a4e121358fbe85fef7caae",
+      "ref": "80f0a50a12fdbc3746cf506e7d3289b31dc376ff",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -256,6 +256,7 @@
         "migrations/20261130_media_replica_readiness_recovery.sql",
         "migrations/20261130_notification_push_attempts.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
+        "scripts/check-social-search-media-schema.sh",
         "scripts/check-social-search-schema.sh",
         "scripts/guard-no-render.py",
         "scripts/instabox-exec.py",
