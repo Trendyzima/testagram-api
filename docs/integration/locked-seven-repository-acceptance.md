@@ -41,7 +41,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Testagram API control plane | `4b3d8567a2eb85ada2b7db9fba3f259645655b06` (2026-11-30 mainline before this pin-refresh PR; contract governance only) |
 | Algorithm | `f00a303e4d86c2d96b6756e5fe6db40984b83370` (2026-11-30 current mainline; PR #37 merged to ensure feed contract documentation changes trigger CI; stateless ranking of Backend-authorized candidates) |
 | Federation | `8ad369da8ac160c1135311b11ff42e8077b0173d` (2026-11-30 mainline; merged PR #61 aligns the public ActivityPub origin with the canonical Testagram apex and documents the Backend push-based outbox contract; workers remain gated) |
-| CDN | `9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1` (2026-11-30 mainline; merged PR #146 probes public Go CDN identity even when private smoke is unarmed; production host cutover remains unaccepted) |
+| CDN | `772261e6e63c7479f520f1c5d59d8c576abdf7dc` (2026-11-30 mainline; merged PR #147 makes private media monitoring fail closed when smoke configuration is absent and adds shell regression coverage; production host cutover remains unaccepted) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
