@@ -3616,7 +3616,7 @@ paths:
               schema: { type: object, additionalProperties: true }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '502': { $ref: '#/components/responses/BadGateway' }
+        '502': { description: The private video service returned an invalid or unavailable response. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '504': { description: The private video service timed out. }
   /api/video/channels/{channel_id}/subscribe:
