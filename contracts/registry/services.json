@@ -130,7 +130,7 @@
         "public dereferencing of Backend-canonical ActivityPub Notes",
         "AT Protocol public author-feed adapter and DID allowlist projection"
       ],
-      "baseUrl": "https://federation.testagram.site",
+      "baseUrl": "https://testagram.site",
       "exposure": "public-activitypub-and-private-backend-api",
       "auth": "Public ActivityPub ingress uses HTTP Signatures; Backend-to-Federation uses a distinct service bearer; Federation-to-Backend uses a different service bearer",
       "consumers": [
