@@ -22,6 +22,7 @@ There are **six runtime repositories plus one contract-governance repository**:
 | `testagram-api` | OpenAPI, internal contracts, schemas, SDKs, route inventory, source pins and compatibility CI | Build/contract/release governance only; never a runtime hop |
 
 **2026-11-30 source reconciliation:** the accepted baseline includes Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146. Data Centre PR #149 has now merged after the isolated encrypted-archive restore drill, per-file video checksum verification, Android and Go CI passed. These pins describe source only; provider writes, production DNS/cutover, Gmail receipt, live WebAuthn hardware and deployed service revisions remain separate acceptance evidence.
+The 2026-11-30 feed-contract CI correction is included in Algorithm main at `f00a303e4d86c2d96b6756e5fe6db40984b83370`; PR #37 is merged. The six-runtime lock and seven-organ registry now reference this exact commit. This is source provenance only, not evidence of a deployed ranker.
 
 Backend + PostgreSQL remain the sole authority for Testagram users, sessions, canonical product records, media ownership, visibility, moderation, quota, retention and deletion. Data Centre owns storage mechanics, not product authorization. CDN transports bytes, not access decisions. Algorithm orders candidates, not product records. Federation owns protocol state, not local identity or canonical posts.
 
@@ -37,7 +38,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Backend | `5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5` (2026-11-30 mainline; merged PRs #661/#662 add the 25-character B2 applicationKeyId preflight and staging Android/Chrome session acceptance; live B2/Gmail acceptance remains separate) |
 | Data Centre | `1feee6cfe08a5d90626b0e294859b7cea0b5738b` (2026-11-30 mainline; merged PRs #148/#149 validate B2 applicationKeyIds and add encrypted local-video backup with checksum-verified isolated restore; B2/R2 provider objects remain excluded) |
 | Testagram API control plane | `4b3d8567a2eb85ada2b7db9fba3f259645655b06` (2026-11-30 mainline before this pin-refresh PR; contract governance only) |
-| Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
+| Algorithm | `f00a303e4d86c2d96b6756e5fe6db40984b83370` (2026-11-30 current mainline; PR #37 merged to ensure feed contract documentation changes trigger CI; stateless ranking of Backend-authorized candidates) |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
 | CDN | `9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1` (2026-11-30 mainline; merged PR #146 probes public Go CDN identity even when private smoke is unarmed; production host cutover remains unaccepted) |
 
