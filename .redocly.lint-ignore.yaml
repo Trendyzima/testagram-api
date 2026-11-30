@@ -1,0 +1,9 @@
+# The public HLS manifest resolver intentionally returns HTTP 307 so the
+# media player follows a short-lived signed URL. It is not a 2xx document body.
+contracts/openapi/testagram-v1.yaml:
+  operation-2xx-response:
+    - '#/paths/~1api~1video~1uploads~1{video_id}~1manifest/get/responses'
+  no-identical-paths:
+    - '#/paths/~1api~1video~1channels~1{channelId}'
+  no-ambiguous-paths:
+    - '#/paths/~1api~1video~1channels~1{channelId}'
