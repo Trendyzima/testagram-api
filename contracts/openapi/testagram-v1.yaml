@@ -3818,6 +3818,28 @@ paths:
                     published_at: { type: [string, 'null'], format: date-time }
                     poster_url: { type: string }
         '502': { description: Private video service unavailable }
+  /api/video/uploads/{video_id}/poster:
+    get:
+      operationId: getPublicVideoPoster
+      tags: [TV]
+      summary: Retrieve a public video's poster through the canonical Backend and CDN
+      description: Backend validates the video identifier and proxies the poster through the private video service. Public poster bytes are delivered from the canonical media host only after the Backend media ledger authorizes the asset.
+      security: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Public video poster image
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { description: Private video service or canonical media delivery unavailable }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/video/uploads/{video_id}/view:
     post:
       operationId: recordVideoView
