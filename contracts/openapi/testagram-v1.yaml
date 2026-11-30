@@ -134,6 +134,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GenericAuthMessage' }
+        '400': { description: Malformed JSON or invalid request body. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/auth/verify-email:
     post:
@@ -176,7 +177,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GenericAuthMessage' }
-        '400': { description: Verification code or link token is invalid, expired, consumed or malformed. }
+        '400': { description: 'Verification code or link token is invalid, expired, consumed or malformed.' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/auth/login:
@@ -695,6 +696,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { description: Malformed or invalid applicant verification request. }
+        '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/identity/applications/{application_id}/verify-email:
     post:
