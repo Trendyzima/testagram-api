@@ -68,7 +68,7 @@ paths:
       operationId: requestPublicSignup
       tags: [Authentication]
       summary: Create a basic Testagram account
-      description: Creates a pending Testagram-native email/password account and queues email verification. Ordinary registration does not require a government ID, ID number, selfie, identity evidence, identity review, or identity approval. The user must accept the current Terms and Privacy Notice and make the age self-declaration. The account becomes eligible to sign in only after its email is verified. Identity assurance is a separate optional workflow and may be enforced only by a specifically protected capability.
+      description: Creates a pending Testagram-native email/password account and queues email verification. Ordinary registration does not require a government ID, ID number, selfie, identity evidence, identity review, or identity approval. Terms, Privacy and age declarations are recorded only when explicitly supplied; they are not prerequisites for ordinary email-verified account creation. The account becomes eligible to sign in only after its email is verified. Identity assurance is a separate optional workflow and may be enforced only by a specifically protected capability.
       security: []
       requestBody:
         required: true
@@ -77,7 +77,7 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [email, username, password, terms_accepted, privacy_accepted, age_confirmed]
+              required: [email, username, password]
               properties:
                 email: { type: string, format: email, maxLength: 254 }
                 username: { type: string, minLength: 3, maxLength: 30, pattern: '^[A-Za-z0-9_]{3,30}$' }
@@ -134,6 +134,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GenericAuthMessage' }
+        '400': { description: Malformed JSON or invalid request body. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/auth/verify-email:
     post:
@@ -176,7 +177,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GenericAuthMessage' }
-        '400': { description: Verification code or link token is invalid, expired, consumed or malformed. }
+        '400': { description: 'Verification code or link token is invalid, expired, consumed or malformed.' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/auth/login:
@@ -695,6 +696,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { description: Malformed or invalid applicant verification request. }
+        '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/identity/applications/{application_id}/verify-email:
     post:
