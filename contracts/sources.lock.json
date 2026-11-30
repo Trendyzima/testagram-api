@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "9a1a53cd27dfe18a5ffd3f887c86b1eda0689840",
+      "ref": "d1da2e23a0d88b1034a503a17cf594bf53dfda97",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -106,6 +106,8 @@
         "cmd/api/post_views.go",
         "cmd/api/profile_avatar.go",
         "cmd/api/profile_avatar_test.go",
+        "cmd/api/push_delivery_worker.go",
+        "cmd/api/push_delivery_worker_test.go",
         "cmd/api/push_devices.go",
         "cmd/api/push_devices_test.go",
         "cmd/api/search_advanced.go",
@@ -152,6 +154,7 @@
         "deploy/self-hosted/apply-federation-outbox-migration.sh",
         "deploy/self-hosted/apply-media-replication-migrations.sh",
         "deploy/self-hosted/apply-native-identity-migrations.sh",
+        "deploy/self-hosted/apply-notification-push-migration.sh",
         "deploy/self-hosted/apply-rich-profile-migration.sh",
         "deploy/self-hosted/apply-social-core-migrations.sh",
         "deploy/self-hosted/apply-social-platform-product-migration.sh",
@@ -162,6 +165,7 @@
         "docs/cdn-media-assertion-contract-v1.md",
         "docs/identity-evidence-staging-acceptance.md",
         "docs/native-mail-dns.md",
+        "docs/native-push-setup.md",
         "docs/native-staff-webauthn.md",
         "docs/platform/auth-storage-production-hardening.md",
         "docs/platform/authenticated-staging-acceptance.md",
@@ -242,6 +246,7 @@
         "migrations/20261127_identity_evidence_retention_audit.sql",
         "migrations/20261127_native_staff_lifecycle_executor.sql",
         "migrations/20261128_testagram_rich_profiles.sql",
+        "migrations/20261130_notification_push_attempts.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
         "scripts/check-social-search-schema.sh",
         "scripts/guard-no-render.py",
@@ -395,7 +400,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "14fdfa152f2bc00e757fa3f3a9389c87f70af033",
+      "ref": "99194fa28c36c66a87e4f7603d872e2ba09be48c",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -412,6 +417,7 @@
         "docs/legacy-route-migration-matrix.md",
         "docs/migration-progress.md",
         "docs/native-auth-rollout-boundary.md",
+        "docs/native-push-setup.md",
         "docs/platform/public-account-registration-policy.md",
         "docs/product/deep-link-routing.md",
         "docs/product/hybrid-social-knowledge-screen-system.md",
@@ -424,6 +430,7 @@
         "lib/core/app_config.dart",
         "lib/core/auth/native_auth_client.dart",
         "lib/core/backend_api.dart",
+        "lib/core/firebase_push_registration.dart",
         "lib/core/media/media_upload_policy.dart",
         "lib/core/testagram_deep_link.dart",
         "lib/core/testagram_theme.dart",
@@ -509,7 +516,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "02bec1f53f7202893d8bd32246f0537118e24026",
+      "ref": "f126b6ab15aa94dcfb8ac0b05ab36aea40d5df20",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
