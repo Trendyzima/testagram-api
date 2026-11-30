@@ -36,7 +36,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` (2026-11-29 mainline; includes read-only wallet status reconciliation after wake, with payment mutations excluded from replay; PR #176 merged) |
 | Backend | `5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5` (2026-11-30 mainline; merged PRs #661/#662 add the 25-character B2 applicationKeyId preflight and staging Android/Chrome session acceptance; live B2/Gmail acceptance remains separate) |
 | Data Centre | `993ccd59773e7be26158bfdeebdbc05429690871` (2026-11-30 mainline; merged PR #148 validates ordinary and identity B2 applicationKeyIds before staging provider writes; local-video backup PR #149 remains unmerged and excluded) |
-| Testagram API control plane | `fb828e75f4ce14c8ecc5c501885240df5d062768` (2026-11-29 mainline; Data Centre/Federation route parity and corrected media contract snapshots) |
+| Testagram API control plane | `4b3d8567a2eb85ada2b7db9fba3f259645655b06` (2026-11-30 mainline before this pin-refresh PR; contract governance only) |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
 | CDN | `9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1` (2026-11-30 mainline; merged PR #146 probes public Go CDN identity even when private smoke is unarmed; production host cutover remains unaccepted) |
