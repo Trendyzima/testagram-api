@@ -3622,6 +3622,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: A creator cannot subscribe to their own channel }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
     delete:
       operationId: unsubscribeFromCreatorVideoChannel
