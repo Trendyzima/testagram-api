@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const bridge = readJson("../contracts/registry/seven-organ-bridge.json");
 const pins = readJson("../contracts/sources.lock.json");
+const serviceRegistry = readJson("../contracts/registry/services.json");
 
 assert.equal(bridge.schemaVersion, 1, "unsupported bridge manifest schema");
 assert.equal(bridge.bridge, "testagram-seven-organ-bridge");
@@ -15,6 +16,43 @@ const ids = bridge.repositories.map((repo) => repo.id);
 assert.equal(ids.length, 7, "bridge must describe exactly seven repositories");
 assert.equal(new Set(ids).size, 7, "duplicate repository identity in bridge manifest");
 assert.deepEqual(new Set(ids), expected, "bridge repository set is incomplete or contains an unknown organ");
+
+
+const product = bridge.productRuntime;
+assert.ok(product, "canonical product runtime contract is required");
+assert.equal(product.publicProductApi, "https://api.testagram.site");
+assert.equal(product.publicProductApiOwner, "backend");
+assert.deepEqual(product.clientApiConsumers, ["flutter-client"]);
+assert.equal(product.userIdentityAuthority, "backend");
+assert.equal(product.sessionAuthority, "backend");
+assert.equal(product.canonicalProductDataAuthority, "backend");
+assert.equal(product.clientDirectPrivateServiceAccess, false);
+assert.equal(product.mediaDeliveryHost, "https://media.testagram.site");
+assert.equal(product.mediaDeliveryOwner, "cdn");
+assert.equal(product.mediaPolicyAuthority, "backend");
+assert.equal(product.federationProtocolHost, "https://testagram.site");
+assert.equal(product.federationProtocolOwner, "federation");
+assert.deepEqual(new Set(product.privateServices), new Set(["data-centre", "algorithm", "federation"]));
+assert.equal(product.contractGovernanceRepository, "api-control-plane");
+assert.equal(product.contractGovernanceRuntime, false);
+
+const services = new Map(serviceRegistry.services.map((service) => [service.id, service]));
+assert.equal(services.get("backend-public")?.baseUrl, product.publicProductApi,
+  "the one public product API must resolve to the canonical Backend host");
+assert.deepEqual(services.get("backend-public")?.consumers, product.clientApiConsumers,
+  "only Flutter is a public product API client");
+assert.equal(services.get("flutter-client")?.baseUrl, null,
+  "Flutter is a client, not a separately hosted product API");
+assert.equal(services.get("cdn-edge")?.baseUrl, product.mediaDeliveryHost,
+  "media bytes must use the canonical CDN host");
+assert.equal(services.get("federation")?.baseUrl, product.federationProtocolHost,
+  "external protocol ingress must use the canonical Federation host");
+assert.equal(services.get("data-centre-platform")?.baseUrl, "http://platform:8095",
+  "Data Centre platform API must remain private");
+assert.equal(services.get("algorithm")?.baseUrl, "http://algorithm:8092",
+  "Algorithm API must remain private");
+assert.equal(services.get("api-control-plane"), undefined,
+  "contract governance must not be registered as a runtime service");
 
 const byId = new Map(bridge.repositories.map((repo) => [repo.id, repo]));
 const expectedRepositories = new Map([
