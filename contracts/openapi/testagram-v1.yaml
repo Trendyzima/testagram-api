@@ -3568,6 +3568,82 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/video/subscriptions:
+    get:
+      operationId: listCreatorVideoChannelSubscriptions
+      tags: [TV]
+      summary: List the authenticated account's creator-channel subscriptions
+      description: Returns channel IDs subscribed to by the native Testagram account. The subscription store remains private to the Data Centre video service behind the canonical Backend.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Authenticated channel subscription state
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 5000
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [channel_id]
+                      properties:
+                        channel_id: { type: string, format: uuid }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/video/channels/{channel_id}/subscribe:
+    parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: subscribeToCreatorVideoChannel
+      tags: [TV]
+      summary: Subscribe the authenticated account to a creator channel
+      description: The Backend derives the subscriber from the native session. The Data Centre records the unique subscription and reconciles the channel subscriber count in one transaction. Repeated requests are idempotent.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Subscription is active
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [subscribed]
+                properties:
+                  subscribed: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: unsubscribeFromCreatorVideoChannel
+      tags: [TV]
+      summary: Unsubscribe the authenticated account from a creator channel
+      description: Removes only the authenticated account's subscription edge and reconciles the subscriber count transactionally. Repeated requests are idempotent.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Subscription is inactive
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [subscribed]
+                properties:
+                  subscribed: { type: boolean, const: false }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/video/uploads:
     get:
       operationId: listCreatorVideoUploads
