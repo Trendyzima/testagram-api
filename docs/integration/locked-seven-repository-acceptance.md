@@ -932,3 +932,7 @@ The pin refresh updates source provenance only. It does not prove production Wor
 
 
 **2026-11-30 Backend source-pin reconciliation:** Backend main advanced 34 commits beyond the prior pinned revision. The control-plane pin now targets `f7f7f774f401c85621c9ab8013347372838baf20`, and the source inventory adds the six newly changed mail/exec implementation and regression-test paths. Backend PRs #654, #655, #656, #657, #658, #659 and #660 are recorded as merged. Backend CI, security, self-hosted validation, workflow validation and container publication passed on this revision; the InstaBox deployment, native-mail egress diagnostic and public signup acceptance jobs were skipped on the push-triggered run. The documented `cmd` request shape and shared Python transport are source-level corrections only; the provider's actual `/exec` acceptance remains unproven. The route inventory remains 152 operations because `cmd/api/main.go` did not change across this pin interval. No live deployment, SMTP send or production configuration change is implied.
+
+### 2026-11-30 Data Centre source-pin addendum
+
+The Data Centre mainline source pin is refreshed to `da224def84e39fe72ec5ed557b01c1cef6c2772c`. This commit makes the realtime ticket-signature tampering regression deterministic by always changing the final signature character. The API source lock and seven-organ bridge registry use this exact Data Centre mainline SHA. This is source provenance and CI evidence only; it does not imply a live Worker deployment or call interoperability acceptance.
