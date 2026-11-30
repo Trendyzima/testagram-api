@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "3c2e00a4a9628f3d98a4e121358fbe85fef7caae",
+  "sourceRef": "80f0a50a12fdbc3746cf506e7d3289b31dc376ff",
   "sourceFile": "cmd/api/main.go",
-  "note": "Static public/API route registrations across production Go files in cmd/api. The sourceRef is refreshed to Backend mainline 3c2e00a4a9628f3d98a4e121358fbe85fef7caae after PR #676; that change only narrows a read-only schema preflight and does not alter route registrations. The route inventory remains a source snapshot, not production deployment evidence. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract.",
+  "note": "Static public/API route registrations across production Go files in cmd/api. The sourceRef is refreshed to Backend mainline 80f0a50a12fdbc3746cf506e7d3289b31dc376ff after PR #677; the changes extend read-only posts-search readiness and do not alter route registrations. The route inventory remains a source snapshot, not production deployment evidence. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
