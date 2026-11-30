@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "cfd07ad945126afd9a8fcb84c8461c9554469b3d",
+      "ref": "1086bac4345613fffd8448854c6345c38de2b116",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -266,11 +266,13 @@
         "scripts/instabox_watchdog.py",
         "scripts/media-e2e-staging-acceptance.py",
         "scripts/native-auth-staging-smoke.py",
+        "scripts/reconcile-instabox-native-mail-dns.sh",
         "scripts/self-hosted-backup.sh",
         "scripts/self-hosted-restore-drill.sh",
         "scripts/start-instabox-deployment.sh",
         "scripts/test-identity-registration-migration.sh",
         "scripts/validate-canonical-deploy-smoke.py",
+        "scripts/verify_native_mail_public_dns.py",
         "scripts/video-e2e-staging-acceptance.py",
         "tests/test-knowledge-engine-migration.sh",
         "tests/test-native-staff-webauthn-migration.sh",
@@ -292,6 +294,7 @@
         "tests/test_native_auth_runtime_boundary.py",
         "tests/test_native_identity_migration_manifest.py",
         "tests/test_native_mail_deployment.py",
+        "tests/test_native_mail_public_dns.py",
         "tests/test_native_sensitive_action_migration_order.py",
         "tests/test_r2_managed_domain_request.py",
         "tests/test_self_hosted_backup_guards.py",
