@@ -3596,6 +3596,29 @@ paths:
                         channel_id: { type: string, format: uuid }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/video/channels/{channel_id}:
+    parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getPublicCreatorVideoChannel
+      tags: [TV]
+      summary: Read a public creator video channel
+      description: Returns a public creator channel and its public video references. This route is intentionally unauthenticated for public channel discovery; private creator state and all publishing or subscription mutations remain behind authenticated Backend routes. The Backend proxies to the private Data Centre video service and preserves the single public product API boundary.
+      security: []
+      responses:
+        '200':
+          description: Public creator channel and public video listing
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { description: The private video service timed out. }
   /api/video/channels/{channel_id}/subscribe:
     parameters:
       - name: channel_id
