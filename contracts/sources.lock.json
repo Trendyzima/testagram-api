@@ -504,7 +504,7 @@
         "test/features/auth/auth_screen_test.dart",
         "test/features/auth/identity_registration_http_acceptance_test.dart",
         "test/features/auth/identity_verification_client_test.dart",
-        "test/features/calls/call_room_screen_test.dart",
+        "test/features/calls/audio_spaces_superchat_recovery_test.dart",
         "test/features/discovery/explore_remote_detail_test.dart",
         "test/features/discovery/hashtag_screen_test.dart",
         "test/features/discovery/hashtags_screen_test.dart",
