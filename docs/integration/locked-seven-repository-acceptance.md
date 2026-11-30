@@ -27,12 +27,12 @@ Backend + PostgreSQL remain the sole authority for Testagram users, sessions, ca
 
 ## 2. Immutable baseline
 
-The six runtime source pins are recorded in `contracts/sources.lock.json`; all declared source paths were checked against their immutable Git trees. This revision refreshes the baseline to the exact observed mainline commits of all six runtime repositories and the control-plane mainline as of 2026-11-29. The merged source policy now explicitly makes ordinary signup and sessions independent of identity evidence and review. These pins are immutable source references; unmerged feature PRs are excluded until merged. The native self-service signup release and Flutter web release gates are merged; trending words and momentum-aware topic discovery are merged into the API Control Plane. The current pins are source baselines, not deployment attestations. This is an integration-review source baseline, not a deployment attestation. A migration present in a pinned source tree is source evidence, not proof that production has applied it.
+The six runtime source pins are recorded in `contracts/sources.lock.json`; all declared source paths were checked against their immutable Git trees. This revision refreshes the baseline to the exact observed mainline commits of all six runtime repositories and the control-plane mainline as of 2026-11-30. The merged source policy now explicitly makes ordinary signup and sessions independent of identity evidence and review. These pins are immutable source references; unmerged feature PRs are excluded until merged. The native self-service signup release and Flutter web release gates are merged; trending words and momentum-aware topic discovery are merged into the API Control Plane. The current pins are source baselines, not deployment attestations. This is an integration-review source baseline, not a deployment attestation. A migration present in a pinned source tree is source evidence, not proof that production has applied it.
 
 | Repository | Baseline commit |
 |---|---|
 | Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` (2026-11-29 mainline; includes read-only wallet status reconciliation after wake, with payment mutations excluded from replay; PR #176 merged) |
-| Backend | `3265deed069e546dd5fcdd89124f7f86c7124a38` (2026-11-29 mainline; includes PR #646 private Data Centre platform client and PR #647 protected token synchronization plus authenticated positive/negative probes; live platform and mail acceptance remain separate operational checks) |
+| Backend | `f7f7f774f401c85621c9ab8013347372838baf20` (2026-11-30 mainline; includes the shared InstaBox exec transport, documented `cmd` diagnostic payload, native-mail fail-closed readiness and regression coverage; production deployment and Gmail receipt remain unaccepted) |
 | Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` (2026-11-29 mainline; media lifecycle readiness contract parity and route-to-handler validation; identity-evidence remains optional) |
 | Testagram API control plane | `fb828e75f4ce14c8ecc5c501885240df5d062768` (2026-11-29 mainline; Data Centre/Federation route parity and corrected media contract snapshots) |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
@@ -891,20 +891,20 @@ The 2026-11-29 reconciliation also adds the newly introduced Backend Gmail-egres
 
 **Acceptance status: NOT ACCEPTED.** Source-level PRs and mocked tests are supporting evidence only. G8 passes only after the protected production/staging cold-start matrix is executed against the exact deployed revisions and all six runtime organs.
 
-## Current exact source-pin reconciliation — 2026-11-29
+## Current exact source-pin reconciliation — 2026-11-30
 
 This section supersedes all earlier source-pin tables and narrative snapshots above where they conflict. These six immutable revisions were read directly from the runtime repositories' current `main` refs and their tracked source paths were checked against the corresponding Git trees. The Testagram API repository remains build-time contract governance, not a seventh runtime service.
 
 | Runtime organ | Current immutable mainline revision | Scope of latest source |
 |---|---|---|
-| Backend | `d00628378f10df190ba4f4356e7b2085c531b551` | Native mail-content validation regression coverage; no live Gmail acceptance implied. |
+| Backend | `f7f7f774f401c85621c9ab8013347372838baf20` | InstaBox exec transport and native-mail deployment/readiness hardening; no live provider acceptance implied. |
 | Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
 | Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` | Private platform, storage and recovery contract baseline. |
 | CDN | `b831c29589633ce625dbef7f3345ff11b3a92ffc` | Canonical edge routing, shared recovery and Backend-issued private-media production monitor. Monitor remains NOT ARMED until its dedicated account/object fixture is configured. |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` | Private stateless ranking and recovery boundary baseline. |
 
-The six runtime source inventories contain 500 tracked paths in total (Backend 263, Data Centre 72, CDN 21, Flutter 107, Federation 25, Algorithm 12); all 500 paths exist at the exact pinned commits. The API control plane is the seventh governance repository, but is intentionally not self-pinned: its `main` branch is authoritative and it is not a runtime hop.
+The six runtime source inventories contain 500 tracked paths in total (Backend 274, Data Centre 72, CDN 21, Flutter 107, Federation 25, Algorithm 12); all 511 paths exist at the exact pinned commits. The API control plane is the seventh governance repository, but is intentionally not self-pinned: its `main` branch is authoritative and it is not a runtime hop.
 
 The pin refresh updates source provenance only. It does not prove production Worker deployment, InstaBox cold-start recovery, public port retirement, email delivery, M-Pesa settlement, external Federation interoperability, media durability, or live-device acceptance. Those operations remain governed by their risk-specific acceptance evidence; their absence does not block routine implementation elsewhere.
 
@@ -919,3 +919,6 @@ The pin refresh updates source provenance only. It does not prove production Wor
 
 
 **2026-11-29 Backend deployment/mail separation refresh (supersedes the previous Backend source pin):** Backend PR #650 merged at `a75a260d463850c4f7e717b1efec34caf199b450`. Core Backend/Data Centre deployment no longer fails solely because native SMTP egress or DNS is not accepted. The deployment attempts the mail checks, but native mail DNS reconciliation and bounce activation occur only after the required checks pass; otherwise `TESTAGRAM_MAIL_DELIVERY_ENABLED=false` remains enforced while core services continue. Exact-head CI passed. This is not native email acceptance or live platform connection evidence. The G8 push gap remains: no Backend authenticated push-device lifecycle or push delivery worker, and Flutter has no FCM/APNs client integration in its current dependency manifest.
+
+
+**2026-11-30 Backend source-pin reconciliation:** Backend main advanced 34 commits beyond the prior pinned revision. The control-plane pin now targets `f7f7f774f401c85621c9ab8013347372838baf20`, and the source inventory adds the six newly changed mail/exec implementation and regression-test paths. Backend PRs #654, #655, #656, #657, #658, #659 and #660 are recorded as merged. Backend CI, security, self-hosted validation, workflow validation and container publication passed on this revision; the InstaBox deployment, native-mail egress diagnostic and public signup acceptance jobs were skipped on the push-triggered run. The documented `cmd` request shape and shared Python transport are source-level corrections only; the provider's actual `/exec` acceptance remains unproven. The route inventory remains 152 operations because `cmd/api/main.go` did not change across this pin interval. No live deployment, SMTP send or production configuration change is implied.
