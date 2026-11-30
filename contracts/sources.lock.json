@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "80f0a50a12fdbc3746cf506e7d3289b31dc376ff",
+      "ref": "92a8c1f26845121352167d2bb645aafd686dfc67",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -145,6 +145,8 @@
         "cmd/api/threads_history.go",
         "cmd/api/tv_health.go",
         "cmd/api/tv_health_test.go",
+        "cmd/api/video_media_bridge.go",
+        "cmd/api/video_media_bridge_test.go",
         "cmd/api/video_proxy.go",
         "cmd/api/video_proxy_test.go",
         "cmd/api/wallet_capability_test.go",
