@@ -165,7 +165,6 @@
         "docs/cdn-media-assertion-contract-v1.md",
         "docs/identity-evidence-staging-acceptance.md",
         "docs/native-mail-dns.md",
-        "docs/native-push-setup.md",
         "docs/native-staff-webauthn.md",
         "docs/platform/auth-storage-production-hardening.md",
         "docs/platform/authenticated-staging-acceptance.md",
