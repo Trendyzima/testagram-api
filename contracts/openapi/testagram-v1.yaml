@@ -111,6 +111,62 @@ paths:
         '409': { description: Username is already in use. }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/auth/resend-verification:
+    post:
+      operationId: resendNativeEmailVerification
+      tags: [Authentication]
+      summary: Resend a native Testagram email-verification code and link
+      description: Uses a generic anti-enumeration acknowledgement for invalid, unknown and already-verified email addresses. For an eligible unverified account, rotates the single-use OTP and link capability and commits the verification email to the encrypted transactional outbox. Delivery must be enabled by the native-mail release gate; a queued response is not proof of mailbox delivery.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        '202':
+          description: Generic acknowledgement; does not disclose whether an account exists or whether it is already verified.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GenericAuthMessage' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/auth/verify-email:
+    post:
+      operationId: verifyNativeTestagramEmail
+      tags: [Authentication]
+      summary: Verify a native Testagram email address
+      description: Accepts either the six-digit, ten-minute OTP together with the normalized email address, or the single-use 24-hour verification-link token. A successful verification and canonical local profile initialization commit in one PostgreSQL transaction. Consumed, expired or incorrect capabilities cannot be reused.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                email: { type: string, format: email, maxLength: 254, description: Required when token is the six-digit OTP; omitted for a link token. }
+                token:
+                  type: string
+                  minLength: 6
+                  maxLength: 128
+                  writeOnly: true
+                  description: Six-digit OTP or single-use verification-link token.
+      responses:
+        '200':
+          description: Email verified and the canonical local account profile initialized.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GenericAuthMessage' }
+        '400': { description: Verification code or link token is invalid, expired, consumed or malformed. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/auth/login:
     post:
       operationId: loginWithTestagramCredentials
