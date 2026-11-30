@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4b3d8567a2eb85ada2b7db9fba3f259645655b06"
   },
-  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PRs #177/#179 for native push-device API and Firebase registration. Backend PRs #665/#669 add durable native FCM/APNs dispatch and generic privacy-safe Android background notification envelopes. Flutter PR #179 registers FCM tokens only after authenticated sign-in and permission grant, handles foreground/opened notifications, revokes the device before sign-out, prevents re-registration races, configures APNs entitlements/background mode, and adds an unsigned iOS build CI job. Its Android, iOS unsigned QA, Flutter web, static analysis and test workflows passed. The dispatcher remains disabled until Firebase/Backend provider configuration, the additive push migration and real-device acceptance are completed. Federation PR #62 adds atomic bounded follower fan-out with idempotent replay; PR #63 removes the temporary formatter workflow. Backend PR #670 separates intentional suspended/idle-paused machine state from automatic recovery: suspended machines remain under native wake-on-request unless a separate explicit watchdog approval is enabled. Exact accepted mainline commits are recorded in contracts/sources.lock.json. E2EE messaging, live calls, complete monetization, provider acceptance and production deployment remain separate release gates. Source CI does not prove live peer interoperability, actual phone delivery, financial settlement or production recovery.",
+  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PRs #177/#179 for native push-device API and Firebase registration. Backend PRs #665/#669 add durable native FCM/APNs dispatch and generic privacy-safe Android background notification envelopes. Flutter PR #179 registers FCM tokens only after authenticated sign-in and permission grant, handles foreground/opened notifications, revokes the device before sign-out, prevents re-registration races, configures APNs entitlements/background mode, and adds an unsigned iOS build CI job. Its Android, iOS unsigned QA, Flutter web, static analysis and test workflows passed. The dispatcher remains disabled until Firebase/Backend provider configuration, the additive push migration and real-device acceptance are completed. Federation PR #62 adds atomic bounded follower fan-out with idempotent replay; PR #63 removes the temporary formatter workflow. Backend PR #670 separates intentional suspended/idle-paused machine state from automatic recovery: suspended machines remain under native wake-on-request unless a separate explicit watchdog approval is enabled. Exact accepted mainline commits are recorded in contracts/sources.lock.json. E2EE messaging, live calls, complete monetization, provider acceptance and production deployment remain separate release gates. Source CI does not prove live peer interoperability, actual phone delivery, financial settlement or production recovery. Federation PR #64 revalidates canonical Backend actor consent immediately before every outbound delivery; confirmed opt-out, deletion/ineligibility or handle changes dead-letter queued work, while Backend outages defer delivery. Regression tests cover these cases; live peer interoperability remains unaccepted.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -224,7 +224,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "federation",
-      "mainCommit": "f126b6ab15aa94dcfb8ac0b05ab36aea40d5df20",
+      "mainCommit": "d165f4756503e8a7265e26dcc650d0691f756992",
       "mergedPullRequests": [
         49,
         50,
@@ -238,7 +238,8 @@
         59,
         61,
         62,
-        63
+        63,
+        64
       ]
     },
     {
