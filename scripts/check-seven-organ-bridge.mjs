@@ -32,7 +32,7 @@ assert.equal(product.mediaDeliveryOwner, "cdn");
 assert.equal(product.mediaPolicyAuthority, "backend");
 assert.equal(product.federationProtocolHost, "https://testagram.site");
 assert.equal(product.federationProtocolOwner, "federation");
-assert.deepEqual(new Set(product.privateServices), new Set(["data-centre", "algorithm", "federation"]));
+assert.deepEqual(new Set(product.backendPrivateIntegrations), new Set(["data-centre", "algorithm", "federation"]));
 assert.equal(product.contractGovernanceRepository, "api-control-plane");
 assert.equal(product.contractGovernanceRuntime, false);
 
