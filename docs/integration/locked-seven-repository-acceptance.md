@@ -35,7 +35,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `397b6c0e0d89b6bd691f02012b503cefb1bf8a4c` (2026-11-30 current mainline; includes PR #178 exact KES minor-unit handling, PR #180 secure creator-tip idempotency recovery across app restarts and PR #179 authenticated Firebase device registration, foreground/opened notification handling, sign-out revocation and iOS APNs build configuration; real-device delivery remains unaccepted) |
+| Flutter | `3e7e8aa728ba073cb17df3d0a9eddf54f512e215` (2026-11-30 current mainline; includes PR #178 exact KES minor-unit handling, PR #180 secure creator-tip idempotency recovery across app restarts and PR #179 authenticated Firebase device registration, foreground/opened notification handling, sign-out revocation and iOS APNs build configuration; real-device delivery remains unaccepted) |
 | Backend | `fd0e0ac9f859b4f40e1ba49a563ec3f706631282` (2026-11-30 current mainline; includes PR #665 durable native FCM/APNs dispatch, PR #669 generic privacy-safe Android background notification envelopes and optional direct APNs configuration, and PR #670 explicit suspended-machine recovery policy; dispatcher remains disabled pending provider credentials, migration and real-device acceptance) |
 | Data Centre | `a253d9a9a92e69f1e61113a6ffc2c35e990e01c6` (2026-11-30 mainline; merged PRs #148/#149 validate B2 applicationKeyIds and add encrypted local-video backup with checksum-verified isolated restore; PR #150 removes the unsupported Federation outbox-poller variable; B2/R2 provider objects remain excluded) |
 | Testagram API control plane | `main` (governance-only; intentionally excluded from the six-runtime source lock) |
