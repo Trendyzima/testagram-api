@@ -25,7 +25,7 @@ source_rows="$(node -e '
     if (!/^[0-9a-f]{40}$/.test(mainCommit || "")) throw new Error(key + ": missing immutable mainCommit");
     console.log([key,r.fullName,r.ref,r.checkoutPath,(sparse[key] || []).join(" "),mainCommit].join("\t"));
   }
-' \"$LOCK\" \"$BRIDGE\")"
+' "$LOCK" "$BRIDGE")"
 if [[ -z "$source_rows" ]]; then
   echo "::error::No immutable source rows were produced from the source lock and organ registry." >&2
   exit 1
