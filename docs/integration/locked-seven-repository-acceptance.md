@@ -21,7 +21,8 @@ There are **six runtime repositories plus one contract-governance repository**:
 | `Trendyzima/cdn-` | Go media delivery, cache, ranges, HLS transport and trusted origin relay | Public media ingress and authenticated Backend origin |
 | `testagram-api` | OpenAPI, internal contracts, schemas, SDKs, route inventory, source pins and compatibility CI | Build/contract/release governance only; never a runtime hop |
 
-**2026-11-30 source reconciliation:** the accepted baseline includes Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146. Data Centre PR #149 has now merged after the isolated encrypted-archive restore drill, per-file video checksum verification, Android and Go CI passed. These pins describe source only; provider writes, production DNS/cutover, Gmail receipt, live WebAuthn hardware and deployed service revisions remain separate acceptance evidence.
+**2026-11-30 source reconciliation:** the accepted baseline includes Backend PRs #661/#662/#663, Data Centre PRs #148/#149/#150 and CDN PR #146. Data Centre PR #149 passed the isolated encrypted-archive restore drill, per-file video checksum verification, Android and Go CI; PR #150 passed Android, Go and isolated restore CI before merge. Backend PR #663 and Federation PR #61 align the actual worker and public-origin contracts. The Backend public-route inventory is pinned to the same Backend mainline SHA and currently audits 152 registered static routes across 75 production Go files, with 131 contracted operations represented in public OpenAPI. These pins describe source only; provider writes, production DNS/cutover, Gmail receipt, live WebAuthn hardware and deployed service revisions remain separate acceptance evidence.
+Federation PR #61 is merged at `02bec1f53f7202893d8bd32246f0537118e24026`; its public OpenAPI origin now matches the canonical `https://testagram.site` identity host, and its documentation matches the actual Backend-push/Federation-durable-queue architecture. G3 public routing and worker activation remain disabled pending independent staging acceptance.
 The 2026-11-30 feed-contract CI correction is included in Algorithm main at `f00a303e4d86c2d96b6756e5fe6db40984b83370`; PR #37 is merged. The six-runtime lock and seven-organ registry now reference this exact commit. This is source provenance only, not evidence of a deployed ranker.
 
 Backend + PostgreSQL remain the sole authority for Testagram users, sessions, canonical product records, media ownership, visibility, moderation, quota, retention and deletion. Data Centre owns storage mechanics, not product authorization. CDN transports bytes, not access decisions. Algorithm orders candidates, not product records. Federation owns protocol state, not local identity or canonical posts.
@@ -34,13 +35,13 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 
 | Repository | Baseline commit |
 |---|---|
-| Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` (2026-11-29 mainline; includes read-only wallet status reconciliation after wake, with payment mutations excluded from replay; PR #176 merged) |
-| Backend | `5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5` (2026-11-30 mainline; merged PRs #661/#662 add the 25-character B2 applicationKeyId preflight and staging Android/Chrome session acceptance; live B2/Gmail acceptance remains separate) |
-| Data Centre | `1feee6cfe08a5d90626b0e294859b7cea0b5738b` (2026-11-30 mainline; merged PRs #148/#149 validate B2 applicationKeyIds and add encrypted local-video backup with checksum-verified isolated restore; B2/R2 provider objects remain excluded) |
+| Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` (2026-11-30 current mainline; includes PR #176 wake-aware read-only retries and PR #177 authenticated encrypted push-device API client; real FCM/APNs delivery remains unaccepted) |
+| Backend | `9a1a53cd27dfe18a5ffd3f887c86b1eda0689840` (2026-11-30 mainline; merged PRs #661/#662 add B2 applicationKeyId preflight and staging Android/Chrome session acceptance; PR #663 aligns Federation worker status with the implemented runtime; live B2/Gmail acceptance remains separate) |
+| Data Centre | `17c8b3121f136bc39840640682cedbb7d2aa2248` (2026-11-30 mainline; merged PRs #148/#149 validate B2 applicationKeyIds and add encrypted local-video backup with checksum-verified isolated restore; PR #150 removes the unsupported Federation outbox-poller variable; B2/R2 provider objects remain excluded) |
 | Testagram API control plane | `4b3d8567a2eb85ada2b7db9fba3f259645655b06` (2026-11-30 mainline before this pin-refresh PR; contract governance only) |
 | Algorithm | `f00a303e4d86c2d96b6756e5fe6db40984b83370` (2026-11-30 current mainline; PR #37 merged to ensure feed contract documentation changes trigger CI; stateless ranking of Backend-authorized candidates) |
-| Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
-| CDN | `9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1` (2026-11-30 mainline; merged PR #146 probes public Go CDN identity even when private smoke is unarmed; production host cutover remains unaccepted) |
+| Federation | `02bec1f53f7202893d8bd32246f0537118e24026` (2026-11-30 current mainline; merged PR #61 aligns the public ActivityPub origin with the canonical Testagram apex and documents the Backend push-based outbox contract; release-gate topology clarification included; workers remain gated) |
+| CDN | `772261e6e63c7479f520f1c5d59d8c576abdf7dc` (2026-11-30 mainline; merged PR #147 makes private media monitoring fail closed when smoke configuration is absent and adds shell regression coverage; production host cutover remains unaccepted) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
@@ -900,14 +901,14 @@ This section supersedes all earlier source-pin tables and narrative snapshots ab
 
 | Runtime organ | Current immutable mainline revision | Scope of latest source |
 |---|---|---|
-| Backend | `f7f7f774f401c85621c9ab8013347372838baf20` | InstaBox exec transport and native-mail deployment/readiness hardening; no live provider acceptance implied. |
-| Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` | Persisted wallet-transfer intent/idempotency recovery and wallet UI tests; no live financial acceptance implied. |
-| Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` | Private platform, storage and recovery contract baseline. |
-| CDN | `b831c29589633ce625dbef7f3345ff11b3a92ffc` | Canonical edge routing, shared recovery and Backend-issued private-media production monitor. Monitor remains NOT ARMED until its dedicated account/object fixture is configured. |
-| Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` | Updated security/reliability release gate documentation; delivery workers remain disabled pending acceptance. |
-| Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` | Private stateless ranking and recovery boundary baseline. |
+| Backend | `9a1a53cd27dfe18a5ffd3f887c86b1eda0689840` | Merged PR #663 aligns Federation worker-status checks with the three implemented runtime flags; native mail remains gated by direct-MX, DNS/PTR and bounce acceptance. |
+| Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` | Merged PR #177 adds authenticated encrypted push-device API client wiring; FCM/APNs provider delivery and real-device acceptance remain open. |
+| Data Centre | `17c8b3121f136bc39840640682cedbb7d2aa2248` | Merged PR #150 removes the unsupported Federation outbox-poller environment variable; provider-object acceptance remains gated. |
+| CDN | `772261e6e63c7479f520f1c5d59d8c576abdf7dc` | Merged PR #147 makes private media monitoring fail closed when smoke configuration is absent; production host cutover remains unaccepted. |
+| Federation | `02bec1f53f7202893d8bd32246f0537118e24026` | Canonical public origin and Backend-push topology documented; G3 route and workers remain gated. |
+| Algorithm | `f00a303e4d86c2d96b6756e5fe6db40984b83370` | Merged PR #37 ensures feed-contract documentation changes trigger CI; stateless ranking remains private. |
 
-The six runtime source inventories contain 500 tracked paths in total (Backend 274, Data Centre 72, CDN 21, Flutter 107, Federation 25, Algorithm 12); all 511 paths exist at the exact pinned commits. The API control plane is the seventh governance repository, but is intentionally not self-pinned: its `main` branch is authoritative and it is not a runtime hop.
+The six runtime source inventories contain 514 tracked paths in total (Backend 275, Data Centre 72, CDN 23, Flutter 107, Federation 25, Algorithm 12); the latest API contract CI validates every declared path against its exact pinned commit. The API control plane is the seventh governance repository, but is intentionally not self-pinned: its `main` branch is authoritative and it is not a runtime hop.
 
 The pin refresh updates source provenance only. It does not prove production Worker deployment, InstaBox cold-start recovery, public port retirement, email delivery, M-Pesa settlement, external Federation interoperability, media durability, or live-device acceptance. Those operations remain governed by their risk-specific acceptance evidence; their absence does not block routine implementation elsewhere.
 

@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5",
+      "ref": "9a1a53cd27dfe18a5ffd3f887c86b1eda0689840",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -286,7 +286,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "1feee6cfe08a5d90626b0e294859b7cea0b5738b",
+      "ref": "17c8b3121f136bc39840640682cedbb7d2aa2248",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
@@ -365,7 +365,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1",
+      "ref": "772261e6e63c7479f520f1c5d59d8c576abdf7dc",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -388,7 +388,9 @@
         "internal/edge/server.go",
         "internal/edge/server_test.go",
         "tests/test_restore_canonical_host_routing_guards.py",
-        "docs/openapi/testagram-cdn-v1.yaml"
+        "docs/openapi/testagram-cdn-v1.yaml",
+        "scripts/require-media-smoke-config.sh",
+        "tests/test_media_smoke_config.sh"
       ]
     },
     "flutter-client": {
@@ -507,7 +509,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee",
+      "ref": "02bec1f53f7202893d8bd32246f0537118e24026",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
