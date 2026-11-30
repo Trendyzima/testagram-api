@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "0e7d0bf76aff6d4b23e3298407b21fc9473a8a77",
+      "ref": "2c7b7c8fff7c72c1a27c5fe09fa104a0a9afce23",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -305,7 +305,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "1cfabdb7342cc2e0989900b924546a99f3bbb89b",
+      "ref": "da224def84e39fe72ec5ed557b01c1cef6c2772c",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/deploy-realtime-worker.yml",
@@ -420,7 +420,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "6a483a29d0b4c9a5b8307b52f3f25f63ea4f505c",
+      "ref": "fa4f0ae9e3a86907a3ddad0618f31a3c5fac20ed",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",

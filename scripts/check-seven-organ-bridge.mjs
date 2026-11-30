@@ -16,6 +16,24 @@ assert.equal(ids.length, 7, "bridge must describe exactly seven repositories");
 assert.equal(new Set(ids).size, 7, "duplicate repository identity in bridge manifest");
 assert.deepEqual(new Set(ids), expected, "bridge repository set is incomplete or contains an unknown organ");
 
+const product = bridge.productRuntime;
+assert.ok(product, "canonical product runtime contract is required");
+assert.equal(product.publicProductApi, "https://api.testagram.site");
+assert.equal(product.publicProductApiOwner, "backend");
+assert.deepEqual(product.clientApiConsumers, ["flutter-client"]);
+assert.equal(product.userIdentityAuthority, "backend");
+assert.equal(product.sessionAuthority, "backend");
+assert.equal(product.canonicalProductDataAuthority, "backend");
+assert.equal(product.clientDirectPrivateServiceAccess, false);
+assert.equal(product.mediaDeliveryHost, "https://media.testagram.site");
+assert.equal(product.mediaDeliveryOwner, "cdn");
+assert.equal(product.mediaPolicyAuthority, "backend");
+assert.equal(product.federationProtocolHost, "https://testagram.site");
+assert.equal(product.federationProtocolOwner, "federation");
+assert.deepEqual(new Set(product.backendPrivateIntegrations), new Set(["data-centre", "algorithm", "federation"]));
+assert.equal(product.contractGovernanceRepository, "api-control-plane");
+assert.equal(product.contractGovernanceRuntime, false);
+
 const byId = new Map(bridge.repositories.map((repo) => [repo.id, repo]));
 const expectedRepositories = new Map([
   ["flutter-client", "Trendyzima/testagram-flutter-client-"],
