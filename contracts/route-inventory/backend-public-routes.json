@@ -706,6 +706,11 @@
       "status": "contracted"
     },
     {
+      "method": "GET",
+      "path": "/api/video/uploads/{video_id}/poster",
+      "status": "contracted"
+    },
+    {
       "method": "POST",
       "path": "/api/video/uploads/{video_id}/publish",
       "status": "contracted"
