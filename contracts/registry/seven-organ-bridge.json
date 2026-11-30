@@ -4,9 +4,9 @@
   "createdFrom": {
     "repository": "Trendyzima/testagram-api",
     "branch": "main",
-    "commit": "4fe9e3757102eea601cb2a61cf2f9699113b3ab1"
+    "commit": "4b3d8567a2eb85ada2b7db9fba3f259645655b06"
   },
-  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PR #177 native authenticated push-device API client, plus identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and guarded canonical API route handoff. Push provider dispatch, FCM/APNs token acquisition/delivery, native app entitlements and real-device acceptance remain separate G8 release gates. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates.",
+  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PR #177 native authenticated push-device API client, plus identity-independent ordinary signup/login, optional legal-declaration metadata, the Backend-owned Gmail-first native direct-MX release gate, and guarded canonical API route handoff. Push provider dispatch, FCM/APNs token acquisition/delivery, native app entitlements and real-device acceptance remain separate G8 release gates. Exact mainline commits are recorded in contracts/sources.lock.json and this bridge manifest. Production deployment, canonical Cloudflare routing, actual Gmail inbox receipt, real account verification/login and live-device acceptance remain separate release gates. The 2026-11-30 source-pin reconciliation includes merged Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146; Data Centre PR #149 is now merged and adds encrypted local-video backup plus per-file checksum verification in the isolated restore drill; B2/R2 provider-object bytes remain a separate backup scope.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -49,7 +49,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "f7f7f774f401c85621c9ab8013347372838baf20",
+      "mainCommit": "5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5",
       "mergedPullRequests": [
         418,
         419,
@@ -126,7 +126,9 @@
         657,
         658,
         659,
-        660
+        660,
+        661,
+        662
       ]
     },
     {
@@ -135,7 +137,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "data-centre",
-      "mainCommit": "8751c53260f969b12e90e049b7b99f43fa9a24d4",
+      "mainCommit": "1feee6cfe08a5d90626b0e294859b7cea0b5738b",
       "mergedPullRequests": [
         111,
         112,
@@ -156,7 +158,9 @@
         144,
         145,
         146,
-        147
+        147,
+        148,
+        149
       ]
     },
     {
@@ -165,7 +169,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "cdn",
-      "mainCommit": "b831c29589633ce625dbef7f3345ff11b3a92ffc",
+      "mainCommit": "9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1",
       "mergedPullRequests": [
         122,
         123,
@@ -180,7 +184,8 @@
         140,
         143,
         144,
-        142
+        142,
+        146
       ]
     },
     {

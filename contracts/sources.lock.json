@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "f7f7f774f401c85621c9ab8013347372838baf20",
+      "ref": "5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -260,6 +260,7 @@
         "tests/test-native-staff-webauthn-migration.sh",
         "tests/test-social-platform-product-foundation.sh",
         "tests/test_cloudflare_api_gateway_deployment_order.py",
+        "tests/test_instabox_b2_credentials.py",
         "tests/test_instabox_deployment_polling.py",
         "tests/test_instabox_edge_proxy_secret.py",
         "tests/test_instabox_exec_stdin_contract.py",
@@ -285,7 +286,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "8751c53260f969b12e90e049b7b99f43fa9a24d4",
+      "ref": "1feee6cfe08a5d90626b0e294859b7cea0b5738b",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
@@ -364,7 +365,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "b831c29589633ce625dbef7f3345ff11b3a92ffc",
+      "ref": "9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",

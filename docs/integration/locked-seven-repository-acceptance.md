@@ -21,6 +21,8 @@ There are **six runtime repositories plus one contract-governance repository**:
 | `Trendyzima/cdn-` | Go media delivery, cache, ranges, HLS transport and trusted origin relay | Public media ingress and authenticated Backend origin |
 | `testagram-api` | OpenAPI, internal contracts, schemas, SDKs, route inventory, source pins and compatibility CI | Build/contract/release governance only; never a runtime hop |
 
+**2026-11-30 source reconciliation:** the accepted baseline includes Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146. Data Centre PR #149 has now merged after the isolated encrypted-archive restore drill, per-file video checksum verification, Android and Go CI passed. These pins describe source only; provider writes, production DNS/cutover, Gmail receipt, live WebAuthn hardware and deployed service revisions remain separate acceptance evidence.
+
 Backend + PostgreSQL remain the sole authority for Testagram users, sessions, canonical product records, media ownership, visibility, moderation, quota, retention and deletion. Data Centre owns storage mechanics, not product authorization. CDN transports bytes, not access decisions. Algorithm orders candidates, not product records. Federation owns protocol state, not local identity or canonical posts.
 
 **Project boundary:** Testagram-only branding and architecture. Do not add Supabase or XClone as runtime components, dependencies, products, repositories or branding. Historical material must be clearly isolated as historical and must never be a live runtime fallback.
@@ -32,12 +34,12 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 | Repository | Baseline commit |
 |---|---|
 | Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` (2026-11-29 mainline; includes read-only wallet status reconciliation after wake, with payment mutations excluded from replay; PR #176 merged) |
-| Backend | `f7f7f774f401c85621c9ab8013347372838baf20` (2026-11-30 mainline; includes the shared InstaBox exec transport, documented `cmd` diagnostic payload, native-mail fail-closed readiness and regression coverage; production deployment and Gmail receipt remain unaccepted) |
-| Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` (2026-11-29 mainline; media lifecycle readiness contract parity and route-to-handler validation; identity-evidence remains optional) |
-| Testagram API control plane | `fb828e75f4ce14c8ecc5c501885240df5d062768` (2026-11-29 mainline; Data Centre/Federation route parity and corrected media contract snapshots) |
+| Backend | `5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5` (2026-11-30 mainline; merged PRs #661/#662 add the 25-character B2 applicationKeyId preflight and staging Android/Chrome session acceptance; live B2/Gmail acceptance remains separate) |
+| Data Centre | `1feee6cfe08a5d90626b0e294859b7cea0b5738b` (2026-11-30 mainline; merged PRs #148/#149 validate B2 applicationKeyIds and add encrypted local-video backup with checksum-verified isolated restore; B2/R2 provider objects remain excluded) |
+| Testagram API control plane | `4b3d8567a2eb85ada2b7db9fba3f259645655b06` (2026-11-30 mainline before this pin-refresh PR; contract governance only) |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
-| CDN | `b831c29589633ce625dbef7f3345ff11b3a92ffc` (2026-11-29 mainline; first complete Go CDN OpenAPI route/listener contract merged in PR #143) |
+| CDN | `9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1` (2026-11-30 mainline; merged PR #146 probes public Go CDN identity even when private smoke is unarmed; production host cutover remains unaccepted) |
 
 ### Previous source baseline — retained for audit (2026-11-23)
 
