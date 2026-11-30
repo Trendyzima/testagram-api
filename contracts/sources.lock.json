@@ -286,7 +286,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "993ccd59773e7be26158bfdeebdbc05429690871",
+      "ref": "1feee6cfe08a5d90626b0e294859b7cea0b5738b",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
