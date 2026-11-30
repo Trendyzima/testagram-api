@@ -3596,9 +3596,9 @@ paths:
                         channel_id: { type: string, format: uuid }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/channels/{channel_id}:
+  /api/video/channels/{channelId}:
     parameters:
-      - name: channel_id
+      - name: channelId
         in: path
         required: true
         schema: { type: string, format: uuid }
