@@ -434,12 +434,12 @@
     "mediaPolicyAuthority": "backend",
     "federationProtocolHost": "https://testagram.site",
     "federationProtocolOwner": "federation",
-    "privateServices": [
+    "contractGovernanceRepository": "api-control-plane",
+    "contractGovernanceRuntime": false,
+    "backendPrivateIntegrations": [
       "data-centre",
       "algorithm",
       "federation"
-    ],
-    "contractGovernanceRepository": "api-control-plane",
-    "contractGovernanceRuntime": false
+    ]
   }
 }
