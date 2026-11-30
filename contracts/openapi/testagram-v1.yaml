@@ -3613,7 +3613,39 @@ paths:
           description: Public creator channel and public video listing
           content:
             application/json:
-              schema: { type: object, additionalProperties: true }
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, handle, name, description, subscriber_count, video_count, videos]
+                properties:
+                  id: { type: string, format: uuid }
+                  handle: { type: string, minLength: 1, maxLength: 40 }
+                  name: { type: string, minLength: 1, maxLength: 120 }
+                  description: { type: string, maxLength: 2000 }
+                  subscriber_count: { type: integer, minimum: 0 }
+                  video_count: { type: integer, minimum: 0 }
+                  videos:
+                    type: array
+                    maxItems: 50
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, channel_id, channel_name, channel_handle, subscriber_count, title, description, duration_ms, width, height, views, likes, comments, published_at]
+                      properties:
+                        id: { type: string, format: uuid }
+                        channel_id: { type: string, format: uuid }
+                        channel_name: { type: string }
+                        channel_handle: { type: string }
+                        subscriber_count: { type: integer, minimum: 0 }
+                        title: { type: string }
+                        description: { type: string }
+                        duration_ms: { type: integer, minimum: 0 }
+                        width: { type: integer, minimum: 0 }
+                        height: { type: integer, minimum: 0 }
+                        views: { type: integer, minimum: 0 }
+                        likes: { type: integer, minimum: 0 }
+                        comments: { type: integer, minimum: 0 }
+                        published_at: { type: [string, "null"], format: date-time }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '502': { description: The private video service returned an invalid or unavailable response. }
