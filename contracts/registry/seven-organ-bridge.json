@@ -418,5 +418,28 @@
       "enabledByDefault": false,
       "scope": "Only explicitly designated protected capabilities; never basic registration or account access"
     }
+  },
+  "productRuntime": {
+    "publicProductApi": "https://api.testagram.site",
+    "publicProductApiOwner": "backend",
+    "clientApiConsumers": [
+      "flutter-client"
+    ],
+    "userIdentityAuthority": "backend",
+    "sessionAuthority": "backend",
+    "canonicalProductDataAuthority": "backend",
+    "clientDirectPrivateServiceAccess": false,
+    "mediaDeliveryHost": "https://media.testagram.site",
+    "mediaDeliveryOwner": "cdn",
+    "mediaPolicyAuthority": "backend",
+    "federationProtocolHost": "https://testagram.site",
+    "federationProtocolOwner": "federation",
+    "privateServices": [
+      "data-centre",
+      "algorithm",
+      "federation"
+    ],
+    "contractGovernanceRepository": "api-control-plane",
+    "contractGovernanceRuntime": false
   }
 }
