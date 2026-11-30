@@ -3,8 +3,8 @@
 **Provider:** `Trendyzima/Testagram-data-centre-`  
 **Listener:** private `:8095` (`PLATFORM_ADDR`)  
 **Provider OpenAPI:** `contracts/upstream/datacentre/internal-platform.openapi.yaml`  
-**Reviewed provider mainline:** `acf3911b63477cd9f4eee62e2c4c711c6e8ba4e4`  
-**Status:** provider method, response and validation behavior match the pinned OpenAPI for the inspected routes. Backend now has a typed private platform client, deployment token synchronization and a best-effort native-mail acceptance event producer. This is partial source integration, not production acceptance; DB-backed provider success/outage coverage and a live deployed call remain open.
+**Reviewed provider mainline:** `a253d9a9a92e69f1e61113a6ffc2c35e990e01c6`  
+**Status:** provider method, response and validation behavior match the pinned OpenAPI for the inspected routes. Backend now has a typed private platform client, deployment token synchronization and a best-effort native-mail acceptance event producer. This is partial source integration, not production acceptance; DB-backed provider success/outage coverage is now merged and CI-green, while a live deployed call and selective feature-flag/audit producer integration remain open.
 
 ## Verified provider behavior
 
@@ -27,11 +27,11 @@ The provider requires `PLATFORM_INTERNAL_TOKEN` at startup and rejects values sh
 - bearer scheme and token validation;
 - bounded, single-object JSON decoding and rejection of unknown/trailing fields;
 - object-only event properties and audit metadata;
-- key validation and length bounds.
+- key validation and length bounds;
+- PostgreSQL-backed feature-flag write plus public read, event persistence and audit persistence;
+- database-outage behavior for config, event and audit writes, which must return HTTP 503 rather than false success.
 
-## Remaining provider test gap
-
-The current unit suite does not include a database-backed successful handler test asserting the exact `204 No Content` behavior for config, event and audit writes, nor a database outage integration test. Add these when a deterministic PostgreSQL test harness is available. Do not describe these untested cases as verified.
+Data Centre PR #155 adds the database-backed acceptance. VPS CI supplies an isolated `TEST_PLATFORM_DATABASE_URL`, applies the existing `005_platform.sql` migration before Go tests, and executes the persistence/outage cases. The test skips locally when the dedicated DSN is absent; no production database is used.
 
 ## Backend consumer status — partial source integration
 
@@ -40,10 +40,9 @@ The current Backend mainline contains `internal/platformclient` for the **platfo
 `cmd/api/platform_events.go` currently publishes a best-effort `mail.delivery.accepted` event after native SMTP acceptance. Telemetry failure is intentionally non-blocking and cannot change the mail outbox result. The client also implements `SetFeatureFlag`, `GetPublicFeatureFlag` and `PublishAudit`, but no product call sites for those operations are currently wired.
 
 Before this edge can be marked production-accepted:
-1. Add database-backed provider tests for successful 204 config/event/audit writes and database-outage behavior.
-2. Execute the protected deployment's positive/negative token probes against the same deployed Data Centre platform and Backend images; the latest push-triggered Backend run skipped deployment, so no live connection is inferred.
-3. Add feature-flag/audit producer call sites only where an actual Backend-owned workflow needs them; do not make core posting/authentication fail when the platform service is unavailable.
-4. Keep audit payloads free of credentials, JWTs, raw evidence, private post content and signed URLs; define best-effort versus durable-outbox semantics per event.
+1. Execute the protected deployment's positive/negative token probes against the same deployed Data Centre platform and Backend images; no live connection is inferred from source CI.
+2. Add feature-flag/audit producer call sites only where an actual Backend-owned workflow needs them; do not make core posting/authentication fail when the platform service is unavailable.
+3. Keep audit payloads free of credentials, JWTs, raw evidence, private post content and signed URLs; define best-effort versus durable-outbox semantics per event.
 
 ## Integration boundary
 
