@@ -17,7 +17,7 @@ source_rows="$(node -e '
     "data-centre": ["backend", "backend/services/platform", "backend/services/media", "backend/services/video-worker", "internal", "migrations", "docs", ".github/workflows", "vps", "scripts"],
     cdn: [".github", "cmd", "internal/edge", "cloudflare", "docs", "tests", "scripts"],
     "flutter-client": [".github/workflows", "docs", "lib/app", "lib/core", "lib/features/auth", "lib/features/discovery", "lib/features/feed", "lib/features/federation", "lib/features/knowledge", "lib/features/lists", "lib/features/threads", "lib/features/video", "lib/features/monetization", "lib/features/messaging", "lib/features/calls", "lib/features/profile", "lib/features/posts", "lib/features/notifications", "lib/features/settings", "lib/features/wallet", "lib/features/tv", "test", "test/core", "test/features/auth", "test/features/discovery", "test/features/feed", "test/features/federation", "test/features/knowledge", "test/features/monetization", "test/features/posts", "test/features/profile", "test/features/settings", "test/features/tv", "test/features/wallet", "integration_test", "tool"],
-    federation: ["internal/httpapi", "internal/backend", "internal/store", "internal/worker", "api", "docs"],
+    federation: ["cmd/federation-api", "internal/httpapi", "internal/backend", "internal/store", "internal/worker", "api", "docs"],
     algorithm: ["testagram-feed", "docs"]
   };
   for (const [key,r] of Object.entries(x.repositories)) {
