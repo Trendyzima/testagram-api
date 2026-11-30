@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5",
+      "ref": "9a1a53cd27dfe18a5ffd3f887c86b1eda0689840",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -286,7 +286,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "1feee6cfe08a5d90626b0e294859b7cea0b5738b",
+      "ref": "17c8b3121f136bc39840640682cedbb7d2aa2248",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/media-provider-staging-acceptance.yml",
@@ -507,7 +507,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "8ad369da8ac160c1135311b11ff42e8077b0173d",
+      "ref": "8ad369da8ac160c1135311bff42e8077b0173d",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
