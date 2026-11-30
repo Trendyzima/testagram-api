@@ -903,7 +903,7 @@ This section supersedes all earlier source-pin tables and narrative snapshots ab
 |---|---|---|
 | Backend | `9a1a53cd27dfe18a5ffd3f887c86b1eda0689840` | Merged PR #663 aligns Federation worker-status checks with the three implemented runtime flags; native mail remains gated by direct-MX, DNS/PTR and bounce acceptance. |
 | Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` | Merged PR #177 adds authenticated encrypted push-device API client wiring; FCM/APNs provider delivery and real-device acceptance remain open. |
-| Data Centre | `8751c53260f969b12e90e049b7b99f43fa9a24d4` | Private platform, storage and recovery contract baseline. |
+| Data Centre | `17c8b3121f136bc39840640682cedbb7d2aa2248` | Merged PR #150 removes the unsupported Federation outbox-poller environment variable; provider-object acceptance remains gated. |
 | CDN | `772261e6e63c7479f520f1c5d59d8c576abdf7dc` | Merged PR #147 makes private media monitoring fail closed when smoke configuration is absent; production host cutover remains unaccepted. |
 | Federation | `02bec1f53f7202893d8bd32246f0537118e24026` | Canonical public origin and Backend-push topology documented; G3 route and workers remain gated. |
 | Algorithm | `f00a303e4d86c2d96b6756e5fe6db40984b83370` | Merged PR #37 ensures feed-contract documentation changes trigger CI; stateless ranking remains private. |
