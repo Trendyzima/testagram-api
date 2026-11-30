@@ -215,7 +215,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "federation",
-      "mainCommit": "8ad369da8ac160c1135311bff42e8077b0173d",
+      "mainCommit": "02bec1f53f7202893d8bd32246f0537118e24026",
       "mergedPullRequests": [
         49,
         50,
