@@ -3568,6 +3568,82 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/video/subscriptions:
+    get:
+      operationId: listCreatorVideoChannelSubscriptions
+      tags: [TV]
+      summary: List the authenticated account's creator-channel subscriptions
+      description: Returns channel IDs subscribed to by the native Testagram account. The subscription store remains private to the Data Centre video service behind the canonical Backend.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Authenticated channel subscription state
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 5000
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [channel_id]
+                      properties:
+                        channel_id: { type: string, format: uuid }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/video/channels/{channel_id}/subscribe:
+    parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: subscribeToCreatorVideoChannel
+      tags: [TV]
+      summary: Subscribe the authenticated account to a creator channel
+      description: The Backend derives the subscriber from the native session. The Data Centre records the unique subscription and reconciles the channel subscriber count in one transaction. Repeated requests are idempotent.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Subscription is active
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [subscribed]
+                properties:
+                  subscribed: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: unsubscribeFromCreatorVideoChannel
+      tags: [TV]
+      summary: Unsubscribe the authenticated account from a creator channel
+      description: Removes only the authenticated account's subscription edge and reconciles the subscriber count transactionally. Repeated requests are idempotent.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Subscription is inactive
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [subscribed]
+                properties:
+                  subscribed: { type: boolean, const: false }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/video/uploads:
     get:
       operationId: listCreatorVideoUploads
@@ -3719,8 +3795,51 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { type: object, additionalProperties: true }
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [id, channel_id, channel_name, channel_handle, subscriber_count, title, description, visibility, status, duration_ms, width, height, views, likes, comments, published_at, poster_url]
+                  properties:
+                    id: { type: string, format: uuid }
+                    channel_id: { type: string, format: uuid }
+                    channel_name: { type: string }
+                    channel_handle: { type: string }
+                    subscriber_count: { type: integer, minimum: 0 }
+                    title: { type: string }
+                    description: { type: string }
+                    visibility: { type: string, const: public }
+                    status: { type: string, const: ready }
+                    duration_ms: { type: integer, minimum: 0 }
+                    width: { type: integer, minimum: 0 }
+                    height: { type: integer, minimum: 0 }
+                    views: { type: integer, minimum: 0 }
+                    likes: { type: integer, minimum: 0 }
+                    comments: { type: integer, minimum: 0 }
+                    published_at: { type: [string, 'null'], format: date-time }
+                    poster_url: { type: string }
         '502': { description: Private video service unavailable }
+  /api/video/uploads/{video_id}/poster:
+    get:
+      operationId: getPublicVideoPoster
+      tags: [TV]
+      summary: Retrieve a public video's poster through the canonical Backend and CDN
+      description: Backend validates the video identifier and proxies the poster through the private video service. Public poster bytes are delivered from the canonical media host only after the Backend media ledger authorizes the asset.
+      security: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Public video poster image
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { description: Private video service or canonical media delivery unavailable }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/video/uploads/{video_id}/view:
     post:
       operationId: recordVideoView
