@@ -53,6 +53,35 @@ test("Flutter runtime operations are promoted into the public OpenAPI contract",
   }
 });
 
+
+const flutterBackendApi = readFileSync(
+  resolve(root, "source-repos/flutter-client/lib/core/backend_api.dart"),
+  "utf8",
+);
+const normalizeClientPath = (path) => path
+  .replace(/\$\{[^}]+\}/g, "{}")
+  .replace(/\{[^}]+\}/g, "{}")
+  .replace(/\$[A-Za-z_]\w*/g, "{}");
+const directClientRequests = [...flutterBackendApi.matchAll(
+  /_request\(\s*['"]([A-Z]+)['"]\s*,\s*baseUri\.resolve\((['"])([^'"]+)\2/g,
+)].map((match) => ({ method: match[1], path: normalizeClientPath(match[3]) }));
+
+test("every direct Flutter BackendApi request is registered and contracted", () => {
+  assert.ok(directClientRequests.length >= 100,
+    "BackendApi route scan unexpectedly found too few direct requests");
+  for (const request of directClientRequests) {
+    const operation = request.method + " " + request.path;
+    const entry = inventory.routes.find((route) =>
+      route.method === request.method &&
+      normalize(route.path) === request.path);
+    assert.ok(entry, "Backend route inventory is missing Flutter request " + operation);
+    assert.equal(entry.status, "contracted",
+      "Flutter must not call registered-only Backend route " + operation);
+    assert.ok(operations.has(operation),
+      "Public OpenAPI is missing Flutter request " + operation);
+  }
+});
+
 const flutterCheckoutScript = readFileSync(resolve(root, "scripts/checkout-contract-sources.sh"), "utf8");
 test("Flutter sparse checkout includes the pinned list, thread and video feature trees", () => {
   for (const directory of ["lib/features/lists", "lib/features/threads", "lib/features/video"]) {
