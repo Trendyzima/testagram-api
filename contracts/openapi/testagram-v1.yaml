@@ -3795,7 +3795,28 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { type: object, additionalProperties: true }
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [id, channel_id, channel_name, channel_handle, subscriber_count, title, description, visibility, status, duration_ms, width, height, views, likes, comments, published_at, poster_url]
+                  properties:
+                    id: { type: string, format: uuid }
+                    channel_id: { type: string, format: uuid }
+                    channel_name: { type: string }
+                    channel_handle: { type: string }
+                    subscriber_count: { type: integer, minimum: 0 }
+                    title: { type: string }
+                    description: { type: string }
+                    visibility: { type: string, const: public }
+                    status: { type: string, const: ready }
+                    duration_ms: { type: integer, minimum: 0 }
+                    width: { type: integer, minimum: 0 }
+                    height: { type: integer, minimum: 0 }
+                    views: { type: integer, minimum: 0 }
+                    likes: { type: integer, minimum: 0 }
+                    comments: { type: integer, minimum: 0 }
+                    published_at: { type: [string, 'null'], format: date-time }
+                    poster_url: { type: string }
         '502': { description: Private video service unavailable }
   /api/video/uploads/{video_id}/view:
     post:
