@@ -156,7 +156,7 @@ if (JSON.stringify(registeredAuthActions) !== JSON.stringify(expectedAuthActions
 const missingDynamicAuthOpenApi = dynamicActions
   .filter((action) => {
     const block = pathBlocks.get(normalize("/api/auth/" + action));
-    return !block || !/^    post:\\s*$/m.test(block);
+    return !block || !/^    post:\s*$/m.test(block);
   })
   .map((action) => "POST /api/auth/" + action)
   .sort();
