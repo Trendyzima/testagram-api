@@ -3615,6 +3615,7 @@ paths:
             application/json:
               schema: { type: object, additionalProperties: true }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { description: The request origin is not allowed. }
         '404': { $ref: '#/components/responses/NotFound' }
         '502': { description: The private video service returned an invalid or unavailable response. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
