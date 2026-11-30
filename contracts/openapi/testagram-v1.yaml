@@ -3841,7 +3841,10 @@ paths:
                     comments: { type: integer, minimum: 0 }
                     published_at: { type: [string, 'null'], format: date-time }
                     poster_url: { type: string }
+        '403': { description: The request origin is not allowed. }
         '502': { description: Private video service unavailable }
+        '503': { description: Private video service is not configured. }
+        '504': { description: Private video service timed out. }
   /api/video/uploads/{video_id}/poster:
     get:
       operationId: getPublicVideoPoster
