@@ -365,7 +365,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "9d3b4dcc8c2f1a2058be46e74c1b0d83e819dce1",
+      "ref": "772261e6e63c7479f520f1c5d59d8c576abdf7dc",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -388,7 +388,9 @@
         "internal/edge/server.go",
         "internal/edge/server_test.go",
         "tests/test_restore_canonical_host_routing_guards.py",
-        "docs/openapi/testagram-cdn-v1.yaml"
+        "docs/openapi/testagram-cdn-v1.yaml",
+        "scripts/require-media-smoke-config.sh",
+        "tests/test_media_smoke_config.sh"
       ]
     },
     "flutter-client": {
