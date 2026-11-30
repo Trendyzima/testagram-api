@@ -16,6 +16,29 @@ Flutter client -- Testagram bearer session --> Testagram Backend public API
 
 The API repository publishes the public/private contracts, generated SDKs, source pins and compatibility gates used to keep these boundaries aligned. It is not a request-path gateway.
 
+## One product, one canonical public API
+
+The machine-enforced source of truth is `contracts/registry/seven-organ-bridge.json` under `productRuntime`. Its invariants are:
+
+- `https://api.testagram.site` is the **only public product API**. Flutter's account, social, messaging, calls, creator, commerce, wallet and other product operations go through Backend routes and Backend-owned authorization.
+- Backend is the only user/session identity authority and the canonical product-data authority. A service may own protocol or infrastructure state, but it cannot become a second account or product API.
+- Flutter may access the public Backend API and approved CDN byte URLs. It cannot call Data Centre, Algorithm, Federation private APIs, PostgreSQL or object storage directly.
+- CDN owns media byte transport only. Backend decides whether an object exists, who owns it, whether it is public/private, whether it is moderated/deleted, and whether a viewer may receive it.
+- Federation's public host is a dedicated protocol ingress, not a second social/product API. Local actors, posts, consent and visibility remain Backend-authorized.
+- Data Centre and Algorithm are private organs. They expose only their explicit Backend-facing contracts.
+- This repository's SDKs, source pins and compatibility CI are build-time governance. They never sit in a live request path.
+
+The public API hostname is the one front door for product commands and queries; media bytes and externally required federation protocol traffic retain their narrowly scoped dedicated hosts. This is a single product boundary, not a single-process monolith and not a collection of independently authoritative products.
+
+The bridge audit enforces the host ownership, consumers, private-service isolation, and runtime-edge set:
+
+```sh
+npm run audit:seven-organ-bridge
+npm run audit:navigation
+npm run audit:cross-repo
+```
+
+
 ## Seven repository ownership
 
 | Repository | Owns | Must not own |
