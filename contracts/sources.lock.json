@@ -302,7 +302,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "c148196faff7c9ee9399edcd1768757f92647056",
+      "ref": "1cfabdb7342cc2e0989900b924546a99f3bbb89b",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/deploy-realtime-worker.yml",
