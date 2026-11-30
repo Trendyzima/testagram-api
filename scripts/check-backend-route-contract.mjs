@@ -153,6 +153,13 @@ const expectedAuthActions = [...dynamicActions].sort();
 if (JSON.stringify(registeredAuthActions) !== JSON.stringify(expectedAuthActions)) {
   throw new Error("Backend dynamic auth actions do not match the API route inventory.");
 }
+const missingDynamicAuthOpenApi = dynamicActions
+  .filter((action) => {
+    const block = pathBlocks.get(normalize("/api/auth/" + action));
+    return !block || !/^    post:\\s*$/m.test(block);
+  })
+  .map((action) => "POST /api/auth/" + action)
+  .sort();
 
 const postEvidence = [
   'r.Header.Get("Idempotency-Key")',
@@ -172,8 +179,8 @@ if (!postTests.includes("TestValidSocialPostIdempotencyKey") ||
   throw new Error("Main-feed post idempotency tests changed; review the contract before updating this audit.");
 }
 
-if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length) {
-  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi }, null, 2));
+if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingDynamicAuthOpenApi.length) {
+  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingDynamicAuthOpenApi }, null, 2));
   process.exit(1);
 }
-console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
+console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations and all ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
