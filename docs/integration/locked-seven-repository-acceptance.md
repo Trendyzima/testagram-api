@@ -21,7 +21,7 @@ There are **six runtime repositories plus one contract-governance repository**:
 | `Trendyzima/cdn-` | Go media delivery, cache, ranges, HLS transport and trusted origin relay | Public media ingress and authenticated Backend origin |
 | `testagram-api` | OpenAPI, internal contracts, schemas, SDKs, route inventory, source pins and compatibility CI | Build/contract/release governance only; never a runtime hop |
 
-**2026-11-30 source reconciliation:** the accepted baseline includes Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146. Data Centre PR #149 is still under validation and is not represented as accepted mainline. These pins describe source only; provider writes, production DNS/cutover, Gmail receipt, live WebAuthn hardware and deployed service revisions remain separate acceptance evidence.
+**2026-11-30 source reconciliation:** the accepted baseline includes Backend PRs #661/#662, Data Centre PR #148 and CDN PR #146. Data Centre PR #149 has now merged after the isolated encrypted-archive restore drill, per-file video checksum verification, Android and Go CI passed. These pins describe source only; provider writes, production DNS/cutover, Gmail receipt, live WebAuthn hardware and deployed service revisions remain separate acceptance evidence.
 
 Backend + PostgreSQL remain the sole authority for Testagram users, sessions, canonical product records, media ownership, visibility, moderation, quota, retention and deletion. Data Centre owns storage mechanics, not product authorization. CDN transports bytes, not access decisions. Algorithm orders candidates, not product records. Federation owns protocol state, not local identity or canonical posts.
 
@@ -35,7 +35,7 @@ The six runtime source pins are recorded in `contracts/sources.lock.json`; all d
 |---|---|
 | Flutter | `14fdfa152f2bc00e757fa3f3a9389c87f70af033` (2026-11-29 mainline; includes read-only wallet status reconciliation after wake, with payment mutations excluded from replay; PR #176 merged) |
 | Backend | `5296b64581c4c88d0a9d87cf06d4dfdc39d9d2e5` (2026-11-30 mainline; merged PRs #661/#662 add the 25-character B2 applicationKeyId preflight and staging Android/Chrome session acceptance; live B2/Gmail acceptance remains separate) |
-| Data Centre | `993ccd59773e7be26158bfdeebdbc05429690871` (2026-11-30 mainline; merged PR #148 validates ordinary and identity B2 applicationKeyIds before staging provider writes; local-video backup PR #149 remains unmerged and excluded) |
+| Data Centre | `1feee6cfe08a5d90626b0e294859b7cea0b5738b` (2026-11-30 mainline; merged PRs #148/#149 validate B2 applicationKeyIds and add encrypted local-video backup with checksum-verified isolated restore; B2/R2 provider objects remain excluded) |
 | Testagram API control plane | `4b3d8567a2eb85ada2b7db9fba3f259645655b06` (2026-11-30 mainline before this pin-refresh PR; contract governance only) |
 | Algorithm | `c8c132654ece985f1150cdd5f7fc79f0a70664d3` (2026-11-29 current mainline; stateless ranking of Backend-authorized candidates) |
 | Federation | `cf6a88fe3acfaa5324e1b611d4bebd55b473a6ee` (2026-11-29 mainline; NodeInfo, public AT Protocol and private worker-status routes now fully represented in OpenAPI) |
