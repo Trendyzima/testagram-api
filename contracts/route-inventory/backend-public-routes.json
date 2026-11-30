@@ -641,6 +641,11 @@
       "status": "contracted"
     },
     {
+      "method": "GET",
+      "path": "/api/video/channels/{channel_id}",
+      "status": "contracted"
+    },
+    {
       "method": "DELETE",
       "path": "/api/video/channels/{channel_id}/subscribe",
       "status": "contracted"
