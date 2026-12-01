@@ -494,6 +494,7 @@
         "lib/features/wallet/wallet_transaction_detail_screen.dart",
         "pubspec.lock",
         "pubspec.yaml",
+        "scripts/guard-native-mail-client-boundary.py",
         "test/app_config_test.dart",
         "test/backend_api_contract_test.dart",
         "test/backend_api_test.dart",
