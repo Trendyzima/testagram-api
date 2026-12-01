@@ -1289,7 +1289,7 @@ paths:
     post:
       operationId: createMediaUploadIntent
       tags: [Media]
-      summary: Reserve a bounded public-media upload
+      summary: Reserve a bounded public image or video upload
       description: Backend authenticates the owner, enforces content type, visibility and byte limits, and returns a short-lived upload URL and opaque object key.
       security:
         - testagramBearer: []
@@ -1303,7 +1303,7 @@ paths:
               required: [name, content_type, visibility, size_bytes]
               properties:
                 name: {type: string, maxLength: 255}
-                content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif, image/avif]}
+                content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif, image/avif, video/mp4, video/webm]}
                 visibility: {type: string, enum: [public]}
                 size_bytes: {type: integer, minimum: 1, maximum: 20971520}
       responses:
