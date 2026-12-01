@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "c81aa2eda33e77c949a7e8a05ca788eabf246c34",
+  "sourceRef": "b31cb82bf2328e713ee5e0e257e1ecbf9d1d503a",
   "sourceFile": "cmd/api/main.go",
-  "note": "Static public/API route registrations across production Go files in cmd/api. The sourceRef is refreshed to the exact Backend mainline commit c81aa2eda33e77c949a7e8a05ca788eabf246c34; all inventory paths and route registrations are checked against this immutable source pin in API contract CI. This is a source snapshot, not production deployment evidence. Flutter-used operations marked contracted must also exist in the public OpenAPI contract. Secure message send/edit remains fail-closed; proposed device/prekey routes are not registered or advertised. The separate Cloudflare api.testagram.site/* route is owned by testagram-api-edge and is verified by the InstaBox recovery contract. Creator-channel subscription state, subscribe and unsubscribe routes are registered on the canonical Backend public listener; Data Centre remains private.",
+  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social safety intake/status, appeal intake/status and MFA-protected staff triage are now represented as contracted routes.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -28,6 +28,16 @@
     {
       "method": "GET",
       "path": "/api/admin/identity/sessions/{session_id}/evidence/{evidence_id}",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/moderation/reports",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/reports/{report_id}/triage",
       "status": "contracted"
     },
     {
@@ -72,6 +82,11 @@
     },
     {
       "method": "GET",
+      "path": "/api/hashtags/trending",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
       "path": "/api/hashtags/{tag}",
       "status": "contracted"
     },
@@ -88,11 +103,6 @@
     {
       "method": "POST",
       "path": "/api/hashtags/{tag}/follow",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/hashtags/trending",
       "status": "contracted"
     },
     {
@@ -131,11 +141,6 @@
       "status": "contracted"
     },
     {
-      "method": "PUT",
-      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
-      "status": "contracted"
-    },
-    {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/submit",
       "status": "contracted"
@@ -143,6 +148,11 @@
     {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/upload-url",
+      "status": "contracted"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
       "status": "contracted"
     },
     {
@@ -323,17 +333,17 @@
     {
       "method": "GET",
       "path": "/api/social/follow-requests",
-      "status": "registered-only"
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/follow-requests/{follower_id}/accept",
-      "status": "registered-only"
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/follow-requests/{follower_id}/reject",
-      "status": "registered-only"
+      "status": "contracted"
     },
     {
       "method": "POST",
@@ -406,18 +416,28 @@
       "status": "contracted"
     },
     {
+      "method": "POST",
+      "path": "/api/social/moderation/appeals",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/moderation/appeals/{appeal_id}",
+      "status": "contracted"
+    },
+    {
       "method": "GET",
       "path": "/api/social/notifications",
       "status": "contracted"
     },
     {
-      "method": "POST",
-      "path": "/api/social/notifications/{notification_id}/read",
+      "method": "GET",
+      "path": "/api/social/notifications/stream",
       "status": "contracted"
     },
     {
-      "method": "GET",
-      "path": "/api/social/notifications/stream",
+      "method": "POST",
+      "path": "/api/social/notifications/{notification_id}/read",
       "status": "contracted"
     },
     {
@@ -528,7 +548,7 @@
     {
       "method": "GET",
       "path": "/api/social/profiles/{user_id}/avatar",
-      "status": "registered-only"
+      "status": "contracted"
     },
     {
       "method": "GET",
@@ -538,6 +558,16 @@
     {
       "method": "GET",
       "path": "/api/social/profiles/{user_id}/posts",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/reports",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/reports/{report_id}",
       "status": "contracted"
     },
     {
@@ -553,6 +583,21 @@
     {
       "method": "POST",
       "path": "/api/threads",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/bookmarks/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/likes/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
@@ -606,21 +651,6 @@
       "status": "contracted"
     },
     {
-      "method": "POST",
-      "path": "/api/threads/bookmarks/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/likes/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/reposts/states",
-      "status": "contracted"
-    },
-    {
       "method": "GET",
       "path": "/api/trends/words",
       "status": "contracted"
@@ -628,7 +658,7 @@
     {
       "method": "GET",
       "path": "/api/tv/health",
-      "status": "registered-only"
+      "status": "contracted"
     },
     {
       "method": "GET",

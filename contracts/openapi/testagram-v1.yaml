@@ -32,6 +32,8 @@ tags:
     description: Authorized home timeline retrieval.
   - name: Social
     description: Posts, reactions, replies and follow relationships.
+  - name: Safety
+    description: User reports, appeals and staff-only moderation triage.
   - name: Search
     description: Privacy-filtered people and post discovery.
   - name: Hashtags
@@ -2447,6 +2449,39 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/tv/health:
+    get:
+      operationId: listTVChannelHealth
+      tags: [TV]
+      summary: Read current public TV channel health
+      description: Public read-only status for enabled TV channels. By default only online channels are returned; set online=false to include offline channels. Results are ordered by online state, priority and most recent check. The response is publicly cacheable for 30 seconds with stale-while-revalidate for 60 seconds.
+      security: []
+      parameters:
+        - in: query
+          name: online
+          required: false
+          schema: { type: boolean, default: true }
+          description: When false, include offline channels.
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 20000, default: 20000 }
+      responses:
+        '200':
+          description: TV channel health snapshot.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TVHealthEnvelope' }
+        '400':
+          description: Invalid limit parameter.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TVHealthError' }
+        '503':
+          description: TV health database unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TVHealthError' }
   /api/tv/channels:
     get:
       operationId: listTvChannels
@@ -2829,6 +2864,73 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/follow-requests:
+    get:
+      operationId: listIncomingFollowRequests
+      tags: [Social]
+      summary: List pending incoming follow requests
+      description: Requires an active authenticated Testagram account. Returns at most 100 newest pending requests. The handler applies the normal social write-rate budget even though this is a read operation.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Pending incoming follow requests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialFollowRequestsEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/follow-requests/{follower_id}/accept:
+    parameters:
+      - in: path
+        name: follower_id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: acceptIncomingFollowRequest
+      tags: [Social]
+      summary: Accept a pending follow request
+      description: Requires an active authenticated recipient account. The request is locked and accepted transactionally; a follow-accepted notification is written in the same transaction. Blocks prevent acceptance.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Follow request accepted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialFollowRequestResponseEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: A block prevents this follow request from being accepted. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/follow-requests/{follower_id}/reject:
+    parameters:
+      - in: path
+        name: follower_id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: rejectIncomingFollowRequest
+      tags: [Social]
+      summary: Reject a pending follow request
+      description: Requires an active authenticated recipient account. The pending request is locked and rejected transactionally; repeated or non-pending requests return not found.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Follow request rejected.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialFollowRequestResponseEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/social/profiles/{user_id}:
     parameters:
       - in: path
@@ -2847,6 +2949,31 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileEnvelope' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/profiles/{user_id}/avatar:
+    parameters:
+      - in: path
+        name: user_id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: readSocialProfileAvatar
+      tags: [Social]
+      summary: Stream an authorized profile avatar
+      description: Requires an authenticated Testagram account. Protected-account, accepted-follower and bidirectional block checks are applied on every request. Avatar bytes are streamed privately with no shared caching; only JPEG, PNG and WebP assets are accepted and the maximum object size is 2 MiB.
+      security: [{ testagramBearer: [] }]
+      responses:
+        '200':
+          description: Private avatar image bytes.
+          headers:
+            Cache-Control: { schema: { type: string, const: 'private, no-store, max-age=0' } }
+            X-Content-Type-Options: { schema: { type: string, const: nosniff } }
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -4147,6 +4274,165 @@ paths:
         '404': { description: Segment not found }
         '502': { description: Private video service unavailable }
 
+  /api/admin/moderation/reports:
+    get:
+      operationId: listModerationReports
+      tags: [Safety]
+      summary: List the staff moderation report queue
+      description: Requires a Testagram-native staff access JWT, an enabled and email-verified staff principal, active moderation.manage permission and a fresh WebAuthn-backed MFA ceremony using the exact registered credential. Reports about the reviewer's own account or content are not eligible for self-review. Responses are private and no-store. This route only exposes triage; it does not apply enforcement actions.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema: { type: string, enum: [open, triaged, appealed], default: open }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Private moderation queue.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationQueueEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/reports/{report_id}/triage:
+    post:
+      operationId: triageModerationReport
+      tags: [Safety]
+      summary: Assign and triage a moderation report
+      description: Requires an enabled native staff principal with moderation.manage permission and fresh WebAuthn-backed MFA. A reviewer cannot triage a report about their own account or content. The report status, severity, reviewer assignment and append-only audit event are committed in one PostgreSQL transaction. This operation does not execute a moderation enforcement action.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: report_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialModerationTriageRequest' }
+      responses:
+        '200':
+          description: Report assigned to the authenticated reviewer and moved to triaged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationTriageEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Report is no longer eligible for triage. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/moderation/appeals:
+    post:
+      operationId: createModerationAppeal
+      tags: [Safety]
+      summary: Appeal an active moderation action against the caller's own account or content
+      description: Requires a Testagram-native access JWT. The Backend verifies that the caller owns the affected account or content, that the action is appealable and active, and that no appeal is already pending. Appeals are rate limited and audited in the same PostgreSQL transaction.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialAppealCreateRequest' }
+      responses:
+        '201':
+          description: Appeal recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialAppealCreateEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Enforcement action is unavailable or is not owned by the caller. }
+        '409': { description: An appeal is already pending for this action. }
+        '429': { description: Appeal submission rate limit exceeded. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/moderation/appeals/{appeal_id}:
+    get:
+      operationId: getModerationAppealStatus
+      tags: [Safety]
+      summary: Get the caller's own appeal status
+      description: Requires a Testagram-native access JWT. Only the appellant can retrieve the appeal. Reviewer identity and internal audit events are never returned.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: appeal_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Appeal status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialAppealStatusEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/reports:
+    post:
+      operationId: createSocialReport
+      tags: [Safety]
+      summary: Report an account or social content item
+      description: Requires a Testagram-native access JWT. The Backend checks that the target is visible to the caller without revealing inaccessible targets, limits evidence references to five opaque UUIDs, prevents duplicate reports by the same reporter and target, and records the report plus its audit event atomically. Reporter identity and report details are not exposed to the reported account.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialReportCreateRequest' }
+      responses:
+        '200':
+          description: Existing report returned for an idempotent duplicate submission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialReportCreateEnvelope' }
+        '201':
+          description: New report recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialReportCreateEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Target is missing or not visible to the caller. }
+        '429': { description: Report submission rate limit exceeded. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/reports/{report_id}:
+    get:
+      operationId: getSocialReportStatus
+      tags: [Safety]
+      summary: Get the caller's own report status
+      description: Requires a Testagram-native access JWT. Only the original reporter can retrieve status and timestamps; evidence references, reviewer identity and internal notes are not exposed.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: report_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Report status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialReportStatusEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
 components:
   securitySchemes:
     testagramBearer:
@@ -4161,6 +4447,185 @@ components:
       required: true
       schema: { type: string, minLength: 1 }
   schemas:
+    TVChannelHealthItem:
+      type: object
+      additionalProperties: false
+      required: [channel_id, is_online, last_checked_at, latency_ms, consecutive_successes, priority]
+      properties:
+        channel_id: { type: string }
+        is_online: { type: boolean }
+        last_checked_at: { type: string, format: date-time }
+        latency_ms: { type: integer }
+        consecutive_successes: { type: integer, minimum: 0 }
+        priority: { type: integer }
+    TVHealthEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, channels, count]
+      properties:
+        ok: { const: true }
+        channels:
+          type: array
+          items: { $ref: '#/components/schemas/TVChannelHealthItem' }
+        count: { type: integer, minimum: 0, maximum: 20000 }
+    TVHealthError:
+      type: object
+      additionalProperties: false
+      required: [ok, error]
+      properties:
+        ok: { const: false }
+        error: { type: string }
+    SocialReportCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [target_type, target_id, reason_code]
+      properties:
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        reason_code: { type: string, enum: [spam, harassment, hate, violence, sexual_content, impersonation, privacy, copyright, self_harm, other] }
+        details: { type: string, maxLength: 2000, default: '' }
+        evidence_refs:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    SocialReportCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, target_type, target_id, status, created_at, created]
+          properties:
+            id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
+            created_at: { type: string, format: date-time }
+            created: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialReportStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialAppealCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [action_id, reason]
+      properties:
+        action_id: { type: string, format: uuid }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialAppealCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, action_id, status]
+          properties:
+            id: { type: string, format: uuid }
+            action_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending] }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialAppealStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, action_id, status, decision_reason, created_at, decided_at]
+          properties:
+            id: { type: string, format: uuid }
+            action_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending, upheld, reversed, withdrawn] }
+            decision_reason: { type: string, maxLength: 2000 }
+            created_at: { type: string, format: date-time }
+            decided_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationReport:
+      type: object
+      additionalProperties: false
+      required: [id, target_type, target_id, reason_code, details, severity, status, evidence_refs, assigned_reviewer_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        reason_code: { type: string, enum: [spam, harassment, hate, violence, sexual_content, impersonation, privacy, copyright, self_harm, other] }
+        details: { type: string, maxLength: 2000 }
+        severity: { type: string, enum: [low, normal, high, urgent] }
+        status: { type: string, enum: [open, triaged, appealed] }
+        evidence_refs:
+          type: array
+          maxItems: 5
+          items: { type: string, format: uuid }
+        assigned_reviewer_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialModerationQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/SocialModerationReport' }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationTriageRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        severity: { type: string, enum: [low, normal, high, urgent], default: normal }
+    SocialModerationTriageEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, severity, assigned_reviewer_id]
+          properties:
+            id: { type: string, format: uuid }
+            status: { const: triaged }
+            severity: { type: string, enum: [low, normal, high, urgent] }
+            assigned_reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
     SocialList:
       type: object
       required: [id, owner_id, name, description, visibility, created_at, members_count]
@@ -4385,6 +4850,48 @@ components:
         is_followed_by: { type: boolean }
         can_view_posts: { type: boolean }
         is_self: { type: boolean }
+    SocialFollowRequestItem:
+      type: object
+      additionalProperties: false
+      required: [user_id, username, display_name, avatar_key, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_key: { type: string }
+        created_at: { type: string, format: date-time }
+    SocialFollowRequestsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/SocialFollowRequestItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialFollowRequestResponseEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [status, accepted]
+          properties:
+            status: { type: string, enum: [accepted, rejected] }
+            accepted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
     ProfileEnvelope:
       type: object
       additionalProperties: false

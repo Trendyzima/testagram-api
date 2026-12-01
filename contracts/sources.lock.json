@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "c81aa2eda33e77c949a7e8a05ca788eabf246c34",
+      "ref": "b31cb82bf2328e713ee5e0e257e1ecbf9d1d503a",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -20,6 +20,7 @@
         ".github/workflows/media-provider-smoke.yml",
         ".github/workflows/native-auth-staging-smoke.yml",
         ".github/workflows/self-hosted-stack.yml",
+        ".github/workflows/social-safety-schema-integration.yml",
         ".github/workflows/social-search-readiness-integration.yml",
         ".github/workflows/video-e2e-staging-acceptance.yml",
         "admin-console/identity_review_integration_test.go",
@@ -134,6 +135,8 @@
         "cmd/api/social_profile_update.go",
         "cmd/api/social_profile_update_test.go",
         "cmd/api/social_replies.go",
+        "cmd/api/social_safety.go",
+        "cmd/api/social_safety_test.go",
         "cmd/api/social_search_readiness.go",
         "cmd/api/social_search_readiness_integration_test.go",
         "cmd/api/social_test.go",
@@ -257,6 +260,7 @@
         "migrations/20261128_testagram_rich_profiles.sql",
         "migrations/20261130_media_replica_readiness_recovery.sql",
         "migrations/20261130_notification_push_attempts.sql",
+        "migrations/20261201_social_safety_lifecycle.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
         "scripts/check-social-search-media-schema.sh",
         "scripts/check-social-search-schema.sh",
@@ -271,6 +275,7 @@
         "scripts/self-hosted-restore-drill.sh",
         "scripts/start-instabox-deployment.sh",
         "scripts/test-identity-registration-migration.sh",
+        "scripts/test-social-safety-lifecycle-migration.sh",
         "scripts/validate-canonical-deploy-smoke.py",
         "scripts/verify_native_mail_public_dns.py",
         "scripts/video-e2e-staging-acceptance.py",
