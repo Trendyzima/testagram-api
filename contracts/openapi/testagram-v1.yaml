@@ -6147,13 +6147,20 @@ components:
       properties:
         ok: { const: true }
         data:
-          allOf:
-            - $ref: '#/components/schemas/SocialStoryItem'
-            - type: object
-              required: [client_story_id]
-              properties:
-                client_story_id: { type: string }
-                idempotent_replay: { type: boolean }
+          type: object
+          additionalProperties: false
+          required: [id, client_story_id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_story_id: { type: string }
+            author_id: { type: string, format: uuid }
+            media_key: { type: string }
+            media_type: { type: string, enum: [image, video] }
+            caption: { type: string, maxLength: 1000 }
+            visibility: { type: string, enum: [public, followers] }
+            created_at: { type: string, format: date-time }
+            expires_at: { type: string, format: date-time }
+            idempotent_replay: { type: boolean }
         error: { type: 'null' }
         request_id: { type: string }
     SocialStoryDeleteEnvelope:
