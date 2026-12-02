@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+      "ref": "30223a5d6d46c00f395ff1818e6c0f3514cdba2f",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -306,7 +306,8 @@
         "tests/test_social_platform_migration_safety.py",
         "tests/test_video_private_network_contract.py",
         "tests/test_video_staging_acceptance_outputs.py"
-      ]
+      ],
+      "notes": "\n2026-12-02 source reconciliation: refreshed to observed Backend mainline 30223a5d6d46c00f395ff1818e6c0f3514cdba2f. All 299 declared backend source paths were checked against that exact recursive Git tree; none are missing. This is a source pin, not deployment or production acceptance."
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
