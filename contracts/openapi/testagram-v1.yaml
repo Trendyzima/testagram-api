@@ -1291,7 +1291,7 @@ paths:
     post:
       operationId: createMediaUploadIntent
       tags: [Media]
-      summary: Reserve a bounded public image or video upload
+      summary: Reserve a bounded public or private image/video upload
       description: Backend authenticates the owner, enforces content type, visibility and byte limits, and returns a short-lived upload URL and opaque object key.
       security:
         - testagramBearer: []
@@ -1306,7 +1306,7 @@ paths:
               properties:
                 name: {type: string, maxLength: 255}
                 content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif, image/avif, video/mp4, video/webm]}
-                visibility: {type: string, enum: [public]}
+                visibility: {type: string, enum: [public, private]}
                 size_bytes: {type: integer, minimum: 1, maximum: 20971520}
       responses:
         '201':
@@ -1413,8 +1413,8 @@ paths:
     post:
       operationId: attachMediaToPost
       tags: [Media]
-      summary: Attach a verified public media asset to an owned post
-      description: Only ready, owner-matched public assets can be attached. The Backend locks and checks post ownership, public visibility, active account status and non-protected account state transactionally. Private/follower post media is not supported by this route; attachment is idempotent.
+      summary: Attach a verified audience-matched media asset to an owned post
+      description: Only ready, owner-matched assets whose visibility matches the post audience can be attached. Public assets require a public post from an active, non-protected account. Followers-only and private posts require private assets; the Backend locks and checks post ownership, audience visibility and active account status transactionally. The feed issues private-media authorization only after its normal viewer, follow, block and visibility checks.
       security:
         - testagramBearer: []
       requestBody:
@@ -1438,7 +1438,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': {description: Media asset or post is not owned by the authenticated account}
         '404': {description: Media asset or post was not found}
-        '409': {description: "Media is not ready, or the post is not public or the author is not eligible for public media attachment."}
+        '409': {description: "Media is not ready, the media visibility does not match the post audience, or the author is not eligible for public media attachment."}
   /api/media/delete:
     post:
       operationId: deleteMediaAsset
