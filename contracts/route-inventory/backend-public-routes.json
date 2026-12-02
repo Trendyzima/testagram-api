@@ -833,7 +833,7 @@
   ],
   "candidateRoutes": {
     "sourceRepository": "Trendyzima/Testagram-backend-",
-    "sourceRef": "ef720bea202ee2e283530b2dfde94b74b9e9df08",
+    "sourceRef": "09505212dea710a0d7b8e381e8dc17b12d51b87c",
     "pullRequest": 697,
     "note": "Candidate Backend source pin refreshed after author eligibility revalidation, audience-matched public/private media attachment and delivery guards, durable Data Centre moderation-event idempotency, and approved-post references in review status. Candidate routes remain unaccepted until Backend PR #697 merges and production acceptance completes.",
     "routes": [
