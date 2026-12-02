@@ -3631,7 +3631,108 @@ paths:
               required: [client_story_id, media_key]
               properties:
                 client_story_id: { type: string, minLength: 8, maxLength: 128 }
-                media_key: { type: string, pattern: '^users/[A-Za-z0-9._-]{1,128}/[a-f0-9]{32}    get:
+                media_key: { type: string, minLength: 45, maxLength: 165 }
+                caption: { type: string, maxLength: 1000, default: '' }
+                visibility: { type: string, enum: [public, followers], default: followers }
+      responses:
+        '201': { description: Story created with a 24-hour expiry. }
+        '200': { description: Matching idempotent retry returned the existing story. }
+        '400': { description: Invalid story payload or visibility. }
+        '401': { description: Authentication required. }
+        '409': { description: client_story_id was already used with different content. }
+        '422': { description: Media is not eligible, moderation requires review, or audience is unsupported. }
+        '429': { description: Story creation rate limit exceeded. }
+        '503': { description: Story creation temporarily unavailable. }
+
+  /api/social/stories/{story_id}:
+    parameters:
+      - in: path
+        name: story_id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getVisibleSocialStory
+      tags: [Social]
+      summary: Read a story visible to the authenticated account
+      responses:
+        '200': { description: Story returned after expiry, follow, protected-account and block checks. }
+        '401': { description: Authentication required. }
+        '404': { description: Story is not visible or does not exist. }
+        '503': { description: Story read temporarily unavailable. }
+    delete:
+      operationId: deleteOwnedSocialStory
+      tags: [Social]
+      summary: Delete an owned story
+      responses:
+        '200': { description: Story marked deleted and immediately removed from audience visibility. }
+        '401': { description: Authentication required. }
+        '404': { description: Story is not owned or does not exist. }
+        '429': { description: Story deletion rate limit exceeded. }
+        '503': { description: Story deletion temporarily unavailable. }
+
+  /api/social/stories/{story_id}/views:
+    post:
+      operationId: recordVisibleSocialStoryView
+      tags: [Social]
+      summary: Record a view of a visible story
+      description: Self-views are not recorded. Account rows are locked in stable order while audience and block policy are rechecked.
+      parameters:
+        - in: path
+          name: story_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: View recorded idempotently or skipped for the owner. }
+        '401': { description: Authentication required. }
+        '404': { description: Story is not visible or does not exist. }
+        '429': { description: Story view rate limit exceeded. }
+        '503': { description: Story view temporarily unavailable. }
+
+  /api/social/stories/{story_id}/reaction:
+    put:
+      operationId: reactToVisibleSocialStory
+      tags: [Social]
+      summary: Add or replace a reaction to a visible story
+      parameters:
+        - in: path
+          name: story_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reaction]
+              properties:
+                reaction: { type: string, minLength: 1, maxLength: 32 }
+      responses:
+        '200': { description: Story reaction saved. }
+        '400': { description: Invalid reaction. }
+        '401': { description: Authentication required. }
+        '404': { description: Story is not visible or does not exist. }
+        '429': { description: Story reaction rate limit exceeded. }
+        '503': { description: Story reaction temporarily unavailable. }
+    delete:
+      operationId: removeOwnSocialStoryReaction
+      tags: [Social]
+      summary: Remove the authenticated account's reaction from a visible story
+      parameters:
+        - in: path
+          name: story_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Own story reaction removed. }
+        '401': { description: Authentication required. }
+        '404': { description: Story or own reaction is not visible or does not exist. }
+        '429': { description: Story reaction rate limit exceeded. }
+        '503': { description: Story reaction temporarily unavailable. }
+
+  /api/social/lists:
+    get:
       operationId: listSocialLists
       tags: [Social]
       summary: List the current viewer's curated Lists
