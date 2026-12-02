@@ -5745,10 +5745,12 @@ components:
         data:
           type: object
           additionalProperties: false
-          required: [id, status, created_at, updated_at]
+          required: [id, status, post_id, visibility, created_at, updated_at]
           properties:
             id: { type: string, format: uuid }
             status: { type: string, enum: [pending, approved, rejected, cancelled] }
+            post_id: { type: [string, 'null'], format: uuid, description: Published post ID; null until the review is approved. }
+            visibility: { type: string, enum: [public, followers, private] }
             created_at: { type: string, format: date-time }
             updated_at: { type: string, format: date-time }
         error: { type: 'null' }
