@@ -4859,6 +4859,329 @@ components:
             updated_at: { type: string, format: date-time }
         error: { type: 'null' }
         request_id: { type: string }
+    SocialDraftCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_draft_id, content]
+      properties:
+        client_draft_id: { type: string, minLength: 8, maxLength: 128 }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftItem:
+      type: object
+      additionalProperties: false
+      required: [id, content, visibility, media_keys, poll_payload, client_draft_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private] }
+        media_keys: { type: array, items: { type: string } }
+        poll_payload: { type: object }
+        client_draft_id: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialDraftListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialDraftItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialDraftItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftSaveEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_draft_id, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_draft_id: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftUpdateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, updated]
+          properties:
+            id: { type: string, format: uuid }
+            updated: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_story_id, media_key]
+      properties:
+        client_story_id: { type: string, minLength: 8, maxLength: 128 }
+        media_key: { type: string, minLength: 1, maxLength: 512 }
+        caption: { type: string, maxLength: 1000, default: '' }
+        visibility: { type: string, enum: [public, followers], default: followers }
+    SocialStoryItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        media_key: { type: string }
+        media_type: { type: string, enum: [image, video] }
+        caption: { type: string, maxLength: 1000 }
+        visibility: { type: string, enum: [public, followers] }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    SocialStoryListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/SocialStoryItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialStoryItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_story_id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_story_id: { type: string }
+            author_id: { type: string, format: uuid }
+            media_key: { type: string }
+            media_type: { type: string, enum: [image, video] }
+            caption: { type: string, maxLength: 1000 }
+            visibility: { type: string, enum: [public, followers] }
+            created_at: { type: string, format: date-time }
+            expires_at: { type: string, format: date-time }
+            idempotent_replay: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryViewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [viewed]
+          properties:
+            viewed: { type: boolean }
+            is_owner: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, reaction]
+          properties:
+            story_id: { type: string, format: uuid }
+            reaction: { type: string, minLength: 1, maxLength: 32 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, removed]
+          properties:
+            story_id: { type: string, format: uuid }
+            removed: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationActionRequest:
+      type: object
+      additionalProperties: false
+      required: [action, reason]
+      properties:
+        action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+        expires_at: { type: string, format: date-time }
+    SocialModerationActionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, report_id, target_type, target_id, action, status, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            report_id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+            status: { type: string, enum: [actioned, dismissed] }
+            expires_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, action_id, appellant_id, reason, created_at, report_id, target_type, target_id, action, action_reason, original_reviewer_id, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        action_id: { type: string, format: uuid }
+        appellant_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 2000 }
+        created_at: { type: string, format: date-time }
+        report_id: { type: [string, 'null'], format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        action: { type: string, enum: [limit_reach, remove_content, suspend_account] }
+        action_reason: { type: string, maxLength: 2000 }
+        original_reviewer_id: { type: string, format: uuid }
+        expires_at: { type: [string, 'null'], format: date-time }
+    SocialModerationAppealsQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialModerationAppealQueueItem' } }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [upheld, reversed] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialModerationAppealDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, restoration_action_id, decided_by]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [upheld, reversed] }
+            restoration_action_id: { type: [string, 'null'], format: uuid }
+            decided_by: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
     SocialAppealCreateRequest:
       type: object
       additionalProperties: false
