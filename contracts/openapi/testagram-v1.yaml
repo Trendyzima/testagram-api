@@ -1438,7 +1438,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': {description: Media asset or post is not owned by the authenticated account}
         '404': {description: Media asset or post was not found}
-        '409': {description: Media is not ready, or the post is not public / the author is not eligible for public media attachment}
+        '409': {description: "Media is not ready, or the post is not public or the author is not eligible for public media attachment."}
   /api/media/delete:
     post:
       operationId: deleteMediaAsset
