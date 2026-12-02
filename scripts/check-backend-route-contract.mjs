@@ -148,12 +148,12 @@ const missingFromOpenApi = [];
 const registeredOnlyInOpenApi = [];
 for (const route of inventory.routes.filter((item) => item.status === "registered-only")) {
   const pathBlock = pathBlocks.get(normalize(route.path));
-  const methodPattern = new RegExp("^    " + route.method.toLowerCase() + ":\\\\s*$", "m");
+  const methodPattern = new RegExp("^    " + route.method.toLowerCase() + ":\\s*$", "m");
   if (pathBlock && methodPattern.test(pathBlock)) registeredOnlyInOpenApi.push(key(route.method, route.path));
 }
 for (const route of inventory.routes.filter((item) => item.status === "contracted")) {
   const pathBlock = pathBlocks.get(normalize(route.path));
-  if (!pathBlock || !new RegExp("^    " + route.method.toLowerCase() + ":\\\\s*$", "m").test(pathBlock)) {
+  if (!pathBlock || !new RegExp("^    " + route.method.toLowerCase() + ":\\s*$", "m").test(pathBlock)) {
     missingFromOpenApi.push(key(route.method, route.path));
   }
 }
