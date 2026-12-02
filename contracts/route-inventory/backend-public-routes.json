@@ -830,5 +830,28 @@
       "path": "/v1/feed/public",
       "status": "registered-only"
     }
-  ]
+  ],
+  "candidateRoutes": {
+    "sourceRepository": "Trendyzima/Testagram-backend-",
+    "sourceRef": "f86e4483f2fa82712f578f95e8a7a2e2eeb3765c",
+    "pullRequest": 697,
+    "note": "These routes are implemented in Backend PR #697 but are not yet part of the accepted mainline source pin. Promote them into routes and refresh the immutable source lock only after the Backend PR merges.",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/social/moderation/reviews/{review_id}",
+        "status": "candidate"
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/moderation/prepublication",
+        "status": "candidate"
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/moderation/prepublication/{review_id}/decision",
+        "status": "candidate"
+      }
+    ]
+  }
 }

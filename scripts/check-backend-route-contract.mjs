@@ -137,6 +137,20 @@ for (const route of inventory.routes.filter((item) => item.status === "contracte
     missingFromOpenApi.push(key(route.method, route.path));
   }
 }
+const candidateRoutes = inventory.candidateRoutes?.routes ?? [];
+const missingCandidateOpenApi = [];
+for (const route of candidateRoutes) {
+  const block = pathBlocks.get(normalize(route.path));
+  if (route.status !== "candidate" || !block ||
+      !new RegExp(`^    ${route.method.toLowerCase()}:\\s*$`, "m").test(block)) {
+    missingCandidateOpenApi.push(key(route.method, route.path));
+  }
+}
+if (candidateRoutes.length && (!inventory.candidateRoutes.sourceRef ||
+    inventory.candidateRoutes.sourceRef === inventory.sourceRef ||
+    !Number.isInteger(inventory.candidateRoutes.pullRequest))) {
+  throw new Error("Candidate Backend routes must remain separately pinned to an unmerged PR and cannot be represented as accepted mainline.");
+}
 
 const dynamicActions = inventory.dynamicAuthActions;
 for (const action of dynamicActions) {
@@ -167,20 +181,25 @@ const postEvidence = [
   "http.MaxBytesReader(w, r.Body, 16<<10)",
   'case "public", "followers", "private":',
   "http.StatusConflict",
-  "http.StatusUnprocessableEntity",
   "http.StatusCreated",
   "http.StatusOK",
 ];
 for (const marker of postEvidence) {
   if (!postHandler.includes(marker)) throw new Error(`Main-feed post handler contract changed: ${marker}`);
 }
+const legacyReviewResponse = postHandler.includes("http.StatusUnprocessableEntity");
+const queuedReviewResponse = postHandler.includes("http.StatusAccepted") &&
+  postHandler.includes("enqueueSocialPrepublicationReview");
+if (!legacyReviewResponse && !queuedReviewResponse) {
+  throw new Error("Main-feed moderation must either retain the legacy 422 review response or durably queue a 202 pre-publication review.");
+}
 if (!postTests.includes("TestValidSocialPostIdempotencyKey") ||
     !postTests.includes("TestSocialPostRequestHashNormalizesValidatedInput")) {
   throw new Error("Main-feed post idempotency tests changed; review the contract before updating this audit.");
 }
 
-if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingDynamicAuthOpenApi.length) {
-  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingDynamicAuthOpenApi }, null, 2));
+if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingCandidateOpenApi.length || missingDynamicAuthOpenApi.length) {
+  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingCandidateOpenApi, missingDynamicAuthOpenApi }, null, 2));
   process.exit(1);
 }
 console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations and all ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
