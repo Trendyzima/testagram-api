@@ -4279,7 +4279,7 @@ paths:
       operationId: listModerationReports
       tags: [Safety]
       summary: List the staff moderation report queue
-      description: Requires a Testagram-native staff access JWT, an enabled and email-verified staff principal, active moderation.manage permission and a fresh WebAuthn-backed MFA ceremony using the exact registered credential. Reports about the reviewer's own account or content are not eligible for self-review. Responses are private and no-store. This route only exposes triage; it does not apply enforcement actions.
+      description: Requires a Testagram-native staff access JWT, an enabled and email-verified staff principal, active moderation.manage permission and a fresh WebAuthn-backed MFA ceremony using the exact registered credential. Reports about the reviewer's own account or content are not eligible for self-review. Responses are private and no-store. The queue supports triage, report-bound enforcement actions and independent appeal adjudication; action and decision routes are separately permission-gated.
       security:
         - testagramBearer: []
       parameters:
@@ -4333,6 +4333,86 @@ paths:
         '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Report is no longer eligible for triage. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/reports/{report_id}/action:
+    post:
+      operationId: applyModerationReportAction
+      tags: [Safety]
+      summary: Apply a staff-reviewed enforcement action to a triaged report
+      description: Requires an enabled native staff principal with active moderation.manage permission and fresh WebAuthn MFA. The report is locked and must be triaged. The target type and ID are loaded from the report, never accepted from the caller. The action, report status and append-only safety event commit in one transaction.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: report_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialModerationActionRequest' }
+      responses:
+        '201':
+          description: Enforcement action recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationActionEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Report is not triaged or the reported target no longer exists. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/appeals:
+    get:
+      operationId: listPendingModerationAppeals
+      tags: [Safety]
+      summary: List pending moderation appeals for independent staff review
+      description: Requires an enabled native staff principal with active moderation.manage permission and fresh WebAuthn MFA. Private, no-store queue. The original reviewer is returned for conflict-of-interest checks; the same reviewer cannot decide their own enforcement appeal.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Pending appeals and the associated enforcement metadata.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationAppealsQueueEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/appeals/{appeal_id}/decision:
+    post:
+      operationId: decideModerationAppeal
+      tags: [Safety]
+      summary: Uphold or reverse a moderation appeal
+      description: Requires an enabled native staff principal with active moderation.manage permission and fresh WebAuthn MFA. The reviewer must differ from the original enforcement reviewer. The appeal row is locked; a reversed appeal appends a restore_content action when enforcement is still active. Appeal state, report closure and safety audit event commit atomically.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: appeal_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialModerationAppealDecisionRequest' }
+      responses:
+        '200':
+          description: Appeal decision recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationAppealDecisionEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Appeal already decided or reviewer conflicts with original enforcement reviewer. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/social/drafts:
     get:
@@ -6221,6 +6301,91 @@ components:
           properties:
             story_id: { type: string, format: uuid }
             removed: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationActionRequest:
+      type: object
+      additionalProperties: false
+      required: [action, reason]
+      properties:
+        action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+        expires_at: { type: string, format: date-time }
+    SocialModerationActionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, report_id, target_type, target_id, action, status, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            report_id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+            status: { type: string, enum: [actioned, dismissed] }
+            expires_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, action_id, appellant_id, reason, created_at, report_id, target_type, target_id, action, action_reason, original_reviewer_id, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        action_id: { type: string, format: uuid }
+        appellant_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 2000 }
+        created_at: { type: string, format: date-time }
+        report_id: { type: [string, 'null'], format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        action: { type: string, enum: [limit_reach, remove_content, suspend_account] }
+        action_reason: { type: string, maxLength: 2000 }
+        original_reviewer_id: { type: string, format: uuid }
+        expires_at: { type: [string, 'null'], format: date-time }
+    SocialModerationAppealsQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialModerationAppealQueueItem' } }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [upheld, reversed] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialModerationAppealDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, restoration_action_id, decided_by]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [upheld, reversed] }
+            restoration_action_id: { type: [string, 'null'], format: uuid }
+            decided_by: { type: string, format: uuid }
         error: { type: 'null' }
         request_id: { type: string }
     SocialAppealCreateRequest:
