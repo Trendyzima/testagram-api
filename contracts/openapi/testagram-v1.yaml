@@ -1633,11 +1633,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
-        '422':
-          description: Content moderation requires review; no post is published.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ModerationReviewEnvelope' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/social/moderation/reviews/{review_id}:
@@ -4318,9 +4313,14 @@ paths:
           name: limit
           required: false
           schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - in: query
+          name: cursor
+          required: false
+          description: Opaque keyset cursor returned by the previous queue page.
+          schema: { type: string, minLength: 1, maxLength: 512 }
       responses:
         '200':
-          description: Private pending review queue.
+          description: Private pending review queue page in stable oldest-first order.
           headers:
             Cache-Control:
               schema: { type: string, const: no-store }
@@ -5762,12 +5762,15 @@ components:
         data:
           type: object
           additionalProperties: false
-          required: [items, count, reviewer_id]
+          required: [items, count, has_more, next_cursor, reviewer_id]
           properties:
             items:
               type: array
+              maxItems: 100
               items: { $ref: '#/components/schemas/SocialPrepublicationQueueItem' }
             count: { type: integer, minimum: 0, maximum: 100 }
+            has_more: { type: boolean }
+            next_cursor: { type: string, description: Empty when there is no next page. }
             reviewer_id: { type: string, format: uuid }
         error: { type: 'null' }
         request_id: { type: string }
@@ -5838,23 +5841,6 @@ components:
             id: { type: string }
             idempotent_replay: { const: true }
         error: { type: 'null' }
-        request_id: { type: string }
-    ModerationReviewEnvelope:
-      type: object
-      required: [ok, data, error, request_id]
-      properties:
-        ok: { const: false }
-        data:
-          type: object
-          additionalProperties: true
-          description: Moderation result returned for review; exact provider DTO remains owned by the Backend.
-        error:
-          type: object
-          required: [code, message]
-          properties:
-            code: { const: CONTENT_REQUIRES_REVIEW }
-            message: { type: string }
-          additionalProperties: false
         request_id: { type: string }
     ApiError:
       type: object
