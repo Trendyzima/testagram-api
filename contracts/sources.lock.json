@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+      "ref": "97e3501cdca761c401baceeb6bd4b1c0b0a95f53",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/cdn-origin-integration.yml",
@@ -119,6 +119,8 @@
         "cmd/api/search_api.go",
         "cmd/api/social.go",
         "cmd/api/social_email_notifications.go",
+        "cmd/api/social_ephemeral.go",
+        "cmd/api/social_ephemeral_test.go",
         "cmd/api/social_hashtags.go",
         "cmd/api/social_hashtags_test.go",
         "cmd/api/social_interactions_list.go",
@@ -261,6 +263,7 @@
         "migrations/20261130_media_replica_readiness_recovery.sql",
         "migrations/20261130_notification_push_attempts.sql",
         "migrations/20261201_social_safety_lifecycle.sql",
+        "migrations/20261202_story_idempotency.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
         "scripts/check-social-search-media-schema.sh",
         "scripts/check-social-search-schema.sh",
@@ -425,7 +428,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "0dd2a22ba4c0a9cc7fdd179f7d083899f57f35b5",
+      "ref": "3b017d64c444ab3fc23e6b16b6de8d592b7b510a",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
