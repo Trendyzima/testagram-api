@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+  "sourceRef": "97e3501cdca761c401baceeb6bd4b1c0b0a95f53",
   "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social safety intake/status, appeal intake/status and MFA-protected staff triage are now represented as contracted routes.",
+  "note": "Backend route inventory is extracted from the exact pinned Backend candidate commit. Contracted routes have strict OpenAPI operations; registered-only routes carry an explicit non-client disposition. Private drafts and story APIs are owner/audience scoped and use viewer-authorized private media delivery.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -82,11 +82,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/hashtags/trending",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
       "path": "/api/hashtags/{tag}",
       "status": "contracted"
     },
@@ -103,6 +98,11 @@
     {
       "method": "POST",
       "path": "/api/hashtags/{tag}/follow",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hashtags/trending",
       "status": "contracted"
     },
     {
@@ -141,6 +141,11 @@
       "status": "contracted"
     },
     {
+      "method": "PUT",
+      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
+      "status": "contracted"
+    },
+    {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/submit",
       "status": "contracted"
@@ -148,11 +153,6 @@
     {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/upload-url",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
       "status": "contracted"
     },
     {
@@ -336,6 +336,31 @@
     },
     {
       "method": "GET",
+      "path": "/api/social/drafts",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/drafts",
+      "status": "contracted"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/drafts/{draft_id}",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/drafts/{draft_id}",
+      "status": "contracted"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/drafts/{draft_id}",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
       "path": "/api/social/follow-requests",
       "status": "contracted"
     },
@@ -435,13 +460,13 @@
       "status": "contracted"
     },
     {
-      "method": "GET",
-      "path": "/api/social/notifications/stream",
+      "method": "POST",
+      "path": "/api/social/notifications/{notification_id}/read",
       "status": "contracted"
     },
     {
-      "method": "POST",
-      "path": "/api/social/notifications/{notification_id}/read",
+      "method": "GET",
+      "path": "/api/social/notifications/stream",
       "status": "contracted"
     },
     {
@@ -576,6 +601,41 @@
     },
     {
       "method": "GET",
+      "path": "/api/social/stories",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories",
+      "status": "contracted"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{story_id}",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/stories/{story_id}",
+      "status": "contracted"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{story_id}/reaction",
+      "status": "contracted"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/stories/{story_id}/reaction",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories/{story_id}/views",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
       "path": "/api/social/suggestions",
       "status": "contracted"
     },
@@ -587,21 +647,6 @@
     {
       "method": "POST",
       "path": "/api/threads",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/bookmarks/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/likes/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
@@ -652,6 +697,21 @@
     {
       "method": "POST",
       "path": "/api/threads/{thread_id}/reposts/toggle",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/bookmarks/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/likes/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
