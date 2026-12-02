@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "4fa1fce520b43bd0603c80c220c6211312e2788b",
+  "sourceRef": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
   "sourceFile": "cmd/api/main.go",
-  "note": "Candidate inventory extracted from Testagram-backend PR #699 head (not merged mainline). Adds owner-scoped private drafts and stories, report-bound staff enforcement, independent appeal decisions, and viewer-authorized story media. Adopt only after Backend PR #699 and this contract PR merge together.",
+  "note": "routes contains only operations registered in the immutable Backend source pin. candidateRoutes are documented for Backend PR #699 but are not accepted mainline routes; they become active inventory entries only after that PR merges and sources.lock.json is advanced to its resulting mainline commit.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -32,22 +32,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/admin/moderation/appeals",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/admin/moderation/appeals/{appeal_id}/decision",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
       "path": "/api/admin/moderation/reports",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/admin/moderation/reports/{report_id}/action",
       "status": "contracted"
     },
     {
@@ -347,31 +332,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/social/drafts",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/drafts",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/drafts/{draft_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/drafts/{draft_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/social/drafts/{draft_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
       "path": "/api/social/follow-requests",
       "status": "contracted"
     },
@@ -608,41 +568,6 @@
     {
       "method": "GET",
       "path": "/api/social/reports/{report_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/stories",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/stories",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/stories/{story_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/stories/{story_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/stories/{story_id}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/social/stories/{story_id}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/stories/{story_id}/views",
       "status": "contracted"
     },
     {
@@ -904,6 +829,86 @@
       "method": "GET",
       "path": "/v1/feed/public",
       "status": "registered-only"
+    }
+  ],
+  "candidateSourceRef": "b26edc57cf92228c012de1ffbfd4703c9fc6ba09",
+  "candidateSourceBranch": "fix/backend-explicit-rls-service-policies",
+  "candidatePullRequest": 699,
+  "candidateRoutes": [
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/reports/{report_id}/action",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/moderation/appeals",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/appeals/{appeal_id}/decision",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/drafts",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/drafts",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/drafts/{draft_id}",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/drafts/{draft_id}",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/drafts/{draft_id}",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/stories",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/stories/{story_id}",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{story_id}",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories/{story_id}/views",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/stories/{story_id}/reaction",
+      "status": "pending-backend-merge"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{story_id}/reaction",
+      "status": "pending-backend-merge"
     }
   ]
 }
