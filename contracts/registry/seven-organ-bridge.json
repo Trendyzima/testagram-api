@@ -55,7 +55,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "backend",
-      "mainCommit": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+      "mainCommit": "30223a5d6d46c00f395ff1818e6c0f3514cdba2f",
       "mergedPullRequests": [
         418,
         419,
