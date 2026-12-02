@@ -833,9 +833,9 @@
   ],
   "candidateRoutes": {
     "sourceRepository": "Trendyzima/Testagram-backend-",
-    "sourceRef": "c2b5e861a3da5883c2b2bd3a51bdd706fa17d4b2",
+    "sourceRef": "f0a0689fc8504ae6e84c7c40bf7474b832c1b31a",
     "pullRequest": 697,
-    "note": "Candidate Backend source pin refreshed after account eligibility revalidation, privacy-minimal and idempotent Data Centre moderation decision events, public-media attachment visibility enforcement, and corrected client contract tests. Candidate routes remain unaccepted until Backend PR #697 merges and production acceptance completes.",
+    "note": "Candidate Backend source pin refreshed after audience-matched public/private media attachment, feed-side media visibility parity checks, idempotent Data Centre moderation telemetry, account-eligibility revalidation and strict Algorithm reason-code validation. Candidate routes remain unaccepted until Backend PR #697 merges and production acceptance completes.",
     "routes": [
       {
         "method": "GET",
