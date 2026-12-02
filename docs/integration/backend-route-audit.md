@@ -35,15 +35,20 @@ The current Flutter client calls the following surfaces. They have now been prom
 
 These DTOs are based on the pinned Backend handlers, not guessed from UI models. The route inventory is method-specific; adding a route with a different HTTP method still requires a separate contract entry.
 
-## Remaining registered-only surfaces
+## Registered-only route disposition
 
-- Authentication: `POST /api/auth/{signup,resend-verification,verify-email,login,forgot-password,reset-password}`.
-- Follow requests, blocks, browsing history, profile avatar upload, and other social administration routes not called by the current Flutter boundary.
-- Post views, poll-by-post lookup, reaction state, repost state, and other operations not directly adopted by the Flutter client.
-- Thread delete/list/state endpoints not yet adopted by the Flutter boundary.
-- Media upload intent, bounded `PUT /api/media/upload`, completion, attachment, delete, private download URL and list.
-- TV health (private monitor endpoints remain outside the public contract).
-- Federation preference routes and M-Pesa callback have distinct security/ownership concerns; do not treat them as ordinary client SDK endpoints.
+All 16 remaining registered-only registrations now carry an explicit audience classification and rationale in `contracts/route-inventory/backend-public-routes.json`. They are not 16 missing Flutter features. The CI route audit fails if a registered-only route lacks a reviewed disposition or is accidentally added to public OpenAPI.
+
+| Disposition | Routes | Reason they remain outside Flutter OpenAPI |
+|---|---|---|
+| `not_client_adopted` | `POST /api/iptv/social` | IPTV social adapter is not called by the current Flutter client; it needs its own product DTO, privacy and authorization review before adoption |
+| `cross_organ_protocol` | `GET /api/replication/public/{origin}/{entity_type}/{entity_id}` | Replication projection belongs to a cross-organ protocol, not the public product SDK |
+| `provider_callback` | `POST /api/wallet/mpesa/callback`, `POST /internal/mail/bounce` | Provider/Worker callbacks are authenticated and verified by their own ingress protocols, not user sessions |
+| `operational_probe` | `GET /health`, `POST /internal/tv/health` | Operational probes are not product APIs; `/healthz` is the documented public liveness endpoint |
+| `internal_service` | CDN origin, edge recovery, Data Centre media bridge, quarantine and TV catalogue routes | These are service-to-service operations with dedicated credentials and object/owner authorization |
+| `legacy_alias` | `GET /v1/feed/home`, `GET /v1/feed/public` | Canonical Flutter operations are already contracted as `/api/feed/home` and `/api/feed/public` |
+
+The route inventory and contract tests also verify that Flutter does not call any of these registered-only operations. New client features should be promoted only after the handler's request/response DTO, ownership/privacy rules, error states and Flutter tests are present. Do not promote a callback or internal route merely to make the registered-only count zero.
 
 ## Remaining source-level work
 
