@@ -138,6 +138,24 @@ for (const route of inventory.routes.filter((item) => item.status === "contracte
   }
 }
 
+const candidateRoutes = inventory.candidateRoutes ?? [];
+if (candidateRoutes.length > 0) {
+  if (!/^[a-f0-9]{40}$/i.test(inventory.candidateSourceRef ?? "") ||
+      !Number.isInteger(inventory.candidatePullRequest)) {
+    throw new Error("Candidate route inventory must identify an unmerged Backend source commit and PR.");
+  }
+}
+const missingCandidateFromOpenApi = [];
+for (const route of candidateRoutes) {
+  const block = pathBlocks.get(normalize(route.path));
+  if (!block || !new RegExp(`^    ${route.method.toLowerCase()}:\\s*$`, "m").test(block)) {
+    missingCandidateFromOpenApi.push(key(route.method, route.path));
+  }
+}
+const candidateOverlap = candidateRoutes
+  .map((route) => key(route.method, route.path))
+  .filter((route) => expected.has(route));
+
 const dynamicActions = inventory.dynamicAuthActions;
 for (const action of dynamicActions) {
   if (!source.includes(`"${action}"`)) {
@@ -179,8 +197,12 @@ if (!postTests.includes("TestValidSocialPostIdempotencyKey") ||
   throw new Error("Main-feed post idempotency tests changed; review the contract before updating this audit.");
 }
 
-if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingDynamicAuthOpenApi.length) {
-  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingDynamicAuthOpenApi }, null, 2));
+if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length ||
+    missingDynamicAuthOpenApi.length || missingCandidateFromOpenApi.length || candidateOverlap.length) {
+  console.error(JSON.stringify({
+    missingFromInventory, staleInventory, missingFromOpenApi, missingDynamicAuthOpenApi,
+    missingCandidateFromOpenApi, candidateOverlap
+  }, null, 2));
   process.exit(1);
 }
-console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations and all ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
+console.log(`Backend route audit passed: ${registered.size} mainline static routes inventoried across ${backendFiles.length} production Go files; ${candidateRoutes.length} unmerged candidate operations documented separately; ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
