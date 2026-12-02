@@ -831,7 +831,7 @@
       "status": "registered-only"
     }
   ],
-  "candidateSourceRef": "b26edc57cf92228c012de1ffbfd4703c9fc6ba09",
+  "candidateSourceRef": "40867cdbb89896dc75c55cf1a3dbff2dad17c8ab",
   "candidateSourceBranch": "fix/backend-explicit-rls-service-policies",
   "candidatePullRequest": 699,
   "candidateRoutes": [
