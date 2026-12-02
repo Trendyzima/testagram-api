@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "9aaf6d6bd7030bdd9c7c4de60f087516f458c8ed",
+  "sourceRef": "b8c2dbd27c67c2076b19cd73b0752c17a486609f",
   "sourceFile": "cmd/api/main.go",
-  "note": "Candidate inventory is extracted from Testagram-backend PR #699 head (not merged mainline). Private drafts, owner-bound 24-hour stories, viewer-authorized story interactions, and appeal routes have documented OpenAPI operations; adopt only after Backend PR #699 and this contract PR merge together.",
+  "note": "Candidate inventory is extracted from Testagram-backend PR #699 head (not merged mainline). Private drafts, owner-bound stories, report-bound staff enforcement actions, independent appeal decisions and viewer-authorized story media delivery are documented here. Adopt only after Backend PR #699 and this contract PR merge together.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -32,7 +32,22 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/moderation/appeals",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/appeals/{appeal_id}/decision",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/moderation/reports",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/reports/{report_id}/action",
       "status": "contracted"
     },
     {
