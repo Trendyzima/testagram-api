@@ -43,6 +43,26 @@ const required = [
   ["POST", "/api/media/private-download-url"],
 ];
 
+test("every registered-only route has a reviewed non-client disposition", () => {
+  const allowed = new Set([
+    "not_client_adopted",
+    "cross_organ_protocol",
+    "provider_callback",
+    "operational_probe",
+    "internal_service",
+    "legacy_alias",
+  ]);
+  const registeredOnly = inventory.routes.filter((route) => route.status === "registered-only");
+  assert.equal(registeredOnly.length, 16, "review the route disposition inventory when the count changes");
+  for (const route of registeredOnly) {
+    assert.ok(allowed.has(route.disposition), "missing or unknown disposition for " + route.method + " " + route.path);
+    assert.ok(typeof route.reason === "string" && route.reason.trim().length >= 20,
+      "route requires an explicit rationale: " + route.method + " " + route.path);
+    assert.ok(!operations.has(route.method + " " + normalize(route.path)),
+      "registered-only route must not be published in OpenAPI: " + route.method + " " + route.path);
+  }
+});
+
 test("Flutter runtime operations are promoted into the public OpenAPI contract", () => {
   for (const [method, path] of required) {
     const operation = method + " " + normalize(path);
