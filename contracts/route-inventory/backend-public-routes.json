@@ -833,9 +833,9 @@
   ],
   "candidateRoutes": {
     "sourceRepository": "Trendyzima/Testagram-backend-",
-    "sourceRef": "b3230e364682316b93ba6f7cf80c404604000f3f",
+    "sourceRef": "d3eeca2d2e3a8b58c4369c0ab607c75e8387df7e",
     "pullRequest": 697,
-    "note": "These routes are implemented in Backend PR #697 at the pinned candidate commit but are not yet part of the accepted mainline source pin. Candidate source ref refreshed after author eligibility was revalidated under a PostgreSQL row lock; promote routes and refresh immutable source lock only after Backend PR merges.",
+    "note": "Candidate Backend source pin refreshed after the author eligibility revalidation fix, regression tests and gofmt correction. Candidate routes remain unaccepted until the Backend PR merges and production acceptance completes.",
     "routes": [
       {
         "method": "GET",
