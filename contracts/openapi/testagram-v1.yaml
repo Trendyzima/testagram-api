@@ -4362,7 +4362,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: Report is not triaged, assigned to this reviewer, or its target no longer exists. }
+        '409': { description: "Report is not triaged, assigned to this reviewer, or its target no longer exists." }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/admin/moderation/appeals:
     get:
@@ -4554,7 +4554,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { description: Client story ID was reused with different content. }
-        '422': { description: Story media is unavailable, unsupported, or caption requires moderation review. }
+        '422': { description: "Story media is unavailable, unsupported, or caption requires moderation review." }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/social/stories/{story_id}:
     parameters:
