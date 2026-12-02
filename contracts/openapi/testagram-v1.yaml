@@ -4359,7 +4359,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: "Active moderation.manage permission, fresh WebAuthn MFA and reviewer independence are required." }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: Review was already decided and cannot be changed. }
+        '409': { description: Review was already decided, or the author account is no longer eligible for the requested publication visibility. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /api/admin/moderation/reports:
