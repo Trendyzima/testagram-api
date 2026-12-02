@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+  "sourceRef": "30223a5d6d46c00f395ff1818e6c0f3514cdba2f",
   "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social safety intake/status, appeal intake/status and MFA-protected staff triage are now represented as contracted routes.",
+  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social safety intake/status, appeal intake/status and MFA-protected staff triage are now represented as contracted routes. Refreshed on 2026-12-02 to the exact current Backend mainline source pin after auditing the full route-registration source tree.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
