@@ -158,7 +158,9 @@
     {
       "method": "POST",
       "path": "/api/iptv/social",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Registered IPTV social adapter; no current Flutter feature calls it. Keep outside the stable SDK until its product DTO, authorization, privacy and handler tests are reviewed."
     },
     {
       "method": "GET",
@@ -308,7 +310,9 @@
     {
       "method": "GET",
       "path": "/api/replication/public/{origin}/{entity_type}/{entity_id}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "cross_organ_protocol",
+      "reason": "Public replication projection used by trusted cross-organ synchronization. It is not a Flutter product API; entity allowlists and origin trust belong to the replication protocol."
     },
     {
       "method": "GET",
@@ -758,12 +762,16 @@
     {
       "method": "POST",
       "path": "/api/wallet/mpesa/callback",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "provider_callback",
+      "reason": "Safaricom STK callback. Backend verifies the provider result and settles idempotently; this is not an authenticated client operation."
     },
     {
       "method": "GET",
       "path": "/health",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "operational_probe",
+      "reason": "Legacy liveness alias. The documented public probe is /healthz; this alias is not a product contract."
     },
     {
       "method": "GET",
@@ -773,62 +781,86 @@
     {
       "method": "GET",
       "path": "/internal/cdn/v1/{key...}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Private CDN-to-Backend byte-origin route; requires CDN service authentication and a viewer-bound media assertion."
     },
     {
       "method": "HEAD",
       "path": "/internal/cdn/v1/{key...}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Private CDN-to-Backend metadata/range origin route; requires CDN service authentication and a viewer-bound media assertion."
     },
     {
       "method": "GET",
       "path": "/internal/edge/recovery-ready",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Cloudflare edge recovery readiness handshake protected by a dedicated internal token; never a client API."
     },
     {
       "method": "POST",
       "path": "/internal/mail/bounce",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "provider_callback",
+      "reason": "Native email bounce ingestion from the trusted email Worker/provider path; not a client API."
     },
     {
       "method": "POST",
       "path": "/internal/media/fresh/cdn-download-url",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Backend-to-Data-Centre media bridge operation; service credential and owner/object checks are required."
     },
     {
       "method": "POST",
       "path": "/internal/media/fresh/register",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Backend-to-Data-Centre media metadata registration; service-to-service operation, not a client API."
     },
     {
       "method": "POST",
       "path": "/internal/media/fresh/revoke",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Backend-to-Data-Centre media revocation operation; service-to-service operation, not a client API."
     },
     {
       "method": "POST",
       "path": "/internal/media/quarantine",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Trusted moderation/media pipeline quarantine operation; must remain outside the public client SDK."
     },
     {
       "method": "GET",
       "path": "/internal/tv/catalog",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Private TV catalogue handoff for the Data Centre/TV organ; not a public client catalogue endpoint."
     },
     {
       "method": "POST",
       "path": "/internal/tv/health",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "operational_probe",
+      "reason": "Private TV health-monitor callback. It is not a user-facing health or product route."
     },
     {
       "method": "GET",
       "path": "/v1/feed/home",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "legacy_alias",
+      "reason": "Legacy feed route retained for compatibility; canonical Flutter contract is GET /api/feed/home."
     },
     {
       "method": "GET",
       "path": "/v1/feed/public",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "legacy_alias",
+      "reason": "Legacy public-feed route retained for compatibility; canonical Flutter contract is GET /api/feed/public."
     }
   ]
 }
