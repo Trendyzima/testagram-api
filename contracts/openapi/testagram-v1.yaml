@@ -1396,7 +1396,7 @@ paths:
               required: [key, visibility, content_type, checksum_sha256]
               properties:
                 key: {type: string, minLength: 1, maxLength: 1024}
-                visibility: {type: string, enum: [public]}
+                visibility: {type: string, enum: [public, private]}
                 content_type: {type: string}
                 checksum_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
       responses:
