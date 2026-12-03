@@ -2,7 +2,7 @@
   "sourceRepository": "Trendyzima/Testagram-backend-",
   "sourceRef": "3f1ed2b744a825f1040667d8600f273610916d23",
   "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social drafts, stories, moderation appeals and moderation actions are registered-only pending the dedicated API contract work in PRs #239 and #241. Native prepublication moderation routes are contracted. The private media-quarantine route is deliberately excluded from the public inventory and audited on the private listener. Source ref is refreshed to exact Backend mainline after PRs #699, #697 and #706; executable route and OpenAPI drift checks remain mandatory.",
+  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; all 30 registered-only routes have an explicit audience disposition and rationale and remain outside public OpenAPI. Social drafts/stories routes remain not-client-adopted until their DTO, ownership, visibility, audience and idempotency contracts are completed by API PRs #239/#241. Staff moderation queue/action routes are staff-only. Native prepublication moderation routes are contracted. The private media-quarantine route is deliberately excluded from the public inventory and audited on the private listener. Source ref is the exact Backend mainline; executable route and OpenAPI drift checks remain mandatory.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -33,12 +33,16 @@
     {
       "method": "GET",
       "path": "/api/admin/moderation/appeals",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "staff_only",
+      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
     },
     {
       "method": "POST",
       "path": "/api/admin/moderation/appeals/{}/decision",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "staff_only",
+      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
     },
     {
       "method": "GET",
@@ -58,7 +62,9 @@
     {
       "method": "POST",
       "path": "/api/admin/moderation/reports/{}/action",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "staff_only",
+      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
     },
     {
       "method": "POST",
@@ -183,7 +189,9 @@
     {
       "method": "POST",
       "path": "/api/iptv/social",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Registered IPTV social adapter; no current Flutter feature calls it. Keep outside the stable SDK until its product DTO, authorization, privacy and handler tests are reviewed."
     },
     {
       "method": "GET",
@@ -333,7 +341,9 @@
     {
       "method": "GET",
       "path": "/api/replication/public/{origin}/{entity_type}/{entity_id}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "cross_organ_protocol",
+      "reason": "Public replication projection used by trusted cross-organ synchronization. It is not a Flutter product API; entity allowlists and origin trust belong to the replication protocol."
     },
     {
       "method": "GET",
@@ -358,27 +368,37 @@
     {
       "method": "GET",
       "path": "/api/social/drafts",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "POST",
       "path": "/api/social/drafts",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "DELETE",
       "path": "/api/social/drafts/{}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "GET",
       "path": "/api/social/drafts/{}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "PUT",
       "path": "/api/social/drafts/{}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "GET",
@@ -628,37 +648,51 @@
     {
       "method": "GET",
       "path": "/api/social/stories",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "POST",
       "path": "/api/social/stories",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "DELETE",
       "path": "/api/social/stories/{}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "GET",
       "path": "/api/social/stories/{}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "DELETE",
       "path": "/api/social/stories/{}/reaction",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "PUT",
       "path": "/api/social/stories/{}/reaction",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "POST",
       "path": "/api/social/stories/{}/views",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
     },
     {
       "method": "GET",
@@ -848,12 +882,16 @@
     {
       "method": "POST",
       "path": "/api/wallet/mpesa/callback",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "provider_callback",
+      "reason": "Safaricom STK callback. Backend verifies the provider result and settles idempotently; this is not an authenticated client operation."
     },
     {
       "method": "GET",
       "path": "/health",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "operational_probe",
+      "reason": "Legacy liveness alias. The documented public probe is /healthz; this alias is not a product contract."
     },
     {
       "method": "GET",
@@ -863,57 +901,79 @@
     {
       "method": "GET",
       "path": "/internal/cdn/v1/{key...}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Private CDN-to-Backend byte-origin route; requires CDN service authentication and a viewer-bound media assertion."
     },
     {
       "method": "HEAD",
       "path": "/internal/cdn/v1/{key...}",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Private CDN-to-Backend metadata/range origin route; requires CDN service authentication and a viewer-bound media assertion."
     },
     {
       "method": "GET",
       "path": "/internal/edge/recovery-ready",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Cloudflare edge recovery readiness handshake protected by a dedicated internal token; never a client API."
     },
     {
       "method": "POST",
       "path": "/internal/mail/bounce",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "provider_callback",
+      "reason": "Native email bounce ingestion from the trusted email Worker/provider path; not a client API."
     },
     {
       "method": "POST",
       "path": "/internal/media/fresh/cdn-download-url",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Backend-to-Data-Centre media bridge operation; service credential and owner/object checks are required."
     },
     {
       "method": "POST",
       "path": "/internal/media/fresh/register",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Backend-to-Data-Centre media metadata registration; service-to-service operation, not a client API."
     },
     {
       "method": "POST",
       "path": "/internal/media/fresh/revoke",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Backend-to-Data-Centre media revocation operation; service-to-service operation, not a client API."
     },
     {
       "method": "GET",
       "path": "/internal/tv/catalog",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "internal_service",
+      "reason": "Private TV catalogue handoff for the Data Centre/TV organ; not a public client catalogue endpoint."
     },
     {
       "method": "POST",
       "path": "/internal/tv/health",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "operational_probe",
+      "reason": "Private TV health-monitor callback. It is not a user-facing health or product route."
     },
     {
       "method": "GET",
       "path": "/v1/feed/home",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "legacy_alias",
+      "reason": "Legacy feed route retained for compatibility; canonical Flutter contract is GET /api/feed/home."
     },
     {
       "method": "GET",
       "path": "/v1/feed/public",
-      "status": "registered-only"
+      "status": "registered-only",
+      "disposition": "legacy_alias",
+      "reason": "Legacy public-feed route retained for compatibility; canonical Flutter contract is GET /api/feed/public."
     }
   ]
 }

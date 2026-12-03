@@ -21,6 +21,21 @@ const postHandlerPath = resolve("source-repos/backend/cmd/api/social_post_create
 const postTestsPath = resolve("source-repos/backend/cmd/api/social_post_create_test.go");
 
 const inventory = JSON.parse(readFileSync(inventoryPath, "utf8"));
+
+const registeredOnlyDispositions = new Set([
+  "not_client_adopted",
+  "cross_organ_protocol",
+  "provider_callback",
+  "operational_probe",
+  "internal_service",
+  "legacy_alias",
+  "staff_only",
+]);
+for (const route of inventory.routes.filter((item) => item.status === "registered-only")) {
+  if (!registeredOnlyDispositions.has(route.disposition) || !route.reason || route.reason.trim().length < 20) {
+    throw new Error("Registered-only route requires an explicit audience disposition and reason: " + route.method + " " + route.path);
+  }
+}
 const sourceLock = JSON.parse(readFileSync(resolve("contracts/sources.lock.json"), "utf8"));
 if (inventory.sourceRef !== sourceLock.repositories.backend.ref) {
   throw new Error("Backend public route inventory sourceRef does not match contracts/sources.lock.json.");
@@ -131,6 +146,12 @@ if (pathBlocks.has("/readyz") || pathBlocks.has("/metrics")) {
 }
 if (!pathBlocks.has("/healthz")) throw new Error("Public /healthz liveness route is missing from OpenAPI.");
 const missingFromOpenApi = [];
+const registeredOnlyInOpenApi = [];
+for (const route of inventory.routes.filter((item) => item.status === "registered-only")) {
+  const pathBlock = pathBlocks.get(normalize(route.path));
+  const methodPattern = new RegExp("^    " + route.method.toLowerCase() + ":\\s*$", "m");
+  if (pathBlock && methodPattern.test(pathBlock)) registeredOnlyInOpenApi.push(key(route.method, route.path));
+}
 for (const route of inventory.routes.filter((item) => item.status === "contracted")) {
   const block = pathBlocks.get(normalize(route.path));
   if (!block || !new RegExp(`^    ${route.method.toLowerCase()}:\\s*$`, "m").test(block)) {
@@ -198,8 +219,8 @@ if (!postTests.includes("TestValidSocialPostIdempotencyKey") ||
   throw new Error("Main-feed post idempotency tests changed; review the contract before updating this audit.");
 }
 
-if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingCandidateOpenApi.length || missingDynamicAuthOpenApi.length) {
-  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingCandidateOpenApi, missingDynamicAuthOpenApi }, null, 2));
+if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingCandidateOpenApi.length || missingDynamicAuthOpenApi.length || registeredOnlyInOpenApi.length) {
+  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingCandidateOpenApi, missingDynamicAuthOpenApi, registeredOnlyInOpenApi }, null, 2));
   process.exit(1);
 }
-console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations and all ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
+console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations and ${inventory.routes.filter((item) => item.status === "registered-only").length} explicitly dispositioned non-client routes and all ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
