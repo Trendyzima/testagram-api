@@ -302,8 +302,8 @@ for (const [label, source, marker] of [
  if (!backendAPIService.includes("networks: [edge, data, monitoring, platform, egress, video-private]")) {
    fail.push("Backend API must join the dedicated video-private network while retaining its existing service networks");
  }
- if (!backendPostgresService.includes("video-private: {}")) {
-   fail.push("Backend PostgreSQL must join video-private so the isolated video service can reach the canonical database without joining platform");
+ if (!backendPostgresService.includes("video-private:\\n        aliases: [postgres]")) {
+   fail.push("Backend PostgreSQL must join video-private with its explicit postgres DNS alias so the isolated video service can reach the canonical database without joining platform");
  }
  if (!backendCompose.includes("video-private:\n    name: ${TESTAGRAM_VIDEO_NETWORK:-testagram-video-private}\n    internal: true")) {
    fail.push("Backend Compose must create the dedicated internal video-private network");
@@ -906,9 +906,14 @@ for (const route of backendRouteInventory.routes.filter((item) => item.status ==
 }
 
 const backendBounceIngressSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/mail_bounce_http.go"), "utf8");
+const normalizeBackendRoute = (value) => value.replace(/\\{[^}]+\\}/g, "{}");
+const backendRegisteredPublicRoutes = new Set(
+  [...backendPublicRouteSource.matchAll(/HandleFunc\\("([A-Z]+) ([^"]+)"/g)]
+    .map((match) => `${match[1]} ${normalizeBackendRoute(match[2])}`),
+);
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "registered-only")) {
   const operation = route.method.toUpperCase() + " " + route.path;
-  let registered = backendPublicRouteSource.includes(`"${operation}"`);
+  let registered = backendRegisteredPublicRoutes.has(operation);
   // Bounce ingress is registered through a named constant to keep the private
   // path centralized; verify both the ServeMux use and constant definition.
   if (!registered && route.method.toUpperCase() === "POST" && route.path === "/internal/mail/bounce") {
