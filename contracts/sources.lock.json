@@ -4,7 +4,7 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "d8a5945b952bc188664d0595497b648c0a1ba29f",
+      "ref": "3f1ed2b744a825f1040667d8600f273610916d23",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
         ".github/workflows/backend-schema-protocol-audit.yml",
@@ -288,6 +288,7 @@
         "migrations/20261202_social_product_backend_rls.sql",
         "migrations/20261202_story_idempotency.sql",
         "migrations/20261202_wallet_ledger_invariants.sql",
+        "migrations/20261204_native_staff_webauthn_approval_credentials.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
         "scripts/audit-backend-schema-protocol.py",
         "scripts/check-social-search-media-schema.sh",
@@ -345,7 +346,7 @@
         "tests/test_video_private_network_contract.py",
         "tests/test_video_staging_acceptance_outputs.py"
       ],
-      "notes": "2026-12-04 source reconciliation: refreshed to exact Backend mainline d8a5945b952bc188664d0595497b648c0a1ba29f after merged PR #699 (RLS, private social content, messaging, wallet invariants) and #697 (unified architecture, native prepublication moderation, retired moderation vendor removal). Existing declared paths and 44 newly relevant route, migration, workflow and integration-test paths were verified against this exact recursive Git tree. This is a source pin and CI evidence, not production deployment or live product acceptance."
+      "notes": "2026-12-04 source reconciliation: refreshed to exact Backend mainline 3f1ed2b744a825f1040667d8600f273610916d23 after merged PR #699 (RLS/private content/messaging/wallet invariants), #697 (unified architecture/native prepublication moderation) and #706 (WebAuthn approval credential columns). The declared source paths, including the new idempotent WebAuthn approval migration, are pinned to this exact Backend tree. This is source and CI evidence, not production deployment or live product acceptance."
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
