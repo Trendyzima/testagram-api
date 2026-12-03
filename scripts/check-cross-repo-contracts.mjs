@@ -302,7 +302,7 @@ for (const [label, source, marker] of [
  if (!backendAPIService.includes("networks: [edge, data, monitoring, platform, egress, video-private]")) {
    fail.push("Backend API must join the dedicated video-private network while retaining its existing service networks");
  }
- if (!backendPostgresService.includes("video-private:\\n        aliases: [postgres]")) {
+ if (!backendPostgresService.includes("video-private:\n        aliases: [postgres]")) {
    fail.push("Backend PostgreSQL must join video-private with its explicit postgres DNS alias so the isolated video service can reach the canonical database without joining platform");
  }
  if (!backendCompose.includes("video-private:\n    name: ${TESTAGRAM_VIDEO_NETWORK:-testagram-video-private}\n    internal: true")) {
