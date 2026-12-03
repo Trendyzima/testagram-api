@@ -631,6 +631,11 @@
       "status": "registered-only"
     },
     {
+      "method": "POST",
+      "path": "/api/social/stories",
+      "status": "registered-only"
+    },
+    {
       "method": "DELETE",
       "path": "/api/social/stories/{}",
       "status": "registered-only"
