@@ -896,7 +896,7 @@ for (const operation of flutterBackendOperations) {
 
 const backendPublicRouteSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "contracted")) {
-  const operation = route.method.toUpperCase() + " " + route.path;
+  const operation = route.method.toUpperCase() + " " + normalizeBackendRoute(route.path);
   if (!backendPublicRouteSource.includes(`"${operation}"`)) {
     fail.push(`Contracted Backend route is missing from the canonical ServeMux: ${operation}`);
   }
@@ -906,7 +906,7 @@ for (const route of backendRouteInventory.routes.filter((item) => item.status ==
 }
 
 const backendBounceIngressSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/mail_bounce_http.go"), "utf8");
-const normalizeBackendRoute = (value) => value.replace(/\{[^}]+\}/g, "{}");
+const normalizeBackendRoute = (value) => value.replace(/\{([^}]+)\}/g, (_match, name) => name.endsWith("...") ? "{...}" : "{}");
 const backendRegisteredPublicRoutes = new Set(
   [...backendPublicRouteSource.matchAll(/HandleFunc\("([A-Z]+) ([^"]+)"/g)]
     .map((match) => `${match[1]} ${normalizeBackendRoute(match[2])}`),
