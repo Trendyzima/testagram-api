@@ -136,7 +136,8 @@ assert.match(backendWatchdogWorkflow, /vars\.WATCHDOG_AUTO_RECOVERY_ENABLED \|\|
 assert.match(backendWatchdogWorkflow, /default: true/);
 assert.match(backendWatchdogWorkflow, /No scheduled health pings, pause\/resume cycling, or artificial activity/);
 assert.match(backendWatchdogScript, /if desired != "running":/);
-assert.match(backendWatchdogScript, /Idle pause is handled by InstaBox native wake-on-request, not this watchdog/);
+assert.match(backendWatchdogScript, /Native wake-on-request is the default idle-pause path/);
+assert.match(backendWatchdogScript, /autoSuspendedAt/);
 assert.match(backendMain, /nativeBounceIngressPath/);
 assert.match(backendMain, /nativeBounceHTTP/);
 assert.match(backendMpesa, /verifyMpesaSuccess/);

@@ -302,8 +302,8 @@ for (const [label, source, marker] of [
  if (!backendAPIService.includes("networks: [edge, data, monitoring, platform, egress, video-private]")) {
    fail.push("Backend API must join the dedicated video-private network while retaining its existing service networks");
  }
- if (!backendPostgresService.includes("video-private: {}")) {
-   fail.push("Backend PostgreSQL must join video-private so the isolated video service can reach the canonical database without joining platform");
+ if (!backendPostgresService.includes("video-private:\n        aliases: [postgres]")) {
+   fail.push("Backend PostgreSQL must join video-private with its explicit postgres DNS alias so the isolated video service can reach the canonical database without joining platform");
  }
  if (!backendCompose.includes("video-private:\n    name: ${TESTAGRAM_VIDEO_NETWORK:-testagram-video-private}\n    internal: true")) {
    fail.push("Backend Compose must create the dedicated internal video-private network");
@@ -895,9 +895,16 @@ for (const operation of flutterBackendOperations) {
 }
 
 const backendPublicRouteSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
+const backendBounceIngressSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/mail_bounce_http.go"), "utf8");
+const normalizeBackendRoute = (value) => value.replace(/\{([^}]+)\}/g, (_match, name) => name.endsWith("...") ? "{...}" : "{}");
+const backendRegisteredPublicRoutes = new Set(
+  [...backendPublicRouteSource.matchAll(/HandleFunc\("([A-Z]+) ([^"]+)"/g)]
+    .map((match) => `${match[1]} ${normalizeBackendRoute(match[2])}`),
+);
+
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "contracted")) {
-  const operation = route.method.toUpperCase() + " " + route.path;
-  if (!backendPublicRouteSource.includes(`"${operation}"`)) {
+  const operation = route.method.toUpperCase() + " " + normalizeBackendRoute(route.path);
+  if (!backendRegisteredPublicRoutes.has(operation)) {
     fail.push(`Contracted Backend route is missing from the canonical ServeMux: ${operation}`);
   }
   if (!hasOpenAPIOperation(publicSpec, route.path, route.method.toLowerCase())) {
@@ -905,10 +912,9 @@ for (const route of backendRouteInventory.routes.filter((item) => item.status ==
   }
 }
 
-const backendBounceIngressSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/mail_bounce_http.go"), "utf8");
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "registered-only")) {
-  const operation = route.method.toUpperCase() + " " + route.path;
-  let registered = backendPublicRouteSource.includes(`"${operation}"`);
+  const operation = route.method.toUpperCase() + " " + normalizeBackendRoute(route.path);
+  let registered = backendRegisteredPublicRoutes.has(operation);
   // Bounce ingress is registered through a named constant to keep the private
   // path centralized; verify both the ServeMux use and constant definition.
   if (!registered && route.method.toUpperCase() === "POST" && route.path === "/internal/mail/bounce") {

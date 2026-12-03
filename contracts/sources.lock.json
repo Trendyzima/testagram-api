@@ -4,13 +4,17 @@
   "repositories": {
     "backend": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+      "ref": "3f1ed2b744a825f1040667d8600f273610916d23",
       "checkoutPath": "source-repos/backend",
       "sourcePaths": [
+        ".github/workflows/backend-schema-protocol-audit.yml",
         ".github/workflows/cdn-origin-integration.yml",
         ".github/workflows/ci.yml",
+        ".github/workflows/client-backend-rls-policy-integration.yml",
         ".github/workflows/cloudflare-api-gateway.yml",
         ".github/workflows/cloudflare-domain-routing-audit.yml",
+        ".github/workflows/communication-outbox-lease-fencing.yml",
+        ".github/workflows/communication-wallet-notification-rls.yml",
         ".github/workflows/federation-edge-validation.yml",
         ".github/workflows/identity-evidence-staging-smoke.yml",
         ".github/workflows/instabox-deploy.yml",
@@ -19,10 +23,17 @@
         ".github/workflows/instabox-vps-watchdog.yml",
         ".github/workflows/media-provider-smoke.yml",
         ".github/workflows/native-auth-staging-smoke.yml",
+        ".github/workflows/native-email-verification-integration.yml",
+        ".github/workflows/runtime-backend-role.yml",
         ".github/workflows/self-hosted-stack.yml",
+        ".github/workflows/social-moderation-audit-immutability.yml",
+        ".github/workflows/social-moderation-visibility-integration.yml",
+        ".github/workflows/social-product-backend-rls-integration.yml",
         ".github/workflows/social-safety-schema-integration.yml",
         ".github/workflows/social-search-readiness-integration.yml",
+        ".github/workflows/social-story-idempotency.yml",
         ".github/workflows/video-e2e-staging-acceptance.yml",
+        ".github/workflows/wallet-ledger-invariants.yml",
         "admin-console/identity_review_integration_test.go",
         "admin-console/main.go",
         "admin-console/main_test.go",
@@ -126,9 +137,13 @@
         "cmd/api/social_lists_pin.go",
         "cmd/api/social_lists_pin_test.go",
         "cmd/api/social_lists_test.go",
+        "cmd/api/social_moderation_native.go",
+        "cmd/api/social_moderation_native_test.go",
         "cmd/api/social_post_create.go",
         "cmd/api/social_post_create_test.go",
         "cmd/api/social_postgres_integration_test.go",
+        "cmd/api/social_prepublication.go",
+        "cmd/api/social_prepublication_test.go",
         "cmd/api/social_profile.go",
         "cmd/api/social_profile_connections.go",
         "cmd/api/social_profile_posts.go",
@@ -182,6 +197,7 @@
         "docs/platform/media-provider-staging-acceptance.md",
         "docs/platform/native-auth-acceptance.md",
         "docs/profile-wallet-idempotency.md",
+        "docs/security/backend-schema-protocol-audit.md",
         "docs/six-repository-runtime-integration-contract.md",
         "docs/tv-catalogue-operations.md",
         "infra/cloudflare-api-gateway/src/index.mjs",
@@ -257,11 +273,25 @@
         "migrations/20261126_unified_notification_engine.sql",
         "migrations/20261127_identity_evidence_retention_audit.sql",
         "migrations/20261127_native_staff_lifecycle_executor.sql",
+        "migrations/20261128_native_staff_webauthn_dual_control.sql",
         "migrations/20261128_testagram_rich_profiles.sql",
+        "migrations/20261129_native_staff_webauthn_approver_permission_revalidation.sql",
         "migrations/20261130_media_replica_readiness_recovery.sql",
         "migrations/20261130_notification_push_attempts.sql",
         "migrations/20261201_social_safety_lifecycle.sql",
+        "migrations/20261202_client_backend_rls_policies.sql",
+        "migrations/20261202_communication_outbox_lease_fencing.sql",
+        "migrations/20261202_communication_wallet_notification_rls.sql",
+        "migrations/20261202_runtime_backend_role.sql",
+        "migrations/20261202_social_moderation_audit_immutability.sql",
+        "migrations/20261202_social_moderation_visibility_guard.sql",
+        "migrations/20261202_social_prepublication_review.sql",
+        "migrations/20261202_social_product_backend_rls.sql",
+        "migrations/20261202_story_idempotency.sql",
+        "migrations/20261202_wallet_ledger_invariants.sql",
+        "migrations/20261204_native_staff_webauthn_approval_credentials.sql",
         "scripts/archive/legacy-identity-provider-import.sql",
+        "scripts/audit-backend-schema-protocol.py",
         "scripts/check-social-search-media-schema.sh",
         "scripts/check-social-search-schema.sh",
         "scripts/guard-no-render.py",
@@ -274,14 +304,25 @@
         "scripts/self-hosted-backup.sh",
         "scripts/self-hosted-restore-drill.sh",
         "scripts/start-instabox-deployment.sh",
+        "scripts/test-client-backend-rls-policies.sh",
+        "scripts/test-communication-outbox-lease-fencing.sh",
+        "scripts/test-communication-wallet-notification-rls.sh",
         "scripts/test-identity-registration-migration.sh",
+        "scripts/test-runtime-backend-role.sh",
+        "scripts/test-self-hosted-migration-order.py",
+        "scripts/test-social-moderation-audit-immutability.sh",
+        "scripts/test-social-moderation-visibility-guard.sh",
+        "scripts/test-social-product-backend-rls.sh",
         "scripts/test-social-safety-lifecycle-migration.sh",
+        "scripts/test-social-story-idempotency-migration.sh",
+        "scripts/test-wallet-ledger-invariants.sh",
         "scripts/validate-canonical-deploy-smoke.py",
         "scripts/verify_native_mail_public_dns.py",
         "scripts/video-e2e-staging-acceptance.py",
         "tests/test-knowledge-engine-migration.sh",
         "tests/test-native-staff-webauthn-migration.sh",
         "tests/test-social-platform-product-foundation.sh",
+        "tests/test_backend_schema_protocol_audit.py",
         "tests/test_cloudflare_api_gateway_deployment_order.py",
         "tests/test_instabox_b2_credentials.py",
         "tests/test_instabox_deployment_polling.py",
@@ -306,11 +347,12 @@
         "tests/test_social_platform_migration_safety.py",
         "tests/test_video_private_network_contract.py",
         "tests/test_video_staging_acceptance_outputs.py"
-      ]
+      ],
+      "notes": "Pinned to exact mainline 3f1ed2b744a825f1040667d8600f273610916d23 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "da224def84e39fe72ec5ed557b01c1cef6c2772c",
+      "ref": "1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/deploy-realtime-worker.yml",
@@ -391,11 +433,12 @@
         "vps/docker-compose.yml",
         "vps/fresh.env.example",
         "vps/restore-drill.sh"
-      ]
+      ],
+      "notes": "Pinned to exact mainline 1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "0e19f8701e86bd4bcd1c9676400e8bcb97a26ce0",
+      "ref": "336c30d18745b73d8e8329aaea4645e5c4366ff4",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -413,19 +456,20 @@
         "cmd/healthcheck/main_test.go",
         "docs/capacity-qualification.md",
         "docs/media-authorization.md",
+        "docs/openapi/testagram-cdn-v1.yaml",
         "docs/six-repository-runtime-integration-contract.md",
         "internal/edge/integration_test.go",
         "internal/edge/server.go",
         "internal/edge/server_test.go",
-        "tests/test_restore_canonical_host_routing_guards.py",
-        "docs/openapi/testagram-cdn-v1.yaml",
         "scripts/require-media-smoke-config.sh",
-        "tests/test_media_smoke_config.sh"
-      ]
+        "tests/test_media_smoke_config.sh",
+        "tests/test_restore_canonical_host_routing_guards.py"
+      ],
+      "notes": "Pinned to exact mainline 336c30d18745b73d8e8329aaea4645e5c4366ff4 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "0dd2a22ba4c0a9cc7fdd179f7d083899f57f35b5",
+      "ref": "957874b0f579520f8ee0c2d3b3a02577938b7ea3",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -434,8 +478,10 @@
         ".github/workflows/domain-smoke.yml",
         ".github/workflows/flutter-ci.yml",
         ".github/workflows/native-mail-client-boundary.yml",
+        ".github/workflows/native-store-release.yml",
         ".github/workflows/tv-health-monitor.yml",
         "README.md",
+        "docs/android-staging-acceptance.md",
         "docs/architecture/native-mail-client-boundary.md",
         "docs/auth-media-client-acceptance.md",
         "docs/authentication-and-media-circuit.md",
@@ -473,6 +519,7 @@
         "lib/features/federation/federation_settings_screen.dart",
         "lib/features/federation/remote_post_detail_screen.dart",
         "lib/features/feed/feed_screen.dart",
+        "lib/features/feed/prepublication_review_store.dart",
         "lib/features/knowledge/knowledge_hub_screen.dart",
         "lib/features/lists/social_lists_screen.dart",
         "lib/features/messaging/conversation_screen.dart",
@@ -524,6 +571,7 @@
         "test/features/discovery/social_suggestions_api_test.dart",
         "test/features/federation/federation_settings_screen_test.dart",
         "test/features/feed/feed_screen_test.dart",
+        "test/features/feed/prepublication_review_store_test.dart",
         "test/features/knowledge/knowledge_api_test.dart",
         "test/features/knowledge/knowledge_hub_screen_test.dart",
         "test/features/lists/social_lists_api_test.dart",
@@ -547,12 +595,15 @@
         "tool/configure_native_push_platforms.py",
         "tool/signup-readiness-policy.sh",
         "tool/test_configure_native_push_platforms.py",
-        "tool/tv_health_monitor.mjs"
-      ]
+        "tool/test_validate_android_firebase_identity.py",
+        "tool/tv_health_monitor.mjs",
+        "tool/validate_android_firebase_identity.py"
+      ],
+      "notes": "Pinned to exact mainline 957874b0f579520f8ee0c2d3b3a02577938b7ea3 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "a4a8bb8c4c715fa02029d7ed85accfefef05236f",
+      "ref": "ebabc2535510a85636e359b023b27be8370f1d64",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
@@ -574,6 +625,7 @@
         "internal/httpapi/server.go",
         "internal/httpapi/server_test.go",
         "internal/httpapi/worker_status.go",
+        "internal/httpapi/worker_status_test.go",
         "internal/store/followers.go",
         "internal/store/inbox.go",
         "internal/store/schema.sql",
@@ -583,11 +635,12 @@
         "internal/worker/delivery_test.go",
         "internal/worker/inbox.go",
         "internal/worker/inbox_test.go"
-      ]
+      ],
+      "notes": "Pinned to exact mainline ebabc2535510a85636e359b023b27be8370f1d64 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "f00a303e4d86c2d96b6756e5fe6db40984b83370",
+      "ref": "5db2a1c8bc901c52ef3d907d7ed2444593e1da25",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "docs/testagram-backend-feed-contract.md",
@@ -602,7 +655,8 @@
         "testagram-feed/internal/ranking/rank_test.go",
         "testagram-feed/internal/ranking/topics.go",
         "testagram-feed/internal/ranking/topics_test.go"
-      ]
+      ],
+      "notes": "Pinned to exact mainline 5db2a1c8bc901c52ef3d907d7ed2444593e1da25 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     }
   },
   "snapshots": [
