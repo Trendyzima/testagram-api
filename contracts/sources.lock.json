@@ -273,6 +273,7 @@
         "migrations/20261126_unified_notification_engine.sql",
         "migrations/20261127_identity_evidence_retention_audit.sql",
         "migrations/20261127_native_staff_lifecycle_executor.sql",
+        "migrations/20261128_native_staff_webauthn_dual_control.sql",
         "migrations/20261128_testagram_rich_profiles.sql",
         "migrations/20261129_native_staff_webauthn_approver_permission_revalidation.sql",
         "migrations/20261130_media_replica_readiness_recovery.sql",
@@ -308,6 +309,7 @@
         "scripts/test-communication-wallet-notification-rls.sh",
         "scripts/test-identity-registration-migration.sh",
         "scripts/test-runtime-backend-role.sh",
+        "scripts/test-self-hosted-migration-order.py",
         "scripts/test-social-moderation-audit-immutability.sh",
         "scripts/test-social-moderation-visibility-guard.sh",
         "scripts/test-social-product-backend-rls.sh",
@@ -346,11 +348,11 @@
         "tests/test_video_private_network_contract.py",
         "tests/test_video_staging_acceptance_outputs.py"
       ],
-      "notes": "2026-12-04 source reconciliation: refreshed to exact Backend mainline 3f1ed2b744a825f1040667d8600f273610916d23 after merged PR #699 (RLS/private content/messaging/wallet invariants), #697 (unified architecture/native prepublication moderation) and #706 (WebAuthn approval credential columns). The declared source paths, including the new idempotent WebAuthn approval migration, are pinned to this exact Backend tree. This is source and CI evidence, not production deployment or live product acceptance."
+      "notes": "Pinned to exact mainline 3f1ed2b744a825f1040667d8600f273610916d23 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "da224def84e39fe72ec5ed557b01c1cef6c2772c",
+      "ref": "1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         ".github/workflows/deploy-realtime-worker.yml",
@@ -431,11 +433,12 @@
         "vps/docker-compose.yml",
         "vps/fresh.env.example",
         "vps/restore-drill.sh"
-      ]
+      ],
+      "notes": "Pinned to exact mainline 1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "a6db7fb9a9a51011d9af22fa94dcbaff41f7ced5",
+      "ref": "336c30d18745b73d8e8329aaea4645e5c4366ff4",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -453,19 +456,20 @@
         "cmd/healthcheck/main_test.go",
         "docs/capacity-qualification.md",
         "docs/media-authorization.md",
+        "docs/openapi/testagram-cdn-v1.yaml",
         "docs/six-repository-runtime-integration-contract.md",
         "internal/edge/integration_test.go",
         "internal/edge/server.go",
         "internal/edge/server_test.go",
-        "tests/test_restore_canonical_host_routing_guards.py",
-        "docs/openapi/testagram-cdn-v1.yaml",
         "scripts/require-media-smoke-config.sh",
-        "tests/test_media_smoke_config.sh"
-      ]
+        "tests/test_media_smoke_config.sh",
+        "tests/test_restore_canonical_host_routing_guards.py"
+      ],
+      "notes": "Pinned to exact mainline 336c30d18745b73d8e8329aaea4645e5c4366ff4 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "8fb0e2e6a68197c6cbe35ee23b550ac1f07b90c9",
+      "ref": "957874b0f579520f8ee0c2d3b3a02577938b7ea3",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -474,8 +478,10 @@
         ".github/workflows/domain-smoke.yml",
         ".github/workflows/flutter-ci.yml",
         ".github/workflows/native-mail-client-boundary.yml",
+        ".github/workflows/native-store-release.yml",
         ".github/workflows/tv-health-monitor.yml",
         "README.md",
+        "docs/android-staging-acceptance.md",
         "docs/architecture/native-mail-client-boundary.md",
         "docs/auth-media-client-acceptance.md",
         "docs/authentication-and-media-circuit.md",
@@ -513,6 +519,7 @@
         "lib/features/federation/federation_settings_screen.dart",
         "lib/features/federation/remote_post_detail_screen.dart",
         "lib/features/feed/feed_screen.dart",
+        "lib/features/feed/prepublication_review_store.dart",
         "lib/features/knowledge/knowledge_hub_screen.dart",
         "lib/features/lists/social_lists_screen.dart",
         "lib/features/messaging/conversation_screen.dart",
@@ -564,6 +571,7 @@
         "test/features/discovery/social_suggestions_api_test.dart",
         "test/features/federation/federation_settings_screen_test.dart",
         "test/features/feed/feed_screen_test.dart",
+        "test/features/feed/prepublication_review_store_test.dart",
         "test/features/knowledge/knowledge_api_test.dart",
         "test/features/knowledge/knowledge_hub_screen_test.dart",
         "test/features/lists/social_lists_api_test.dart",
@@ -587,12 +595,15 @@
         "tool/configure_native_push_platforms.py",
         "tool/signup-readiness-policy.sh",
         "tool/test_configure_native_push_platforms.py",
-        "tool/tv_health_monitor.mjs"
-      ]
+        "tool/test_validate_android_firebase_identity.py",
+        "tool/tv_health_monitor.mjs",
+        "tool/validate_android_firebase_identity.py"
+      ],
+      "notes": "Pinned to exact mainline 957874b0f579520f8ee0c2d3b3a02577938b7ea3 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "a4a8bb8c4c715fa02029d7ed85accfefef05236f",
+      "ref": "ebabc2535510a85636e359b023b27be8370f1d64",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".env.example",
@@ -614,6 +625,7 @@
         "internal/httpapi/server.go",
         "internal/httpapi/server_test.go",
         "internal/httpapi/worker_status.go",
+        "internal/httpapi/worker_status_test.go",
         "internal/store/followers.go",
         "internal/store/inbox.go",
         "internal/store/schema.sql",
@@ -623,11 +635,12 @@
         "internal/worker/delivery_test.go",
         "internal/worker/inbox.go",
         "internal/worker/inbox_test.go"
-      ]
+      ],
+      "notes": "Pinned to exact mainline ebabc2535510a85636e359b023b27be8370f1d64 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "f00a303e4d86c2d96b6756e5fe6db40984b83370",
+      "ref": "5db2a1c8bc901c52ef3d907d7ed2444593e1da25",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "docs/testagram-backend-feed-contract.md",
@@ -642,7 +655,8 @@
         "testagram-feed/internal/ranking/rank_test.go",
         "testagram-feed/internal/ranking/topics.go",
         "testagram-feed/internal/ranking/topics_test.go"
-      ]
+      ],
+      "notes": "Pinned to exact mainline 5db2a1c8bc901c52ef3d907d7ed2444593e1da25 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
     }
   },
   "snapshots": [
