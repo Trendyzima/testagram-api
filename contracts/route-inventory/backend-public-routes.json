@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "d8a5945b952bc188664d0595497b648c0a1ba29f",
+  "sourceRef": "3f1ed2b744a825f1040667d8600f273610916d23",
   "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social safety intake/status, appeal intake/status and MFA-protected staff triage are represented as contracted routes. Source ref is refreshed to the exact current Backend mainline after the native moderation and RLS integrations; executable route and OpenAPI drift checks remain mandatory.",
+  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social drafts, stories, moderation appeals and moderation actions are registered-only pending the dedicated API contract work in PRs #239 and #241. Native prepublication moderation routes are contracted. The private media-quarantine route is deliberately excluded from the public inventory and audited on the private listener. Source ref is refreshed to exact Backend mainline after PRs #699, #697 and #706; executable route and OpenAPI drift checks remain mandatory.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -32,8 +32,33 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/moderation/appeals",
+      "status": "registered-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/appeals/{}/decision",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/moderation/prepublication",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/prepublication/{review_id}/decision",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/moderation/reports",
       "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/reports/{}/action",
+      "status": "registered-only"
     },
     {
       "method": "POST",
@@ -82,11 +107,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/hashtags/trending",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
       "path": "/api/hashtags/{tag}",
       "status": "contracted"
     },
@@ -103,6 +123,11 @@
     {
       "method": "POST",
       "path": "/api/hashtags/{tag}/follow",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hashtags/trending",
       "status": "contracted"
     },
     {
@@ -141,6 +166,11 @@
       "status": "contracted"
     },
     {
+      "method": "PUT",
+      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
+      "status": "contracted"
+    },
+    {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/submit",
       "status": "contracted"
@@ -148,11 +178,6 @@
     {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/upload-url",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
       "status": "contracted"
     },
     {
@@ -332,6 +357,31 @@
     },
     {
       "method": "GET",
+      "path": "/api/social/drafts",
+      "status": "registered-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/drafts",
+      "status": "registered-only"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/drafts/{}",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/drafts/{}",
+      "status": "registered-only"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/drafts/{}",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
       "path": "/api/social/follow-requests",
       "status": "contracted"
     },
@@ -427,17 +477,22 @@
     },
     {
       "method": "GET",
-      "path": "/api/social/notifications",
+      "path": "/api/social/moderation/reviews/{review_id}",
       "status": "contracted"
     },
     {
       "method": "GET",
-      "path": "/api/social/notifications/stream",
+      "path": "/api/social/notifications",
       "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/notifications/{notification_id}/read",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/notifications/stream",
       "status": "contracted"
     },
     {
@@ -572,6 +627,36 @@
     },
     {
       "method": "GET",
+      "path": "/api/social/stories",
+      "status": "registered-only"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{}",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/stories/{}",
+      "status": "registered-only"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{}/reaction",
+      "status": "registered-only"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/stories/{}/reaction",
+      "status": "registered-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories/{}/views",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
       "path": "/api/social/suggestions",
       "status": "contracted"
     },
@@ -583,21 +668,6 @@
     {
       "method": "POST",
       "path": "/api/threads",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/bookmarks/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/likes/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
@@ -648,6 +718,21 @@
     {
       "method": "POST",
       "path": "/api/threads/{thread_id}/reposts/toggle",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/bookmarks/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/likes/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
@@ -824,21 +909,6 @@
       "method": "GET",
       "path": "/v1/feed/public",
       "status": "registered-only"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/moderation/reviews/{review_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/admin/moderation/prepublication",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/admin/moderation/prepublication/{review_id}/decision",
-      "status": "contracted"
     }
   ]
 }
