@@ -1291,7 +1291,7 @@ paths:
     post:
       operationId: createMediaUploadIntent
       tags: [Media]
-      summary: Reserve a bounded public image or video upload
+      summary: Reserve a bounded public or private image/video upload
       description: Backend authenticates the owner, enforces content type, visibility and byte limits, and returns a short-lived upload URL and opaque object key.
       security:
         - testagramBearer: []
@@ -1306,7 +1306,7 @@ paths:
               properties:
                 name: {type: string, maxLength: 255}
                 content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif, image/avif, video/mp4, video/webm]}
-                visibility: {type: string, enum: [public]}
+                visibility: {type: string, enum: [public, private]}
                 size_bytes: {type: integer, minimum: 1, maximum: 20971520}
       responses:
         '201':
@@ -1396,7 +1396,7 @@ paths:
               required: [key, visibility, content_type, checksum_sha256]
               properties:
                 key: {type: string, minLength: 1, maxLength: 1024}
-                visibility: {type: string, enum: [public]}
+                visibility: {type: string, enum: [public, private]}
                 content_type: {type: string}
                 checksum_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
       responses:
@@ -1413,8 +1413,8 @@ paths:
     post:
       operationId: attachMediaToPost
       tags: [Media]
-      summary: Attach a verified public media asset to an owned post
-      description: Only ready, owner-matched public assets can be attached. The Backend checks post ownership and visibility transactionally; attachment is idempotent.
+      summary: Attach a verified audience-matched media asset to an owned post
+      description: Only ready, owner-matched assets whose visibility matches the post audience can be attached. Public assets require a public post from an active, non-protected account. Followers-only and private posts require private assets; the Backend locks and checks post ownership, audience visibility and active account status transactionally. The feed issues private-media authorization only after its normal viewer, follow, block and visibility checks.
       security:
         - testagramBearer: []
       requestBody:
@@ -1438,7 +1438,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': {description: Media asset or post is not owned by the authenticated account}
         '404': {description: Media asset or post was not found}
-        '409': {description: Media is not ready or the post is not eligible}
+        '409': {description: "Media is not ready, the media visibility does not match the post audience, or the author is not eligible for public media attachment."}
   /api/media/delete:
     post:
       operationId: deleteMediaAsset
@@ -1616,10 +1616,15 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PostCreateReplayEnvelope' }
         '201':
-          description: New post committed successfully.
+          description: New post committed successfully after an explicit moderation pass.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PostCreateEnvelope' }
+        '202':
+          description: The configured moderation engine requires human review. The submission is durably stored privately and is not a published post.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostPrepublicationReviewEnvelope' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -1628,13 +1633,34 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
-        '422':
-          description: Content moderation requires review; no post is published.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ModerationReviewEnvelope' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/moderation/reviews/{review_id}:
+    get:
+      operationId: getPrepublicationReviewStatus
+      tags: [Safety]
+      summary: Get the authenticated author's own pre-publication review status
+      description: Requires a Testagram-native access JWT. The query is scoped to the authenticated author; review content, moderation metadata, reviewer identity and internal audit events are never returned. Responses are private and no-store.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: review_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Author-visible review status only.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialPrepublicationReviewStatusEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /api/social/posts/{postId}/poll:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -4274,6 +4300,68 @@ paths:
         '404': { description: Segment not found }
         '502': { description: Private video service unavailable }
 
+  /api/admin/moderation/prepublication:
+    get:
+      operationId: listPrepublicationModerationReviews
+      tags: [Safety]
+      summary: List private pre-publication submissions for staff review
+      description: Requires an enabled Testagram-native staff principal with moderation.manage permission and fresh WebAuthn-backed MFA using the registered credential. Responses contain private submitted content and moderation metadata and are no-store.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - in: query
+          name: cursor
+          required: false
+          description: Opaque keyset cursor returned by the previous queue page.
+          schema: { type: string, minLength: 1, maxLength: 512 }
+      responses:
+        '200':
+          description: Private pending review queue page in stable oldest-first order.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialPrepublicationQueueEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/prepublication/{review_id}/decision:
+    post:
+      operationId: decidePrepublicationModerationReview
+      tags: [Safety]
+      summary: Approve or reject a pre-publication submission
+      description: Requires an enabled native staff principal with moderation.manage permission and fresh WebAuthn-backed MFA. A reviewer cannot decide their own submission. Approval creates the canonical post and required idempotency, federation, notification and audit records in one PostgreSQL transaction. Rejection records a durable decision without publishing the content.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: review_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialPrepublicationDecisionRequest' }
+      responses:
+        '200':
+          description: Review decision committed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialPrepublicationDecisionEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: "Active moderation.manage permission, fresh WebAuthn MFA and reviewer independence are required." }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: "Review was already decided, or the author account is no longer eligible for the requested publication visibility." }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /api/admin/moderation/reports:
     get:
       operationId: listModerationReports
@@ -5631,6 +5719,101 @@ components:
       type: object
       additionalProperties: true
       description: Temporary extensible schema. Replace with an implementation-backed DTO when exact wire shape is verified.
+    PostPrepublicationReviewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [review_id, status, created, publication]
+          properties:
+            review_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending] }
+            created: { type: boolean }
+            publication: { const: withheld_pending_review }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationReviewStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, post_id, visibility, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [pending, approved, rejected, cancelled] }
+            post_id: { type: [string, 'null'], format: uuid, description: Published post ID; null until the review is approved. }
+            visibility: { type: string, enum: [public, followers, private] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, has_more, next_cursor, reviewer_id]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/SocialPrepublicationQueueItem' }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            has_more: { type: boolean }
+            next_cursor: { type: string, description: Empty when there is no next page. }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, content, requested_visibility, moderation, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        content: { type: string, minLength: 1, maxLength: 5000 }
+        requested_visibility: { type: string, enum: [public, followers, private] }
+        moderation:
+          type: object
+          additionalProperties: true
+          description: Testagram-native moderation result metadata; never exposed to the submitting author.
+        created_at: { type: string, format: date-time }
+    SocialPrepublicationDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [approve, reject] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialPrepublicationDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, post_id]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [approved, rejected] }
+            post_id: { type: string, description: Empty for a rejected submission; UUID for an approved submission. }
+        error: { type: 'null' }
+        request_id: { type: string }
+
     PostCreateEnvelope:
       type: object
       required: [ok, data, error, request_id]
@@ -5660,23 +5843,6 @@ components:
             id: { type: string }
             idempotent_replay: { const: true }
         error: { type: 'null' }
-        request_id: { type: string }
-    ModerationReviewEnvelope:
-      type: object
-      required: [ok, data, error, request_id]
-      properties:
-        ok: { const: false }
-        data:
-          type: object
-          additionalProperties: true
-          description: Moderation result returned for review; exact provider DTO remains owned by the Backend.
-        error:
-          type: object
-          required: [code, message]
-          properties:
-            code: { const: CONTENT_REQUIRES_REVIEW }
-            message: { type: string }
-          additionalProperties: false
         request_id: { type: string }
     ApiError:
       type: object
