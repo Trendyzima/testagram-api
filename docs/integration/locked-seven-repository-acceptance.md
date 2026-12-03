@@ -967,3 +967,17 @@ The current Backend push workflow reports CI, Go security, self-hosted stack val
 
 
 **2026-12-04 WebAuthn schema update:** Backend PR #706 merged at `3f1ed2b744a825f1040667d8600f273610916d23`. It creates the WebAuthn relying-party and credential-ID columns required by dual-control approval SQL and adds an idempotent existing-database repair migration. The Backend source lock now includes that migration. Social drafts, stories, moderation appeals and moderation actions remain explicitly registered-only in the route inventory until their dedicated OpenAPI/client contract work is complete.
+
+
+## Current immutable runtime source pins — 2026-12-04
+
+| Runtime repository | Exact mainline commit |
+|---|---|
+| Backend | `3f1ed2b744a825f1040667d8600f273610916d23` |
+| Data Centre | `1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a` |
+| CDN | `336c30d18745b73d8e8329aaea4645e5c4366ff4` |
+| Flutter client | `957874b0f579520f8ee0c2d3b3a02577938b7ea3` |
+| Federation | `ebabc2535510a85636e359b023b27be8370f1d64` |
+| Algorithm | `5db2a1c8bc901c52ef3d907d7ed2444593e1da25` |
+
+These are immutable source references for the contract and integration checks. Open pull requests are not treated as merged runtime baselines. The API governance repository remains build-time only, not a runtime hop.
