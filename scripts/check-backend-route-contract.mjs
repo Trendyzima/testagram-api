@@ -21,6 +21,21 @@ const postHandlerPath = resolve("source-repos/backend/cmd/api/social_post_create
 const postTestsPath = resolve("source-repos/backend/cmd/api/social_post_create_test.go");
 
 const inventory = JSON.parse(readFileSync(inventoryPath, "utf8"));
+
+const registeredOnlyDispositions = new Set([
+  "not_client_adopted",
+  "cross_organ_protocol",
+  "provider_callback",
+  "operational_probe",
+  "internal_service",
+  "legacy_alias",
+  "staff_only",
+]);
+for (const route of inventory.routes.filter((item) => item.status === "registered-only")) {
+  if (!registeredOnlyDispositions.has(route.disposition) || !route.reason || route.reason.trim().length < 20) {
+    throw new Error("Registered-only route requires an explicit audience disposition and reason: " + route.method + " " + route.path);
+  }
+}
 const sourceLock = JSON.parse(readFileSync(resolve("contracts/sources.lock.json"), "utf8"));
 if (inventory.sourceRef !== sourceLock.repositories.backend.ref) {
   throw new Error("Backend public route inventory sourceRef does not match contracts/sources.lock.json.");
@@ -76,7 +91,6 @@ if (bouncePath && publicRoutesSource.includes('mux.HandleFunc("POST "+nativeBoun
   registered.add(key("POST", bouncePath[1]));
 }
 const expectedPublicInternalRoutes = new Set([
-  "POST /internal/media/quarantine",
   "POST /internal/media/fresh/register",
   "POST /internal/media/fresh/revoke",
   "POST /internal/media/fresh/cdn-download-url",
@@ -97,9 +111,10 @@ if (unexpectedPublicInternalRoutes.length || missingPublicInternalRoutes.length)
 const privateInternalRoutes = new Set(
   [...internalRoutesSource.matchAll(/mux\.HandleFunc\("([A-Z]+) ([^"]+)"\s*,/g)]
     .map((match) => key(match[1], match[2]))
-    .filter((route) => route.includes(" /internal/v1/federation/"))
+    .filter((route) => route.includes(" /internal/v1/federation/") || route === "POST /internal/media/quarantine")
 );
 const expectedPrivateInternalRoutes = new Set([
+  "POST /internal/media/quarantine",
   "GET /internal/v1/federation/readyz",
   "GET /internal/v1/federation/actors/{}",
   "GET /internal/v1/federation/actors/by-id/{}",
@@ -131,30 +146,32 @@ if (pathBlocks.has("/readyz") || pathBlocks.has("/metrics")) {
 }
 if (!pathBlocks.has("/healthz")) throw new Error("Public /healthz liveness route is missing from OpenAPI.");
 const missingFromOpenApi = [];
+const registeredOnlyInOpenApi = [];
+for (const route of inventory.routes.filter((item) => item.status === "registered-only")) {
+  const pathBlock = pathBlocks.get(normalize(route.path));
+  const methodPattern = new RegExp("^    " + route.method.toLowerCase() + ":\\s*$", "m");
+  if (pathBlock && methodPattern.test(pathBlock)) registeredOnlyInOpenApi.push(key(route.method, route.path));
+}
 for (const route of inventory.routes.filter((item) => item.status === "contracted")) {
   const block = pathBlocks.get(normalize(route.path));
   if (!block || !new RegExp(`^    ${route.method.toLowerCase()}:\\s*$`, "m").test(block)) {
     missingFromOpenApi.push(key(route.method, route.path));
   }
 }
-
-const candidateRoutes = inventory.candidateRoutes ?? [];
-if (candidateRoutes.length > 0) {
-  if (!/^[a-f0-9]{40}$/i.test(inventory.candidateSourceRef ?? "") ||
-      !Number.isInteger(inventory.candidatePullRequest)) {
-    throw new Error("Candidate route inventory must identify an unmerged Backend source commit and PR.");
-  }
-}
-const missingCandidateFromOpenApi = [];
+const candidateRoutes = inventory.candidateRoutes?.routes ?? [];
+const missingCandidateOpenApi = [];
 for (const route of candidateRoutes) {
   const block = pathBlocks.get(normalize(route.path));
-  if (!block || !new RegExp(`^    ${route.method.toLowerCase()}:\\s*$`, "m").test(block)) {
-    missingCandidateFromOpenApi.push(key(route.method, route.path));
+  if (route.status !== "candidate" || !block ||
+      !new RegExp(`^    ${route.method.toLowerCase()}:\\s*$`, "m").test(block)) {
+    missingCandidateOpenApi.push(key(route.method, route.path));
   }
 }
-const candidateOverlap = candidateRoutes
-  .map((route) => key(route.method, route.path))
-  .filter((route) => expected.has(route));
+if (candidateRoutes.length && (!inventory.candidateRoutes.sourceRef ||
+    inventory.candidateRoutes.sourceRef === inventory.sourceRef ||
+    !Number.isInteger(inventory.candidateRoutes.pullRequest))) {
+  throw new Error("Candidate Backend routes must remain separately pinned to an unmerged PR and cannot be represented as accepted mainline.");
+}
 
 const dynamicActions = inventory.dynamicAuthActions;
 for (const action of dynamicActions) {
@@ -185,24 +202,25 @@ const postEvidence = [
   "http.MaxBytesReader(w, r.Body, 16<<10)",
   'case "public", "followers", "private":',
   "http.StatusConflict",
-  "http.StatusUnprocessableEntity",
   "http.StatusCreated",
   "http.StatusOK",
 ];
 for (const marker of postEvidence) {
   if (!postHandler.includes(marker)) throw new Error(`Main-feed post handler contract changed: ${marker}`);
 }
+const legacyReviewResponse = postHandler.includes("http.StatusUnprocessableEntity");
+const queuedReviewResponse = postHandler.includes("http.StatusAccepted") &&
+  postHandler.includes("enqueueSocialPrepublicationReview");
+if (!legacyReviewResponse && !queuedReviewResponse) {
+  throw new Error("Main-feed moderation must either retain the legacy 422 review response or durably queue a 202 pre-publication review.");
+}
 if (!postTests.includes("TestValidSocialPostIdempotencyKey") ||
     !postTests.includes("TestSocialPostRequestHashNormalizesValidatedInput")) {
   throw new Error("Main-feed post idempotency tests changed; review the contract before updating this audit.");
 }
 
-if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length ||
-    missingDynamicAuthOpenApi.length || missingCandidateFromOpenApi.length || candidateOverlap.length) {
-  console.error(JSON.stringify({
-    missingFromInventory, staleInventory, missingFromOpenApi, missingDynamicAuthOpenApi,
-    missingCandidateFromOpenApi, candidateOverlap
-  }, null, 2));
+if (missingFromInventory.length || staleInventory.length || missingFromOpenApi.length || missingCandidateOpenApi.length || missingDynamicAuthOpenApi.length || registeredOnlyInOpenApi.length) {
+  console.error(JSON.stringify({ missingFromInventory, staleInventory, missingFromOpenApi, missingCandidateOpenApi, missingDynamicAuthOpenApi, registeredOnlyInOpenApi }, null, 2));
   process.exit(1);
 }
-console.log(`Backend route audit passed: ${registered.size} mainline static routes inventoried across ${backendFiles.length} production Go files; ${candidateRoutes.length} unmerged candidate operations documented separately; ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
+console.log(`Backend route audit passed: ${registered.size} static routes inventoried across ${backendFiles.length} production Go files; ${inventory.routes.filter((item) => item.status === "contracted").length} contracted operations and ${inventory.routes.filter((item) => item.status === "registered-only").length} explicitly dispositioned non-client routes and all ${dynamicActions.length} dynamic native-auth operations covered by OpenAPI; post idempotency behavior backed by handler and tests.`);
