@@ -76,7 +76,6 @@ if (bouncePath && publicRoutesSource.includes('mux.HandleFunc("POST "+nativeBoun
   registered.add(key("POST", bouncePath[1]));
 }
 const expectedPublicInternalRoutes = new Set([
-  "POST /internal/media/quarantine",
   "POST /internal/media/fresh/register",
   "POST /internal/media/fresh/revoke",
   "POST /internal/media/fresh/cdn-download-url",
@@ -97,9 +96,10 @@ if (unexpectedPublicInternalRoutes.length || missingPublicInternalRoutes.length)
 const privateInternalRoutes = new Set(
   [...internalRoutesSource.matchAll(/mux\.HandleFunc\("([A-Z]+) ([^"]+)"\s*,/g)]
     .map((match) => key(match[1], match[2]))
-    .filter((route) => route.includes(" /internal/v1/federation/"))
+    .filter((route) => route.includes(" /internal/v1/federation/") || route === "POST /internal/media/quarantine")
 );
 const expectedPrivateInternalRoutes = new Set([
+  "POST /internal/media/quarantine",
   "GET /internal/v1/federation/readyz",
   "GET /internal/v1/federation/actors/{}",
   "GET /internal/v1/federation/actors/by-id/{}",
