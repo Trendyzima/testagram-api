@@ -806,11 +806,6 @@
       "status": "registered-only"
     },
     {
-      "method": "POST",
-      "path": "/internal/media/quarantine",
-      "status": "registered-only"
-    },
-    {
       "method": "GET",
       "path": "/internal/tv/catalog",
       "status": "registered-only"
