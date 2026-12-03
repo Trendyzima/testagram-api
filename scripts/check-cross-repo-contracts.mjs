@@ -897,7 +897,7 @@ for (const operation of flutterBackendOperations) {
 const backendPublicRouteSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/main.go"), "utf8");
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "contracted")) {
   const operation = route.method.toUpperCase() + " " + normalizeBackendRoute(route.path);
-  if (!backendPublicRouteSource.includes(`"${operation}"`)) {
+  if (!backendRegisteredPublicRoutes.has(operation)) {
     fail.push(`Contracted Backend route is missing from the canonical ServeMux: ${operation}`);
   }
   if (!hasOpenAPIOperation(publicSpec, route.path, route.method.toLowerCase())) {
@@ -912,7 +912,7 @@ const backendRegisteredPublicRoutes = new Set(
     .map((match) => `${match[1]} ${normalizeBackendRoute(match[2])}`),
 );
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "registered-only")) {
-  const operation = route.method.toUpperCase() + " " + route.path;
+  const operation = route.method.toUpperCase() + " " + normalizeBackendRoute(route.path);
   let registered = backendRegisteredPublicRoutes.has(operation);
   // Bounce ingress is registered through a named constant to keep the private
   // path centralized; verify both the ServeMux use and constant definition.
