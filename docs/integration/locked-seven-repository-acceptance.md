@@ -945,3 +945,19 @@ The pin refresh updates source provenance only. It does not prove production Wor
 ### 2026-11-30 Data Centre source-pin addendum
 
 The Data Centre mainline source pin is refreshed to `da224def84e39fe72ec5ed557b01c1cef6c2772c`. This commit makes the realtime ticket-signature tampering regression deterministic by always changing the final signature character. The API source lock and seven-organ bridge registry use this exact Data Centre mainline SHA. This is source provenance and CI evidence only; it does not imply a live Worker deployment or call interoperability acceptance.
+
+
+## 2026-12-02 current-main source reconciliation
+
+The immutable runtime source lock and seven-organ bridge are refreshed to the exact observed GitHub `main` commits below. This supersedes the older Backend and CDN pins in the 2026-12-01 baseline above; the other four runtime pins remain unchanged.
+
+| Repository | Current observed main commit | Source reconciliation |
+|---|---|---|
+| Backend | `30223a5d6d46c00f395ff1818e6c0f3514cdba2f` | Six commits after the previous pin, including automatic InstaBox wake recovery, machine-suspension monitoring, cross-account social IP limits, anonymous search/readiness fixes and moderation false-positive safeguards. Backend CI, Go security, self-hosted stack validation and container publication passed. |
+| CDN | `a6db7fb9a9a51011d9af22fa94dcbaff41f7ced5` | One documentation commit clarifying per-request story-audience revalidation. CDN CI and capacity workflows passed. |
+| Data Centre | `da224def84e39fe72ec5ed557b01c1cef6c2772c` | Unchanged. |
+| Federation | `a4a8bb8c4c715fa02029d7ed85accfefef05236f` | Unchanged. |
+| Algorithm | `f00a303e4d86c2d96b6756e5fe6db40984b83370` | Unchanged. |
+| Flutter | `0dd2a22ba4c0a9cc7fdd179f7d083899f57f35b5` | Unchanged. |
+
+The current Backend push workflow reports CI, Go security, self-hosted stack validation and container publication successful. Its deployment workflow completed with the deployment and production-verification jobs skipped by design; no live InstaBox deployment is claimed. The CDN CI and capacity workflows passed. All 299 Backend and 23 CDN paths in the immutable source inventory were checked against complete, non-truncated current Git trees and were present. Source pins establish provenance only; they do not prove live service deployment, DNS cutover, email receipt, story-audience authorization in production, or media-provider acceptance.
