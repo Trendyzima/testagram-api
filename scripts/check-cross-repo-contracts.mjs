@@ -906,9 +906,9 @@ for (const route of backendRouteInventory.routes.filter((item) => item.status ==
 }
 
 const backendBounceIngressSource = readFileSync(resolve(lock.repositories.backend.checkoutPath, "cmd/api/mail_bounce_http.go"), "utf8");
-const normalizeBackendRoute = (value) => value.replace(/\\{[^}]+\\}/g, "{}");
+const normalizeBackendRoute = (value) => value.replace(/\{[^}]+\}/g, "{}");
 const backendRegisteredPublicRoutes = new Set(
-  [...backendPublicRouteSource.matchAll(/HandleFunc\\("([A-Z]+) ([^"]+)"/g)]
+  [...backendPublicRouteSource.matchAll(/HandleFunc\("([A-Z]+) ([^"]+)"/g)]
     .map((match) => `${match[1]} ${normalizeBackendRoute(match[2])}`),
 );
 for (const route of backendRouteInventory.routes.filter((item) => item.status === "registered-only")) {
