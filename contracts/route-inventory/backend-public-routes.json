@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "5c6ae3d48553a5628333d16e9f46d881aa6e95af",
+  "sourceRef": "3f1ed2b744a825f1040667d8600f273610916d23",
   "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; registered-only routes remain non-adoptable until their DTO, authorization and error behavior are documented. Social safety intake/status, appeal intake/status and MFA-protected staff triage are now represented as contracted routes.",
+  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; all 30 registered-only routes have an explicit audience disposition and rationale and remain outside public OpenAPI. Social drafts/stories routes remain not-client-adopted until their DTO, ownership, visibility, audience and idempotency contracts are completed by API PRs #239/#241. Staff moderation queue/action routes are staff-only. Native prepublication moderation routes are contracted. The private media-quarantine route is deliberately excluded from the public inventory and audited on the private listener. Source ref is the exact Backend mainline; executable route and OpenAPI drift checks remain mandatory.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -32,8 +32,39 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/moderation/appeals",
+      "status": "registered-only",
+      "disposition": "staff_only",
+      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/appeals/{}/decision",
+      "status": "registered-only",
+      "disposition": "staff_only",
+      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/moderation/prepublication",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/prepublication/{review_id}/decision",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/moderation/reports",
       "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/moderation/reports/{}/action",
+      "status": "registered-only",
+      "disposition": "staff_only",
+      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
     },
     {
       "method": "POST",
@@ -82,11 +113,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/hashtags/trending",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
       "path": "/api/hashtags/{tag}",
       "status": "contracted"
     },
@@ -103,6 +129,11 @@
     {
       "method": "POST",
       "path": "/api/hashtags/{tag}/follow",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hashtags/trending",
       "status": "contracted"
     },
     {
@@ -141,6 +172,11 @@
       "status": "contracted"
     },
     {
+      "method": "PUT",
+      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
+      "status": "contracted"
+    },
+    {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/submit",
       "status": "contracted"
@@ -148,11 +184,6 @@
     {
       "method": "POST",
       "path": "/api/identity/sessions/{session_id}/evidence/upload-url",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
       "status": "contracted"
     },
     {
@@ -336,6 +367,41 @@
     },
     {
       "method": "GET",
+      "path": "/api/social/drafts",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/drafts",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/drafts/{}",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/drafts/{}",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/drafts/{}",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "GET",
       "path": "/api/social/follow-requests",
       "status": "contracted"
     },
@@ -431,17 +497,22 @@
     },
     {
       "method": "GET",
-      "path": "/api/social/notifications",
+      "path": "/api/social/moderation/reviews/{review_id}",
       "status": "contracted"
     },
     {
       "method": "GET",
-      "path": "/api/social/notifications/stream",
+      "path": "/api/social/notifications",
       "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/notifications/{notification_id}/read",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/notifications/stream",
       "status": "contracted"
     },
     {
@@ -576,6 +647,55 @@
     },
     {
       "method": "GET",
+      "path": "/api/social/stories",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{}",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/stories/{}",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/social/stories/{}/reaction",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "PUT",
+      "path": "/api/social/stories/{}/reaction",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories/{}/views",
+      "status": "registered-only",
+      "disposition": "not_client_adopted",
+      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+    },
+    {
+      "method": "GET",
       "path": "/api/social/suggestions",
       "status": "contracted"
     },
@@ -587,21 +707,6 @@
     {
       "method": "POST",
       "path": "/api/threads",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/bookmarks/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/likes/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
@@ -652,6 +757,21 @@
     {
       "method": "POST",
       "path": "/api/threads/{thread_id}/reposts/toggle",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/bookmarks/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/likes/states",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads/reposts/states",
       "status": "contracted"
     },
     {
@@ -826,13 +946,6 @@
       "status": "registered-only",
       "disposition": "internal_service",
       "reason": "Backend-to-Data-Centre media revocation operation; service-to-service operation, not a client API."
-    },
-    {
-      "method": "POST",
-      "path": "/internal/media/quarantine",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Trusted moderation/media pipeline quarantine operation; must remain outside the public client SDK."
     },
     {
       "method": "GET",
