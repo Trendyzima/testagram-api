@@ -6,7 +6,7 @@
     "branch": "main",
     "commit": "4b3d8567a2eb85ada2b7db9fba3f259645655b06"
   },
-  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PRs #177/#179 for native push-device API and Firebase registration. Backend PRs #665/#669 add durable native FCM/APNs dispatch and generic privacy-safe Android background notification envelopes. Flutter PR #179 registers FCM tokens only after authenticated sign-in and permission grant, handles foreground/opened notifications, revokes the device before sign-out, prevents re-registration races, configures APNs entitlements/background mode, and adds an unsigned iOS build CI job. Its Android, iOS unsigned QA, Flutter web, static analysis and test workflows passed. The dispatcher remains disabled until Firebase/Backend provider configuration, the additive push migration and real-device acceptance are completed. Federation PR #62 adds atomic bounded follower fan-out with idempotent replay; PR #63 removes the temporary formatter workflow. Backend PR #670 separates intentional suspended/idle-paused machine state from automatic recovery: suspended machines remain under native wake-on-request unless a separate explicit watchdog approval is enabled. Exact accepted mainline commits are recorded in contracts/sources.lock.json. E2EE messaging, live calls, complete monetization, provider acceptance and production deployment remain separate release gates. Source CI does not prove live peer interoperability, actual phone delivery, financial settlement or production recovery. Federation PR #64 revalidates canonical Backend actor consent immediately before every outbound delivery; confirmed opt-out, deletion/ineligibility or handle changes dead-letter queued work, while Backend outages defer delivery. Regression tests cover these cases; live peer interoperability remains unaccepted. Merged Backend PR #679 adds durable video media-ledger registration, authenticated creator publication, public channel subscription state/subscribe/unsubscribe routes, and the private Data Centre proxy path; the exact merged mainline pin is 92a8c1f26845121352167d2bb645aafd686dfc67. Production media flags and provider acceptance remain gated. Backend PR #681 is merged and adds public creator channel detail through the canonical Backend route; Data Centre PR #156 is merged with transactional channel subscriptions and public channel detail; Flutter mainline now includes the public channel screen and channel-scoped playback with no-session public reads. Exact mainline source pins are recorded in contracts/sources.lock.json. No production deployment or B2/R2 activation is implied. Data Centre PR #158 is merged; the realtime Worker now rejects non-canonical base64url token encodings, closing the test-discovered alternate-signature spelling ambiguity. The exact Data Centre mainline pin is 1cfabdb7342cc2e0989900b924546a99f3bbb89b. Flutter mainline now includes the public channel page's subscribe/unsubscribe control and subscriber-count reconciliation, with widget coverage for both directions; the exact current Flutter pin is 6a483a29d0b4c9a5b8307b52f3f25f63ea4f505c. Flutter analysis and unit/widget tests passed; QA build and preview validation are tracked independently. Backend PR #682 is merged: native mail release acceptance now verifies the public sender A, Cloudflare bounce MX, SPF, exact Testagram DKIM key and DMARC through independent Cloudflare and Google recursive resolvers before the native outbox can be enabled. This is source/CI acceptance only; live InstaBox TCP/25 and Gmail inbox placement remain operational checks. 2026-12-01 post-merge refresh: Backend mainline is 5c6ae3d48553a5628333d16e9f46d881aa6e95af after PRs #686 and #687; #687 retires obsolete hosted-mail runtime terminology and removes the unused sender override while preserving native direct-MX delivery as fail-closed until live acceptance. Flutter mainline is 4c652242a08c0b1f9f2c556e6de4a9d156c6ca36 after PR #196 adds Android-only isolated signup and authenticated publishing acceptance workflows. Flutter PR #197 then merged at 0dd2a22ba4c0a9cc7fdd179f7d083899f57f35b5, extending the negative client mail-boundary guard to reject the retired configurable sender override; this exact commit is now the Flutter bridge mainline and immutable source pin. The bridge's Backend and Flutter mainCommit fields and immutable source pins are synchronized to these exact main commits; source/CI evidence is not production acceptance. Backend PR #688 merged Python 3 bootstrap into the InstaBox deployment path and repaired stale media/search regression guards. Backend PR #689 merged PostgreSQL-backed social report intake/status, appeal intake/status, MFA-protected moderation queue and triage, append-only safety audit events, stronger PostgreSQL type-aware search readiness, and a TEXT/UUID video-search predicate fix. PostgreSQL 17 migration integration, search readiness integration, backend CI, container publication and workflow syntax checks passed on merged commit b31cb82bf2328e713ee5e0e257e1ecbf9d1d503a. The production deployment workflow's push-triggered validation passed but production deploy jobs were skipped by design; no live VPS deployment is implied. Backend PR #690 adds a fail-closed InstaBox production machine policy, a rollback-preserving migration of Docker state to persistent /data/docker, Python host capacity and PostgreSQL runtime audits, and a smaller default CDN cache budget. Its Go, Python, PostgreSQL integration, Compose, security, container-publication and workflow checks passed; no live VPS resize or deployment is implied. 2026-12-02 source reconciliation: Backend main advanced six commits beyond the prior 5c6ae3d pin to 30223a5d6d46c00f395ff1818e6c0f3514cdba2f, including InstaBox auto-suspension wake recovery, suspension monitoring, cross-account social IP limits, anonymous search/readiness corrections and moderation false-positive safeguards. Backend CI, Go security checks, self-hosted stack validation and container publication passed on this source. The associated Deploy Testagram to InstaBox workflow completed with deployment and production verification jobs skipped by design; this is not a live deployment claim. CDN main advanced one documentation commit to a6db7fb9a9a51011d9af22fa94dcbaff41f7ced5, documenting per-request story-audience revalidation; CDN CI and capacity workflows passed. All declared Backend (299) and CDN (23) pinned source paths were verified present in their current non-truncated Git trees. These exact mainline pins supersede the previous Backend and CDN pins; no runtime deployment, production media acceptance or user-facing story authorization acceptance is implied. 2026-12-04: Backend PR #699 (RLS/private content/messaging/wallet invariants) and #697 (unified architecture/native prepublication moderation) are merged; their full PR CI and fresh PostgreSQL migration checks passed. Exact Backend mainline is d8a5945b952bc188664d0595497b648c0a1ba29f. Backend PR #706 is merged at 3f1ed2b744a825f1040667d8600f273610916d23; it adds and repairs native staff WebAuthn approval credential columns and passed PostgreSQL, migration-order, self-hosted and deployment-preflight validation.",
+  "status": "The current seven-organ source baseline includes merged Backend PR #651 authenticated push-device lifecycle and Flutter PRs #177/#179 for native push-device API and Firebase registration. Backend PRs #665/#669 add durable native FCM/APNs dispatch and generic privacy-safe Android background notification envelopes. Flutter PR #179 registers FCM tokens only after authenticated sign-in and permission grant, handles foreground/opened notifications, revokes the device before sign-out, prevents re-registration races, configures APNs entitlements/background mode, and adds an unsigned iOS build CI job. Its Android, iOS unsigned QA, Flutter web, static analysis and test workflows passed. The dispatcher remains disabled until Firebase/Backend provider configuration, the additive push migration and real-device acceptance are completed. Federation PR #62 adds atomic bounded follower fan-out with idempotent replay; PR #63 removes the temporary formatter workflow. Backend PR #670 separates intentional suspended/idle-paused machine state from automatic recovery: suspended machines remain under native wake-on-request unless a separate explicit watchdog approval is enabled. Exact accepted mainline commits are recorded in contracts/sources.lock.json. E2EE messaging, live calls, complete monetization, provider acceptance and production deployment remain separate release gates. Source CI does not prove live peer interoperability, actual phone delivery, financial settlement or production recovery. Federation PR #64 revalidates canonical Backend actor consent immediately before every outbound delivery; confirmed opt-out, deletion/ineligibility or handle changes dead-letter queued work, while Backend outages defer delivery. Regression tests cover these cases; live peer interoperability remains unaccepted. Merged Backend PR #679 adds durable video media-ledger registration, authenticated creator publication, public channel subscription state/subscribe/unsubscribe routes, and the private Data Centre proxy path; the exact merged mainline pin is 92a8c1f26845121352167d2bb645aafd686dfc67. Production media flags and provider acceptance remain gated. Backend PR #681 is merged and adds public creator channel detail through the canonical Backend route; Data Centre PR #156 is merged with transactional channel subscriptions and public channel detail; Flutter mainline now includes the public channel screen and channel-scoped playback with no-session public reads. Exact mainline source pins are recorded in contracts/sources.lock.json. No production deployment or B2/R2 activation is implied. Data Centre PR #158 is merged; the realtime Worker now rejects non-canonical base64url token encodings, closing the test-discovered alternate-signature spelling ambiguity. The exact Data Centre mainline pin is 1cfabdb7342cc2e0989900b924546a99f3bbb89b. Flutter mainline now includes the public channel page's subscribe/unsubscribe control and subscriber-count reconciliation, with widget coverage for both directions; the exact current Flutter pin is 6a483a29d0b4c9a5b8307b52f3f25f63ea4f505c. Flutter analysis and unit/widget tests passed; QA build and preview validation are tracked independently. Backend PR #682 is merged: native mail release acceptance now verifies the public sender A, Cloudflare bounce MX, SPF, exact Testagram DKIM key and DMARC through independent Cloudflare and Google recursive resolvers before the native outbox can be enabled. This is source/CI acceptance only; live InstaBox TCP/25 and Gmail inbox placement remain operational checks. 2026-12-01 post-merge refresh: Backend mainline is 5c6ae3d48553a5628333d16e9f46d881aa6e95af after PRs #686 and #687; #687 retires obsolete hosted-mail runtime terminology and removes the unused sender override while preserving native direct-MX delivery as fail-closed until live acceptance. Flutter mainline is 4c652242a08c0b1f9f2c556e6de4a9d156c6ca36 after PR #196 adds Android-only isolated signup and authenticated publishing acceptance workflows. Flutter PR #197 then merged at 0dd2a22ba4c0a9cc7fdd179f7d083899f57f35b5, extending the negative client mail-boundary guard to reject the retired configurable sender override; this exact commit is now the Flutter bridge mainline and immutable source pin. The bridge's Backend and Flutter mainCommit fields and immutable source pins are synchronized to these exact main commits; source/CI evidence is not production acceptance. Backend PR #688 merged Python 3 bootstrap into the InstaBox deployment path and repaired stale media/search regression guards. Backend PR #689 merged PostgreSQL-backed social report intake/status, appeal intake/status, MFA-protected moderation queue and triage, append-only safety audit events, stronger PostgreSQL type-aware search readiness, and a TEXT/UUID video-search predicate fix. PostgreSQL 17 migration integration, search readiness integration, backend CI, container publication and workflow syntax checks passed on merged commit b31cb82bf2328e713ee5e0e257e1ecbf9d1d503a. The production deployment workflow's push-triggered validation passed but production deploy jobs were skipped by design; no live VPS deployment is implied. Backend PR #690 adds a fail-closed InstaBox production machine policy, a rollback-preserving migration of Docker state to persistent /data/docker, Python host capacity and PostgreSQL runtime audits, and a smaller default CDN cache budget. Its Go, Python, PostgreSQL integration, Compose, security, container-publication and workflow checks passed; no live VPS resize or deployment is implied. 2026-12-02 source reconciliation: Backend main advanced six commits beyond the prior 5c6ae3d pin to 30223a5d6d46c00f395ff1818e6c0f3514cdba2f, including InstaBox auto-suspension wake recovery, suspension monitoring, cross-account social IP limits, anonymous search/readiness corrections and moderation false-positive safeguards. Backend CI, Go security checks, self-hosted stack validation and container publication passed on this source. The associated Deploy Testagram to InstaBox workflow completed with deployment and production verification jobs skipped by design; this is not a live deployment claim. CDN main advanced one documentation commit to a6db7fb9a9a51011d9af22fa94dcbaff41f7ced5, documenting per-request story-audience revalidation; CDN CI and capacity workflows passed. All declared Backend (299) and CDN (23) pinned source paths were verified present in their current non-truncated Git trees. These exact mainline pins supersede the previous Backend and CDN pins; no runtime deployment, production media acceptance or user-facing story authorization acceptance is implied. 2026-12-04: Backend PR #699 (RLS/private content/messaging/wallet invariants) and #697 (unified architecture/native prepublication moderation) are merged; their full PR CI and fresh PostgreSQL migration checks passed. Exact Backend mainline is d8a5945b952bc188664d0595497b648c0a1ba29f. Backend PR #706 is merged at 3f1ed2b744a825f1040667d8600f273610916d23; it adds and repairs native staff WebAuthn approval credential columns and passed PostgreSQL, migration-order, self-hosted and deployment-preflight validation. 2026-12-04 source registry refresh: Backend #699/#697/#706, Flutter #198/#199/#201, CDN #151, Federation #66 and Algorithm #38 are reflected at their exact current mainline commits. Data Centre mainline is pinned separately from its still-open PR #159.",
   "repositories": [
     {
       "id": "flutter-client",
@@ -14,7 +14,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "flutter-client",
-      "mainCommit": "0dd2a22ba4c0a9cc7fdd179f7d083899f57f35b5",
+      "mainCommit": "957874b0f579520f8ee0c2d3b3a02577938b7ea3",
       "mergedPullRequests": [
         109,
         112,
@@ -46,7 +46,10 @@
         180,
         183,
         196,
-        197
+        197,
+        198,
+        199,
+        201
       ]
     },
     {
@@ -161,7 +164,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "data-centre",
-      "mainCommit": "da224def84e39fe72ec5ed557b01c1cef6c2772c",
+      "mainCommit": "1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a",
       "mergedPullRequests": [
         111,
         112,
@@ -196,7 +199,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "cdn",
-      "mainCommit": "a6db7fb9a9a51011d9af22fa94dcbaff41f7ced5",
+      "mainCommit": "336c30d18745b73d8e8329aaea4645e5c4366ff4",
       "mergedPullRequests": [
         122,
         123,
@@ -209,12 +212,13 @@
         138,
         139,
         140,
+        142,
         143,
         144,
-        142,
         146,
         147,
-        150
+        150,
+        151
       ]
     },
     {
@@ -223,7 +227,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "algorithm",
-      "mainCommit": "f00a303e4d86c2d96b6756e5fe6db40984b83370",
+      "mainCommit": "5db2a1c8bc901c52ef3d907d7ed2444593e1da25",
       "mergedPullRequests": [
         27,
         28,
@@ -232,7 +236,8 @@
         34,
         35,
         36,
-        37
+        37,
+        38
       ]
     },
     {
@@ -241,7 +246,7 @@
       "defaultBranch": "main",
       "kind": "runtime",
       "sourcePinKey": "federation",
-      "mainCommit": "a4a8bb8c4c715fa02029d7ed85accfefef05236f",
+      "mainCommit": "ebabc2535510a85636e359b023b27be8370f1d64",
       "mergedPullRequests": [
         49,
         50,
@@ -256,7 +261,8 @@
         61,
         62,
         63,
-        64
+        64,
+        66
       ]
     },
     {
