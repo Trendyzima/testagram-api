@@ -2,7 +2,7 @@
   "sourceRepository": "Trendyzima/Testagram-backend-",
   "sourceRef": "3f1ed2b744a825f1040667d8600f273610916d23",
   "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged mainline commit. Contracted routes have strict OpenAPI operations; all 30 registered-only routes have an explicit audience disposition and rationale and remain outside public OpenAPI. Social drafts/stories routes remain not-client-adopted until their DTO, ownership, visibility, audience and idempotency contracts are completed by API PRs #239/#241. Staff moderation queue/action routes are staff-only. Native prepublication moderation routes are contracted. The private media-quarantine route is deliberately excluded from the public inventory and audited on the private listener. Source ref is the exact Backend mainline; executable route and OpenAPI drift checks remain mandatory.",
+  "note": "Backend route inventory is extracted from the exact merged Backend mainline. Contracted routes have strict OpenAPI operations; all remaining registered-only routes have explicit audience dispositions and rationales. Private social drafts, audience-gated stories, staff moderation actions and independent staff appeals are now contracted with handler-derived schemas, authorization, ownership, audience, idempotency and error behavior. The private media-quarantine route is on the private listener and excluded from the public inventory.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -33,16 +33,12 @@
     {
       "method": "GET",
       "path": "/api/admin/moderation/appeals",
-      "status": "registered-only",
-      "disposition": "staff_only",
-      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/admin/moderation/appeals/{}/decision",
-      "status": "registered-only",
-      "disposition": "staff_only",
-      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
+      "status": "contracted"
     },
     {
       "method": "GET",
@@ -62,9 +58,7 @@
     {
       "method": "POST",
       "path": "/api/admin/moderation/reports/{}/action",
-      "status": "registered-only",
-      "disposition": "staff_only",
-      "reason": "Staff moderation queue or action requiring an authenticated staff principal, assigned moderation permission and step-up/MFA. It is not an ordinary user-facing Flutter operation."
+      "status": "contracted"
     },
     {
       "method": "POST",
@@ -368,37 +362,27 @@
     {
       "method": "GET",
       "path": "/api/social/drafts",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/drafts",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "DELETE",
       "path": "/api/social/drafts/{}",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "GET",
       "path": "/api/social/drafts/{}",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "PUT",
       "path": "/api/social/drafts/{}",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "GET",
@@ -648,51 +632,37 @@
     {
       "method": "GET",
       "path": "/api/social/stories",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/stories",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "DELETE",
       "path": "/api/social/stories/{}",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "GET",
       "path": "/api/social/stories/{}",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "DELETE",
       "path": "/api/social/stories/{}/reaction",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "PUT",
       "path": "/api/social/stories/{}/reaction",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/social/stories/{}/views",
-      "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Native social drafts/stories route is registered, but its request/response DTO, ownership, visibility, audience and idempotency contract remains under API PRs #239/#241. Keep it out of the stable public SDK until those contracts and client tests are merged."
+      "status": "contracted"
     },
     {
       "method": "GET",

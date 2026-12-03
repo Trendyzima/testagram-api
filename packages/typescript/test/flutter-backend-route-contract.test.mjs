@@ -54,7 +54,7 @@ test("every registered-only route has a reviewed non-client disposition", () => 
     "staff_only",
   ]);
   const registeredOnly = inventory.routes.filter((route) => route.status === "registered-only");
-  assert.equal(registeredOnly.length, 30, "review the route disposition inventory when the count changes");
+  assert.equal(registeredOnly.length, 15, "review the route disposition inventory when the count changes");
   for (const route of registeredOnly) {
     assert.ok(allowed.has(route.disposition), "missing or unknown disposition for " + route.method + " " + route.path);
     assert.ok(typeof route.reason === "string" && route.reason.trim().length >= 20,

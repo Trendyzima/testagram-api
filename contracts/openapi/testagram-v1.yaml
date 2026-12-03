@@ -4367,7 +4367,7 @@ paths:
       operationId: listModerationReports
       tags: [Safety]
       summary: List the staff moderation report queue
-      description: Requires a Testagram-native staff access JWT, an enabled and email-verified staff principal, active moderation.manage permission and a fresh WebAuthn-backed MFA ceremony using the exact registered credential. Reports about the reviewer's own account or content are not eligible for self-review. Responses are private and no-store. This route only exposes triage; it does not apply enforcement actions.
+      description: Requires a Testagram-native staff access JWT, an enabled and email-verified staff principal, active moderation.manage permission and a fresh WebAuthn-backed MFA ceremony using the exact registered credential. Reports about the reviewer's own account or content are not eligible for self-review. Responses are private and no-store. The queue supports triage, report-bound enforcement actions and independent appeal adjudication; action and decision routes are separately permission-gated.
       security:
         - testagramBearer: []
       parameters:
@@ -4421,6 +4421,340 @@ paths:
         '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Report is no longer eligible for triage. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/reports/{report_id}/action:
+    post:
+      operationId: applyModerationReportAction
+      tags: [Safety]
+      summary: Apply a staff-reviewed enforcement action to a triaged report
+      description: Requires an enabled native staff principal, active moderation.manage permission and fresh WebAuthn MFA. The report is locked and must be assigned to the acting reviewer. Target type and ID come from the report, never the request. Self-reports and reviewer-owned targets are rejected. Action, report state and append-only safety event commit atomically.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: report_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialModerationActionRequest' }
+      responses:
+        '201':
+          description: Enforcement action recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationActionEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: "Report is not triaged, assigned to this reviewer, or its target no longer exists." }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/appeals:
+    get:
+      operationId: listPendingModerationAppeals
+      tags: [Safety]
+      summary: List pending moderation appeals for independent review
+      description: Requires an enabled native staff principal, active moderation.manage permission and fresh WebAuthn MFA. Returns a private no-store queue. The original reviewer is included so the same reviewer cannot decide their own enforcement appeal.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Pending appeals and associated enforcement metadata.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationAppealsQueueEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/admin/moderation/appeals/{appeal_id}/decision:
+    post:
+      operationId: decideModerationAppeal
+      tags: [Safety]
+      summary: Uphold or reverse a moderation appeal
+      description: Requires an enabled native staff principal, active moderation.manage permission and fresh WebAuthn MFA. The reviewer must differ from the original enforcement reviewer and cannot own the appeal or target. The appeal row is locked; reversal appends a restore_content action when enforcement remains active. Appeal decision, report closure and safety event commit atomically.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: appeal_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialModerationAppealDecisionRequest' }
+      responses:
+        '200':
+          description: Appeal decision recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialModerationAppealDecisionEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Appeal already decided or reviewer is not independent. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/drafts:
+    get:
+      operationId: listMySocialDrafts
+      tags: [Social]
+      summary: List the authenticated user's private post drafts
+      description: Returns only drafts owned by the authenticated account. Drafts are never exposed through public feeds or another account's read path.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: The caller's drafts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialDraftListEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: createSocialDraft
+      tags: [Social]
+      summary: Create or idempotently update a private post draft
+      description: Draft ownership is derived from the authenticated session. Media references must be ready assets owned by the caller. client_draft_id is unique per owner and makes retries safe.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialDraftCreateRequest' }
+      responses:
+        '200':
+          description: Draft saved or owner-scoped draft replayed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialDraftSaveEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { description: One or more media references are not ready and owned by the caller. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/drafts/{draft_id}:
+    parameters:
+      - in: path
+        name: draft_id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getMySocialDraft
+      tags: [Social]
+      summary: Read one of the caller's private drafts
+      description: Filters by draft ID and authenticated owner. Missing and non-owned drafts return the same not-found response.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Private draft.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialDraftReadEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    put:
+      operationId: updateMySocialDraft
+      tags: [Social]
+      summary: Update one of the caller's private drafts
+      description: Updates only a draft whose author_id matches the authenticated account. Every media key is revalidated as ready and owner-bound.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialDraftUpdateRequest' }
+      responses:
+        '200':
+          description: Draft updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialDraftUpdateEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { description: One or more media references are not ready and owned by the caller. }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: deleteMySocialDraft
+      tags: [Social]
+      summary: Delete one of the caller's private drafts
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Draft deleted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialDraftDeleteEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/stories:
+    get:
+      operationId: listVisibleSocialStories
+      tags: [Social]
+      summary: List stories visible to the authenticated account
+      description: Excludes expired, deleted and moderated stories; protected-account visibility, accepted follows and both directions of blocks are enforced by the Backend.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Stories currently visible to the caller.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryListEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: createSocialStory
+      tags: [Social]
+      summary: Publish an owner-bound moderated 24-hour story
+      description: Requires a private ready Data Centre media object owned by the caller. Captions are moderated fail-closed. The client_story_id is idempotent per owner; visibility is public or followers.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialStoryCreateRequest' }
+      responses:
+        '200':
+          description: Idempotent replay of the caller's existing story.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryCreateEnvelope' }
+        '201':
+          description: Story created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryCreateEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Client story ID was reused with different content. }
+        '422': { description: "Story media is unavailable, unsupported, or caption requires moderation review." }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/stories/{story_id}:
+    parameters:
+      - in: path
+        name: story_id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getVisibleSocialStory
+      tags: [Social]
+      summary: Read a story visible to the authenticated account
+      description: Expired, deleted, inactive, protected-account-ineligible, moderated and blocked stories are indistinguishable from missing stories.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Visible metadata. Private media bytes require a separate viewer-bound media authorization request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryReadEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: deleteMySocialStory
+      tags: [Social]
+      summary: Delete one of the caller's own stories
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Story marked deleted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryDeleteEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/stories/{story_id}/views:
+    post:
+      operationId: recordVisibleSocialStoryView
+      tags: [Social]
+      summary: Record one view of a visible story
+      description: Rechecks visibility under account locks and records at most one view per viewer/story pair. Owners do not count as viewers.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: story_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: View recorded or caller is the story owner.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryViewEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/social/stories/{story_id}/reaction:
+    put:
+      operationId: reactToVisibleSocialStory
+      tags: [Social]
+      summary: Add or replace the caller's reaction to a visible story
+      description: Rechecks visibility under account locks, rejects self-reactions and stores one reaction per viewer/story pair.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: story_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reaction]
+              properties:
+                reaction: { type: string, minLength: 1, maxLength: 32 }
+      responses:
+        '200':
+          description: Reaction saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryReactionEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: removeSocialStoryReaction
+      tags: [Social]
+      summary: Remove the caller's reaction from a visible story
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: path
+          name: story_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Reaction removed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SocialStoryReactionDeleteEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/social/moderation/appeals:
     post:
@@ -4611,6 +4945,329 @@ components:
             status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
             created_at: { type: string, format: date-time }
             updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_draft_id, content]
+      properties:
+        client_draft_id: { type: string, minLength: 8, maxLength: 128 }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftItem:
+      type: object
+      additionalProperties: false
+      required: [id, content, visibility, media_keys, poll_payload, client_draft_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private] }
+        media_keys: { type: array, items: { type: string } }
+        poll_payload: { type: object }
+        client_draft_id: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialDraftListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialDraftItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialDraftItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftSaveEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_draft_id, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_draft_id: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftUpdateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, updated]
+          properties:
+            id: { type: string, format: uuid }
+            updated: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_story_id, media_key]
+      properties:
+        client_story_id: { type: string, minLength: 8, maxLength: 128 }
+        media_key: { type: string, minLength: 1, maxLength: 512 }
+        caption: { type: string, maxLength: 1000, default: '' }
+        visibility: { type: string, enum: [public, followers], default: followers }
+    SocialStoryItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        media_key: { type: string }
+        media_type: { type: string, enum: [image, video] }
+        caption: { type: string, maxLength: 1000 }
+        visibility: { type: string, enum: [public, followers] }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    SocialStoryListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/SocialStoryItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialStoryItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_story_id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_story_id: { type: string }
+            author_id: { type: string, format: uuid }
+            media_key: { type: string }
+            media_type: { type: string, enum: [image, video] }
+            caption: { type: string, maxLength: 1000 }
+            visibility: { type: string, enum: [public, followers] }
+            created_at: { type: string, format: date-time }
+            expires_at: { type: string, format: date-time }
+            idempotent_replay: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryViewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [viewed]
+          properties:
+            viewed: { type: boolean }
+            is_owner: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, reaction]
+          properties:
+            story_id: { type: string, format: uuid }
+            reaction: { type: string, minLength: 1, maxLength: 32 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, removed]
+          properties:
+            story_id: { type: string, format: uuid }
+            removed: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationActionRequest:
+      type: object
+      additionalProperties: false
+      required: [action, reason]
+      properties:
+        action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+        expires_at: { type: string, format: date-time }
+    SocialModerationActionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, report_id, target_type, target_id, action, status, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            report_id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+            status: { type: string, enum: [actioned, dismissed] }
+            expires_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, action_id, appellant_id, reason, created_at, report_id, target_type, target_id, action, action_reason, original_reviewer_id, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        action_id: { type: string, format: uuid }
+        appellant_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 2000 }
+        created_at: { type: string, format: date-time }
+        report_id: { type: [string, 'null'], format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        action: { type: string, enum: [limit_reach, remove_content, suspend_account] }
+        action_reason: { type: string, maxLength: 2000 }
+        original_reviewer_id: { type: string, format: uuid }
+        expires_at: { type: [string, 'null'], format: date-time }
+    SocialModerationAppealsQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialModerationAppealQueueItem' } }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [upheld, reversed] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialModerationAppealDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, restoration_action_id, decided_by]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [upheld, reversed] }
+            restoration_action_id: { type: [string, 'null'], format: uuid }
+            decided_by: { type: string, format: uuid }
         error: { type: 'null' }
         request_id: { type: string }
     SocialAppealCreateRequest:
