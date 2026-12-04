@@ -974,10 +974,13 @@ The current Backend push workflow reports CI, Go security, self-hosted stack val
 | Runtime repository | Exact mainline commit |
 |---|---|
 | Backend | `3f1ed2b744a825f1040667d8600f273610916d23` |
-| Data Centre | `1a9bc3d9ce577c5fada4bacbbef6bdcaf0a0866a` |
+| Data Centre | `6b0257735c4fb23b8beb2e4ee60a1aa3fee52b08` |
 | CDN | `336c30d18745b73d8e8329aaea4645e5c4366ff4` |
 | Flutter client | `957874b0f579520f8ee0c2d3b3a02577938b7ea3` |
 | Federation | `ebabc2535510a85636e359b023b27be8370f1d64` |
 | Algorithm | `5db2a1c8bc901c52ef3d907d7ed2444593e1da25` |
 
 These are immutable source references for the contract and integration checks. Open pull requests are not treated as merged runtime baselines. The API governance repository remains build-time only, not a runtime hop.
+
+
+**2026-12-04 Data Centre source-pin reconciliation:** Data Centre main advanced to `6b0257735c4fb23b8beb2e4ee60a1aa3fee52b08` with the versioned private platform API write contract. Its current-head VPS CI run #3053 and native-mail ownership-boundary run #165 completed successfully. All 78 declared Data Centre source paths were checked against the complete, non-truncated Git tree for this exact commit; zero declared paths are missing. The immutable source lock now points to this commit. This is source and CI evidence only: it does not prove that the updated Data Centre image is deployed on InstaBox or that live Backend-to-Data-Centre requests have passed production acceptance.
