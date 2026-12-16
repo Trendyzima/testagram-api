@@ -1,43 +1,37 @@
 {
-  "schemaVersion": 2,
-  "policy": "Accepted immutable mainline pins for the six-repository Testagram architecture. Refs identify the exact reviewed main branches at the time of this lock update. Candidate or stale integration branches are never represented as accepted mainline. Main is the sole runtime; the remaining repositories are clients, contracts, evaluation, protocol or compatibility tooling only. A pin is not production deployment or device-acceptance evidence.",
+  "schemaVersion": 1,
+  "policy": "The approved Testagram architecture contains exactly six repositories, recorded in contracts/registry/six-repository-architecture.json. This lock pins the five peer repositories consumed by this API-contracts repository; the API-contracts repository itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA of its accepted mainline, never a floating branch or an unmerged candidate. Source paths are limited to contract-critical files. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment. Flutter consumes Main; Actions Rank is GitHub Actions evaluation only; Federation is a protocol library; CDN is compatibility-only. Blogger remains each member's own canonical public media host. No VPS, competing API, data-centre media runtime, HLS service, R2/B2 media origin, YouTube upload or YouTube playback dependency is permitted.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "6f1ec8ec316b5b786267e97aaff77cb73625c84a",
+      "ref": "7db136b40bcbdb85ec5392129a9295a8c9125156",
+      "checkoutPath": "source-repos/main",
       "sourcePaths": [
+        "wrangler.toml",
         "worker/index.ts",
-        "worker/schema.sql",
-        "docs/ACTIONS_RANK_INTEGRATION.md",
-        "docs/FEDERATION_INTEGRATION.md",
-        "src/video-feed-ranking.ts"
+        "worker/actions-rank.ts",
+        "docs/ACTIONS_RANK_INTEGRATION.md"
       ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
       "ref": "7523ad365786dc0ca9784d460c4f5d7c1a377c74",
+      "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
+        "README.md",
         "lib/app.dart",
         "lib/core/auth/native_auth_client.dart",
         "lib/core/main_blogger_api.dart",
-        "lib/features/main_blogger/main_blogger_shell.dart",
-        "integration_test/native_auth_staging_test.dart"
-      ]
-    },
-    "api-contracts": {
-      "fullName": "Trendyzima/testagram-api",
-      "ref": "5d14d34acb3a4e860cedd282d74bbb92e29050cd",
-      "sourcePaths": [
-        "contracts/openapi/testagram-v1.yaml",
-        "contracts/route-inventory/backend-public-routes.json",
-        "contracts/registry/six-repository-architecture.json",
-        "scripts/check-six-repository-architecture.mjs"
+        "integration_test/native_auth_staging_test.dart",
+        "integration_test/video_feed_staging_test.dart"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
       "ref": "d09784eed82421a963d97e55d7383eabdcf20e94",
+      "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
+        "README.md",
         "integration-contract.json",
         "tool/test_actions_rank_orchestration.py"
       ]
@@ -45,21 +39,26 @@
     "federation": {
       "fullName": "Trendyzima/federation",
       "ref": "7020bc4e1185d978b1ad7419e9f64d0c0b974585",
+      "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         "README.md",
+        "package.json",
         "src/index.js",
         "src/index.d.ts",
-        "test/activitypub.test.js"
+        "docs/SIX_REPOSITORY_INTEGRATION.md"
       ]
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
       "ref": "14942584f3aad664d1ed0f5d186cd3e9c2d4ab32",
+      "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         "README.md",
-        "internal/edge/server.go",
-        ".github/workflows/ci.yml"
+        "docs/six-repository-runtime-integration-contract.md",
+        "cloudflare/worker.js",
+        "cloudflare/worker.test.js"
       ]
     }
-  }
+  },
+  "snapshots": []
 }
