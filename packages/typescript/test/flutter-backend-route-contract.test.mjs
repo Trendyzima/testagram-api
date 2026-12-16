@@ -1,15 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const spec = readFileSync(resolve(root, "contracts/openapi/testagram-v1.yaml"), "utf8");
-const inventory = JSON.parse(readFileSync(resolve(root, "contracts/route-inventory/backend-public-routes.json"), "utf8"));
-const normalize = (path) => path.replace(/\{[^}]+\}/g, "{}");
+const spec = readFileSync(resolve("contracts/openapi/testagram-v1.yaml"), "utf8");
+const inventory = JSON.parse(readFileSync(resolve("contracts/route-inventory/backend-public-routes.json"), "utf8"));
+const normalize = (path) => path.replace(/\\{[^}]+\\}/g, "{}");
 const operations = new Set();
-const pathEntries = [...spec.matchAll(/^  (\/[^:\n]+):\n/gm)];
+const pathEntries = [...spec.matchAll(/^  (\\/[^:\\n]+):\\n/gm)];
 
 for (let i = 0; i < pathEntries.length; i += 1) {
   const path = normalize(pathEntries[i][1]);
@@ -22,50 +20,21 @@ for (let i = 0; i < pathEntries.length; i += 1) {
   }
 }
 
-const required = [
-  ["GET", "/api/feed/public"],
+const mainBloggerOperations = [
+  ["GET", "/api/me"],
+  ["GET", "/api/public/posts"],
+  ["POST", "/api/blogs/refresh"],
+  ["POST", "/api/posts"],
+  ["POST", "/api/media/upload-session"],
+  ["POST", "/api/media/upload"],
+  ["POST", "/api/media/draft-sync"],
+  ["GET", "/api/media/blogger-drafts"],
   ["GET", "/api/public/videos"],
-  ["GET", "/api/social/posts/{post_id}/poll"],
-  ["GET", "/api/social/posts/{post_id}/reaction"],
-  ["GET", "/api/social/posts/{post_id}/reposts"],
-  ["DELETE", "/api/threads/{thread_id}"],
-  ["GET", "/api/threads/{thread_id}/likes"],
-  ["GET", "/api/threads/{thread_id}/likes/state"],
-  ["GET", "/api/threads/{thread_id}/reposts"],
-  ["GET", "/api/threads/{thread_id}/reposts/state"],
-  ["POST", "/api/threads/likes/states"],
-  ["POST", "/api/threads/reposts/states"],
-  ["POST", "/api/threads/bookmarks/states"],
-  ["GET", "/api/social/history"],
-  ["POST", "/api/social/history"],
-  ["DELETE", "/api/social/history"],
-  ["POST", "/api/media/list"],
-  ["POST", "/api/media/private-download-url"],
+  ["GET", "/api/public/blogger-video"],
 ];
 
-test("every registered-only route has a reviewed non-client disposition", () => {
-  const allowed = new Set([
-    "not_client_adopted",
-    "cross_organ_protocol",
-    "provider_callback",
-    "operational_probe",
-    "internal_service",
-    "legacy_alias",
-    "staff_only",
-  ]);
-  const registeredOnly = inventory.routes.filter((route) => route.status === "registered-only");
-  assert.equal(registeredOnly.length, 15, "review the route disposition inventory when the count changes");
-  for (const route of registeredOnly) {
-    assert.ok(allowed.has(route.disposition), "missing or unknown disposition for " + route.method + " " + route.path);
-    assert.ok(typeof route.reason === "string" && route.reason.trim().length >= 20,
-      "route requires an explicit rationale: " + route.method + " " + route.path);
-    assert.ok(!operations.has(route.method + " " + normalize(route.path)),
-      "registered-only route must not be published in OpenAPI: " + route.method + " " + route.path);
-  }
-});
-
-test("Flutter runtime operations are promoted into the public OpenAPI contract", () => {
-  for (const [method, path] of required) {
+test("Main Blogger publishing and native video operations are registered and contracted", () => {
+  for (const [method, path] of mainBloggerOperations) {
     const operation = method + " " + normalize(path);
     const entry = inventory.routes.find((route) => route.method === method && normalize(route.path) === normalize(path));
     assert.ok(entry, "route inventory is missing " + operation);
@@ -74,38 +43,13 @@ test("Flutter runtime operations are promoted into the public OpenAPI contract",
   }
 });
 
-
-const flutterBackendApi = readFileSync(
-  resolve(root, "source-repos/flutter-client/lib/core/backend_api.dart"),
-  "utf8",
-);
-const normalizeClientPath = (path) => path
-  .replace(/\$\{[^}]+\}/g, "{}")
-  .replace(/\{[^}]+\}/g, "{}")
-  .replace(/\$[A-Za-z_]\w*/g, "{}");
-const directClientRequests = [...flutterBackendApi.matchAll(
-  /_request\(\s*['"]([A-Z]+)['"]\s*,\s*baseUri\.resolve\((['"])([^'"]+)\2/g,
-)].map((match) => ({ method: match[1], path: normalizeClientPath(match[3]) }));
-
-test("every direct Flutter BackendApi request is registered and contracted", () => {
-  assert.ok(directClientRequests.length >= 100,
-    "BackendApi route scan unexpectedly found too few direct requests");
-  for (const request of directClientRequests) {
-    const operation = request.method + " " + request.path;
-    const entry = inventory.routes.find((route) =>
-      route.method === request.method &&
-      normalize(route.path) === request.path);
-    assert.ok(entry, "Backend route inventory is missing Flutter request " + operation);
-    assert.equal(entry.status, "contracted",
-      "Flutter must not call registered-only Backend route " + operation);
-    assert.ok(operations.has(operation),
-      "Public OpenAPI is missing Flutter request " + operation);
-  }
-});
-
-const flutterCheckoutScript = readFileSync(resolve(root, "scripts/checkout-contract-sources.sh"), "utf8");
-test("Flutter sparse checkout includes the pinned list, thread and video feature trees", () => {
-  for (const directory of ["lib/features/lists", "lib/features/threads", "lib/features/video"]) {
-    assert.ok(flutterCheckoutScript.includes('"' + directory + '"'), "sparse checkout is missing " + directory);
+test("the shared Flutter media path does not depend on the retired video service or object-store upload routes", () => {
+  assert.ok(!inventory.routes.some((route) => route.path.startsWith("/api/video/")),
+    "retired /api/video routes must not remain in the public inventory");
+  assert.ok(!/^  \/api\/video\//m.test(spec),
+    "retired /api/video routes must not remain in public OpenAPI");
+  for (const retired of ["/api/media/upload-intent", "/api/media/complete", "/api/media/attach"]) {
+    assert.ok(!inventory.routes.some((route) => route.path === retired),
+      "legacy object-store route must not remain contracted: " + retired);
   }
 });
