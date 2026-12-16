@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.testagram.site/schemas/blogger-video-playback-v1.json",
+  "title": "Verified Blogger Video Playback v1",
+  "description": "Main Worker GET /api/public/blogger-video?postKey response. A direct URL is native-playable only after Blogger CDN byte-range verification; otherwise preserve the exact Blogger token player.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "resolved",
+    "videoUrl",
+    "playerMode",
+    "mimeType",
+    "rangeVerified"
+  ],
+  "properties": {
+    "provider": {
+      "const": "blogger"
+    },
+    "resolved": {
+      "const": true
+    },
+    "videoUrl": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^https://(?:(?:[A-Za-z0-9-]+\\.)*(?:blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/|www\\.blogger\\.com/video\\.g\\?token=)"
+    },
+    "playerMode": {
+      "enum": [
+        "native",
+        "blogger_native"
+      ]
+    },
+    "mimeType": {
+      "enum": [
+        "video/mp4",
+        "video/webm",
+        "video/ogg",
+        "video/x-blogger-embed"
+      ]
+    },
+    "rangeVerified": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "playerMode": {
+            "const": "native"
+          }
+        },
+        "required": [
+          "playerMode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rangeVerified": {
+            "const": true
+          },
+          "mimeType": {
+            "enum": [
+              "video/mp4",
+              "video/webm",
+              "video/ogg"
+            ]
+          },
+          "videoUrl": {
+            "pattern": "^https://(?:(?:[A-Za-z0-9-]+\\.)*(?:blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/)"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "playerMode": {
+            "const": "blogger_native"
+          }
+        },
+        "required": [
+          "playerMode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rangeVerified": {
+            "const": false
+          },
+          "mimeType": {
+            "const": "video/x-blogger-embed"
+          },
+          "videoUrl": {
+            "pattern": "^https://www\\.blogger\\.com/video\\.g\\?token="
+          }
+        }
+      }
+    }
+  ]
+}
