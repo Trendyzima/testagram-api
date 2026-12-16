@@ -11,7 +11,7 @@
   "properties": {
     "uploadId": {
       "type": "string",
-      "pattern": "^mup_[A-Za-z0-9_-]{16}$"
+      "pattern": "^mup_[A-Za-z0-9_-]{22}$"
     },
     "uploadStatus": {
       "enum": [
