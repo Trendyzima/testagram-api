@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.testagram.site/schemas/blogger-media-asset-v1.json",
+  "title": "Main Worker Blogger Media Asset v1",
+  "description": "Exact client-facing media_assets row returned by Main Worker GET /api/media, upload-status media, and draft-sync registeredImages/registeredVideos. Ownership is enforced server-side and is deliberately not client-supplied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "blog_id",
+    "media_url",
+    "filename",
+    "mime_type",
+    "bytes",
+    "alt_text"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^med_[A-Za-z0-9_-]{12,80}$"
+    },
+    "blog_id": {
+      "type": "string",
+      "pattern": "^[0-9]{5,30}$"
+    },
+    "media_url": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^https://(?:(?:[A-Za-z0-9-]+\\.)*(?:blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/|www\\.blogger\\.com/video\\.g\\?token=)"
+    },
+    "filename": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "mime_type": {
+      "enum": [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/avif",
+        "video/mp4",
+        "video/webm",
+        "video/ogg",
+        "video/x-blogger-embed"
+      ]
+    },
+    "bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 2147483648
+    },
+    "alt_text": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "width": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "height": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "duration_seconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

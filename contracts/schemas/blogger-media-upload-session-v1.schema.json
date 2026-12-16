@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.testagram.site/schemas/blogger-media-upload-session-v1.json",
+  "title": "Main Worker Blogger Video Draft Session v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "uploadId",
+    "uploadStatus",
+    "postId",
+    "dashboardUrl",
+    "binaryUploaded",
+    "provider"
+  ],
+  "properties": {
+    "uploadId": {
+      "type": "string",
+      "pattern": "^mup_[A-Za-z0-9_-]{16}$"
+    },
+    "uploadStatus": {
+      "enum": [
+        "awaiting_blogger_editor_upload",
+        "reconciling",
+        "verified",
+        "failed",
+        "unknown"
+      ]
+    },
+    "postId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{5,30}$"
+    },
+    "postTitle": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "providerMarker": {
+      "type": "string",
+      "pattern": "^testagram-upload-[A-Za-z0-9_-]{18}$"
+    },
+    "dashboardUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://draft\\.blogger\\.com/blog/posts/[0-9]{5,30}$"
+    },
+    "binaryUploaded": {
+      "const": false
+    },
+    "provider": {
+      "const": "blogger"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  }
+}
