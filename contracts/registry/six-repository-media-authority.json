@@ -42,14 +42,17 @@
     "POST /api/media/batch",
     "GET /api/media",
     "GET|PUT|DELETE /api/media/mail2blogger-settings",
-    "DELETE /api/media/mail2blogger-authorization"
+    "DELETE /api/media/mail2blogger-authorization",
+    "GET /api/public/videos"
   ],
   "disabled_or_deprecated": {
     "POST /api/youtube/uploads": 410,
     "PUT /api/youtube/uploads/{uploadId}/chunk": 410,
     "GET /api/youtube/uploads/{uploadId}": 410,
     "GET /media/proxy": 410,
-    "legacy GET /media/{assetId}": "302 compatibility redirect to validated Blogger CDN URL; no bytes relayed"
+    "legacy GET /media/{assetId}": "302 compatibility redirect to validated Blogger CDN URL; no bytes relayed",
+    "/api/video/*": "retired; public video discovery and playback use GET /api/public/videos with direct Blogger media URLs or Blogger native video.g",
+    "YouTube playback": "not a Testagram player dependency; native player uses Blogger CDN media directly"
   },
   "private_media": {
     "messages": "fail closed; no public Blogger URLs",
