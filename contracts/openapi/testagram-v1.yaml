@@ -72,6 +72,116 @@ paths:
             text/plain:
               schema: { type: string, example: "ok\n" }
         '405': { description: Method not allowed; GET is required. }
+  /auth/google/mobile/start:
+    get:
+      operationId: startMainGoogleMobileOAuth
+      tags: [Authentication]
+      summary: Start Main Worker's Google OIDC mobile sign-in
+      description: Opens Google's system-browser flow. Main verifies Google identity and S256 PKCE, then redirects to the registered app URI with a 90-second one-time code. Provider credentials never enter the mobile app.
+      security: []
+      parameters:
+        - { name: state, in: query, required: true, schema: { type: string, minLength: 32, maxLength: 128 } }
+        - { name: code_challenge, in: query, required: true, schema: { type: string, minLength: 43, maxLength: 128 } }
+        - { name: redirect_uri, in: query, required: true, schema: { type: string, const: 'testagram://oauth/callback' } }
+      responses:
+        '302': { description: Redirect to Google or the registered Testagram mobile callback. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/mobile/auth/exchange:
+    post:
+      operationId: exchangeMainMobileOAuthCode
+      tags: [Authentication]
+      summary: Exchange one-time PKCE-bound mobile authorization code
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code, code_verifier, redirect_uri]
+              properties:
+                code: { type: string, minLength: 40, maxLength: 128 }
+                code_verifier: { type: string, minLength: 43, maxLength: 128 }
+                redirect_uri: { type: string, const: 'testagram://oauth/callback' }
+      responses:
+        '200':
+          description: One-time code consumed; opaque access and refresh tokens issued.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, data]
+                properties:
+                  ok: { const: true }
+                  data: { $ref: '#/components/schemas/MainMobileSessionTokens' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Authorization code already consumed. }
+  /api/mobile/auth/refresh:
+    post:
+      operationId: rotateMainMobileRefreshToken
+      tags: [Authentication]
+      summary: Rotate one-time mobile refresh token
+      description: Refresh-token replay revokes the entire mobile session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string, minLength: 40, maxLength: 128 }
+      responses:
+        '200':
+          description: New opaque access and refresh tokens.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, data]
+                properties:
+                  ok: { const: true }
+                  data: { $ref: '#/components/schemas/MainMobileSessionTokens' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/mobile/auth/logout:
+    post:
+      operationId: revokeMainMobileSession
+      summary: Revoke the current mobile session
+      tags: [Authentication]
+      security: [{ testagramMobileBearer: [] }]
+      responses:
+        '204': { description: Mobile session and all refresh credentials revoked. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/mobile/auth/session:
+    get:
+      operationId: getMainMobileSession
+      summary: Resolve the current mobile member session
+      tags: [Authentication]
+      security: [{ testagramMobileBearer: [] }]
+      responses:
+        '200':
+          description: Current authenticated Testagram member.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, user]
+                properties:
+                  ok: { const: true }
+                  user:
+                    type: object
+                    required: [id, email, emailVerified, displayName]
+                    properties:
+                      id: { type: string }
+                      email: { type: string, format: email }
+                      emailVerified: { type: boolean }
+                      displayName: { type: string }
+                      avatarUrl: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/auth/signup:
     post:
       operationId: requestPublicSignup
@@ -4118,6 +4228,11 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: Testagram-native short-lived access JWT. Backend validates signature, issuer, audience, expiry, session state, token version and account status. No external-provider fallback is accepted for end-user routes.
+    testagramMobileBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Main Worker-issued opaque access token; validates stored token hash, 15-minute expiry and live revocation state.
   parameters:
     PostId:
       name: postId
@@ -4125,6 +4240,16 @@ components:
       required: true
       schema: { type: string, minLength: 1 }
   schemas:
+    MainMobileSessionTokens:
+      type: object
+      additionalProperties: false
+      required: [access_token, refresh_token, expires_in, refresh_expires_in, token_type]
+      properties:
+        access_token: { type: string, minLength: 40, maxLength: 256, writeOnly: true }
+        refresh_token: { type: string, minLength: 40, maxLength: 128, writeOnly: true }
+        expires_in: { type: integer, const: 900 }
+        refresh_expires_in: { type: integer, const: 2592000 }
+        token_type: { type: string, const: Bearer }
     TVChannelHealthItem:
       type: object
       additionalProperties: false

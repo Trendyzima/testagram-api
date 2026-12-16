@@ -43,7 +43,12 @@
     "GET /api/media",
     "GET|PUT|DELETE /api/media/mail2blogger-settings",
     "DELETE /api/media/mail2blogger-authorization",
-    "GET /api/public/videos"
+    "GET /api/public/videos",
+    "GET /auth/google/mobile/start",
+    "POST /api/mobile/auth/exchange",
+    "POST /api/mobile/auth/refresh",
+    "POST /api/mobile/auth/logout",
+    "GET /api/mobile/auth/session"
   ],
   "disabled_or_deprecated": {
     "POST /api/youtube/uploads": 410,
@@ -59,5 +64,28 @@
     "private_communities": "fail closed; no public Blogger URLs",
     "federation": "public verified media references only, after Main consent and visibility checks"
   },
-  "release_rule": "Only routes verified in Main source and tests may be promoted into public OpenAPI. This registry is not production acceptance evidence."
+  "release_rule": "Only routes verified in Main source and tests may be promoted into public OpenAPI. This registry is not production acceptance evidence.",
+  "mobile_auth": {
+    "provider": "Google OIDC through Main Worker; no provider credentials in Flutter",
+    "redirect_uri": "testagram://oauth/callback",
+    "proof_key": "S256 PKCE; state and verifier held in platform secure storage",
+    "authorization_code": {
+      "ttl_seconds": 90,
+      "storage": "SHA-256 hash only",
+      "single_use": true
+    },
+    "access_token": {
+      "type": "opaque bearer",
+      "ttl_seconds": 900,
+      "storage": "SHA-256 hash only"
+    },
+    "refresh_token": {
+      "type": "opaque",
+      "ttl_seconds": 2592000,
+      "storage": "SHA-256 hash only",
+      "rotation": "single-use; replay revokes the mobile session"
+    },
+    "logout": "revoke current mobile session and every refresh token belonging to it",
+    "authority": "Main Worker and D1; Flutter stores only the refresh token in OS secure storage"
+  }
 }
