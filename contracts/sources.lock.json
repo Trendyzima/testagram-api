@@ -469,7 +469,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "957874b0f579520f8ee0c2d3b3a02577938b7ea3",
+      "ref": "33ffaf1a6ff8c7dea65db6f37c088e304e709cc0",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/client-validation.yml",
@@ -538,8 +538,6 @@
         "lib/features/threads/threads_screen.dart",
         "lib/features/tv/tv_channel_cache_policy.dart",
         "lib/features/tv/tv_playback_policy.dart",
-        "lib/features/video/creator_video_channel_screen.dart",
-        "lib/features/video/creator_video_screen.dart",
         "lib/features/video/video_feed_screen.dart",
         "lib/features/wallet/transfer_idempotency.dart",
         "lib/features/wallet/wallet_screen.dart",
@@ -554,7 +552,6 @@
         "test/core/auth/native_auth_client_test.dart",
         "test/core/backend_api_native_auth_test.dart",
         "test/core/backend_api_notification_stream_test.dart",
-        "test/core/backend_api_video_test.dart",
         "test/core/backend_api_wallet_test.dart",
         "test/core/communication_api_test.dart",
         "test/core/kes_amount_test.dart",
@@ -586,8 +583,6 @@
         "test/features/settings/email_notification_settings_screen_test.dart",
         "test/features/tv/tv_channel_cache_policy_test.dart",
         "test/features/tv/tv_playback_policy_test.dart",
-        "test/features/video/creator_video_channel_screen_test.dart",
-        "test/features/video/creator_video_screen_test.dart",
         "test/features/wallet/wallet_screen_test.dart",
         "test/profile_safety_api_test.dart",
         "test/profile_screen_test.dart",
@@ -597,9 +592,10 @@
         "tool/test_configure_native_push_platforms.py",
         "tool/test_validate_android_firebase_identity.py",
         "tool/tv_health_monitor.mjs",
-        "tool/validate_android_firebase_identity.py"
+        "tool/validate_android_firebase_identity.py",
+        "test/core/blogger_video_feed_test.dart"
       ],
-      "notes": "Pinned to exact mainline 957874b0f579520f8ee0c2d3b3a02577938b7ea3 as of 2026-12-04. Relevant changed files from merged integration PRs are included in sourcePaths."
+      "notes": "Candidate Flutter PR #213 is pinned for cross-repository contract validation; accepted mainline remains the immutable mainCommit recorded in seven-organ-bridge.json. The candidate replaces the separate video service with the Main Blogger-only feed and native Flutter player."
     },
     "federation": {
       "fullName": "Trendyzima/federated-content",
