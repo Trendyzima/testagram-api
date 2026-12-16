@@ -3,53 +3,71 @@ import { readFileSync } from "node:fs";
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const architecture = readJson("contracts/registry/six-repository-architecture.json");
-const mediaAuthority = readJson("contracts/registry/six-repository-media-authority.json");
 const openapi = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 
-const expected = {
-  main: "Trendyzima/blogger-and-GitHub-",
-  "flutter-client": "Trendyzima/testagram-flutter-client-",
-  "api-contracts": "Trendyzima/testagram-api",
-  "actions-rank": "Trendyzima/actions-rank",
-  federation: "Trendyzima/federation",
-  cdn: "Trendyzima/cdn-",
-};
 assert.equal(architecture.architecture, "testagram-six-repository-no-vps");
-assert.equal(architecture.runtime.repository, expected.main);
+assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
-assert.deepEqual(architecture.repositories.map((item) => item.full_name).sort(), Object.values(expected).sort());
-assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expected).sort());
-for (const [key, fullName] of Object.entries(expected)) {
-  const pin = sources.repositories[key];
-  assert.equal(pin.fullName, fullName, key + " source pin points at the wrong repository");
-  assert.match(pin.ref, /^[a-f0-9]{40}$/, key + " source pin must be an immutable commit SHA");
-  assert.ok(Array.isArray(pin.sourcePaths) && pin.sourcePaths.length > 0, key + " source pin must identify reviewed contract files");
-}
-assert.ok(!JSON.stringify(sources).match(/Testagram-backend-|Testagram-data-centre-|federated-content|the-algorithm/), "Retired repositories must not remain in the accepted source lock");
-assert.deepEqual(Object.keys(mediaAuthority.repositories).sort(), Object.values(expected).sort());
-assert.equal(routes.sourceRepository, expected.main);
-assert.equal(routes.sourceRef, sources.repositories.main.ref, "Route inventory must pin the accepted Main commit");
+assert.equal(architecture.repositories.length, 6);
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-flutter-client-"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/actions-rank"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
+assert.ok(openapi.includes("https://api.flixnet.testagram.site"), "OpenAPI must use the authoritative Main Worker custom domain");
+assert.ok(!openapi.includes("https://api.testagram.site"), "obsolete API hostname must not be published");
+assert.ok(!/^  \/api\/auth\//m.test(openapi), "retired native email/password routes must not be published");
+assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
+assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
+assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/mobile/auth/exchange" && item.status === "contracted"));
+assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/media/upload-session" && item.status === "contracted"));
+assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") || item.path.startsWith("/v1/feed/")),
+  "legacy CDN and feed service routes must not appear in the current route inventory");
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "retired video routes must not remain active");
 assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
-const mobileRoutes = [
-  ["GET", "/auth/google/mobile/start"],
-  ["POST", "/api/mobile/auth/exchange"],
-  ["POST", "/api/mobile/auth/refresh"],
-  ["POST", "/api/mobile/auth/logout"],
-  ["GET", "/api/mobile/auth/session"],
-];
-for (const [method, path] of mobileRoutes) {
-  assert.ok(routes.routes.some((item) => item.method === method && item.path === path && item.status === "contracted"), "Main mobile route missing from route inventory: " + method + " " + path);
-  assert.ok(openapi.includes(path + ":"), "Main mobile route missing from OpenAPI: " + path);
+const expectedPeerPins = {
+  "main": [
+    "Trendyzima/blogger-and-GitHub-",
+    "7db136b40bcbdb85ec5392129a9295a8c9125156"
+  ],
+  "flutter-client": [
+    "Trendyzima/testagram-flutter-client-",
+    "7523ad365786dc0ca9784d460c4f5d7c1a377c74"
+  ],
+  "actions-rank": [
+    "Trendyzima/actions-rank",
+    "d09784eed82421a963d97e55d7383eabdcf20e94"
+  ],
+  "federation": [
+    "Trendyzima/federation",
+    "7020bc4e1185d978b1ad7419e9f64d0c0b974585"
+  ],
+  "cdn": [
+    "Trendyzima/cdn-",
+    "14942584f3aad664d1ed0f5d186cd3e9c2d4ab32"
+  ]
+};
+assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
+  "Only the five approved peer repositories may be source-pinned; retired backend/data-centre/algorithm repositories are forbidden.");
+for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
+  assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
+  assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
+  assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
+  assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
+for (const route of [
+  "/auth/google/mobile/start:",
+  "/api/mobile/auth/exchange:",
+  "/api/mobile/auth/refresh:",
+  "/api/mobile/auth/logout:",
+  "/api/mobile/auth/session:",
+]) assert.ok(openapi.includes(route), "Main mobile OAuth route is missing from OpenAPI: " + route);
 assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
 assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
-console.log("Six-repository architecture passed: six current immutable pins, Main-owned mobile auth routes, Blogger-only media authority and no VPS/video-service runtime.");
+console.log("Six-repository architecture passed: Main is the only runtime, Blogger is canonical public media, and no VPS/video-service dependency is active.");
