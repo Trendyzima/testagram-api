@@ -21,6 +21,18 @@
       "youtube_fallback": false,
       "vimeo_fallback": false,
       "hls_service_required": false
+    },
+    "mobile_auth": {
+      "authority": "Main Worker and Cloudflare D1",
+      "provider": "Google OIDC; Flutter receives no Google access or refresh token",
+      "start_route": "GET /auth/google/mobile/start",
+      "callback": "testagram://oauth/callback",
+      "pkce": "S256",
+      "code_lifetime_seconds": 90,
+      "access_token_lifetime_seconds": 900,
+      "refresh_token_lifetime_seconds": 2592000,
+      "token_storage": "SHA-256 hashes only in D1; Flutter stores only refresh token in platform secure storage",
+      "refresh_reuse": "revoke entire mobile session"
     }
   },
   "repositories": [
