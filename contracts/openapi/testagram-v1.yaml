@@ -1241,232 +1241,6 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/list:
-    post:
-      operationId: listOwnedMedia
-      tags: [Media]
-      summary: List ready media owned by the authenticated account
-      description: Returns at most 100 ready owned assets. Private items receive short-lived owner-scoped URLs; provider credentials and raw private object URLs are never exposed.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: false, maxProperties: 0 }
-      responses:
-        '200':
-          description: Ready assets owned by the authenticated account.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/OwnedMediaListEnvelope' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/private-download-url:
-    post:
-      operationId: createPrivateMediaDownloadURL
-      tags: [Media]
-      summary: Issue a short-lived URL for one owned private media object
-      description: Backend verifies the object is ready, private and owned by the authenticated account. The URL expires after 300 seconds.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/PrivateMediaDownloadRequest' }
-      responses:
-        '200':
-          description: Short-lived owner-scoped private media URL.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PrivateMediaDownloadEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/upload-intent:
-    post:
-      operationId: createMediaUploadIntent
-      tags: [Media]
-      summary: Reserve a bounded public or private image/video upload
-      description: Backend authenticates the owner, enforces content type, visibility and byte limits, and returns a short-lived upload URL and opaque object key.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [name, content_type, visibility, size_bytes]
-              properties:
-                name: {type: string, maxLength: 255}
-                content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif, image/avif, video/mp4, video/webm]}
-                visibility: {type: string, enum: [public, private]}
-                size_bytes: {type: integer, minimum: 1, maximum: 20971520}
-      responses:
-        '201':
-          description: Reserved upload intent with object key and short-lived PUT URL.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '413': { $ref: '#/components/responses/RequestTooLarge' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/upload:
-    put:
-      operationId: uploadMediaBytes
-      tags: [Media]
-      summary: Stream bytes into a reserved upload intent
-      description: The client must use the URL returned by the upload-intent response, preserve its key query parameter, send the matching Content-Type, and stay within the reserved byte limit.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: query
-          name: key
-          required: true
-          schema: {type: string, minLength: 1, maxLength: 1024}
-      requestBody:
-        required: true
-        content:
-          application/octet-stream:
-            schema: {type: string, format: binary}
-      responses:
-        '200':
-          description: Upload bytes accepted and intent moved to uploaded state.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: "Upload intent is missing, expired or belongs to another account"}
-        '409': {description: Upload intent was already consumed}
-        '413': { $ref: '#/components/responses/RequestTooLarge' }
-        '415': {description: Content type does not match the upload intent}
-  /api/media/cdn-download-url:
-    post:
-      operationId: issuePrivateMediaCDNAuthorization
-      tags: [Media]
-      summary: Issue viewer-bound authorization for one private media object
-      description: Backend authenticates the viewer, verifies ownership and ready/private state in the canonical media ledger, and issues a short-lived exact-object CDN assertion. The returned URL is not a bearer credential; send the returned Authorization value to the CDN. HLS multi-object playback is not covered by this exact-object grant.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-      responses:
-        '200':
-          description: Viewer-bound CDN URL and short-lived Authorization header value.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: Viewer is not authorized to access this media object}
-        '404': {description: No ready private media object owned by this viewer exists}
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/complete:
-    post:
-      operationId: completeMediaUpload
-      tags: [Media]
-      summary: Verify uploaded media and persist its metadata
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key, visibility, content_type, checksum_sha256]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-                visibility: {type: string, enum: [public, private]}
-                content_type: {type: string}
-                checksum_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
-      responses:
-        '200':
-          description: Verified media asset is ready for attachment.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: Upload intent does not belong to the authenticated account}
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/attach:
-    post:
-      operationId: attachMediaToPost
-      tags: [Media]
-      summary: Attach a verified audience-matched media asset to an owned post
-      description: Only ready, owner-matched assets whose visibility matches the post audience can be attached. Public assets require a public post from an active, non-protected account. Followers-only and private posts require private assets; the Backend locks and checks post ownership, audience visibility and active account status transactionally. The feed issues private-media authorization only after its normal viewer, follow, block and visibility checks.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key, post_id]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-                post_id: {type: string, minLength: 1, maxLength: 128}
-      responses:
-        '200':
-          description: Media is attached to the post.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: Media asset or post is not owned by the authenticated account}
-        '404': {description: Media asset or post was not found}
-        '409': {description: "Media is not ready, the media visibility does not match the post audience, or the author is not eligible for public media attachment."}
-  /api/media/delete:
-    post:
-      operationId: deleteMediaAsset
-      tags: [Media]
-      summary: Delete an unattached media asset
-      description: Starts durable deletion for an asset owned by the authenticated account. Used to clean up un-attached uploads after a failed publish.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-      responses:
-        '200':
-          description: Deletion accepted or already completed.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': {description: Media asset was not found}
-        '409': {description: Media asset cannot be deleted in its current state}
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/search:
     get:
       operationId: searchContent
@@ -4142,6 +3916,194 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /api/me:
+    get:
+      operationId: getMainAccount
+      tags: [Accounts]
+      summary: Get the authenticated member and connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member identity and member-owned connected Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/posts:
+    get:
+      operationId: getPublicBloggerPosts
+      tags: [Publishing]
+      summary: Read the unified public Blogger post feed
+      parameters:
+        - in: query
+          name: maxResults
+          schema: { type: integer, minimum: 1, maximum: 100, default: 40 }
+        - in: query
+          name: startIndex
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Public posts from member-owned Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/blogs/refresh:
+    post:
+      operationId: refreshConnectedBloggerBlogs
+      tags: [Publishing]
+      summary: Refresh the authenticated member's connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Refreshed list of blogs owned or author-managed by the member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: No writable member-owned Blogger blog is connected. }
+  /api/posts:
+    post:
+      operationId: publishBloggerPost
+      tags: [Publishing]
+      summary: Publish text and verified Blogger media to the member's own blog
+      description: Main revalidates the member-owned blog, media ownership, idempotency key and Blogger post synchronization before reporting success.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Canonical Blogger post published or idempotently reconciled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '409': { description: Idempotency conflict or ambiguous Blogger publication. }
+  /api/media/upload-session:
+    post:
+      operationId: prepareBloggerMediaDraft
+      tags: [Media]
+      summary: Prepare a metadata-only draft in the member's own Blogger blog
+      description: For video, the member completes the binary upload in Blogger's native editor. Main stores lifecycle metadata only.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '201':
+          description: Blogger editor draft and idempotency marker prepared; binaryUploaded remains false until Blogger confirms the upload.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The requested Blogger blog is not owned or author-managed by this member. }
+  /api/media/upload:
+    post:
+      operationId: uploadImageToBlogger
+      tags: [Media]
+      summary: Send a supported image through the member's Blogger Mail2Blogger route
+      description: This is a multipart image-ingestion operation, not an object-store upload intent. Blogger remains the canonical binary host.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, blogId, idempotencyKey]
+              properties:
+                file: { type: string, format: binary }
+                blogId: { type: string }
+                idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+                altText: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: Image email accepted; Main must reconcile the exact Blogger draft and verify the hosted image before publishing.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '415': { description: Unsupported media type or invalid image signature. }
+  /api/media/draft-sync:
+    post:
+      operationId: synchronizeBloggerMediaDraft
+      tags: [Media]
+      summary: Synchronize and verify the exact Blogger draft after native media upload
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Exact owner-owned Blogger post and hosted media references synchronized.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/media/blogger-drafts:
+    get:
+      operationId: listBloggerMediaDrafts
+      tags: [Media]
+      summary: List the authenticated member's Blogger media drafts for reconciliation
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [DRAFT, LIVE, SCHEDULED], default: DRAFT }
+      responses:
+        '200':
+          description: Drafts belonging to the selected member-owned Blogger blog.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/public/blogger-video:
+    get:
+      operationId: resolvePublicBloggerVideo
+      tags: [Media]
+      summary: Resolve a verified Blogger-native video player or direct Blogger CDN URL
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Verified Blogger playback URL and player mode; never a YouTube fallback.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '404': { description: No verified Blogger video was found for the post. }
 components:
   securitySchemes:
     testagramBearer:
