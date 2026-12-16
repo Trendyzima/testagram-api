@@ -16,12 +16,12 @@
     "uploadStatus": {
       "enum": [
         "uploading",
-        "verifying",
-        "verified",
-        "unknown",
-        "failed",
+        "reconciling",
         "processing_blogger_email",
         "awaiting_blogger_editor_upload",
+        "verified",
+        "failed",
+        "unknown",
         "not_found"
       ]
     },
