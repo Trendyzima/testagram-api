@@ -944,6 +944,13 @@
       "status": "registered-only",
       "disposition": "legacy_alias",
       "reason": "Legacy public-feed route retained for compatibility; canonical Flutter contract is GET /api/feed/public."
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/videos",
+      "status": "contracted",
+      "owner": "backend-public",
+      "summary": "Blogger-only public video feed; native client playback uses Blogger-hosted URLs"
     }
   ]
 }
