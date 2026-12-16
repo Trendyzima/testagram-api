@@ -1,8 +1,8 @@
 {
-  "sourceRepository": "Trendyzima/Testagram-backend-",
-  "sourceRef": "3f1ed2b744a825f1040667d8600f273610916d23",
-  "sourceFile": "cmd/api/main.go",
-  "note": "Backend route inventory is extracted from the exact merged Backend mainline. Contracted routes have strict OpenAPI operations; all remaining registered-only routes have explicit audience dispositions and rationales. Private social drafts, audience-gated stories, staff moderation actions and independent staff appeals are now contracted with handler-derived schemas, authorization, ownership, audience, idempotency and error behavior. The private media-quarantine route is on the private listener and excluded from the public inventory.",
+  "sourceRepository": "Trendyzima/blogger-and-GitHub-",
+  "sourceRef": "f33c1b0d2742547ac1484bb72ecc5e1f803b4ce0",
+  "sourceFile": "worker/index.ts",
+  "note": "Candidate public route inventory extracted from Main Worker integration PR #512. Refresh sourceRef to the merged Main mainline commit after PR acceptance. Blogger owns public media binaries; legacy object-store upload/attach routes are not part of the supported client contract.",
   "dynamicAuthActions": [
     "signup",
     "resend-verification",
@@ -293,43 +293,8 @@
       "status": "contracted"
     },
     {
-      "method": "POST",
-      "path": "/api/media/attach",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/media/cdn-download-url",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/media/complete",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/media/delete",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/media/list",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/media/private-download-url",
-      "status": "contracted"
-    },
-    {
       "method": "PUT",
       "path": "/api/media/upload",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/media/upload-intent",
       "status": "contracted"
     },
     {
@@ -856,6 +821,51 @@
       "status": "contracted",
       "owner": "backend-public",
       "summary": "Blogger-only public video feed; native client playback uses Blogger-hosted URLs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/posts",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/blogs/refresh",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/media/upload-session",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/media/upload",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/media/draft-sync",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/blogger-drafts",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/blogger-video",
+      "status": "contracted"
     }
   ]
 }
