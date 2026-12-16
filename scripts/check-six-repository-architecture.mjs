@@ -59,6 +59,10 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "4a9a54f4d29e282df8264d911901e11a32103db8",
+  "Main's Actions Rank integration must remain on the reviewed v88 contract pin until deliberately upgraded");
+assert.equal(sources.repositories.federation.mainIntegratedRef, "26b2374ccf66b022278a901ee5903c8245cb1e07",
+  "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
 for (const route of [
