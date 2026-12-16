@@ -7,11 +7,12 @@ info:
     identifier: MIT
   summary: Source-audited public API contract with provisional DTOs.
   description: |
-    Contract catalogue for the public Testagram Backend API. The Backend is
-    the runtime and authorization authority. This repository owns the contract
-    and client tooling only; it is not a replacement API server.
+    Contract catalogue for the authoritative Testagram Main Worker API. Main owns
+    the runtime, identity, authorization, Blogger publishing and media lifecycle.
+    This repository owns OpenAPI, SDKs and client tooling only; it is not a
+    replacement API server.
 
-    Route existence and methods are audited against Backend source. DTOs remain
+    Route existence and methods are reconciled against Main Worker source. DTOs remain
     provisional where handler behavior and tests have not yet been translated
     into strict schemas. Registered-only routes are tracked in the integration
     audit and are not safe for client adoption until promoted into this contract.
@@ -22,6 +23,12 @@ servers:
   - url: https://api.testagram.site
     description: Intended production public API origin; verify DNS/runtime before release.
 tags:
+  - name: Accounts
+    description: Authenticated member identity and connected Blogger account management.
+  - name: Publishing
+    description: Member-owned Blogger post publishing and public feed discovery.
+  - name: Media
+    description: Blogger-canonical image ingestion, native video draft synchronization and verified playback resolution.
   - name: TV
     description: Proposed normalized catalogue and viewer-authorized playback contract.
   - name: Health
@@ -1240,232 +1247,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/RateLimited' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/list:
-    post:
-      operationId: listOwnedMedia
-      tags: [Media]
-      summary: List ready media owned by the authenticated account
-      description: Returns at most 100 ready owned assets. Private items receive short-lived owner-scoped URLs; provider credentials and raw private object URLs are never exposed.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: false, maxProperties: 0 }
-      responses:
-        '200':
-          description: Ready assets owned by the authenticated account.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/OwnedMediaListEnvelope' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/private-download-url:
-    post:
-      operationId: createPrivateMediaDownloadURL
-      tags: [Media]
-      summary: Issue a short-lived URL for one owned private media object
-      description: Backend verifies the object is ready, private and owned by the authenticated account. The URL expires after 300 seconds.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/PrivateMediaDownloadRequest' }
-      responses:
-        '200':
-          description: Short-lived owner-scoped private media URL.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PrivateMediaDownloadEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/upload-intent:
-    post:
-      operationId: createMediaUploadIntent
-      tags: [Media]
-      summary: Reserve a bounded public or private image/video upload
-      description: Backend authenticates the owner, enforces content type, visibility and byte limits, and returns a short-lived upload URL and opaque object key.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [name, content_type, visibility, size_bytes]
-              properties:
-                name: {type: string, maxLength: 255}
-                content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif, image/avif, video/mp4, video/webm]}
-                visibility: {type: string, enum: [public, private]}
-                size_bytes: {type: integer, minimum: 1, maximum: 20971520}
-      responses:
-        '201':
-          description: Reserved upload intent with object key and short-lived PUT URL.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '413': { $ref: '#/components/responses/RequestTooLarge' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/upload:
-    put:
-      operationId: uploadMediaBytes
-      tags: [Media]
-      summary: Stream bytes into a reserved upload intent
-      description: The client must use the URL returned by the upload-intent response, preserve its key query parameter, send the matching Content-Type, and stay within the reserved byte limit.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: query
-          name: key
-          required: true
-          schema: {type: string, minLength: 1, maxLength: 1024}
-      requestBody:
-        required: true
-        content:
-          application/octet-stream:
-            schema: {type: string, format: binary}
-      responses:
-        '200':
-          description: Upload bytes accepted and intent moved to uploaded state.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: "Upload intent is missing, expired or belongs to another account"}
-        '409': {description: Upload intent was already consumed}
-        '413': { $ref: '#/components/responses/RequestTooLarge' }
-        '415': {description: Content type does not match the upload intent}
-  /api/media/cdn-download-url:
-    post:
-      operationId: issuePrivateMediaCDNAuthorization
-      tags: [Media]
-      summary: Issue viewer-bound authorization for one private media object
-      description: Backend authenticates the viewer, verifies ownership and ready/private state in the canonical media ledger, and issues a short-lived exact-object CDN assertion. The returned URL is not a bearer credential; send the returned Authorization value to the CDN. HLS multi-object playback is not covered by this exact-object grant.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-      responses:
-        '200':
-          description: Viewer-bound CDN URL and short-lived Authorization header value.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: Viewer is not authorized to access this media object}
-        '404': {description: No ready private media object owned by this viewer exists}
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/complete:
-    post:
-      operationId: completeMediaUpload
-      tags: [Media]
-      summary: Verify uploaded media and persist its metadata
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key, visibility, content_type, checksum_sha256]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-                visibility: {type: string, enum: [public, private]}
-                content_type: {type: string}
-                checksum_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
-      responses:
-        '200':
-          description: Verified media asset is ready for attachment.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: Upload intent does not belong to the authenticated account}
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/media/attach:
-    post:
-      operationId: attachMediaToPost
-      tags: [Media]
-      summary: Attach a verified audience-matched media asset to an owned post
-      description: Only ready, owner-matched assets whose visibility matches the post audience can be attached. Public assets require a public post from an active, non-protected account. Followers-only and private posts require private assets; the Backend locks and checks post ownership, audience visibility and active account status transactionally. The feed issues private-media authorization only after its normal viewer, follow, block and visibility checks.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key, post_id]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-                post_id: {type: string, minLength: 1, maxLength: 128}
-      responses:
-        '200':
-          description: Media is attached to the post.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': {description: Media asset or post is not owned by the authenticated account}
-        '404': {description: Media asset or post was not found}
-        '409': {description: "Media is not ready, the media visibility does not match the post audience, or the author is not eligible for public media attachment."}
-  /api/media/delete:
-    post:
-      operationId: deleteMediaAsset
-      tags: [Media]
-      summary: Delete an unattached media asset
-      description: Starts durable deletion for an asset owned by the authenticated account. Used to clean up un-attached uploads after a failed publish.
-      security:
-        - testagramBearer: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [key]
-              properties:
-                key: {type: string, minLength: 1, maxLength: 1024}
-      responses:
-        '200':
-          description: Deletion accepted or already completed.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': {description: Media asset was not found}
-        '409': {description: Media asset cannot be deleted in its current state}
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/search:
     get:
@@ -3752,755 +3533,42 @@ paths:
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
 
-  /api/video/channels:
+  /api/public/videos:
     get:
-      operationId: listCreatorVideoChannels
-      tags: [TV]
-      summary: List creator channels for the authenticated account
-      security: [{ testagramBearer: [] }]
-      responses:
-        '200':
-          description: Owner-scoped channel list
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-    post:
-      operationId: createCreatorVideoChannel
-      tags: [TV]
-      summary: Create a creator channel
-      security: [{ testagramBearer: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [handle, name]
-              properties:
-                handle: { type: string, minLength: 3, maxLength: 40, pattern: '^[a-z0-9._-]+$' }
-                name: { type: string, minLength: 1, maxLength: 120 }
-                description: { type: string, maxLength: 2000 }
-      responses:
-        '201':
-          description: Creator channel created
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/channels/{channel_id}:
-    get:
-      operationId: getPublicVideoChannel
-      tags: [TV]
-      summary: Retrieve a public creator channel and its public videos
-      description: Public channel detail is served by the canonical Backend and proxied to the private Data Centre video service. The response includes only videos with public visibility and ready processing status; private and unlisted uploads are excluded.
+      operationId: listPublicBloggerVideos
+      tags: [Media]
+      summary: List public videos published on connected member-owned Blogger blogs
+      description: Returns the Main Worker public Blogger video index. Each entry retains its canonical Blogger post identity and original Blogger content markup. Direct Blogger CDN files are played by Testagram's native HTML5/Flutter media players; signed Blogger video.g tokens remain in Blogger's native player. This endpoint does not depend on YouTube, a separate video service, HLS manifests, or a VPS.
       security: []
       parameters:
-        - name: channel_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Public creator channel profile and recent public videos
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [id, handle, name, description, subscriber_count, video_count, videos]
-                properties:
-                  id: { type: string, format: uuid }
-                  handle: { type: string }
-                  name: { type: string }
-                  description: { type: string }
-                  subscriber_count: { type: integer, minimum: 0 }
-                  video_count: { type: integer, minimum: 0 }
-                  videos:
-                    type: array
-                    maxItems: 50
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [id, channel_id, channel_name, channel_handle, subscriber_count, title, description, duration_ms, width, height, views, likes, comments, published_at, poster_url]
-                      properties:
-                        id: { type: string, format: uuid }
-                        channel_id: { type: string, format: uuid }
-                        channel_name: { type: string }
-                        channel_handle: { type: string }
-                        subscriber_count: { type: integer, minimum: 0 }
-                        title: { type: string }
-                        description: { type: string }
-                        duration_ms: { type: integer, minimum: 0 }
-                        width: { type: integer, minimum: 0 }
-                        height: { type: integer, minimum: 0 }
-                        views: { type: integer, minimum: 0 }
-                        likes: { type: integer, minimum: 0 }
-                        comments: { type: integer, minimum: 0 }
-                        published_at: { type: [string, 'null'], format: date-time }
-                        poster_url: { type: string }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '502': { description: Private video service unavailable }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/subscriptions:
-    get:
-      operationId: listCreatorVideoChannelSubscriptions
-      tags: [TV]
-      summary: List the authenticated account's creator-channel subscriptions
-      description: Returns channel IDs subscribed to by the native Testagram account. The subscription store remains private to the Data Centre video service behind the canonical Backend.
-      security: [{ testagramBearer: [] }]
-      responses:
-        '200':
-          description: Authenticated channel subscription state
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    maxItems: 5000
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [channel_id]
-                      properties:
-                        channel_id: { type: string, format: uuid }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/channels/{channelId}:
-    parameters:
-      - name: channelId
-        in: path
-        required: true
-        schema: { type: string, format: uuid }
-    get:
-      operationId: getPublicCreatorVideoChannel
-      tags: [TV]
-      summary: Read a public creator video channel
-      description: Returns a public creator channel and its public video references. This route is intentionally unauthenticated for public channel discovery; private creator state and all publishing or subscription mutations remain behind authenticated Backend routes. The Backend proxies to the private Data Centre video service and preserves the single public product API boundary.
-      security: []
-      responses:
-        '200':
-          description: Public creator channel and public video listing
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '403': { description: The request origin is not allowed. }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '502': { description: The private video service returned an invalid or unavailable response. }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-        '504': { description: The private video service timed out. }
-  /api/video/channels/{channel_id}/subscribe:
-    parameters:
-      - name: channel_id
-        in: path
-        required: true
-        schema: { type: string, format: uuid }
-    post:
-      operationId: subscribeToCreatorVideoChannel
-      tags: [TV]
-      summary: Subscribe the authenticated account to a creator channel
-      description: The Backend derives the subscriber from the native session. The Data Centre records the unique subscription and reconciles the channel subscriber count in one transaction. Repeated requests are idempotent.
-      security: [{ testagramBearer: [] }]
-      responses:
-        '200':
-          description: Subscription is active
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [subscribed]
-                properties:
-                  subscribed: { type: boolean, const: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: A creator cannot subscribe to their own channel }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-    delete:
-      operationId: unsubscribeFromCreatorVideoChannel
-      tags: [TV]
-      summary: Unsubscribe the authenticated account from a creator channel
-      description: Removes only the authenticated account's subscription edge and reconciles the subscriber count transactionally. Repeated requests are idempotent.
-      security: [{ testagramBearer: [] }]
-      responses:
-        '200':
-          description: Subscription is inactive
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [subscribed]
-                properties:
-                  subscribed: { type: boolean, const: false }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/uploads:
-    get:
-      operationId: listCreatorVideoUploads
-      tags: [TV]
-      summary: List the authenticated creator's video uploads
-      description: Returns only uploads owned by the authenticated Testagram account. The owner is derived from the native session; callers cannot provide an owner ID. Data Centre remains private behind the Backend proxy.
-      security: [{ testagramBearer: [] }]
-      responses:
-        '200':
-          description: Owner-scoped creator video list
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    maxItems: 100
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [id, channel_id, channel_handle, channel_name, title, description, visibility, status, duration_ms, width, height, views, likes, comments, created_at, updated_at, published_at]
-                      properties:
-                        id: { type: string, format: uuid }
-                        channel_id: { type: string, format: uuid }
-                        channel_handle: { type: string }
-                        channel_name: { type: string }
-                        title: { type: string }
-                        description: { type: string }
-                        visibility: { type: string, enum: [private, unlisted, public] }
-                        status: { type: string }
-                        duration_ms: { type: integer, minimum: 0 }
-                        width: { type: integer, minimum: 0 }
-                        height: { type: integer, minimum: 0 }
-                        views: { type: integer, minimum: 0 }
-                        likes: { type: integer, minimum: 0 }
-                        comments: { type: integer, minimum: 0 }
-                        created_at: { type: string, format: date-time }
-                        updated_at: { type: string, format: date-time }
-                        published_at: { type: [string, 'null'], format: date-time }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-    post:
-      operationId: uploadCreatorVideo
-      tags: [TV]
-      summary: Stream a private creator video upload
-      description: Multipart uploads require Content-Length and are limited to 20 GiB. New uploads are private; processing and publishing are separate owner-scoped operations.
-      security: [{ testagramBearer: [] }]
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [video, channel_id, title]
-              properties:
-                video: { type: string, format: binary }
-                channel_id: { type: string, format: uuid }
-                title: { type: string, minLength: 1, maxLength: 200 }
-                description: { type: string, maxLength: 4000 }
-                visibility: { type: string, enum: [private] }
-      responses:
-        '202':
-          description: Upload accepted for private processing
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '411': { description: Content-Length is required }
-        '413': { $ref: '#/components/responses/RequestTooLarge' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/uploads/{video_id}:
-    get:
-      operationId: getCreatorVideoUploadStatus
-      tags: [TV]
-      summary: Read owner-scoped video processing status
-      security: [{ testagramBearer: [] }]
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Video processing status
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-    delete:
-      operationId: deleteCreatorVideoUpload
-      tags: [TV]
-      summary: Delete an owned creator video and its media
-      description: Deletes the owner-scoped video and its stored original, HLS and poster media after processing has stopped. Repeated deletion of an already-missing ID is idempotent for an authenticated caller; non-owned IDs return not found. Active upload or transcode jobs return conflict.
-      security: [{ testagramBearer: [] }]
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '204': { description: Video and associated media metadata deleted }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: Video processing is still active; retry after processing completes }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/uploads/{video_id}/publish:
-    post:
-      operationId: publishCreatorVideo
-      tags: [TV]
-      summary: Explicitly publish an owner video after processing is ready
-      security: [{ testagramBearer: [] }]
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Video publication result
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: Video is not ready to publish or publication conflicts with current state }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-
-
-  /api/video/feed:
-    get:
-      operationId: getPublicVideoFeed
-      tags: [TV]
-      summary: List public videos that are ready for playback
-      security: []
-      responses:
-        '200':
-          description: Public ready video feed
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-                  additionalProperties: false
-                  required: [id, channel_id, channel_name, channel_handle, subscriber_count, title, description, visibility, status, duration_ms, width, height, views, likes, comments, published_at, poster_url]
-                  properties:
-                    id: { type: string, format: uuid }
-                    channel_id: { type: string, format: uuid }
-                    channel_name: { type: string }
-                    channel_handle: { type: string }
-                    subscriber_count: { type: integer, minimum: 0 }
-                    title: { type: string }
-                    description: { type: string }
-                    visibility: { type: string, const: public }
-                    status: { type: string, const: ready }
-                    duration_ms: { type: integer, minimum: 0 }
-                    width: { type: integer, minimum: 0 }
-                    height: { type: integer, minimum: 0 }
-                    views: { type: integer, minimum: 0 }
-                    likes: { type: integer, minimum: 0 }
-                    comments: { type: integer, minimum: 0 }
-                    published_at: { type: [string, 'null'], format: date-time }
-                    poster_url: { type: string }
-        '403': { description: The request origin is not allowed. }
-        '502': { description: Private video service unavailable }
-        '503': { description: Private video service is not configured. }
-        '504': { description: Private video service timed out. }
-  /api/video/uploads/{video_id}/poster:
-    get:
-      operationId: getPublicVideoPoster
-      tags: [TV]
-      summary: Retrieve a public video's poster through the canonical Backend and CDN
-      description: Backend validates the video identifier and proxies the poster through the private video service. Public poster bytes are delivered from the canonical media host only after the Backend media ledger authorizes the asset.
-      security: []
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Public video poster image
-          content:
-            image/jpeg:
-              schema: { type: string, format: binary }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '502': { description: Private video service or canonical media delivery unavailable }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/video/uploads/{video_id}/view:
-    post:
-      operationId: recordVideoView
-      tags: [TV]
-      summary: Record a deduplicated public video view
-      security: []
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: X-Playback-Session
-          in: header
-          required: true
-          schema: { type: string, minLength: 8, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
-      responses:
-        '202': { description: View accepted; duplicate playback sessions are not counted twice }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '404': { description: Video is not publicly available }
-  /api/video/uploads/{video_id}/like:
-    post:
-      operationId: likeVideo
-      tags: [TV]
-      summary: Like a public video as the authenticated account
-      security: [{ testagramBearer: [] }]
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Like state recorded
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { description: Video not found }
-  /api/video/uploads/{video_id}/comments:
-    get:
-      operationId: listVideoComments
-      tags: [TV]
-      summary: List comments for a public video
-      security: [{ testagramBearer: [] }]
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Video comments
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { type: object, additionalProperties: true }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-    post:
-      operationId: createVideoComment
-      tags: [TV]
-      summary: Add a comment to a public video
-      security: [{ testagramBearer: [] }]
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [body]
-              properties:
-                body: { type: string, minLength: 1, maxLength: 4000 }
-              additionalProperties: false
-      responses:
-        '200':
-          description: Comment accepted
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-  /api/video/uploads/{video_id}/manifest:
-    get:
-      operationId: getVideoPlaybackManifest
-      tags: [TV]
-      summary: Resolve a signed HLS master manifest for a public video
-      security: []
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '307':
-          description: Redirect to the Backend-proxied HLS master playlist with a signed short-lived playback token
-          headers:
-            Location: { schema: { type: string } }
-        '404': { description: Video is not publicly available }
-        '502': { description: Private video service unavailable }
-  /api/video/uploads/{video_id}/hls/{file}:
-    get:
-      operationId: getVideoHlsSegment
-      tags: [TV]
-      summary: Stream a signed HLS playlist or media segment through Backend
-      security: []
-      parameters:
-        - name: video_id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: file
-          in: path
-          required: true
-          description: ASCII HLS filename; path separators, traversal segments and characters outside letters, digits, dot, underscore and hyphen are rejected.
-          schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$' }
-        - name: token
+        - name: maxResults
           in: query
-          required: true
-          schema: { type: string, minLength: 1, maxLength: 256 }
-        - name: Range
-          in: header
           required: false
-          schema: { type: string, maxLength: 128 }
-        - name: If-Range
-          in: header
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: startIndex
+          in: query
           required: false
-          schema: { type: string, maxLength: 256 }
+          schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
-          description: Signed HLS playlist or video segment streamed by the Backend
-          content:
-            application/vnd.apple.mpegurl:
-              schema: { type: string }
-            video/mp2t:
-              schema: { type: string, format: binary }
-        '206':
-          description: Partial video segment returned for a byte-range request.
-          headers:
-            Content-Range: { schema: { type: string } }
-            Accept-Ranges: { schema: { type: string } }
-          content:
-            video/mp2t:
-              schema: { type: string, format: binary }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '403': { description: "Missing, malformed or expired signed playback token" }
-        '404': { description: Segment not found }
-        '502': { description: Private video service unavailable }
-
-  /api/admin/moderation/prepublication:
-    get:
-      operationId: listPrepublicationModerationReviews
-      tags: [Safety]
-      summary: List private pre-publication submissions for staff review
-      description: Requires an enabled Testagram-native staff principal with moderation.manage permission and fresh WebAuthn-backed MFA using the registered credential. Responses contain private submitted content and moderation metadata and are no-store.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: query
-          name: limit
-          required: false
-          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
-        - in: query
-          name: cursor
-          required: false
-          description: Opaque keyset cursor returned by the previous queue page.
-          schema: { type: string, minLength: 1, maxLength: 512 }
-      responses:
-        '200':
-          description: Private pending review queue page in stable oldest-first order.
-          headers:
-            Cache-Control:
-              schema: { type: string, const: no-store }
+          description: Public Blogger video feed in the Testagram Atom-compatible JSON envelope
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SocialPrepublicationQueueEnvelope' }
+              schema:
+                type: object
+                required: [feed]
+                properties:
+                  feed:
+                    type: object
+                    required: [entry, openSearch$totalResults]
+                    properties:
+                      title: { type: object, additionalProperties: true }
+                      entry:
+                        type: array
+                        maxItems: 50
+                        items: { type: object, additionalProperties: true }
+                      openSearch$totalResults: { type: object, additionalProperties: true }
         '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/admin/moderation/prepublication/{review_id}/decision:
-    post:
-      operationId: decidePrepublicationModerationReview
-      tags: [Safety]
-      summary: Approve or reject a pre-publication submission
-      description: Requires an enabled native staff principal with moderation.manage permission and fresh WebAuthn-backed MFA. A reviewer cannot decide their own submission. Approval creates the canonical post and required idempotency, federation, notification and audit records in one PostgreSQL transaction. Rejection records a durable decision without publishing the content.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: path
-          name: review_id
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SocialPrepublicationDecisionRequest' }
-      responses:
-        '200':
-          description: Review decision committed.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SocialPrepublicationDecisionEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: "Active moderation.manage permission, fresh WebAuthn MFA and reviewer independence are required." }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: "Review was already decided, or the author account is no longer eligible for the requested publication visibility." }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-
-  /api/admin/moderation/reports:
-    get:
-      operationId: listModerationReports
-      tags: [Safety]
-      summary: List the staff moderation report queue
-      description: Requires a Testagram-native staff access JWT, an enabled and email-verified staff principal, active moderation.manage permission and a fresh WebAuthn-backed MFA ceremony using the exact registered credential. Reports about the reviewer's own account or content are not eligible for self-review. Responses are private and no-store. The queue supports triage, report-bound enforcement actions and independent appeal adjudication; action and decision routes are separately permission-gated.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: query
-          name: status
-          required: false
-          schema: { type: string, enum: [open, triaged, appealed], default: open }
-        - in: query
-          name: limit
-          required: false
-          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
-      responses:
-        '200':
-          description: Private moderation queue.
-          headers:
-            Cache-Control:
-              schema: { type: string, const: no-store }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SocialModerationQueueEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/admin/moderation/reports/{report_id}/triage:
-    post:
-      operationId: triageModerationReport
-      tags: [Safety]
-      summary: Assign and triage a moderation report
-      description: Requires an enabled native staff principal with moderation.manage permission and fresh WebAuthn-backed MFA. A reviewer cannot triage a report about their own account or content. The report status, severity, reviewer assignment and append-only audit event are committed in one PostgreSQL transaction. This operation does not execute a moderation enforcement action.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: path
-          name: report_id
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SocialModerationTriageRequest' }
-      responses:
-        '200':
-          description: Report assigned to the authenticated reviewer and moved to triaged.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SocialModerationTriageEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: Report is no longer eligible for triage. }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/admin/moderation/reports/{report_id}/action:
-    post:
-      operationId: applyModerationReportAction
-      tags: [Safety]
-      summary: Apply a staff-reviewed enforcement action to a triaged report
-      description: Requires an enabled native staff principal, active moderation.manage permission and fresh WebAuthn MFA. The report is locked and must be assigned to the acting reviewer. Target type and ID come from the report, never the request. Self-reports and reviewer-owned targets are rejected. Action, report state and append-only safety event commit atomically.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: path
-          name: report_id
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SocialModerationActionRequest' }
-      responses:
-        '201':
-          description: Enforcement action recorded.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SocialModerationActionEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: "Report is not triaged, assigned to this reviewer, or its target no longer exists." }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/admin/moderation/appeals:
-    get:
-      operationId: listPendingModerationAppeals
-      tags: [Safety]
-      summary: List pending moderation appeals for independent review
-      description: Requires an enabled native staff principal, active moderation.manage permission and fresh WebAuthn MFA. Returns a private no-store queue. The original reviewer is included so the same reviewer cannot decide their own enforcement appeal.
-      security:
-        - testagramBearer: []
-      responses:
-        '200':
-          description: Pending appeals and associated enforcement metadata.
-          headers:
-            Cache-Control:
-              schema: { type: string, const: no-store }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SocialModerationAppealsQueueEnvelope' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /api/admin/moderation/appeals/{appeal_id}/decision:
-    post:
-      operationId: decideModerationAppeal
-      tags: [Safety]
-      summary: Uphold or reverse a moderation appeal
-      description: Requires an enabled native staff principal, active moderation.manage permission and fresh WebAuthn MFA. The reviewer must differ from the original enforcement reviewer and cannot own the appeal or target. The appeal row is locked; reversal appends a restore_content action when enforcement remains active. Appeal decision, report closure and safety event commit atomically.
-      security:
-        - testagramBearer: []
-      parameters:
-        - in: path
-          name: appeal_id
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SocialModerationAppealDecisionRequest' }
-      responses:
-        '200':
-          description: Appeal decision recorded.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SocialModerationAppealDecisionEnvelope' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Active moderation.manage permission and fresh WebAuthn MFA are required. }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: Appeal already decided or reviewer is not independent. }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/social/drafts:
     get:
@@ -4855,6 +3923,194 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /api/me:
+    get:
+      operationId: getMainAccount
+      tags: [Accounts]
+      summary: Get the authenticated member and connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member identity and member-owned connected Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/posts:
+    get:
+      operationId: getPublicBloggerPosts
+      tags: [Publishing]
+      summary: Read the unified public Blogger post feed
+      parameters:
+        - in: query
+          name: maxResults
+          schema: { type: integer, minimum: 1, maximum: 100, default: 40 }
+        - in: query
+          name: startIndex
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Public posts from member-owned Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/blogs/refresh:
+    post:
+      operationId: refreshConnectedBloggerBlogs
+      tags: [Publishing]
+      summary: Refresh the authenticated member's connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Refreshed list of blogs owned or author-managed by the member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: No writable member-owned Blogger blog is connected. }
+  /api/posts:
+    post:
+      operationId: publishBloggerPost
+      tags: [Publishing]
+      summary: Publish text and verified Blogger media to the member's own blog
+      description: Main revalidates the member-owned blog, media ownership, idempotency key and Blogger post synchronization before reporting success.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Canonical Blogger post published or idempotently reconciled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '409': { description: Idempotency conflict or ambiguous Blogger publication. }
+  /api/media/upload-session:
+    post:
+      operationId: prepareBloggerMediaDraft
+      tags: [Media]
+      summary: Prepare a metadata-only draft in the member's own Blogger blog
+      description: For video, the member completes the binary upload in Blogger's native editor. Main stores lifecycle metadata only.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '201':
+          description: Blogger editor draft and idempotency marker prepared; binaryUploaded remains false until Blogger confirms the upload.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The requested Blogger blog is not owned or author-managed by this member. }
+  /api/media/upload:
+    post:
+      operationId: uploadImageToBlogger
+      tags: [Media]
+      summary: Send a supported image through the member's Blogger Mail2Blogger route
+      description: This is a multipart image-ingestion operation, not an object-store upload intent. Blogger remains the canonical binary host.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, blogId, idempotencyKey]
+              properties:
+                file: { type: string, format: binary }
+                blogId: { type: string }
+                idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+                altText: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: Image email accepted; Main must reconcile the exact Blogger draft and verify the hosted image before publishing.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '415': { description: Unsupported media type or invalid image signature. }
+  /api/media/draft-sync:
+    post:
+      operationId: synchronizeBloggerMediaDraft
+      tags: [Media]
+      summary: Synchronize and verify the exact Blogger draft after native media upload
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Exact owner-owned Blogger post and hosted media references synchronized.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/media/blogger-drafts:
+    get:
+      operationId: listBloggerMediaDrafts
+      tags: [Media]
+      summary: List the authenticated member's Blogger media drafts for reconciliation
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [DRAFT, LIVE, SCHEDULED], default: DRAFT }
+      responses:
+        '200':
+          description: Drafts belonging to the selected member-owned Blogger blog.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/public/blogger-video:
+    get:
+      operationId: resolvePublicBloggerVideo
+      tags: [Media]
+      summary: Resolve a verified Blogger-native video player or direct Blogger CDN URL
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Verified Blogger playback URL and player mode; never a YouTube fallback.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '404': { description: No verified Blogger video was found for the post. }
 components:
   securitySchemes:
     testagramBearer:
