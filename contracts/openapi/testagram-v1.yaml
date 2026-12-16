@@ -368,6 +368,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: The requested Blogger blog is not owned or author-managed by this member. }
         '409': { description: The idempotency key was reused with different upload metadata. }
+        '429': { description: Member upload-session rate limit exceeded. }
+        '502': { description: Blogger draft creation or authorization failed. }
   /api/media/upload:
     post:
       operationId: uploadImageToBlogger
