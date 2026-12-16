@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "6f1ec8ec316b5b786267e97aaff77cb73625c84a",
+  "sourceRef": "f492bb3cb96be230456b48c3cc25c230783f1aaa",
   "sourceFile": "worker/index.ts",
   "note": "Candidate public route inventory extracted from Main Worker integration PR #512. Refresh sourceRef to the merged Main mainline commit after PR acceptance. Blogger owns public media binaries; legacy object-store upload/attach routes are not part of the supported client contract.",
   "dynamicAuthActions": [
