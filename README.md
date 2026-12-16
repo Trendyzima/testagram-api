@@ -17,6 +17,16 @@ The authoritative ownership map is [six-repository-architecture.json](contracts/
 
 There is no VPS, InstaBox machine, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
+## Native mobile authentication contract
+
+- Google OIDC starts in the system browser through Main's `GET /auth/google/mobile/start` route.
+- The app callback is fixed to `testagram://oauth/callback`; state and S256 PKCE bind the transaction.
+- Main issues a hashed, single-use authorization code valid for 90 seconds.
+- Mobile access tokens are opaque and expire after 15 minutes; refresh tokens are opaque, hashed at rest, rotated on use and valid for 30 days.
+- Reuse of a consumed refresh token revokes the entire mobile session. Logout revokes the session and all its refresh tokens.
+- Flutter stores only the refresh token in OS secure storage; access tokens remain in memory. Google provider tokens never enter the app.
+- Main owns all identity, OAuth, session and revocation decisions; this repository documents the contract and generates client types only.
+
 ## Media and player contract
 
 - Blogger is the canonical binary host for all public Testagram-authored photos and videos.
