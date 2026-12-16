@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "policy": "Accepted immutable mainline pins for the six-repository Testagram architecture. Refs identify the exact reviewed main branches at the time of this lock update. Candidate or stale integration branches are never represented as accepted mainline. Main is the sole runtime; the remaining repositories are clients, contracts, evaluation, protocol or compatibility tooling only. A pin is not production deployment or device-acceptance evidence.",
+  "policy": "Accepted immutable mainline pins for the six-repository Testagram architecture. Refs identify the latest reviewed mainline commits at this lock refresh. The api-contracts self-pin intentionally points to the reviewed API commit immediately preceding this lock update, avoiding a self-referential commit hash. Candidate or stale integration branches are never represented as accepted mainline. Main is the sole runtime; the remaining repositories are clients, contracts, evaluation, protocol or compatibility tooling only. A pin is not production deployment or device-acceptance evidence.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "6f1ec8ec316b5b786267e97aaff77cb73625c84a",
+      "ref": "7db136b40bcbdb85ec5392129a9295a8c9125156",
       "sourcePaths": [
         "worker/index.ts",
         "worker/schema.sql",
@@ -36,7 +36,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "d09784eed82421a963d97e55d7383eabdcf20e94",
+      "ref": "61c2871284063b299c9eb8cbc30539737be700ec",
       "sourcePaths": [
         "integration-contract.json",
         "tool/test_actions_rank_orchestration.py"
