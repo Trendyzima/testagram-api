@@ -1,82 +1,62 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://api.testagram.site/schemas/blogger-media-asset-v1.json",
-  "title": "Testagram Blogger Canonical Media Asset v1",
-  "description": "Public API representation of a media asset whose canonical binary is hosted by the owning member's connected Blogger blog. Testagram stores only ownership, lifecycle and verified-reference metadata.",
+  "title": "Main Worker Blogger Media Asset v1",
+  "description": "Exact client-facing media_assets row returned by Main Worker GET /api/media, upload-status media, and draft-sync registeredImages/registeredVideos. Ownership is enforced server-side and is deliberately not client-supplied.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "id",
-    "provider",
-    "kind",
-    "ownerId",
-    "blogId",
-    "bloggerPostId",
-    "status",
-    "visibility",
-    "mimeType",
-    "byteLength",
-    "createdAt"
+    "blog_id",
+    "media_url",
+    "filename",
+    "mime_type",
+    "bytes",
+    "alt_text"
   ],
   "properties": {
     "id": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 128
+      "pattern": "^med_[A-Za-z0-9_-]{12,80}$"
     },
-    "provider": {
-      "const": "blogger"
+    "blog_id": {
+      "type": "string",
+      "pattern": "^[0-9]{5,30}$"
     },
-    "kind": {
+    "media_url": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^https://(?:(?:[A-Za-z0-9-]+\\.)*(?:blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/|www\\.blogger\\.com/video\\.g\\?token=)"
+    },
+    "filename": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "mime_type": {
       "enum": [
-        "image",
-        "video"
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/avif",
+        "video/mp4",
+        "video/webm",
+        "video/ogg",
+        "video/x-blogger-embed"
       ]
     },
-    "ownerId": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 128
-    },
-    "blogId": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 128
-    },
-    "bloggerPostId": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 256
-    },
-    "status": {
-      "enum": [
-        "preparing",
-        "awaiting_blogger",
-        "verifying",
-        "ready",
-        "failed",
-        "deleted"
-      ]
-    },
-    "visibility": {
-      "enum": [
-        "public",
-        "unavailable"
-      ]
-    },
-    "mimeType": {
-      "type": "string",
-      "pattern": "^(image/(jpeg|png|gif|webp|avif)|video/(mp4|webm|ogg)|video/x-blogger-embed)$"
-    },
-    "byteLength": {
+    "bytes": {
       "type": [
         "integer",
         "null"
       ],
       "minimum": 0,
       "maximum": 2147483648
+    },
+    "alt_text": {
+      "type": "string",
+      "maxLength": 300
     },
     "width": {
       "type": [
@@ -92,88 +72,16 @@
       ],
       "minimum": 1
     },
-    "durationSeconds": {
+    "duration_seconds": {
       "type": [
         "number",
         "null"
       ],
       "minimum": 0
     },
-    "playback": {
-      "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "mode",
-            "url"
-          ],
-          "properties": {
-            "mode": {
-              "const": "direct"
-            },
-            "url": {
-              "type": "string",
-              "format": "uri",
-              "pattern": "^https://(.*\\.)?(blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/"
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "mode",
-            "url"
-          ],
-          "properties": {
-            "mode": {
-              "const": "blogger_native"
-            },
-            "url": {
-              "type": "string",
-              "format": "uri",
-              "pattern": "^https://www\\.blogger\\.com/video\\.g\\?token="
-            }
-          }
-        }
-      ]
-    },
-    "createdAt": {
+    "created_at": {
       "type": "string",
       "format": "date-time"
-    },
-    "verifiedAt": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "date-time"
     }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "status": {
-            "const": "ready"
-          }
-        },
-        "required": [
-          "status"
-        ]
-      },
-      "then": {
-        "required": [
-          "playback",
-          "verifiedAt"
-        ],
-        "properties": {
-          "visibility": {
-            "const": "public"
-          }
-        }
-      }
-    }
-  ]
+  }
 }
