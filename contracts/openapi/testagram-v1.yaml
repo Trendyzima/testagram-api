@@ -350,7 +350,7 @@ paths:
       operationId: prepareBloggerMediaDraft
       tags: [Media]
       summary: Prepare a metadata-only draft in the member's own Blogger blog
-      description: For video, the member completes the binary upload in Blogger's native editor. Main stores lifecycle metadata only.
+      description: For image and video sessions, the member completes the binary upload in Blogger's native editor. Main stores lifecycle metadata only. Supported small images may alternatively use /api/media/upload for Gmail-authorized Mail2Blogger ingestion.
       security:
         - testagramBearer: []
       requestBody:
@@ -359,20 +359,23 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/ExtensibleObject' }
       responses:
-        '201':
-          description: Blogger editor draft and idempotency marker prepared; binaryUploaded remains false until Blogger confirms the upload.
+        '202':
+          description: Blogger editor draft and idempotency marker prepared; binaryUploaded remains false until the member uploads media in Blogger and Main verifies it.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: The requested Blogger blog is not owned or author-managed by this member. }
+        '409': { description: The idempotency key was reused with different upload metadata. }
+        '429': { description: Member upload-session rate limit exceeded. }
+        '502': { description: Blogger draft creation or authorization failed. }
   /api/media/upload:
     post:
       operationId: uploadImageToBlogger
       tags: [Media]
-      summary: Send a supported image through the member's Blogger Mail2Blogger route
-      description: This is a multipart image-ingestion operation, not an object-store upload intent. Blogger remains the canonical binary host.
+      summary: Send a supported image through the member's Gmail-authorized Blogger Mail2Blogger route
+      description: This is a multipart image-ingestion operation, not an object-store upload intent. A 202 response means Gmail accepted or may have accepted delivery; Main must reconcile the exact draft and verify the hosted image before reporting completion. Blogger remains the canonical binary host.
       security:
         - testagramBearer: []
       requestBody:
@@ -389,14 +392,31 @@ paths:
                 altText: { type: string, maxLength: 300 }
       responses:
         '200':
-          description: Image email accepted; Main must reconcile the exact Blogger draft and verify the hosted image before publishing.
+          description: An idempotent request already has a verified Blogger media asset.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '202':
+          description: Gmail accepted or may have accepted delivery; Blogger draft discovery and hosted-image verification are still pending.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
-        '415': { description: Unsupported media type or invalid image signature. }
+        '412':
+          description: "Gmail send authorization, Google identity binding, or Mail2Blogger draft configuration is missing."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '413': { description: Image exceeds the 3 MB Mail2Blogger ingestion limit. }
+        '415':
+          description: "Unsupported media type or invalid image signature."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '429': { description: Member upload rate limit exceeded. }
+        '502': { description: Gmail or Blogger authorization/upstream operation failed. }
   /api/media/draft-sync:
     post:
       operationId: synchronizeBloggerMediaDraft
