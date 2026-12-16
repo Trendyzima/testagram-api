@@ -16,6 +16,7 @@
     "uploadStatus": {
       "enum": [
         "uploading",
+        "verifying",
         "reconciling",
         "processing_blogger_email",
         "awaiting_blogger_editor_upload",
