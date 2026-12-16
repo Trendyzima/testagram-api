@@ -18,9 +18,47 @@ assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzim
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/actions-rank"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
+assert.ok(openapi.includes("https://api.flixnet.testagram.site"), "OpenAPI must use the authoritative Main Worker custom domain");
+assert.ok(!openapi.includes("https://api.testagram.site"), "obsolete API hostname must not be published");
+assert.ok(!/^  \/api\/auth\//m.test(openapi), "retired native email/password routes must not be published");
+assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
+assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
+assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/mobile/auth/exchange" && item.status === "contracted"));
+assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/media/upload-session" && item.status === "contracted"));
+assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") || item.path.startsWith("/v1/feed/")),
+  "legacy CDN and feed service routes must not appear in the current route inventory");
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "retired video routes must not remain active");
 assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
-assert.ok(sources.repositories["flutter-client"].ref.match(/^[a-f0-9]{40}$/), "Flutter source must be pinned to an immutable SHA");
+const expectedPeerPins = {
+  "main": [
+    "Trendyzima/blogger-and-GitHub-",
+    "7db136b40bcbdb85ec5392129a9295a8c9125156"
+  ],
+  "flutter-client": [
+    "Trendyzima/testagram-flutter-client-",
+    "7523ad365786dc0ca9784d460c4f5d7c1a377c74"
+  ],
+  "actions-rank": [
+    "Trendyzima/actions-rank",
+    "d09784eed82421a963d97e55d7383eabdcf20e94"
+  ],
+  "federation": [
+    "Trendyzima/federation",
+    "7020bc4e1185d978b1ad7419e9f64d0c0b974585"
+  ],
+  "cdn": [
+    "Trendyzima/cdn-",
+    "14942584f3aad664d1ed0f5d186cd3e9c2d4ab32"
+  ]
+};
+assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
+  "Only the five approved peer repositories may be source-pinned; retired backend/data-centre/algorithm repositories are forbidden.");
+for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
+  assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
+  assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
+  assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
+  assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
+}
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
 for (const route of [
