@@ -150,6 +150,7 @@ paths:
   /api/mobile/auth/logout:
     post:
       operationId: revokeMainMobileSession
+      summary: Revoke the current mobile session
       tags: [Authentication]
       security: [{ testagramMobileBearer: [] }]
       responses:
@@ -158,6 +159,7 @@ paths:
   /api/mobile/auth/session:
     get:
       operationId: getMainMobileSession
+      summary: Resolve the current mobile member session
       tags: [Authentication]
       security: [{ testagramMobileBearer: [] }]
       responses:
