@@ -15,7 +15,7 @@
   "properties": {
     "uploadId": {
       "type": "string",
-      "pattern": "^mup_[A-Za-z0-9_-]{16}$"
+      "pattern": "^mup_[A-Za-z0-9_-]{12,80}$"
     },
     "uploadStatus": {
       "enum": [
@@ -39,12 +39,12 @@
     },
     "providerMarker": {
       "type": "string",
-      "pattern": "^testagram-upload-[A-Za-z0-9_-]{18}$"
+      "pattern": "^testagram-upload-[A-Za-z0-9_-]{12,80}$"
     },
     "dashboardUrl": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://draft\\.blogger\\.com/blog/posts/[0-9]{5,30}$"
+      "pattern": "^https://draft\\\\.blogger\\\\.com/blog/posts/[0-9]{5,30}$"
     },
     "binaryUploaded": {
       "const": false
