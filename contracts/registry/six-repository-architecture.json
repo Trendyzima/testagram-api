@@ -4,11 +4,15 @@
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime",
-    "hosting": ["Cloudflare Workers", "Cloudflare Pages", "Cloudflare D1"],
+    "hosting": [
+      "Cloudflare Workers",
+      "Cloudflare Pages",
+      "Cloudflare D1"
+    ],
     "vps_required": false,
     "competing_api_runtime_allowed": false,
     "public_media_binary_authority": "Blogger",
-    "private_media_authority": "Main Worker encrypted private attachment flow",
+    "private_media_authority": "Separate private attachment path; Flutter refuses uploads unless the server attests encrypted storage. Production encryption/recipient-authorization acceptance remains required.",
     "public_video_feed": "GET /api/public/videos",
     "native_video_playback": {
       "direct_blogger_files": "Testagram HTMLMediaElement / Flutter video_player with HTTP range support",
@@ -20,12 +24,36 @@
     }
   },
   "repositories": [
-    {"id":"main","full_name":"Trendyzima/blogger-and-GitHub-","role":"sole runtime, auth, API, publishing, feed, media verification and orchestration"},
-    {"id":"flutter","full_name":"Trendyzima/testagram-flutter-client-","role":"native client; calls Main APIs; native Blogger media player; no separate video API or public media bucket"},
-    {"id":"ranking","full_name":"Trendyzima/actions-rank","role":"ranking contracts, evaluation and GitHub Actions checks; no production API or worker runtime"},
-    {"id":"api-contracts","full_name":"Trendyzima/testagram-api","role":"OpenAPI, route inventory, SDK and cross-repository contract validation; no production gateway/runtime"},
-    {"id":"federation","full_name":"Trendyzima/federation","role":"ActivityPub protocol library/conformance; Main owns local identity, media bytes and publishing authority"},
-    {"id":"cdn","full_name":"Trendyzima/cdn-","role":"compatibility and delivery tooling only; no canonical storage, no second video API, no VPS"}
+    {
+      "id": "main",
+      "full_name": "Trendyzima/blogger-and-GitHub-",
+      "role": "sole runtime, auth, API, publishing, feed, media verification and orchestration"
+    },
+    {
+      "id": "flutter",
+      "full_name": "Trendyzima/testagram-flutter-client-",
+      "role": "native client; calls Main APIs; native Blogger media player; no separate video API or public media bucket"
+    },
+    {
+      "id": "ranking",
+      "full_name": "Trendyzima/actions-rank",
+      "role": "ranking contracts, evaluation and GitHub Actions checks; no production API or worker runtime"
+    },
+    {
+      "id": "api-contracts",
+      "full_name": "Trendyzima/testagram-api",
+      "role": "OpenAPI, route inventory, SDK and cross-repository contract validation; no production gateway/runtime"
+    },
+    {
+      "id": "federation",
+      "full_name": "Trendyzima/federation",
+      "role": "ActivityPub protocol library/conformance; Main owns local identity, media bytes and publishing authority"
+    },
+    {
+      "id": "cdn",
+      "full_name": "Trendyzima/cdn-",
+      "role": "compatibility and delivery tooling only; no canonical storage, no second video API, no VPS"
+    }
   ],
   "retired_competing_services": [
     "Standalone Data Centre video API and HLS manifest/segment service",
@@ -47,6 +75,10 @@
     "cross_repository_pins": "immutable commit SHA",
     "permissions": "least privilege",
     "production_deployments": "GitHub Actions only, with environment approval and post-deploy health checks",
-    "merge_requires": ["source CI", "cross-repository contract validation", "no competing runtime checks"]
+    "merge_requires": [
+      "source CI",
+      "cross-repository contract validation",
+      "no competing runtime checks"
+    ]
   }
 }
