@@ -78,3 +78,8 @@ This repository is a contract and integration foundation, not a production API s
 ## License
 
 See [LICENSE](LICENSE).
+
+
+## Owner-approved six-repository runtime correction
+
+See [docs/SIX_REPOSITORY_INTEGRATION.md](docs/SIX_REPOSITORY_INTEGRATION.md). For this integration, Main's Cloudflare Worker is the sole public API runtime and identity/authorization authority. This repository defines contracts and SDKs for the actual Main Worker routes; it does not require a separate Go Backend, PostgreSQL product authority, Data Centre or CDN runtime. Legacy registry entries are historical until re-audited against Main source and must not be used to configure production.
