@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.testagram.site/schemas/blogger-media-asset-v1.json",
+  "title": "Testagram Blogger Canonical Media Asset v1",
+  "description": "Public API representation of a media asset whose canonical binary is hosted by the owning member's connected Blogger blog. Testagram stores only ownership, lifecycle and verified-reference metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "provider",
+    "kind",
+    "ownerId",
+    "blogId",
+    "bloggerPostId",
+    "status",
+    "visibility",
+    "mimeType",
+    "byteLength",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider": {
+      "const": "blogger"
+    },
+    "kind": {
+      "enum": [
+        "image",
+        "video"
+      ]
+    },
+    "ownerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "blogId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "bloggerPostId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "status": {
+      "enum": [
+        "preparing",
+        "awaiting_blogger",
+        "verifying",
+        "ready",
+        "failed",
+        "deleted"
+      ]
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "unavailable"
+      ]
+    },
+    "mimeType": {
+      "type": "string",
+      "pattern": "^(image/(jpeg|png|gif|webp|avif)|video/(mp4|webm|ogg)|video/x-blogger-embed)$"
+    },
+    "byteLength": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 2147483648
+    },
+    "width": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "height": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "durationSeconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "playback": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "url"
+          ],
+          "properties": {
+            "mode": {
+              "const": "direct"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://(.*\\.)?(blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "url"
+          ],
+          "properties": {
+            "mode": {
+              "const": "blogger_native"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://www\\.blogger\\.com/video\\.g\\?token="
+            }
+          }
+        }
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "verifiedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "playback",
+          "verifiedAt"
+        ],
+        "properties": {
+          "visibility": {
+            "const": "public"
+          }
+        }
+      }
+    }
+  ]
+}
