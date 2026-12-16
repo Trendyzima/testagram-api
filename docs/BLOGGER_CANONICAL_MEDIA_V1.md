@@ -16,7 +16,7 @@ Status: source-audited client contract proposal. It describes Main Worker routes
 
 | Method | Route | Purpose |
 |---|---|---|
-| POST | `/api/media/upload-session` | Creates a metadata-only Blogger draft for a video; returns exact Blogger editor handoff. No video bytes are uploaded by this request. |
+| POST | `/api/media/upload-session` | Creates a metadata-only Blogger draft for an image or video and returns the exact editor handoff. No media bytes are uploaded by this request; `binaryUploaded` is false. |
 | POST | `/api/media/upload` | Bounded JPEG/PNG/GIF Mail2Blogger image ingestion using the member's Gmail grant and encrypted Mail2Blogger address. |
 | GET | `/api/media/upload-status?key=...` | Reconciles the owner-scoped upload job; returns a verified media asset only after Blogger verification. |
 | GET | `/api/media/blogger-drafts?blogId=...` | Lists drafts from a connected, writable member blog. |
@@ -31,7 +31,7 @@ The public asset DTO deliberately mirrors Main's existing snake_case response fi
 
 Do not invent camelCase aliases, client-supplied `ownerId`, a `provider` field absent from the response, or a client-controlled visibility flag. Ownership is established by the authenticated Main session and the connected-blog row. A client-supplied media URL is never proof of ownership.
 
-The video upload-session response is a separate DTO. `binaryUploaded` is explicitly false: Main creates a metadata-only draft using Blogger API v3, and the member must finish uploading the video through Blogger's supported native editor. The returned post ID and marker are used to synchronize that exact draft later.
+The editor upload-session response is a separate DTO. `binaryUploaded` is explicitly false: Main creates a metadata-only draft using Blogger API v3, and the member must finish uploading the selected image or video through Blogger's supported native editor. The returned post ID and marker are used to synchronize that exact draft later. This is a guided editor handoff, not an in-app binary upload. For supported small JPEG/PNG/GIF images, clients may instead use `/api/media/upload` to deliver an attachment through the member's Gmail-authorized Mail2Blogger route.
 
 ## Blogger provider rules
 
@@ -54,6 +54,8 @@ The video upload-session response is a separate DTO. `binaryUploaded` is explici
 
 - Main's mobile auth/session bridge must authenticate Flutter to the same identity and authorization authority as web before Flutter calls these routes.
 - A real connected-blog selection is derived from Main's authenticated `/api/me` response, not guessed or supplied without server validation.
+- A metadata-only editor session must never be shown as completed media ingestion while `binaryUploaded=false`; it remains pending until the exact Blogger draft is synchronized and the media URL is verified.
+- The scheduled Main Worker reconciles uncertain Mail2Blogger deliveries independently of browser/mobile polling. Client polling is an acceleration and status-display mechanism, not the sole recovery path.
 - Retry of the same owner/blog/file request reuses its idempotency key; ambiguous upload outcomes reconcile before any new draft/email is created.
 - Image acceptance proves Gmail delivery, exact Blogger draft discovery, exact image URL verification and media library registration.
 - Video acceptance proves exact draft ID, native-editor upload, exact post synchronization, video/player verification and asset registration.
