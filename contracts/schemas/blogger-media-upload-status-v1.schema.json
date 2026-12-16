@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.testagram.site/schemas/blogger-media-upload-status-v1.json",
+  "title": "Main Worker Blogger Media Upload Status v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "uploadId",
+    "uploadStatus"
+  ],
+  "properties": {
+    "uploadId": {
+      "type": "string",
+      "pattern": "^mup_[A-Za-z0-9_-]{16}$"
+    },
+    "uploadStatus": {
+      "enum": [
+        "uploading",
+        "verifying",
+        "verified",
+        "unknown",
+        "failed",
+        "processing_blogger_email",
+        "awaiting_blogger_editor_upload",
+        "not_found"
+      ]
+    },
+    "postId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{5,30}$"
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "media": {
+      "oneOf": [
+        {
+          "$ref": "blogger-media-asset-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
