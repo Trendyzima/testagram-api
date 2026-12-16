@@ -404,9 +404,17 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
-        '412': { description: Gmail send authorization, Google identity binding, or Mail2Blogger draft configuration is missing. }
+        '412':
+          description: "Gmail send authorization, Google identity binding, or Mail2Blogger draft configuration is missing."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
         '413': { description: Image exceeds the 3 MB Mail2Blogger ingestion limit. }
-        '415': { description: Unsupported media type or invalid image signature. }
+        '415':
+          description: "Unsupported media type or invalid image signature."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
         '429': { description: Member upload rate limit exceeded. }
         '502': { description: Gmail or Blogger authorization/upstream operation failed. }
   /api/media/draft-sync:
