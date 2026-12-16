@@ -21,4 +21,15 @@ assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "retired video routes must not remain active");
 assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
 assert.ok(sources.repositories["flutter-client"].ref.match(/^[a-f0-9]{40}$/), "Flutter source must be pinned to an immutable SHA");
+assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
+assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
+for (const route of [
+  "/auth/google/mobile/start:",
+  "/api/mobile/auth/exchange:",
+  "/api/mobile/auth/refresh:",
+  "/api/mobile/auth/logout:",
+  "/api/mobile/auth/session:",
+]) assert.ok(openapi.includes(route), "Main mobile OAuth route is missing from OpenAPI: " + route);
+assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
+assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
 console.log("Six-repository architecture passed: Main is the only runtime, Blogger is canonical public media, and no VPS/video-service dependency is active.");
