@@ -10,33 +10,28 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  validate-six-repository-contract:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install --ignore-scripts
       - run: npm run sources:checkout
-      - run: npm run lint:openapi
-      - run: npm run lint:upstream-openapi
-      - run: npm run lint:internal-openapi
-      - run: npm run audit:tv-health-contract
-      - run: npm run audit:flutter-backend
-      - run: npm run typecheck
-      - run: npm run build:sdk
-      - run: npm test
-      - run: npm run audit:backend-routes
-      - run: npm run audit:cross-repo
-      - run: npm run audit:locked-acceptance
-      - run: npm run audit:navigation
-      - run: npm run audit:seven-organ-bridge
-      - run: npm run audit:native-auth-only
-      - run: npm run audit:identity-independent-signup
-      - run: npm run audit:instabox-recovery
+      - run: npm run check
+      - name: Validate playback schema constraints
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const schema=JSON.parse(fs.readFileSync('contracts/schemas/blogger-video-playback-v1.schema.json','utf8'));
+          if(!schema.required.includes('rangeVerified')) throw new Error('rangeVerified must be required');
+          if(!schema.properties.playerMode.enum.includes('native') || !schema.properties.playerMode.enum.includes('blogger_native')) throw new Error('Both Blogger playback modes must be described');
+          NODE
 
-  validate-dart:
+  validate-legacy-dart-sdk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +41,7 @@ jobs:
       - working-directory: packages/dart
         run: dart pub get
       - working-directory: packages/dart
-        run: dart format .
+        run: dart format --output=none --set-exit-if-changed .
       - working-directory: packages/dart
         run: dart analyze
       - working-directory: packages/dart
