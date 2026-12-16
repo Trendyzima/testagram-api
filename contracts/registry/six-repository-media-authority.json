@@ -20,8 +20,8 @@
   },
   "public_media_flows": {
     "images": {
-      "ingestion": "Main Worker -> Gmail API users.messages.send -> member-owned Blogger Mail2Blogger draft",
-      "verification": "exact draft, connected blog owner, Blogger-hosted media URL and content fingerprint",
+      "ingestion": "Main Worker -> (a) Gmail API users.messages.send -> member-owned Blogger Mail2Blogger draft for supported small images, or (b) metadata-only /api/media/upload-session -> member completes the upload in the native Blogger editor",
+      "verification": "exact owner-scoped draft, connected blog owner, verified Blogger-hosted media URL and upload-job identity; Mail2Blogger additionally binds the Gmail delivery fingerprint",
       "canonical_storage": "Blogger"
     },
     "videos": {
