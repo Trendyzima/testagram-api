@@ -1,0 +1,364 @@
+openapi: 3.1.0
+info:
+  title: Testagram Main Worker Media API
+  version: 1.0.0
+  description: |
+    Source-audited media contract for the sole Testagram production runtime,
+    Trendyzima/blogger-and-GitHub-. Blogger is the canonical binary host for
+    public member media. This document is a contract, not a separate API gateway.
+servers:
+  - url: https://testagram.site
+    description: Main Testagram production origin
+tags:
+  - name: Blogger media
+    description: Public discovery/playback and member-owned Blogger publishing lifecycle.
+paths:
+  /api/public/videos:
+    get:
+      tags: [Blogger media]
+      operationId: listPublicBloggerVideos
+      summary: List public videos hosted by member-owned Blogger blogs
+      description: |
+        Public, unauthenticated feed of verified public Blogger video posts.
+        This native video feed does not include YouTube inventory or other
+        external-provider fallback content.
+      parameters:
+        - name: maxResults
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 30, default: 20 }
+        - name: startIndex
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200":
+          description: Blogger-only public video feed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BloggerPublicVideoFeed"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/public/blogger-video:
+    get:
+      tags: [Blogger media]
+      operationId: resolvePublicBloggerVideo
+      summary: Resolve a verified Blogger-native playback reference
+      description: |
+        Returns a direct Blogger CDN URL only after media signature/MIME and
+        HTTP byte-range verification. If Blogger exposes only its opaque
+        video.g token player, returns that exact URL with playerMode
+        blogger_native and rangeVerified false. Never scrape or invent a file URL.
+      parameters:
+        - name: postKey
+          in: query
+          required: true
+          description: Exact canonical URL of the Blogger post.
+          schema: { type: string, format: uri, maxLength: 2048 }
+      responses:
+        "200":
+          description: Verified Blogger playback response
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/blogger-video-playback-v1.schema.json
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          description: No verified public Blogger video for this post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/media/upload-session:
+    post:
+      tags: [Blogger media]
+      operationId: prepareBloggerMediaUpload
+      summary: Prepare an owner-scoped Blogger media upload
+      description: |
+        For video, this creates a metadata-only Blogger draft and returns the
+        exact Blogger editor handoff. binaryUploaded is false until the member
+        completes the upload in Blogger's native editor. Image sessions use
+        the member-authorized Mail2Blogger workflow. Retries are idempotent.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BloggerMediaUploadRequest"
+      responses:
+        "200":
+          description: Existing idempotent upload session
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/blogger-media-upload-session-v1.schema.json
+        "201":
+          description: New Blogger upload session
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/blogger-media-upload-session-v1.schema.json
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Conflicting idempotency key or connected-blog state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/media/upload-status:
+    get:
+      tags: [Blogger media]
+      operationId: getBloggerMediaUploadStatus
+      summary: Reconcile an owner-scoped Blogger upload
+      description: Supply the idempotency key and/or request fingerprint used during preparation.
+      security:
+        - TestagramSession: []
+      parameters:
+        - name: key
+          in: query
+          required: false
+          schema: { type: string, minLength: 16, maxLength: 128 }
+        - name: fingerprint
+          in: query
+          required: false
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      responses:
+        "200":
+          description: Current upload lifecycle state
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/blogger-media-upload-status-v1.schema.json
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Upload job not found for the current member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/media/blogger-drafts:
+    get:
+      tags: [Blogger media]
+      operationId: listMemberBloggerDrafts
+      summary: List drafts from the member's connected Blogger blog
+      security:
+        - TestagramSession: []
+      parameters:
+        - name: blogId
+          in: query
+          required: true
+          schema: { type: string, pattern: "^[0-9]{5,30}$" }
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [draft, live], default: draft }
+        - name: pageToken
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Blogger draft page for the authenticated member
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [blogId, posts]
+                properties:
+                  blogId: { type: string }
+                  posts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  nextPageToken: { type: [string, "null"] }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/media/draft-sync:
+    post:
+      tags: [Blogger media]
+      operationId: synchronizeBloggerMediaDraft
+      summary: Synchronize the exact Blogger draft after native editor upload
+      description: |
+        Main re-reads the exact member-owned blog/post and reconciles the
+        upload marker before registering the verified media reference.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, postId]
+              properties:
+                blogId: { type: string, pattern: "^[0-9]{5,30}$" }
+                postId: { type: string, pattern: "^[0-9]{5,30}$" }
+                pageToken: { type: string }
+      responses:
+        "200":
+          description: Exact Blogger post synchronization result
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Exact draft not found or no longer owned by the member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/media/upload:
+    post:
+      tags: [Blogger media]
+      operationId: uploadBloggerImage
+      summary: Upload a bounded image through member-authorized Mail2Blogger
+      description: |
+        Image-only binary ingestion. A successful Gmail transport response is
+        not a verified media asset; Main must reconcile the exact Blogger draft
+        and hosted image before attachment. Video binaries are not accepted here.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [blogId, file, idempotencyKey]
+              properties:
+                blogId: { type: string, pattern: "^[0-9]{5,30}$" }
+                file: { type: string, format: binary }
+                idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+                altText: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: Existing or completed image upload lifecycle state
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "202":
+          description: Mail2Blogger delivery accepted; reconciliation remains pending
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          description: Image exceeds the bounded upload size
+        "415":
+          description: Unsupported or invalid image media type
+  /api/youtube/uploads:
+    post:
+      deprecated: true
+      tags: [Blogger media]
+      operationId: retiredYoutubeUpload
+      summary: Retired — Testagram-authored video uploads must use Blogger
+      description: Returns HTTP 410. YouTube is not a Testagram media upload destination.
+      responses:
+        "410":
+          description: YouTube upload route permanently retired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  securitySchemes:
+    TestagramSession:
+      type: apiKey
+      in: cookie
+      name: flixnet_session
+      description: Main-owned authenticated browser session cookie. Native OAuth bridge is not yet released.
+  schemas:
+    ApiError:
+      type: object
+      additionalProperties: true
+      required: [error]
+      properties:
+        error: { type: string }
+        code: { type: string }
+    BloggerMediaUploadRequest:
+      type: object
+      additionalProperties: false
+      required: [blogId, mediaType, mimeType, filename, bytes, idempotencyKey]
+      properties:
+        blogId: { type: string, pattern: "^[0-9]{5,30}$" }
+        mediaType: { type: string, enum: [image, video] }
+        mimeType:
+          type: string
+          enum: [image/jpeg, image/png, image/gif, image/webp, image/avif, video/mp4, video/webm, video/ogg]
+        filename: { type: string, minLength: 1, maxLength: 180 }
+        bytes: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        altText: { type: string, maxLength: 500 }
+        idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+    BloggerPublicVideoFeed:
+      type: object
+      additionalProperties: true
+      required: [feed]
+      properties:
+        feed:
+          type: object
+          additionalProperties: true
+          properties:
+            entry:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+                properties:
+                  provider: { const: blogger }
+                  id: { type: object, additionalProperties: true }
+                  title: { type: object, additionalProperties: true }
+                  content: { type: object, additionalProperties: true }
+                  author: { type: array, items: { type: object, additionalProperties: true } }
+                  link: { type: array, items: { type: object, additionalProperties: true } }
+                  "media$thumbnail": { type: object, additionalProperties: true }
+            "openSearch$totalResults": { type: object, additionalProperties: true }
+            "openSearch$startIndex": { type: object, additionalProperties: true }
+            "openSearch$itemsPerPage": { type: object, additionalProperties: true }
+  responses:
+    BadRequest:
+      description: Invalid request or parameter
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    Unauthorized:
+      description: Main session required
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    Forbidden:
+      description: Member does not own or have access to the connected Blogger blog
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
