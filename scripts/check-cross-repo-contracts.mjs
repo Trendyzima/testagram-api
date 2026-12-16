@@ -73,7 +73,7 @@ const apiDoc=source("api","docs/SIX_REPOSITORY_INTEGRATION.md");
 const apiOpenApi=source("api","contracts/openapi/main-worker-media-v1.yaml");
 check(has(apiDoc,"contract")&&has(apiDoc,"Blogger"),"API repository must document the Blogger media contract");
 check(has(apiOpenApi,"/api/public/videos:")&&has(apiOpenApi,"/api/public/blogger-video:")&&has(apiOpenApi,"/api/media/upload-session:"),"Main Worker media OpenAPI must include shared feed, playback and upload lifecycle routes");
-check(has(apiOpenApi,"/api/youtube/uploads:")&&has(apiOpenApi,"HTTP 410")===false,"OpenAPI must explicitly mark the retired YouTube upload route as deprecated with a 410 response");
+check(has(apiOpenApi,"/api/youtube/uploads:")&&has(apiOpenApi,"deprecated: true")&&has(apiOpenApi,'"410"'),"OpenAPI must explicitly mark the retired YouTube upload route as deprecated with a 410 response");
 for(const file of ["blogger-media-asset-v1.schema.json","blogger-media-upload-session-v1.schema.json","blogger-media-upload-status-v1.schema.json","blogger-video-playback-v1.schema.json"]){
  const path=resolve(root,lock.repositories.api.checkoutPath,"contracts/schemas",file);
  try{JSON.parse(readFileSync(path,"utf8"));}catch{fail.push("API schema is not valid JSON: "+file);}
