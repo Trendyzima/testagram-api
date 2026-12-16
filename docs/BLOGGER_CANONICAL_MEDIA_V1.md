@@ -60,3 +60,12 @@ The video upload-session response is a separate DTO. `binaryUploaded` is explici
 - The same asset ID is consumed by Flutter and web.
 - Android uses ExoPlayer through Flutter `video_player` for direct Blogger CDN video; use a constrained trusted Blogger WebView only for tokenized native player references.
 - Real Android playback must test seek, fullscreen, pause/resume, orientation/lifecycle, buffering recovery and offline/error recovery. A mocked controller is not live acceptance.
+
+
+## Native playback response
+
+Main `GET /api/public/blogger-video?postKey=...` returns the versioned `blogger-video-playback-v1.schema.json` contract:
+
+- `playerMode=native` is returned only for a direct Blogger CDN URL that passed media signature/MIME verification and an HTTP byte-range probe. `rangeVerified` must be `true`; web uses HTML5 video and Android uses ExoPlayer.
+- `playerMode=blogger_native` preserves the exact opaque `www.blogger.com/video.g?token=...` player URL. `rangeVerified` is `false`; clients must render Blogger's own player rather than inventing a direct file URL.
+- The public video feed contains Blogger-origin videos only. Optional read-only external YouTube discovery remains outside this native media contract; it is not a storage or playback fallback.
