@@ -1,78 +1,162 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://api.testagram.site/schemas/blogger-media-upload-session-v1.json",
-  "title": "Main Worker Blogger Video Draft Session v1",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "uploadId",
-    "uploadStatus",
-    "dashboardUrl"
-  ],
-  "properties": {
-    "uploadId": {
-      "type": "string",
-      "pattern": "^mup_[A-Za-z0-9_-]{22}$"
+  "title": "Blogger Media Upload Session v1",
+  "description": "Response variants from Main POST /api/media/upload-session. Video creates a metadata-only Blogger draft; image uses the member-authorized Mail2Blogger lifecycle.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/BloggerVideoDraftSession"
     },
-    "uploadStatus": {
-      "enum": [
-        "awaiting_blogger_editor_upload",
-        "reconciling",
-        "verified",
-        "failed",
-        "unknown"
+    {
+      "$ref": "#/$defs/BloggerImageMail2BloggerSession"
+    }
+  ],
+  "$defs": {
+    "BloggerVideoDraftSession": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "uploadId",
+        "uploadStatus",
+        "dashboardUrl"
+      ],
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "pattern": "^mup_[A-Za-z0-9_-]{22}$"
+        },
+        "uploadStatus": {
+          "enum": [
+            "awaiting_blogger_editor_upload",
+            "reconciling",
+            "verified",
+            "failed"
+          ]
+        },
+        "blogId": {
+          "type": "string",
+          "pattern": "^[0-9]{5,30}$"
+        },
+        "postId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{5,30}$"
+        },
+        "postTitle": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "providerMarker": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^testagram-upload-[A-Za-z0-9_-]{24}$"
+        },
+        "dashboardUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://draft\\.blogger\\.com/blog/posts/[0-9]{5,30}$"
+        },
+        "binaryUploaded": {
+          "const": false
+        },
+        "provider": {
+          "const": "blogger"
+        },
+        "idempotent": {
+          "type": "boolean"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        },
+        "errorCode": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "uploadStatus": {
+                "const": "awaiting_blogger_editor_upload"
+              }
+            },
+            "required": [
+              "uploadStatus"
+            ]
+          },
+          "then": {
+            "required": [
+              "postId",
+              "providerMarker",
+              "binaryUploaded",
+              "provider"
+            ]
+          }
+        }
       ]
     },
-    "postId": {
-      "type": "string",
-      "pattern": "^[0-9]{5,30}$"
-    },
-    "postTitle": {
-      "type": "string",
-      "maxLength": 300
-    },
-    "providerMarker": {
-      "type": "string",
-      "pattern": "^testagram-upload-[A-Za-z0-9_-]{24}$"
-    },
-    "dashboardUrl": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https://draft\\.blogger\\.com/blog/posts/[0-9]{5,30}$"
-    },
-    "binaryUploaded": {
-      "const": false
-    },
-    "provider": {
-      "const": "blogger"
-    },
-    "idempotent": {
-      "type": "boolean"
-    },
-    "retryable": {
-      "type": "boolean"
-    }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "uploadStatus": {
-            "const": "awaiting_blogger_editor_upload"
-          }
+    "BloggerImageMail2BloggerSession": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "uploadId",
+        "uploadStatus",
+        "provider"
+      ],
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "pattern": "^mup_[A-Za-z0-9_-]{22}$"
         },
-        "required": [
-          "uploadStatus"
-        ]
-      },
-      "then": {
-        "required": [
-          "postId",
-          "providerMarker",
-          "binaryUploaded",
-          "provider"
-        ]
+        "uploadStatus": {
+          "enum": [
+            "uploading",
+            "processing_blogger_email",
+            "verifying",
+            "verified",
+            "failed",
+            "unknown"
+          ]
+        },
+        "postId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{5,30}$"
+        },
+        "provider": {
+          "const": "blogger-mail2blogger"
+        },
+        "emailDelivery": {
+          "enum": [
+            "accepted",
+            "unknown"
+          ]
+        },
+        "emailAccepted": {
+          "type": "boolean"
+        },
+        "idempotent": {
+          "type": "boolean"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        },
+        "errorCode": {
+          "type": "string"
+        }
       }
     }
-  ]
+  }
 }
