@@ -15,7 +15,7 @@
   "properties": {
     "uploadId": {
       "type": "string",
-      "pattern": "^mup_[A-Za-z0-9_-]{16}$"
+      "pattern": "^mup_[A-Za-z0-9_-]{22}$"
     },
     "uploadStatus": {
       "enum": [
@@ -39,7 +39,7 @@
     },
     "providerMarker": {
       "type": "string",
-      "pattern": "^testagram-upload-[A-Za-z0-9_-]{18}$"
+      "pattern": "^testagram-upload-[A-Za-z0-9_-]{24}$"
     },
     "dashboardUrl": {
       "type": "string",
