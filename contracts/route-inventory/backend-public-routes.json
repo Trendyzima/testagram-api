@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "f33c1b0d2742547ac1484bb72ecc5e1f803b4ce0",
+  "sourceRef": "6f1ec8ec316b5b786267e97aaff77cb73625c84a",
   "sourceFile": "worker/index.ts",
   "note": "Candidate public route inventory extracted from Main Worker integration PR #512. Refresh sourceRef to the merged Main mainline commit after PR acceptance. Blogger owns public media binaries; legacy object-store upload/attach routes are not part of the supported client contract.",
   "dynamicAuthActions": [
@@ -866,6 +866,41 @@
       "method": "GET",
       "path": "/api/public/blogger-video",
       "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/google/mobile/start",
+      "status": "contracted",
+      "owner": "main-worker",
+      "summary": "Main-owned Google OIDC system-browser start with S256 PKCE and fixed Testagram callback"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/auth/exchange",
+      "status": "contracted",
+      "owner": "main-worker",
+      "summary": "Single-use PKCE-bound mobile authorization-code exchange"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/auth/refresh",
+      "status": "contracted",
+      "owner": "main-worker",
+      "summary": "Rotating opaque refresh token; replay revokes the mobile session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/auth/logout",
+      "status": "contracted",
+      "owner": "main-worker",
+      "summary": "Revokes the current mobile session and its refresh tokens"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/auth/session",
+      "status": "contracted",
+      "owner": "main-worker",
+      "summary": "Resolves the authenticated mobile member session"
     }
   ]
 }
