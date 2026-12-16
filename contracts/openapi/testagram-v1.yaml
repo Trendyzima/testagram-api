@@ -270,6 +270,20 @@ paths:
                       openSearch$totalResults: { type: object, additionalProperties: true }
         '400': { $ref: '#/components/responses/BadRequest' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/me:
+    get:
+      operationId: getMainAccount
+      tags: [Accounts]
+      summary: Get the authenticated member and connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member identity and member-owned connected Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/public/posts:
     get:
       operationId: getPublicBloggerPosts
