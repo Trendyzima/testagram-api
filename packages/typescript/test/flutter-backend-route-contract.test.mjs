@@ -5,9 +5,9 @@ import { resolve } from "node:path";
 
 const spec = readFileSync(resolve("contracts/openapi/testagram-v1.yaml"), "utf8");
 const inventory = JSON.parse(readFileSync(resolve("contracts/route-inventory/backend-public-routes.json"), "utf8"));
-const normalize = (path) => path.replace(/\\{[^}]+\\}/g, "{}");
+const normalize = (path) => path.replace(/\{[^}]+\}/g, "{}");
 const operations = new Set();
-const pathEntries = [...spec.matchAll(/^  (\\/[^:\\n]+):\\n/gm)];
+const pathEntries = [...spec.matchAll(/^  (\/[^:\n]+):\n/gm)];
 
 for (let i = 0; i < pathEntries.length; i += 1) {
   const path = normalize(pathEntries[i][1]);
