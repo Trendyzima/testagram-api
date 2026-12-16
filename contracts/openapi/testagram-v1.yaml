@@ -7,11 +7,12 @@ info:
     identifier: MIT
   summary: Source-audited public API contract with provisional DTOs.
   description: |
-    Contract catalogue for the public Testagram Backend API. The Backend is
-    the runtime and authorization authority. This repository owns the contract
-    and client tooling only; it is not a replacement API server.
+    Contract catalogue for the authoritative Testagram Main Worker API. Main owns
+    the runtime, identity, authorization, Blogger publishing and media lifecycle.
+    This repository owns OpenAPI, SDKs and client tooling only; it is not a
+    replacement API server.
 
-    Route existence and methods are audited against Backend source. DTOs remain
+    Route existence and methods are reconciled against Main Worker source. DTOs remain
     provisional where handler behavior and tests have not yet been translated
     into strict schemas. Registered-only routes are tracked in the integration
     audit and are not safe for client adoption until promoted into this contract.
@@ -22,6 +23,12 @@ servers:
   - url: https://api.testagram.site
     description: Intended production public API origin; verify DNS/runtime before release.
 tags:
+  - name: Accounts
+    description: Authenticated member identity and connected Blogger account management.
+  - name: Publishing
+    description: Member-owned Blogger post publishing and public feed discovery.
+  - name: Media
+    description: Blogger-canonical image ingestion, native video draft synchronization and verified playback resolution.
   - name: TV
     description: Proposed normalized catalogue and viewer-authorized playback contract.
   - name: Health
