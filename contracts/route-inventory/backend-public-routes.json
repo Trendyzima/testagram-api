@@ -1,826 +1,547 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "6f1ec8ec316b5b786267e97aaff77cb73625c84a",
+  "sourceRef": "7db136b40bcbdb85ec5392129a9295a8c9125156",
   "sourceFile": "worker/index.ts",
-  "note": "Candidate public route inventory extracted from Main Worker integration PR #512. Refresh sourceRef to the merged Main mainline commit after PR acceptance. Blogger owns public media binaries; legacy object-store upload/attach routes are not part of the supported client contract.",
-  "dynamicAuthActions": [
-    "signup",
-    "resend-verification",
-    "verify-email",
-    "login",
-    "refresh",
-    "logout",
-    "logout-all",
-    "forgot-password",
-    "reset-password"
-  ],
+  "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
+  "dynamicAuthActions": [],
   "routes": [
     {
-      "method": "GET",
-      "path": "/api/admin/identity/review-queue",
-      "status": "contracted"
+      "method": "POST",
+      "path": "/api/ai/creator-assist",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/admin/identity/sessions/{session_id}/decision",
-      "status": "contracted"
+      "path": "/api/ai/feed-topics",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/admin/identity/sessions/{session_id}/evidence/{evidence_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/admin/moderation/appeals",
-      "status": "contracted"
+      "path": "/api/answers",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/admin/moderation/appeals/{}/decision",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/admin/moderation/prepublication",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/admin/moderation/prepublication/{review_id}/decision",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/admin/moderation/reports",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/admin/moderation/reports/{}/action",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/admin/moderation/reports/{report_id}/triage",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/capability",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/email/unsubscribe",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/email/unsubscribe",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/subscriptions",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/subscriptions",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/federation/subscriptions/{subscription_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/feed/home",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/feed/public",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/hashtags/{tag}",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/hashtags/{tag}/follow",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/hashtags/{tag}/follow",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/hashtags/{tag}/follow",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/hashtags/trending",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/applications",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/identity/applications/{application_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/applications/{application_id}/provisioning-token",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/applications/{application_id}/redeem",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/applications/{application_id}/resend-verification",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/applications/{application_id}/verify-email",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/identity/sessions/{session_id}",
-      "status": "contracted"
+      "path": "/api/answers",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "PUT",
-      "path": "/api/identity/sessions/{session_id}/evidence/{evidence_id}/upload",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/sessions/{session_id}/evidence/submit",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/identity/sessions/{session_id}/evidence/upload-url",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/iptv/social",
+      "path": "/api/answers",
       "status": "registered-only",
-      "disposition": "not_client_adopted",
-      "reason": "Registered IPTV social adapter; no current Flutter feature calls it. Keep outside the stable SDK until its product DTO, authorization, privacy and handler tests are reviewed."
-    },
-    {
-      "method": "GET",
-      "path": "/api/knowledge/questions",
-      "status": "contracted"
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/knowledge/questions",
-      "status": "contracted"
+      "path": "/api/answers/accept",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/knowledge/questions/{question_id}",
-      "status": "contracted"
+      "path": "/api/answers/comments",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/answers/revisions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/knowledge/questions/{question_id}/answers",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/knowledge/questions/{question_id}/answers/{answer_id}/accept",
+      "path": "/api/blogs/refresh",
       "status": "contracted"
     },
     {
       "method": "GET",
-      "path": "/api/knowledge/topics",
-      "status": "contracted"
+      "path": "/api/bookmarks",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/knowledge/topics/{topic_slug}",
-      "status": "contracted"
+      "path": "/api/capabilities",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "DELETE",
-      "path": "/api/knowledge/topics/{topic_slug}/follow",
-      "status": "contracted"
+      "path": "/api/comment-replies",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/comment-replies",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/knowledge/topics/{topic_slug}/follow",
-      "status": "contracted"
+      "path": "/api/comment-replies",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/comment-reply-reactions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/comments",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/knowledge/topics/{topic_slug}/questions",
-      "status": "contracted"
+      "path": "/api/comments",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/comments",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/me/email-notifications",
-      "status": "contracted"
+      "path": "/api/communities",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/analytics",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/audit",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/bans",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/contributions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/discovery",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/discussion",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/discussion/react",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/discussion/replies",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/discussion/report",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/discussion/subscribe",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/events",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/events",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/events/attendees",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/events/manage",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/events/rsvp",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/join-requests",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/join-requests",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "PUT",
-      "path": "/api/me/email-notifications",
-      "status": "contracted"
+      "path": "/api/communities/manage",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/me/federation",
-      "status": "contracted"
+      "path": "/api/communities/members",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/moderate",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/posts",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/posts",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/questions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/questions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/communities/submissions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/submissions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/communities/transfer",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/creator/analytics",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/creator/checkout",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/creator/exclusive-content",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/creator/exclusive-content",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/creator/memberships",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/creator/monetization",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/creator/offers",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/creator/offers",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/curation",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/feed/engagement",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/feed/rank",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/follow-requests",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/follow-requests",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/follows",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/likes",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/lists",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/market/cart",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/cart",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/cart",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/collections",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/collections",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/collections/items",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/orders",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/orders",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/orders/delivery",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/orders/delivery",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/orders/status",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/payments",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/payments/callback",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/payments/stk",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/products",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/products",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "PUT",
-      "path": "/api/me/federation",
-      "status": "contracted"
+      "path": "/api/market/products/{product_id}",
+      "status": "registered-only"
     },
     {
       "method": "GET",
-      "path": "/api/me/notification-preferences",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/me/notification-preferences",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/me/profile",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/me/profile",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/me/push-devices",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/me/push-devices",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/me/push-devices/{device_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/media/upload",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/replication/public/{origin}/{entity_type}/{entity_id}",
+      "path": "/api/market/products/questions",
       "status": "registered-only",
-      "disposition": "cross_organ_protocol",
-      "reason": "Public replication projection used by trusted cross-organ synchronization. It is not a Flutter product API; entity allowlists and origin trust belong to the replication protocol."
-    },
-    {
-      "method": "GET",
-      "path": "/api/search",
-      "status": "contracted"
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/social/blocks",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/blocks/{target_user_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/bookmarks",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/drafts",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/drafts",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/drafts/{}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/drafts/{}",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/social/drafts/{}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/follow-requests",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/follow-requests/{follower_id}/accept",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/follow-requests/{follower_id}/reject",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/follows",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/follows/{target_user_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/follows/{target_user_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/history",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/history",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/history",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/lists",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/lists",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/lists/{list_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/lists/{list_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/lists/{list_id}/members",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/lists/{list_id}/members",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/lists/{list_id}/members/{member_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/social/lists/{list_id}/pin",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/moderation/appeals",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/moderation/appeals/{appeal_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/moderation/reviews/{review_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/notifications",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/notifications/{notification_id}/read",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/notifications/stream",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/polls",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/polls",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/polls/{poll_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/polls/{poll_id}/vote",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/posts",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/posts/{post_id}/bookmarks",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/posts/{post_id}/bookmarks",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}/interaction-summary",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}/interactions/{kind}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}/poll",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/posts/{post_id}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/posts/{post_id}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}/replies",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/posts/{post_id}/replies",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/posts/{post_id}/reposts",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/posts/{post_id}/reposts",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/posts/{post_id}/reposts",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/posts/{post_id}/view",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/profiles/{user_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/profiles/{user_id}/avatar",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/profiles/{user_id}/connections",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/profiles/{user_id}/posts",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/reports",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/reports/{report_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/stories",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/stories",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/stories/{}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/stories/{}",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/social/stories/{}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/social/stories/{}/reaction",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/social/stories/{}/views",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/social/suggestions",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/threads",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads",
-      "status": "contracted"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/threads/{thread_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/threads/{thread_id}",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/{thread_id}/bookmarks/toggle",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/threads/{thread_id}/likes",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/threads/{thread_id}/likes/state",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/{thread_id}/likes/toggle",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/{thread_id}/media",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/threads/{thread_id}/reposts",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/threads/{thread_id}/reposts/state",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/{thread_id}/reposts/toggle",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/bookmarks/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/likes/states",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/threads/reposts/states",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/trends/words",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/api/tv/health",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
-      "path": "/api/wallet/mpesa/callback",
+      "path": "/api/market/products/questions",
       "status": "registered-only",
-      "disposition": "provider_callback",
-      "reason": "Safaricom STK callback. Backend verifies the provider result and settles idempotently; this is not an authenticated client operation."
-    },
-    {
-      "method": "GET",
-      "path": "/health",
-      "status": "registered-only",
-      "disposition": "operational_probe",
-      "reason": "Legacy liveness alias. The documented public probe is /healthz; this alias is not a product contract."
-    },
-    {
-      "method": "GET",
-      "path": "/healthz",
-      "status": "contracted"
-    },
-    {
-      "method": "GET",
-      "path": "/internal/cdn/v1/{key...}",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Private CDN-to-Backend byte-origin route; requires CDN service authentication and a viewer-bound media assertion."
-    },
-    {
-      "method": "HEAD",
-      "path": "/internal/cdn/v1/{key...}",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Private CDN-to-Backend metadata/range origin route; requires CDN service authentication and a viewer-bound media assertion."
-    },
-    {
-      "method": "GET",
-      "path": "/internal/edge/recovery-ready",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Cloudflare edge recovery readiness handshake protected by a dedicated internal token; never a client API."
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/internal/mail/bounce",
+      "path": "/api/market/products/questions/answer",
       "status": "registered-only",
-      "disposition": "provider_callback",
-      "reason": "Native email bounce ingestion from the trusted email Worker/provider path; not a client API."
-    },
-    {
-      "method": "POST",
-      "path": "/internal/media/fresh/cdn-download-url",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Backend-to-Data-Centre media bridge operation; service credential and owner/object checks are required."
-    },
-    {
-      "method": "POST",
-      "path": "/internal/media/fresh/register",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Backend-to-Data-Centre media metadata registration; service-to-service operation, not a client API."
-    },
-    {
-      "method": "POST",
-      "path": "/internal/media/fresh/revoke",
-      "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Backend-to-Data-Centre media revocation operation; service-to-service operation, not a client API."
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/internal/tv/catalog",
+      "path": "/api/market/products/reviews",
       "status": "registered-only",
-      "disposition": "internal_service",
-      "reason": "Private TV catalogue handoff for the Data Centre/TV organ; not a public client catalogue endpoint."
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/internal/tv/health",
+      "path": "/api/market/products/reviews",
       "status": "registered-only",
-      "disposition": "operational_probe",
-      "reason": "Private TV health-monitor callback. It is not a user-facing health or product route."
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/products/reviews/helpful",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/refunds",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/v1/feed/home",
+      "path": "/api/market/seller/insights",
       "status": "registered-only",
-      "disposition": "legacy_alias",
-      "reason": "Legacy feed route retained for compatibility; canonical Flutter contract is GET /api/feed/home."
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/v1/feed/public",
+      "path": "/api/market/seller/products",
       "status": "registered-only",
-      "disposition": "legacy_alias",
-      "reason": "Legacy public-feed route retained for compatibility; canonical Flutter contract is GET /api/feed/public."
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/public/videos",
-      "status": "contracted",
-      "owner": "backend-public",
-      "summary": "Blogger-only public video feed; native client playback uses Blogger-hosted URLs"
+      "path": "/api/market/wishlist",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
@@ -829,23 +550,55 @@
     },
     {
       "method": "GET",
-      "path": "/api/public/posts",
-      "status": "contracted"
+      "path": "/api/media",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/blogs/refresh",
-      "status": "contracted"
+      "path": "/api/media",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
-      "path": "/api/posts",
+      "path": "/api/media/batch",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/blogger-drafts",
       "status": "contracted"
     },
     {
+      "method": "DELETE",
+      "path": "/api/media/devices",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/devices",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
       "method": "POST",
-      "path": "/api/media/upload-session",
+      "path": "/api/media/devices",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/media/draft-sync",
       "status": "contracted"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/media/mail2blogger-authorization",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "POST",
@@ -854,13 +607,201 @@
     },
     {
       "method": "POST",
-      "path": "/api/media/draft-sync",
+      "path": "/api/media/upload-session",
       "status": "contracted"
     },
     {
       "method": "GET",
-      "path": "/api/media/blogger-drafts",
+      "path": "/api/media/upload-status",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/members",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/members/activity",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/members/suggested",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/auth/exchange",
       "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/auth/logout",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/auth/refresh",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/auth/session",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/moderation/refunds",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/moderation/sellers",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/moderation/sellers/review",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/moderation/verification",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/mutes",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/notifications/read",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/pages",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/pages",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/pages/analytics",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/pages/follow",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/pages/followers",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/pages/posts",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/pages/posts",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/pages/team",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/pages/team",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/polls",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/polls",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/profile/links",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/profile/links",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/profile/settings",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/profile/settings",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/profiles/link",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/profiles/lookup",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
@@ -869,38 +810,195 @@
     },
     {
       "method": "GET",
-      "path": "/auth/google/mobile/start",
-      "status": "contracted",
-      "owner": "main-worker",
-      "summary": "Main-owned Google OIDC system-browser start with S256 PKCE and fixed Testagram callback"
-    },
-    {
-      "method": "POST",
-      "path": "/api/mobile/auth/exchange",
-      "status": "contracted",
-      "owner": "main-worker",
-      "summary": "Single-use PKCE-bound mobile authorization-code exchange"
-    },
-    {
-      "method": "POST",
-      "path": "/api/mobile/auth/refresh",
-      "status": "contracted",
-      "owner": "main-worker",
-      "summary": "Rotating opaque refresh token; replay revokes the mobile session"
-    },
-    {
-      "method": "POST",
-      "path": "/api/mobile/auth/logout",
-      "status": "contracted",
-      "owner": "main-worker",
-      "summary": "Revokes the current mobile session and its refresh tokens"
+      "path": "/api/public/feed",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "GET",
-      "path": "/api/mobile/auth/session",
-      "status": "contracted",
-      "owner": "main-worker",
-      "summary": "Resolves the authenticated mobile member session"
+      "path": "/api/public/posts",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/topics",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/videos",
+      "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/push/public-key",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/push/subscriptions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/push/subscriptions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/questions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/questions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/questions/related",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/quotes",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/reactions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/reposts",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/saved-searches",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/saved-searches",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/saved-searches/{id}",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/search",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/starter-packs",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/topics",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/upload",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/videos/sync",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/youtube/disconnect",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/youtube/pause",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/youtube/status",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/youtube/sync",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/auth/google/mobile/start",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/auth/youtube/callback",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/auth/youtube/start",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": "registered-only"
+    },
+    {
+      "method": "GET",
+      "path": "/media/{assetId}",
+      "status": "registered-only",
+      "reason": "Compatibility redirect only; no media bytes are relayed and this is not a client upload/playback API."
+    },
+    {
+      "method": "GET",
+      "path": "/media/proxy",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
   ]
 }
