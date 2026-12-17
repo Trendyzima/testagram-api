@@ -37,7 +37,7 @@ const expectedPeerPins = {
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "79ab92f0cf5460e8045e1c5db8c03c2ffaef60d5"
+    "bf69f03e20e5a5522ed41510f039b6a9d4d1bcaf"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",

@@ -10,12 +10,16 @@
         "wrangler.toml",
         "worker/index.ts",
         "worker/actions-rank.ts",
-        "docs/ACTIONS_RANK_INTEGRATION.md"
+        "docs/ACTIONS_RANK_INTEGRATION.md",
+        "CNAME",
+        "PRODUCTION_DOMAIN_SOURCE_OF_TRUTH.md",
+        "src/blogger.ts",
+        "src/main.tsx"
       ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "79ab92f0cf5460e8045e1c5db8c03c2ffaef60d5",
+      "ref": "bf69f03e20e5a5522ed41510f039b6a9d4d1bcaf",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         "README.md",
@@ -23,7 +27,12 @@
         "lib/core/auth/native_auth_client.dart",
         "lib/core/main_blogger_api.dart",
         "integration_test/native_auth_staging_test.dart",
-        "integration_test/video_feed_staging_test.dart"
+        "integration_test/video_feed_staging_test.dart",
+        ".github/workflows/native-store-release.yml",
+        "lib/core/app_config.dart",
+        "lib/features/video/creator_video_channel_screen.dart",
+        "test/app_config_test.dart",
+        "scripts/read-native-verification-mail.py"
       ]
     },
     "actions-rank": {
