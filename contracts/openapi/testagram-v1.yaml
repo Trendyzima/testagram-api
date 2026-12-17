@@ -288,17 +288,17 @@ paths:
     get:
       operationId: getPublicBloggerPosts
       tags: [Publishing]
-      summary: Read the unified public Blogger post feed
+      summary: Read the unified public feed backed by member-owned Blogger publications
       parameters:
         - in: query
           name: maxResults
-          schema: { type: integer, minimum: 1, maximum: 100, default: 40 }
+          schema: { type: integer, minimum: 1, maximum: 500, default: 500 }
         - in: query
           name: startIndex
           schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
-          description: Public posts from member-owned Blogger blogs.
+          description: Public posts from connected member-owned Blogger blogs and Testagram-native publications. Public YouTube source rows are included only when the Worker feature is enabled.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
