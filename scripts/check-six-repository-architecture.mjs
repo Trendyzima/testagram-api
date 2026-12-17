@@ -18,7 +18,8 @@ assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzim
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/actions-rank"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
-assert.ok(openapi.includes("https://api.flixnet.testagram.site"), "OpenAPI must use the authoritative Main Worker custom domain");
+assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
+assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
 assert.ok(!openapi.includes("https://api.testagram.site"), "obsolete API hostname must not be published");
 assert.ok(!/^  \/api\/auth\//m.test(openapi), "retired native email/password routes must not be published");
 assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
@@ -32,7 +33,7 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "b5f4b26991639fce16901aed1fdb65a921ba2cf9"
+    "57c74abc761a28525072df8c7b76c1895490fb84"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
@@ -40,7 +41,7 @@ const expectedPeerPins = {
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "61c2871284063b299c9eb8cbc30539737be700ec"
+    "a685408fd4bb963c4c50d81922f8fa9eeef356d6"
   ],
   "federation": [
     "Trendyzima/federation",
