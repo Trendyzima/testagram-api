@@ -20,7 +20,7 @@ info:
     name: Testagram Engineering
     url: https://github.com/Trendyzima/testagram-api
 servers:
-  - url: https://api.flixnet.testagram.site
+  - url: https://api.blueski.top
     description: Authoritative Main Worker custom domain configured in the Main repository's wrangler.toml; live readiness remains a separate acceptance check.
 tags:
   - name: Accounts
