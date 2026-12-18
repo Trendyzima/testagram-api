@@ -60,7 +60,7 @@ assert.ok(activityPubPaths.length >= 20, "The active ActivityPub contract must i
 for (const path of activityPubPaths) {
   if (path.includes("{actor_id}")) {
     assert.ok(
-      worker.includes("const actorMatch = /^\\\\/ap\\\\/actors\\\\/"),
+      worker.includes(String.raw`const actorMatch = /^\/ap\/actors\/`),
       "Main Worker actor collection route is missing for " + path,
     );
   } else if (path === "/inbox") {
