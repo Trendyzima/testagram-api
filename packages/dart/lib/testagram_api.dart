@@ -173,6 +173,249 @@ class TestagramApiClient {
   Future<Map<String, dynamic>> refreshConnectedBloggerBlogs() =>
       post('/api/blogs/refresh');
 
+  /// Starts Main-owned, user-bound native Blogger OAuth using PKCE.
+  /// Google credentials and provider tokens remain on Main, never in the app.
+  Future<Map<String, dynamic>> startMobileBloggerAuthorization({
+    required String state,
+    required String codeVerifier,
+  }) {
+    if (!RegExp(r'^testagram_mobile_blogger_v1_[A-Za-z0-9_-]{32,128}
+  Future<Map<String, dynamic>> getBloggerSyncStatus() =>
+      get('/api/blogs/sync-status');
+
+  Future<Map<String, dynamic>> publishBloggerPost({
+    required String blogId,
+    required String title,
+    required String content,
+    List<String> labels = const [],
+    required String idempotencyKey,
+  }) {
+    if (idempotencyKey.length < 16 ||
+        idempotencyKey.length > 128 ||
+        !RegExp(r'^[A-Za-z0-9_-]{16,128}$').hasMatch(idempotencyKey)) {
+      throw ArgumentError.value(
+        idempotencyKey,
+        'idempotencyKey',
+        'Use 16-128 safe characters.',
+      );
+    }
+    return request(
+      'POST',
+      '/api/posts',
+      body: {
+        'blogId': blogId,
+        'title': title,
+        'content': content,
+        'labels': labels,
+        'draft': false,
+      },
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  Future<Map<String, dynamic>> updateMemberProfile({
+    required String username,
+    String bloggerProfileUrl = '',
+    String bio = '',
+    String website = '',
+    String location = '',
+    String? avatarMediaAssetId,
+    String? coverMediaAssetId,
+    bool clearAvatar = false,
+    bool clearCover = false,
+  }) =>
+      post(
+        '/api/profiles/link',
+        body: {
+          'username': username,
+          'bloggerProfileUrl': bloggerProfileUrl,
+          'bio': bio,
+          'website': website,
+          'location': location,
+          if (avatarMediaAssetId != null) 'avatarMediaAssetId': avatarMediaAssetId,
+          if (coverMediaAssetId != null) 'coverMediaAssetId': coverMediaAssetId,
+          if (clearAvatar) 'clearAvatar': true,
+          if (clearCover) 'clearCover': true,
+        },
+      );
+
+  Future<Map<String, dynamic>> getBloggerMediaUploadStatus({
+    String? key,
+    String? fingerprint,
+  }) {
+    if ((key == null || key.isEmpty) &&
+        (fingerprint == null || fingerprint.isEmpty)) {
+      throw ArgumentError('Supply an upload key or content fingerprint.');
+    }
+    return get(
+      '/api/media/upload-status',
+      query: {
+        if (key != null && key.isNotEmpty) 'key': key,
+        if (fingerprint != null && fingerprint.isNotEmpty)
+          'fingerprint': fingerprint,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> getOwnedBloggerMedia({String? blogId}) =>
+      get(
+        '/api/media',
+        query: {
+          if (blogId != null && blogId.isNotEmpty) 'blogId': blogId,
+        },
+      );
+
+  Future<Map<String, dynamic>> getPublicTopics() =>
+      get('/api/public/topics', authenticated: false);
+
+  Future<Map<String, dynamic>> getSuggestedMembers({
+    bool authenticated = true,
+  }) =>
+      get('/api/members/suggested', authenticated: authenticated);
+
+  Future<Map<String, dynamic>> getNotifications() =>
+      get('/api/notifications');
+
+  Future<Map<String, dynamic>> markNotificationsRead({
+    String? notificationId,
+  }) =>
+      post(
+        '/api/notifications/read',
+        body: {
+          if (notificationId != null && notificationId.isNotEmpty)
+            'notificationId': notificationId,
+        },
+      );
+
+  void close() => _http.close();
+}
+)
+        .hasMatch(state)) {
+      throw ArgumentError.value(state, 'state', 'Invalid Blogger OAuth state.');
+    }
+    if (!RegExp(r'^[A-Za-z0-9_-]{43,128}
+  Future<Map<String, dynamic>> getBloggerSyncStatus() =>
+      get('/api/blogs/sync-status');
+
+  Future<Map<String, dynamic>> publishBloggerPost({
+    required String blogId,
+    required String title,
+    required String content,
+    List<String> labels = const [],
+    required String idempotencyKey,
+  }) {
+    if (idempotencyKey.length < 16 ||
+        idempotencyKey.length > 128 ||
+        !RegExp(r'^[A-Za-z0-9_-]{16,128}$').hasMatch(idempotencyKey)) {
+      throw ArgumentError.value(
+        idempotencyKey,
+        'idempotencyKey',
+        'Use 16-128 safe characters.',
+      );
+    }
+    return request(
+      'POST',
+      '/api/posts',
+      body: {
+        'blogId': blogId,
+        'title': title,
+        'content': content,
+        'labels': labels,
+        'draft': false,
+      },
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  Future<Map<String, dynamic>> updateMemberProfile({
+    required String username,
+    String bloggerProfileUrl = '',
+    String bio = '',
+    String website = '',
+    String location = '',
+    String? avatarMediaAssetId,
+    String? coverMediaAssetId,
+    bool clearAvatar = false,
+    bool clearCover = false,
+  }) =>
+      post(
+        '/api/profiles/link',
+        body: {
+          'username': username,
+          'bloggerProfileUrl': bloggerProfileUrl,
+          'bio': bio,
+          'website': website,
+          'location': location,
+          if (avatarMediaAssetId != null) 'avatarMediaAssetId': avatarMediaAssetId,
+          if (coverMediaAssetId != null) 'coverMediaAssetId': coverMediaAssetId,
+          if (clearAvatar) 'clearAvatar': true,
+          if (clearCover) 'clearCover': true,
+        },
+      );
+
+  Future<Map<String, dynamic>> getBloggerMediaUploadStatus({
+    String? key,
+    String? fingerprint,
+  }) {
+    if ((key == null || key.isEmpty) &&
+        (fingerprint == null || fingerprint.isEmpty)) {
+      throw ArgumentError('Supply an upload key or content fingerprint.');
+    }
+    return get(
+      '/api/media/upload-status',
+      query: {
+        if (key != null && key.isNotEmpty) 'key': key,
+        if (fingerprint != null && fingerprint.isNotEmpty)
+          'fingerprint': fingerprint,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> getOwnedBloggerMedia({String? blogId}) =>
+      get(
+        '/api/media',
+        query: {
+          if (blogId != null && blogId.isNotEmpty) 'blogId': blogId,
+        },
+      );
+
+  Future<Map<String, dynamic>> getPublicTopics() =>
+      get('/api/public/topics', authenticated: false);
+
+  Future<Map<String, dynamic>> getSuggestedMembers({
+    bool authenticated = true,
+  }) =>
+      get('/api/members/suggested', authenticated: authenticated);
+
+  Future<Map<String, dynamic>> getNotifications() =>
+      get('/api/notifications');
+
+  Future<Map<String, dynamic>> markNotificationsRead({
+    String? notificationId,
+  }) =>
+      post(
+        '/api/notifications/read',
+        body: {
+          if (notificationId != null && notificationId.isNotEmpty)
+            'notificationId': notificationId,
+        },
+      );
+
+  void close() => _http.close();
+}
+).hasMatch(codeVerifier)) {
+      throw ArgumentError.value(
+        codeVerifier,
+        'codeVerifier',
+        'Invalid PKCE code verifier.',
+      );
+    }
+    return post(
+      '/api/mobile/blogger/authorization/start',
+      body: {'state': state, 'code_verifier': codeVerifier},
+    );
+  }
+
   Future<Map<String, dynamic>> getBloggerSyncStatus() =>
       get('/api/blogs/sync-status');
 
