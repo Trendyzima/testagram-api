@@ -322,7 +322,7 @@ paths:
       operationId: getBloggerSyncStatus
       tags: [Publishing]
       summary: Read the authenticated member's first Blogger post-indexing readiness
-      description: Reports owner-scoped connected-blog counts and the number of public Blogger posts indexed by Main. A blog is feed-ready after its first successful page is indexed; remaining full-crawl pages may continue in the background.
+      description: Reports owner-scoped connected-blog counts and the number of public Blogger posts indexed by Main. A blog is feed-ready only after its complete paginated public-post crawl finishes; fullCrawlBlogs and pendingBlogs remain non-zero while later pages are being indexed.
       security:
         - testagramBearer: []
       responses:
@@ -330,7 +330,7 @@ paths:
           description: First-page indexing readiness for the authenticated member's writable Blogger blogs.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+              schema: { $ref: '#/components/schemas/BloggerSyncStatus' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: Blogger sync status polling is temporarily rate limited. }
   /api/posts:
@@ -524,6 +524,19 @@ components:
         expires_in: { type: integer, const: 900 }
         refresh_expires_in: { type: integer, const: 2592000 }
         token_type: { type: string, const: Bearer }
+    BloggerSyncStatus:
+      type: object
+      additionalProperties: false
+      required: [syncing, ready, totalBlogs, readyBlogs, pendingBlogs, fullCrawlBlogs, indexedPosts, lastSyncedAt]
+      properties:
+        syncing: { type: boolean, description: True while any connected writable blog has not completed its full paginated crawl. }
+        ready: { type: boolean, description: True when at least one writable blog exists and every connected writable blog has completed its full crawl. }
+        totalBlogs: { type: integer, minimum: 0 }
+        readyBlogs: { type: integer, minimum: 0 }
+        pendingBlogs: { type: integer, minimum: 0 }
+        fullCrawlBlogs: { type: integer, minimum: 0, description: Number of blogs with a continuation page token. }
+        indexedPosts: { type: integer, minimum: 0 }
+        lastSyncedAt: { type: [string, "null"], format: date-time }
     TVChannelHealthItem:
       type: object
       additionalProperties: false
