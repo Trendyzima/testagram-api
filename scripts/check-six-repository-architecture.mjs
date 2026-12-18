@@ -94,6 +94,12 @@ assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response s
 const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
 const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
 const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
+for (const path of openApiPaths) {
+  assert.ok(contractedRoutes.some((route) => route.path === path),
+    `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
+}
+assert.equal(contractedRoutes.length, openApiPaths.length,
+  "Every published OpenAPI path must be backed by exactly one contracted route inventory path.");
 for (const path of [
   "/api/profiles/link",
   "/api/media/upload-status",
@@ -121,12 +127,7 @@ for (const route of contractedRoutes) {
   assert.ok(block.includes(`\n    ${route.method.toLowerCase()}:`),
     `Contracted HTTP method missing from OpenAPI: ${route.method} ${route.path}`);
 }
-for (const path of openApiPaths) {
-  assert.ok(contractedRoutes.some((route) => route.path === path),
-    `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
-}
-assert.equal(contractedRoutes.length, openApiPaths.length,
-  "Every published OpenAPI path must be backed by exactly one contracted route inventory path.");
+
 assert.ok(registeredOnlyRoutes.length > 0,
   "Unreviewed handlers must remain visible as registered-only rather than silently becoming client APIs.");
 assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
