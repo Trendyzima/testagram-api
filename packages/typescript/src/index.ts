@@ -132,6 +132,13 @@ export const endpoints = {
   mediaUpload: "/api/media/upload",
   mediaDraftSync: "/api/media/draft-sync",
   bloggerMediaDrafts: "/api/media/blogger-drafts",
+  updateMemberProfile: "/api/profiles/link",
+  bloggerMediaUploadStatus: "/api/media/upload-status",
+  ownedBloggerMedia: "/api/media",
+  publicTopics: "/api/public/topics",
+  suggestedMembers: "/api/members/suggested",
+  notifications: "/api/notifications",
+  notificationsRead: "/api/notifications/read",
   publicVideos: "/api/public/videos",
   publicBloggerVideo: "/api/public/blogger-video",
 } as const;
