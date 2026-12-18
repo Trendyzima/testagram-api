@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram architecture contains exactly six repositories, recorded in contracts/registry/six-repository-architecture.json. This lock pins the five peer repositories consumed by this API-contracts repository; the API-contracts repository itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA of its accepted mainline, never a floating branch or an unmerged candidate. Source paths are limited to contract-critical files. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment. Flutter consumes Main; Actions Rank is GitHub Actions evaluation only; Federation is a protocol library; CDN is compatibility-only. Blogger remains each member's own canonical public media host. No VPS, competing API, data-centre media runtime, HLS service, R2/B2 media origin, YouTube upload or YouTube playback dependency is permitted. Main's production CI currently integrates Actions Rank v88 at 0eb24f9791a7fdca7b0a61ae2048be2948b6b65b and Federation at 7020bc4e1185d978b1ad7419e9f64d0c0b974585. The mainIntegratedRef fields record those exact Main-consumed dependency pins separately from each peer repository's latest accepted mainline ref.",
+  "policy": "The approved Testagram architecture contains exactly six repositories, recorded in contracts/registry/six-repository-architecture.json. This lock pins the five peer repositories consumed by this API-contracts repository; the API-contracts repository itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA of its accepted mainline, never a floating branch or an unmerged candidate. Source paths are limited to contract-critical files. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment. Flutter consumes Main; Actions Rank is GitHub Actions evaluation only; Federation is a protocol library; CDN is compatibility-only. Blogger remains each member's own canonical public media host. No VPS, competing API, data-centre media runtime, HLS service, R2/B2 media origin, YouTube upload or YouTube playback dependency is permitted. Main's production CI currently integrates Actions Rank v89 at c877ec8e91f62f684b65793c08fa95fb6101eab3 and Federation at 7020bc4e1185d978b1ad7419e9f64d0c0b974585. The mainIntegratedRef fields record those exact Main-consumed dependency pins separately from each peer repository's latest accepted mainline ref.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -50,14 +50,14 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "0eb24f9791a7fdca7b0a61ae2048be2948b6b65b",
+      "ref": "c877ec8e91f62f684b65793c08fa95fb6101eab3",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         "README.md",
         "integration-contract.json",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "0eb24f9791a7fdca7b0a61ae2048be2948b6b65b"
+      "mainIntegratedRef": "c877ec8e91f62f684b65793c08fa95fb6101eab3"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
