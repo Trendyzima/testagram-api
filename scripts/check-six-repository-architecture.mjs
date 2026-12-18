@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const architecture = readJson("contracts/registry/six-repository-architecture.json");
 const openapi = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
+const dartClient = readFileSync("packages/dart/lib/testagram_api.dart", "utf8");
+const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
@@ -29,6 +31,11 @@ assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
 assert.ok(!openapi.includes("https://api.testagram.site"), "obsolete API hostname must not be published");
+assert.ok(dartClient.includes("https://api.blueski.top") === false, "SDK origins must be supplied by the consuming app, not hardcoded");
+assert.ok(dartClient.includes("'/api/posts'") && dartClient.includes("'/api/public/posts'"));
+assert.ok(tsClient.includes('publishBloggerPost') && tsClient.includes('"/api/posts"'));
+assert.doesNotMatch(dartClient + tsClient, /\/api\/social\/posts|\/api\/feed\/home/,
+  "Shared SDKs must not expose retired Backend routes.");
 assert.ok(!/^  \/api\/auth\//m.test(openapi), "retired native email/password routes must not be published");
 assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
 assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
