@@ -105,6 +105,29 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { description: Authorization code already consumed. }
+  /api/mobile/blogger/authorization/start:
+    post:
+      operationId: startMobileBloggerAuthorization
+      tags: [Authentication]
+      summary: Start a PKCE-bound Blogger authorization for the signed-in mobile member
+      description: Main creates a short-lived server-side transaction bound to the authenticated mobile session, then returns a Google authorization URL. The Blogger refresh token is exchanged, encrypted and stored only by Main. Google redirects to Main's existing registered OAuth callback, which returns to testagram://oauth/callback?flow=blogger; Flutter never receives provider tokens or the PKCE verifier.
+      security:
+        - testagramMobileBearer: []
+      responses:
+        '200':
+          description: Google Blogger authorization URL and opaque state for the native callback.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [authorizationUrl, state, expiresIn]
+                properties:
+                  authorizationUrl: { type: string, format: uri }
+                  state: { type: string, minLength: 32, maxLength: 128 }
+                  expiresIn: { type: integer, const: 600 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /api/mobile/auth/refresh:
     post:
       operationId: rotateMainMobileRefreshToken
