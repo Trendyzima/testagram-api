@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "ee4ed4a3d4016a22e00c34ef3cbed319afc25719",
+      "ref": "9a9d662d23b5ccb8f6fb32a8d93d0f0103de52d1",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         "wrangler.toml",
@@ -24,7 +24,8 @@
         "tool/test_blogger_access_roles.mjs",
         "tool/test_blogger_media_bridge.mjs",
         "tool/test-blogger-media-picker.mjs",
-        "tool/test_federation_live.mjs"
+        "tool/test_federation_live.mjs",
+        "tool/test-video-discovery.mjs"
       ]
     },
     "flutter-client": {
