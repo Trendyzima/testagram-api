@@ -173,6 +173,7 @@ class TestagramApiClient {
   Future<Map<String, dynamic>> refreshConnectedBloggerBlogs() =>
       post('/api/blogs/refresh');
 
+
   /// Starts a Main-owned, user-bound native Blogger OAuth transaction.
   /// Google credentials and provider tokens remain on Main.
   Future<Map<String, dynamic>> startMobileBloggerAuthorization({
@@ -415,6 +416,7 @@ class TestagramApiClient {
       body: {'state': state, 'code_verifier': codeVerifier},
     );
   }
+
 
   Future<Map<String, dynamic>> getBloggerSyncStatus() =>
       get('/api/blogs/sync-status');
