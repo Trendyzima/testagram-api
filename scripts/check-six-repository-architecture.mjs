@@ -34,6 +34,23 @@ assert.ok(!openapi.includes("https://api.testagram.site"), "obsolete API hostnam
 assert.ok(dartClient.includes("https://api.blueski.top") === false, "SDK origins must be supplied by the consuming app, not hardcoded");
 assert.ok(dartClient.includes("'/api/posts'") && dartClient.includes("'/api/public/posts'"));
 assert.ok(tsClient.includes('publishBloggerPost') && tsClient.includes('"/api/posts"'));
+for (const path of [
+  "/api/profiles/link",
+  "/api/media/upload-status",
+  "/api/media",
+  "/api/public/topics",
+  "/api/members/suggested",
+  "/api/notifications",
+  "/api/notifications/read",
+]) {
+  assert.ok(contractedRoutes.some((route) => route.path === path), "Flutter Main operation is not centrally contracted: " + path);
+  assert.ok(dartClient.includes("'" + path + "'"), "Dart SDK is missing " + path);
+  assert.ok(tsClient.includes('"' + path + '"'), "TypeScript SDK is missing " + path);
+}
+const endpointBlock = tsClient.slice(tsClient.indexOf("export const endpoints = {"));
+for (const match of endpointBlock.matchAll(/:\s*"([^"]+)"/g)) {
+  assert.ok(contractedRoutes.some((route) => route.path === match[1]), "TypeScript SDK exposes an uncontracted route: " + match[1]);
+}
 assert.doesNotMatch(dartClient + tsClient, /\/api\/social\/posts|\/api\/feed\/home/,
   "Shared SDKs must not expose retired Backend routes.");
 assert.ok(!/^  \/api\/auth\//m.test(openapi), "retired native email/password routes must not be published");
