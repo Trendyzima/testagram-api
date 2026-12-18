@@ -6,8 +6,16 @@ const architecture = readJson("contracts/registry/six-repository-architecture.js
 const openapi = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
+const apiGovernance = readJson("contracts/registry/api-governance.json");
 
 assert.equal(architecture.architecture, "testagram-six-repository-no-vps");
+assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
+assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration-control-plane");
+assert.equal(apiGovernance.authority.does_not_host_runtime, true);
+assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
+assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.repositories.length, 6);
+assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
@@ -75,4 +83,29 @@ for (const route of [
 ]) assert.ok(openapi.includes(route), "Main mobile OAuth route is missing from OpenAPI: " + route);
 assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
 assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
-console.log("Six-repository architecture passed: Main is the only runtime, Blogger is canonical public media, and no VPS/video-service dependency is active.");
+
+const openApiPaths = [...openapi.matchAll(/^  (\\/[^:\\n]+):$/gm)].map((match) => match[1]);
+const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
+const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
+assert.ok(openApiPaths.length > 0, "central OpenAPI catalogue must not be empty");
+for (const route of contractedRoutes) {
+  const marker = `  ${route.path}:`;
+  const start = openapi.indexOf(marker);
+  assert.notEqual(start, -1, `Contracted route missing from central OpenAPI: ${route.method} ${route.path}`);
+  const next = openapi.indexOf("\\n  /", start + marker.length);
+  const block = openapi.slice(start, next < 0 ? openapi.length : next);
+  assert.ok(block.includes(`\\n    ${route.method.toLowerCase()}:`),
+    `Contracted HTTP method missing from OpenAPI: ${route.method} ${route.path}`);
+}
+for (const path of openApiPaths) {
+  assert.ok(contractedRoutes.some((route) => route.path === path),
+    `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
+}
+assert.equal(contractedRoutes.length, openApiPaths.length,
+  "Every published OpenAPI path must be backed by exactly one contracted route inventory path.");
+assert.ok(registeredOnlyRoutes.length > 0,
+  "Unreviewed handlers must remain visible as registered-only rather than silently becoming client APIs.");
+assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
+assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
+
+console.log("Six-repository API governance passed: API repo owns contracts, Main is the only runtime, and OpenAPI matches the source-audited route inventory.");
