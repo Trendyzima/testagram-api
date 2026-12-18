@@ -12,7 +12,10 @@ void main() {
       tokenProvider: () async => 'main-access-token',
       httpClient: MockClient((request) async {
         expect(request.url.origin, 'https://api.blueski.top');
-        expect(request.headers['authorization'], 'Bearer main-access-token');
+        expect(
+          request.headers['authorization'],
+          'Bearer main-access-token',
+        );
         return http.Response(
           jsonEncode({'ok': false, 'error': 'Session expired'}),
           401,
@@ -22,21 +25,27 @@ void main() {
     );
     await expectLater(
       client.getMe(),
-      throwsA(isA<TestagramApiException>()
-          .having((e) => e.statusCode, 'statusCode', 401)
-          .having((e) => e.message, 'message', 'Session expired')
-          .having((e) => e.requestId, 'requestId', 'ta-main')),
+      throwsA(
+        isA<TestagramApiException>()
+            .having((e) => e.statusCode, 'statusCode', 401)
+            .having((e) => e.message, 'message', 'Session expired')
+            .having((e) => e.requestId, 'requestId', 'ta-main'),
+      ),
     );
     client.close();
   });
 
-  test('public Blogger feed uses the contracted Main route without bearer auth', () async {
+  test('public Blogger feed uses the contracted Main route without bearer auth',
+      () async {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
       tokenProvider: () async => null,
       httpClient: MockClient((request) async {
         expect(request.url.path, '/api/public/posts');
-        expect(request.url.queryParameters, {'maxResults': '40', 'startIndex': '1'});
+        expect(
+          request.url.queryParameters,
+          {'maxResults': '40', 'startIndex': '1'},
+        );
         expect(request.headers.containsKey('authorization'), isFalse);
         return http.Response('{"ok":true,"posts":[]}', 200);
       }),
@@ -46,20 +55,27 @@ void main() {
     client.close();
   });
 
-  test('Blogger publishing uses member-owned Main route and idempotency key', () async {
+  test('Blogger publishing uses member-owned Main route and idempotency key',
+      () async {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
       tokenProvider: () async => 'main-token',
       httpClient: MockClient((request) async {
         expect(request.url.path, '/api/posts');
-        expect(request.headers['idempotency-key'], 'blogger-post-key-0001');
-        expect(jsonDecode(request.body), {
-          'blogId': 'owned-blog-1',
-          'title': 'Hello Testagram',
-          'content': '<p>Hello</p>',
-          'labels': ['news'],
-          'draft': false,
-        });
+        expect(
+          request.headers['idempotency-key'],
+          'blogger-post-key-0001',
+        );
+        expect(
+          jsonDecode(request.body),
+          {
+            'blogId': 'owned-blog-1',
+            'title': 'Hello Testagram',
+            'content': '<p>Hello</p>',
+            'labels': ['news'],
+            'draft': false,
+          },
+        );
         return http.Response('{"ok":true,"data":{"id":"post-1"}}', 201);
       }),
     );
@@ -74,13 +90,16 @@ void main() {
     client.close();
   });
 
-  test('rejects origin-relative escape paths and non-HTTPS API origins', () async {
+  test('rejects origin-relative escape paths and non-HTTPS API origins', () {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
       tokenProvider: () async => 'jwt',
       httpClient: MockClient((_) async => http.Response('{}', 200)),
     );
-    expect(() => client.get('//attacker.example/path'), throwsArgumentError);
+    expect(
+      () => client.get('//attacker.example/path'),
+      throwsArgumentError,
+    );
     client.close();
     expect(
       () => TestagramApiClient(
