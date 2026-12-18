@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 /// Resolves the current short-lived Testagram Main Worker access token.
 /// Return null only for explicitly public operations.
-typedef TestagramTokenProvider = Future<String?> Function();
+typedef TestagramTokenProvider = Future<String?> Function({bool forceRefresh});
 
 class TestagramApiException implements Exception {
   const TestagramApiException({
@@ -75,25 +75,31 @@ class TestagramApiClient {
     Map<String, String>? headers,
     bool authenticated = true,
   }) async {
-    final requestHeaders = <String, String>{
-      'Accept': 'application/json',
-      if (body != null) 'Content-Type': 'application/json',
-      ...?headers,
-    };
-    if (authenticated) {
-      final token = await _tokenProvider();
-      if (token == null || token.trim().isEmpty) {
-        throw StateError('A Testagram Main access token is required.');
+    Future<http.Response> send({bool forceRefresh = false}) async {
+      final requestHeaders = <String, String>{
+        'Accept': 'application/json',
+        if (body != null) 'Content-Type': 'application/json',
+        ...?headers,
+      };
+      if (authenticated) {
+        final token = await _tokenProvider(forceRefresh: forceRefresh);
+        if (token == null || token.trim().isEmpty) {
+          throw StateError('A Testagram Main access token is required.');
+        }
+        requestHeaders['Authorization'] = 'Bearer $token';
       }
-      requestHeaders['Authorization'] = 'Bearer $token';
+
+      final request = http.Request(method, _resolve(path, query))
+        ..headers.addAll(requestHeaders);
+      if (body != null) request.body = jsonEncode(body);
+      final streamed = await _http.send(request);
+      return http.Response.fromStream(streamed);
     }
 
-    final request = http.Request(method, _resolve(path, query))
-      ..headers.addAll(requestHeaders);
-    if (body != null) request.body = jsonEncode(body);
-
-    final streamed = await _http.send(request);
-    final response = await http.Response.fromStream(streamed);
+    var response = await send();
+    if (authenticated && response.statusCode == 401) {
+      response = await send(forceRefresh: true);
+    }
     final requestId = response.headers['x-request-id'];
     Object? decoded;
     if (response.body.isNotEmpty) {
