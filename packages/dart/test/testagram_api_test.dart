@@ -35,6 +35,63 @@ void main() {
     client.close();
   });
 
+  test('starts native Blogger authorization through the contracted Main route', () async {
+    late http.Request captured;
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((request) async {
+        captured = request;
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'authorizationUrl': 'https://accounts.google.com/o/oauth2/v2/auth?state=test',
+            'expiresIn': 600,
+          }),
+          200,
+        );
+      }),
+    );
+    const state = 'testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456';
+    const verifier = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc';
+    final result = await client.startMobileBloggerAuthorization(
+      state: state,
+      codeVerifier: verifier,
+    );
+    expect(captured.method, 'POST');
+    expect(captured.url.path, '/api/mobile/blogger/authorization/start');
+    expect(captured.headers['authorization'], 'Bearer main-access-token');
+    expect(jsonDecode(captured.body), {
+      'state': state,
+      'code_verifier': verifier,
+    });
+    expect(result['expiresIn'], 600);
+    client.close();
+  });
+
+  test('rejects malformed native Blogger OAuth state and PKCE verifier', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((_) async => http.Response('{}', 200)),
+    );
+    expect(
+      () => client.startMobileBloggerAuthorization(
+        state: 'invalid',
+        codeVerifier: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => client.startMobileBloggerAuthorization(
+        state: 'testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456',
+        codeVerifier: 'short',
+      ),
+      throwsArgumentError,
+    );
+    client.close();
+  });
+
   test('retries one unauthorized request with the refreshed Main session',
       () async {
     var requests = 0;
