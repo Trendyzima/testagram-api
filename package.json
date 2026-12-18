@@ -11,7 +11,8 @@
     "test": "tsx --test",
     "check": "npm run lint:openapi && npm run typecheck && npm test && npm run build:sdk && npm run audit:six-repository",
     "build:sdk": "tsc -p packages/typescript/tsconfig.build.json",
-    "audit:six-repository": "node scripts/check-six-repository-architecture.mjs"
+    "audit:six-repository": "node scripts/check-six-repository-architecture.mjs",
+    "verify:main-worker": "node scripts/check-main-worker-contract.mjs"
   },
   "devDependencies": {
     "@redocly/cli": "^2.77.0",
