@@ -48,7 +48,7 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "9a9d662d23b5ccb8f6fb32a8d93d0f0103de52d1"
+    "910153c9ce0c8c01f4fb0506cd3c32d5a763393f"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
@@ -94,6 +94,23 @@ assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response s
 const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
 const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
 const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
+for (const path of [
+  "/api/profiles/link",
+  "/api/media/upload-status",
+  "/api/media",
+  "/api/public/topics",
+  "/api/members/suggested",
+  "/api/notifications",
+  "/api/notifications/read",
+]) {
+  assert.ok(contractedRoutes.some((route) => route.path === path), "Flutter Main operation is not centrally contracted: " + path);
+  assert.ok(dartClient.includes("'" + path + "'"), "Dart SDK is missing " + path);
+  assert.ok(tsClient.includes('"' + path + '"'), "TypeScript SDK is missing " + path);
+}
+const endpointBlock = tsClient.slice(tsClient.indexOf("export const endpoints = {"));
+for (const match of endpointBlock.matchAll(/:\s*"([^"]+)"/g)) {
+  assert.ok(contractedRoutes.some((route) => route.path === match[1]), "TypeScript SDK exposes an uncontracted route: " + match[1]);
+}
 assert.ok(openApiPaths.length > 0, "central OpenAPI catalogue must not be empty");
 for (const route of contractedRoutes) {
   const marker = `  ${route.path}:`;

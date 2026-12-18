@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "9a9d662d23b5ccb8f6fb32a8d93d0f0103de52d1",
+      "ref": "910153c9ce0c8c01f4fb0506cd3c32d5a763393f",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         "wrangler.toml",
