@@ -42,7 +42,7 @@ paths:
             application/jrd+json:
               schema: { $ref: '#/components/schemas/WebFingerResponse' }
         '400': { description: Missing resource parameter. }
-        '404': { description: Unknown, private, disabled or non-federated account. }
+        '404': { description: "Unknown, private, disabled or non-federated account." }
   /.well-known/nodeinfo:
     get:
       operationId: getNodeInfoDiscovery
@@ -81,7 +81,7 @@ paths:
               schema: { $ref: '#/components/schemas/ActivityPubActor' }
             application/ld+json:
               schema: { $ref: '#/components/schemas/ActivityPubActor' }
-        '404': { description: Actor is missing, private, disabled or no longer discoverable. }
+        '404': { description: "Actor is missing, private, disabled or no longer discoverable." }
   /ap/actors/{actor_id}/outbox:
     get:
       operationId: getActivityPubOutbox
@@ -383,7 +383,7 @@ paths:
         '200': { description: Interaction state and delivery queue result. }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { description: Remote object is unavailable, blocked or not from an accepted follow. }
+        '404': { description: "Remote object is unavailable, blocked or not from an accepted follow." }
         '409': { description: Federation is disabled or profile is private. }
     delete:
       operationId: undoRemoteActivityPubInteraction
@@ -608,7 +608,7 @@ components:
     ActivityPubAccept:
       in: header
       name: Accept
-      required: true
+      required: false
       schema:
         type: string
         description: application/activity+json or profiled application/ld+json.
