@@ -69,7 +69,7 @@ for (const path of activityPubPaths) {
     assert.ok(federationWorker.includes('path === "/inbox"'), "Main Worker default inbox route is missing.");
   } else {
     assert.ok(
-      worker.includes('path === "' + path + '"'),
+      federationWorker.includes('path === "' + path + '"'),
       "Main Worker does not implement the active ActivityPub route " + path,
     );
   }
