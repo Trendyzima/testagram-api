@@ -495,6 +495,140 @@ paths:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
         '404': { description: No verified Blogger video was found for the post. }
 
+  /api/profiles/link:
+    post:
+      operationId: updateMainMemberProfile
+      tags: [Accounts]
+      summary: Update the authenticated member's Testagram profile and verified Blogger-owned images
+      description: Main validates the handle, unique profile URL and ownership of avatar/cover media assets. Raw image URLs are not accepted as authority; use media asset IDs returned by the member's verified Blogger media library.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileLinkRequest' }
+      responses:
+        '201':
+          description: Profile updated and the public ActivityPub actor profile update queued when eligible.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileLinkResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected avatar or cover is not a verified image asset owned by this member. }
+        '409': { description: Testagram handle or Blogger profile URL is already linked to another member. }
+  /api/media/upload-status:
+    get:
+      operationId: getBloggerMediaUploadStatus
+      tags: [Media]
+      summary: Read and reconcile an authenticated member's Blogger media upload
+      description: The upload is scoped to the current member. Supply either the original idempotency key or the content fingerprint. A pending response is not proof of successful publication; only a verified media asset is.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: key
+          required: false
+          schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
+        - in: query
+          name: fingerprint
+          required: false
+          schema: { type: string, minLength: 43, maxLength: 43, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: Current owner-scoped upload state and optional verified Blogger media asset.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerUploadStatusResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: No upload job exists for the supplied member-owned key or fingerprint. }
+        '429': { description: Upload status checks are temporarily rate limited. }
+  /api/media:
+    get:
+      operationId: listOwnedBloggerMedia
+      tags: [Media]
+      summary: List verified media assets in the authenticated member's connected Blogger blogs
+      description: Results are always owner-scoped and include only assets whose Blogger blog remains connected with ADMIN or AUTHOR permission.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: false
+          schema: { type: string, pattern: '^\\d{5,30}$' }
+      responses:
+        '200':
+          description: Verified Blogger media assets owned by the authenticated member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnedBloggerMediaResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/topics:
+    get:
+      operationId: getPublicTopicTrends
+      tags: [Hashtags]
+      summary: Read privacy-filtered public topic trends across the shared Blogger inventory
+      description: Public aggregate topic counts; private member profiles and their posts are excluded. The response is edge-cached for a short period.
+      security: []
+      responses:
+        '200':
+          description: Public topic counts and recent activity.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicTopicTrendsResponse' }
+  /api/members/suggested:
+    get:
+      operationId: getSuggestedMembers
+      tags: [Social]
+      summary: Discover suggested members with privacy and block filtering
+      description: Authentication is optional. When a member is signed in, mutual follows and shared communities personalize ordering; blocked and already-followed accounts are excluded.
+      security:
+        - testagramBearer: []
+        - {}
+      responses:
+        '200':
+          description: Suggested member profiles safe for discovery.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuggestedMembersResponse' }
+  /api/notifications:
+    get:
+      operationId: getMainNotifications
+      tags: [Notifications]
+      summary: Read the authenticated member's privacy-filtered notification inbox
+      description: Includes ordinary and aggregated events, sorted newest first, with a bounded response. Blocked actors are excluded.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Notification items and aggregate unread count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/notifications/read:
+    post:
+      operationId: markMainNotificationsRead
+      tags: [Notifications]
+      summary: Mark one notification or all notifications as read
+      description: If notificationId is omitted, all notifications and aggregates belonging to the authenticated member are marked read.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationReadRequest' }
+      responses:
+        '200':
+          description: Read-state update result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationReadResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
 components:
   securitySchemes:
     testagramBearer:
@@ -537,6 +671,152 @@ components:
         fullCrawlBlogs: { type: integer, minimum: 0, description: Number of blogs with a continuation page token. }
         indexedPosts: { type: integer, minimum: 0 }
         lastSyncedAt: { type: [string, "null"], format: date-time }
+    ProfileLinkRequest:
+      type: object
+      additionalProperties: false
+      required: [username]
+      properties:
+        bloggerProfileUrl: { type: string, format: uri, maxLength: 2048 }
+        username: { type: string, minLength: 3, maxLength: 25, pattern: '^@?[a-z0-9_]{3,24}$' }
+        bio: { type: string, maxLength: 280 }
+        website: { type: string, format: uri, maxLength: 2048 }
+        location: { type: string, maxLength: 80 }
+        avatarMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        coverMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        clearAvatar: { type: boolean }
+        clearCover: { type: boolean }
+    ProfileLinkResponse:
+      type: object
+      required: [linked, username, handle, bio, website, location, coverUrl, customAvatarUrl, avatarUrl, federationActorUpdateQueued]
+      properties:
+        linked: { const: true }
+        profileUrl: { type: [string, "null"], format: uri }
+        username: { type: string }
+        handle: { type: string }
+        bio: { type: string }
+        website: { type: string }
+        location: { type: string }
+        coverUrl: { type: string }
+        customAvatarUrl: { type: string }
+        avatarUrl: { type: string }
+        federationActorUpdateQueued: { type: integer, minimum: 0 }
+    BloggerMediaAsset:
+      type: object
+      required: [id, blog_id, media_url, filename, mime_type, bytes, alt_text, created_at]
+      properties:
+        id: { type: string }
+        blog_id: { type: string }
+        media_url: { type: string, format: uri }
+        filename: { type: string }
+        mime_type: { type: string }
+        bytes: { type: integer, minimum: 0 }
+        alt_text: { type: string }
+        width: { type: [integer, "null"], minimum: 0 }
+        height: { type: [integer, "null"], minimum: 0 }
+        duration_seconds: { type: [number, "null"], minimum: 0 }
+        created_at: { type: string, format: date-time }
+    OwnedBloggerMediaResponse:
+      type: object
+      required: [media]
+      properties:
+        media:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/BloggerMediaAsset' }
+    BloggerUploadStatusResponse:
+      type: object
+      required: [uploadStatus]
+      properties:
+        uploadId: { type: string }
+        uploadStatus:
+          type: string
+          enum: [not_found, processing_blogger_email, awaiting_blogger_editor_upload, uploading, verifying, verified, unknown, failed]
+        postId: { type: [string, "null"] }
+        errorCode: { type: [string, "null"] }
+        updatedAt: { type: [string, "null"], format: date-time }
+        media:
+          oneOf:
+            - { $ref: '#/components/schemas/BloggerMediaAsset' }
+            - { type: 'null' }
+    PublicTopicTrend:
+      type: object
+      required: [name, count, recent, previous, rising, emerging]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 48 }
+        count: { type: integer, minimum: 0 }
+        recent: { type: integer, minimum: 0 }
+        previous: { type: integer, minimum: 0 }
+        rising: { type: boolean }
+        emerging: { type: boolean }
+    PublicTopicTrendsResponse:
+      type: object
+      required: [topics, updatedAt]
+      properties:
+        topics:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/PublicTopicTrend' }
+        updatedAt: { type: string, format: date-time }
+    SuggestedMember:
+      type: object
+      required: [id, display_name, avatar_url, username, bio, profile_url, is_private, verified_at, mutual_following, shared_communities, followers, published_posts]
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: [string, "null"] }
+        username: { type: [string, "null"] }
+        bio: { type: [string, "null"] }
+        profile_url: { type: [string, "null"], format: uri }
+        is_private: { type: boolean }
+        verified_at: { type: string }
+        mutual_following: { type: integer, minimum: 0 }
+        shared_communities: { type: integer, minimum: 0 }
+        followers: { type: integer, minimum: 0 }
+        published_posts: { type: integer, minimum: 0 }
+    SuggestedMembersResponse:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          maxItems: 16
+          items: { $ref: '#/components/schemas/SuggestedMember' }
+    NotificationItem:
+      type: object
+      required: [id, kind, entity_key, actor_id, target_key, read_at, created_at, display_name, avatar_url, event_count, aggregated, actor_avatars]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        entity_key: { type: string }
+        actor_id: { type: [string, "null"] }
+        target_key: { type: [string, "null"] }
+        read_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        display_name: { type: [string, "null"] }
+        avatar_url: { type: [string, "null"], format: uri }
+        event_count: { type: integer, minimum: 0 }
+        aggregated: { type: boolean }
+        actor_avatars: { type: array, items: { type: object, additionalProperties: true } }
+    NotificationListResponse:
+      type: object
+      required: [notifications, unread]
+      properties:
+        notifications:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/NotificationItem' }
+        unread: { type: integer, minimum: 0 }
+    NotificationReadRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        notificationId: { type: string, minLength: 1, maxLength: 128 }
+    NotificationReadResponse:
+      type: object
+      additionalProperties: false
+      required: [read]
+      properties:
+        read: { type: boolean }
     TVChannelHealthItem:
       type: object
       additionalProperties: false
