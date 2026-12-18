@@ -35,6 +35,49 @@ void main() {
     client.close();
   });
 
+  test('retries one unauthorized request with the refreshed Main session',
+      () async {
+    var requests = 0;
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'expired-token',
+      refreshTokenProvider: () async => 'rotated-token',
+      httpClient: MockClient((request) async {
+        requests++;
+        if (requests == 1) {
+          expect(request.headers['authorization'], 'Bearer expired-token');
+          return http.Response('{"ok":false,"error":"Session expired"}', 401);
+        }
+        expect(request.headers['authorization'], 'Bearer rotated-token');
+        return http.Response('{"ok":true,"id":"member-1"}', 200);
+      }),
+    );
+    final result = await client.getMe();
+    expect(result['id'], 'member-1');
+    expect(requests, 2);
+    client.close();
+  });
+
+  test('does not retry unauthorized requests more than once', () async {
+    var requests = 0;
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'expired-token',
+      refreshTokenProvider: () async => 'still-expired-token',
+      httpClient: MockClient((request) async {
+        requests++;
+        return http.Response('{"ok":false,"error":"Session expired"}', 401);
+      }),
+    );
+    await expectLater(
+      client.getMe(),
+      throwsA(isA<TestagramApiException>()
+          .having((e) => e.statusCode, 'statusCode', 401)),
+    );
+    expect(requests, 2);
+    client.close();
+  });
+
   test('public Blogger feed uses the contracted Main route without bearer auth',
       () async {
     final client = TestagramApiClient(
