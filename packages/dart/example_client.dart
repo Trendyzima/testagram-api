@@ -2,7 +2,7 @@ import 'package:testagram_api/testagram_api.dart';
 
 /// Example Main API client construction for a Flutter integration.
 TestagramApiClient createMainApiClient({
-  required Future<String?> Function() accessToken,
+  required Future<String?> Function({bool forceRefresh}) accessToken,
 }) {
   return TestagramApiClient(
     baseUri: Uri.parse('https://api.blueski.top'),
