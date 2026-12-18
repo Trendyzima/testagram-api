@@ -48,6 +48,30 @@ assert.ok(
   !worker.includes("/api/social/posts") && !worker.includes("/api/feed/home"),
   "The candidate Main Worker must not restore retired competing Backend API paths.",
 );
+const activityPub = readFileSync(
+  "contracts/protocols/activitypub-main-worker-v1.yaml",
+  "utf8",
+);
+const activityPubPaths = activityPub
+  .split("\n")
+  .filter((line) => line.startsWith("  /") && line.endsWith(":"))
+  .map((line) => line.slice(2, -1));
+assert.ok(activityPubPaths.length >= 20, "The active ActivityPub contract must include the Main protocol surface.");
+for (const path of activityPubPaths) {
+  if (path.includes("{actor_id}")) {
+    assert.ok(
+      worker.includes("const actorMatch = /^\\\\/ap\\\\/actors\\\\/"),
+      "Main Worker actor collection route is missing for " + path,
+    );
+  } else if (path === "/inbox") {
+    assert.ok(worker.includes('path === "/inbox"'), "Main Worker default inbox route is missing.");
+  } else {
+    assert.ok(
+      worker.includes('path === "' + path + '"'),
+      "Main Worker does not implement the active ActivityPub route " + path,
+    );
+  }
+}
 console.log(
   "Main Worker contract consumer gate passed: " +
     contracted.length +
