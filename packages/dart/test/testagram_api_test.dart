@@ -9,7 +9,7 @@ void main() {
   test('sends Main bearer token and parses Main string errors', () async {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
-      tokenProvider: () async => 'main-access-token',
+      tokenProvider: ({bool forceRefresh = false}) async => 'main-access-token',
       httpClient: MockClient((request) async {
         expect(request.url.origin, 'https://api.blueski.top');
         expect(
@@ -35,11 +35,43 @@ void main() {
     client.close();
   });
 
+  test('retries one authenticated request with a refreshed Main access token', () async {
+    var refreshRequested = false;
+    var calls = 0;
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: ({bool forceRefresh = false}) async {
+        refreshRequested = refreshRequested || forceRefresh;
+        return forceRefresh ? 'fresh-main-token' : 'expired-main-token';
+      },
+      httpClient: MockClient((request) async {
+        calls++;
+        if (calls == 1) {
+          expect(
+            request.headers['authorization'],
+            'Bearer expired-main-token',
+          );
+          return http.Response('{"ok":false,"error":"Expired"}', 401);
+        }
+        expect(
+          request.headers['authorization'],
+          'Bearer fresh-main-token',
+        );
+        return http.Response('{"ok":true,"user":{"id":"member-1"}}', 200);
+      }),
+    );
+    final result = await client.getMe();
+    expect(result['ok'], isTrue);
+    expect(refreshRequested, isTrue);
+    expect(calls, 2);
+    client.close();
+  });
+
   test('public Blogger feed uses the contracted Main route without bearer auth',
       () async {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
-      tokenProvider: () async => null,
+      tokenProvider: ({bool forceRefresh = false}) async => null,
       httpClient: MockClient((request) async {
         expect(request.url.path, '/api/public/posts');
         expect(
@@ -59,7 +91,7 @@ void main() {
       () async {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
-      tokenProvider: () async => 'main-token',
+      tokenProvider: ({bool forceRefresh = false}) async => 'main-token',
       httpClient: MockClient((request) async {
         expect(request.url.path, '/api/posts');
         expect(
@@ -93,7 +125,7 @@ void main() {
   test('rejects origin-relative escape paths and non-HTTPS API origins', () {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
-      tokenProvider: () async => 'jwt',
+      tokenProvider: ({bool forceRefresh = false}) async => 'jwt',
       httpClient: MockClient((_) async => http.Response('{}', 200)),
     );
     expect(
@@ -104,7 +136,7 @@ void main() {
     expect(
       () => TestagramApiClient(
         baseUri: Uri.parse('http://api.blueski.top'),
-        tokenProvider: () async => 'jwt',
+        tokenProvider: ({bool forceRefresh = false}) async => 'jwt',
       ),
       throwsArgumentError,
     );
