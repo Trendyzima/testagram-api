@@ -64,9 +64,9 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, six-repository ownership, source pins and route-contract parity. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, six-repository ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
-The source checkout is pinned by immutable commit SHA. It must validate the candidate Flutter client and Main Worker contracts without adding a runtime dependency. Never replace immutable pins with a floating branch name.
+The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:six-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
 ## API governance boundary
 
