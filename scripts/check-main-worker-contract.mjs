@@ -31,13 +31,10 @@ for (const path of paths) {
   );
 }
 for (const route of contracted) {
-  const escaped = route.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const routePattern = new RegExp(
-    'if\\s*\\(\\s*p\\s*===\\s*["\\\']' + escaped + '["\\\']',
-  );
-  assert.match(
-    worker,
-    routePattern,
+  const token = 'p==="' + route.path + '"';
+  const spacedToken = 'p === "' + route.path + '"';
+  assert.ok(
+    worker.includes(token) || worker.includes(spacedToken),
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
