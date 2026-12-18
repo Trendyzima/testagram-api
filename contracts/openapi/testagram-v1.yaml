@@ -317,6 +317,22 @@ paths:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: No writable member-owned Blogger blog is connected. }
+  /api/blogs/sync-status:
+    get:
+      operationId: getBloggerSyncStatus
+      tags: [Publishing]
+      summary: Read the authenticated member's first Blogger post-indexing readiness
+      description: Reports owner-scoped connected-blog counts and the number of public Blogger posts indexed by Main. A blog is feed-ready after its first successful page is indexed; remaining full-crawl pages may continue in the background.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: First-page indexing readiness for the authenticated member's writable Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Blogger sync status polling is temporarily rate limited. }
   /api/posts:
     post:
       operationId: publishBloggerPost

@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "c26a8943c5c95796bff5bb1a55353b96bdeb2b24",
+      "ref": "3169a3bf4bcd72ef6638e9d38209aef963dca443",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         "wrangler.toml",
@@ -14,12 +14,13 @@
         "CNAME",
         "PRODUCTION_DOMAIN_SOURCE_OF_TRUTH.md",
         "src/blogger.ts",
-        "src/main.tsx"
+        "src/main.tsx",
+        "tool/test_blogger_auto_discovery.mjs"
       ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "c4686c5cb8d71ca412aab8479d8dc7419291d721",
+      "ref": "5dfbe8faa84e14f7b58ec9d8e6dd97f0f9002599",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         "README.md",
@@ -32,12 +33,14 @@
         "lib/core/app_config.dart",
         "lib/features/video/creator_video_channel_screen.dart",
         "test/app_config_test.dart",
-        "scripts/read-native-verification-mail.py"
+        "scripts/read-native-verification-mail.py",
+        "lib/features/main_blogger/main_blogger_shell.dart",
+        "test/core/main_blogger_api_test.dart"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "a685408fd4bb963c4c50d81922f8fa9eeef356d6",
+      "ref": "0eb24f9791a7fdca7b0a61ae2048be2948b6b65b",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         "README.md",
@@ -61,7 +64,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "14942584f3aad664d1ed0f5d186cd3e9c2d4ab32",
+      "ref": "b97ec1b44b9552dbd4fa3ed508e5e80cfce5d447",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         "README.md",
