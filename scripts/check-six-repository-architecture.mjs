@@ -50,7 +50,7 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "3d3e0f15398a2652eb6f84422cd78e6ba83f246c"
+    "ddef5404ad1a2c73128b29f3bad467d187d2c908"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
@@ -89,6 +89,7 @@ for (const route of [
   "/api/mobile/auth/refresh:",
   "/api/mobile/auth/logout:",
   "/api/mobile/auth/session:",
+  "/api/mobile/blogger/authorization/start:",
 ]) assert.ok(openapi.includes(route), "Main mobile OAuth route is missing from OpenAPI: " + route);
 assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
 assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
