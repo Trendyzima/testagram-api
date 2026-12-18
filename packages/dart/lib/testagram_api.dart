@@ -185,7 +185,7 @@ class TestagramApiClient {
   }) {
     if (idempotencyKey.length < 16 ||
         idempotencyKey.length > 128 ||
-        !RegExp(r'^[A-Za-z0-9._:-]+$').hasMatch(idempotencyKey)) {
+        !RegExp(r'^[A-Za-z0-9_-]{16,128}$').hasMatch(idempotencyKey)) {
       throw ArgumentError.value(
         idempotencyKey,
         'idempotencyKey',

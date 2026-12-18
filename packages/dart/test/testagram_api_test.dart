@@ -133,6 +133,24 @@ void main() {
     client.close();
   });
 
+  test('rejects idempotency keys outside the Main Worker contract', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-token',
+      httpClient: MockClient((_) async => http.Response('{}', 200)),
+    );
+    expect(
+      () => client.publishBloggerPost(
+        blogId: 'owned-blog-1',
+        title: 'Hello',
+        content: '<p>Hello</p>',
+        idempotencyKey: 'invalid.key.with.dots',
+      ),
+      throwsArgumentError,
+    );
+    client.close();
+  });
+
   test('uses central API client for public topics and notifications', () async {
     var calls = 0;
     final client = TestagramApiClient(
