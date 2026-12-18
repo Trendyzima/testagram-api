@@ -90,6 +90,37 @@ void main() {
     client.close();
   });
 
+  test('uses central API client for public topics and notifications', () async {
+    var calls = 0;
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: ({bool forceRefresh = false}) async => 'main-token',
+      httpClient: MockClient((request) async {
+        calls++;
+        if (request.url.path == '/api/public/topics') {
+          expect(request.headers.containsKey('authorization'), isFalse);
+          return http.Response(
+            '{"topics":[],"updatedAt":"2026-12-18T00:00:00Z"}',
+            200,
+          );
+        }
+        if (request.url.path == '/api/notifications/read') {
+          expect(request.headers['authorization'], 'Bearer main-token');
+          expect(jsonDecode(request.body), {'notificationId': 'notice-1'});
+          return http.Response('{"read":true}', 200);
+        }
+        return http.Response('{"error":"unexpected route"}', 404);
+      }),
+    );
+    expect((await client.getPublicTopics())['topics'], isEmpty);
+    expect(
+      (await client.markNotificationsRead(notificationId: 'notice-1'))['read'],
+      isTrue,
+    );
+    expect(calls, 2);
+    client.close();
+  });
+
   test('rejects origin-relative escape paths and non-HTTPS API origins', () {
     final client = TestagramApiClient(
       baseUri: Uri.parse('https://api.blueski.top'),
