@@ -5,7 +5,7 @@
   "description": "Testagram OpenAPI contracts and typed client foundations",
   "type": "module",
   "scripts": {
-    "lint:openapi": "redocly lint contracts/openapi/testagram-v1.yaml",
+    "lint:openapi": "redocly lint contracts/openapi/testagram-v1.yaml contracts/protocols/activitypub-main-worker-v1.yaml",
     "bundle:openapi": "redocly bundle contracts/openapi/testagram-v1.yaml -o dist/openapi.yaml",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test",
