@@ -1,12 +1,12 @@
 openapi: 3.1.0
 info:
-  title: Testagram Federation Private Backend Bridge
+  title: Historical retired Federation ingress contract
   version: "1.0.0"
   description: |
-    Private Backend-to-Federation contract. Backend is authoritative for local
-    identity, follows, visibility and viewer-specific authorization. Federation
-    only processes explicit Backend-authorized actor/activity inputs; it never
-    chooses a viewer's followed actors or creates local Testagram identities.
+    HISTORICAL ONLY - NOT ACTIVE. Main Worker now owns all production federation APIs
+    at https://api.blueski.top. Trendyzima/federation is an in-process protocol library,
+    not a separately deployed service. See contracts/protocols/activitypub-main-worker-v1.yaml.
+x-testagram-lifecycle: historical-not-active
 servers:
   - url: http://federation:8080
     description: Private service network only; deployment-specific origin.
