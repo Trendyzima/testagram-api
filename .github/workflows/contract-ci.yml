@@ -34,7 +34,7 @@ jobs:
       - working-directory: packages/dart
         run: dart pub get
       - working-directory: packages/dart
-        run: dart format .
+        run: dart format --output=none --set-exit-if-changed .
       - working-directory: packages/dart
         run: dart analyze
       - working-directory: packages/dart
