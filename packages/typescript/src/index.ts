@@ -1,9 +1,9 @@
 export type JsonObject = Record<string, unknown>;
 
 export interface TestagramApiOptions {
-  /** Public Backend API origin, e.g. https://api.testagram.site */
+  /** Authoritative Main Worker API origin, e.g. https://api.blueski.top */
   baseUrl: string;
-  /** Short-lived Testagram-native Backend access token for the current user session. */
+  /** Short-lived Testagram Main Worker access token for the current user session. */
   getAccessToken?: () => string | undefined | Promise<string | undefined>;
   fetch?: typeof fetch;
   headers?: Record<string, string>;
@@ -45,7 +45,7 @@ export class TestagramApiClient {
     }
     if (authenticated) {
       const token = await this.options.getAccessToken?.();
-      if (!token) throw new Error("A Testagram-native access token is required for this operation");
+      if (!token) throw new Error("A Testagram Main access token is required for this operation");
       headers.set("Authorization", `Bearer ${token}`);
     }
     const response = await this.fetcher(`${this.baseUrl}${path}`, {
@@ -91,40 +91,47 @@ export class TestagramApiClient {
     return this.request<T>(path, { method: "DELETE" });
   }
 
-  createPost<T = unknown>(input: {
+  publishBloggerPost<T = unknown>(input: {
+    blogId: string;
+    title: string;
     content: string;
-    visibility: "public" | "followers" | "private";
+    labels?: string[];
     idempotencyKey: string;
   }): Promise<T> {
-    if (!/^[A-Za-z0-9._:-]{8,128}$/.test(input.idempotencyKey)) {
-      throw new Error("Idempotency-Key must contain 8-128 safe characters");
+    if (!/^[A-Za-z0-9._:-]{16,128}$/.test(input.idempotencyKey)) {
+      throw new Error("Idempotency-Key must contain 16-128 safe characters");
     }
-    return this.request<T>("/api/social/posts", {
+    return this.request<T>("/api/posts", {
       method: "POST",
       headers: { "Idempotency-Key": input.idempotencyKey },
       body: JSON.stringify({
+        blogId: input.blogId,
+        title: input.title,
         content: input.content,
-        visibility: input.visibility,
+        labels: input.labels ?? [],
+        draft: false,
       }),
     });
   }
 }
 
+/** Reviewed operations from contracts/openapi/testagram-v1.yaml. */
 export const endpoints = {
-  homeFeed: "/api/feed/home",
+  mobileOAuthStart: "/auth/google/mobile/start",
+  mobileAuthExchange: "/api/mobile/auth/exchange",
+  mobileAuthRefresh: "/api/mobile/auth/refresh",
+  mobileAuthLogout: "/api/mobile/auth/logout",
+  mobileAuthSession: "/api/mobile/auth/session",
+  me: "/api/me",
   search: "/api/search",
-  socialPosts: "/api/social/posts",
-  follow: "/api/social/follows",
-  notifications: "/api/social/notifications",
-  threads: "/api/threads",
-  postInteractionSummary: (postId: string) =>
-    `/api/social/posts/${encodeURIComponent(postId)}/interaction-summary`,
-  postReaction: (postId: string) =>
-    `/api/social/posts/${encodeURIComponent(postId)}/reaction`,
-  postReposts: (postId: string) =>
-    `/api/social/posts/${encodeURIComponent(postId)}/reposts`,
-  postBookmarks: (postId: string) =>
-    `/api/social/posts/${encodeURIComponent(postId)}/bookmarks`,
-  postReplies: (postId: string) =>
-    `/api/social/posts/${encodeURIComponent(postId)}/replies`,
+  publicPosts: "/api/public/posts",
+  refreshBloggerBlogs: "/api/blogs/refresh",
+  bloggerSyncStatus: "/api/blogs/sync-status",
+  publishBloggerPost: "/api/posts",
+  mediaUploadSession: "/api/media/upload-session",
+  mediaUpload: "/api/media/upload",
+  mediaDraftSync: "/api/media/draft-sync",
+  bloggerMediaDrafts: "/api/media/blogger-drafts",
+  publicVideos: "/api/public/videos",
+  publicBloggerVideo: "/api/public/blogger-video",
 } as const;
