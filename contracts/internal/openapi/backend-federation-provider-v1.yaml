@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Testagram Backend Private Federation Provider API
+  title: Historical retired Backend/Federation provider contract
   version: 1.0.0
   license:
     name: Proprietary
