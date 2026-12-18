@@ -78,6 +78,34 @@ void main() {
     client.close();
   });
 
+  test('starts Blogger authorization through Main with the mobile bearer session', () async {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-mobile-access-token',
+      httpClient: MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/mobile/blogger/authorization/start');
+        expect(request.headers['authorization'], 'Bearer main-mobile-access-token');
+        expect(jsonDecode(request.body), {
+          'state': 'testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456',
+          'code_verifier': 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc',
+        });
+        return http.Response(jsonEncode({
+          'ok': true,
+          'authorizationUrl': 'https://accounts.google.com/o/oauth2/v2/auth?state=test',
+          'expiresIn': 600,
+        }), 200);
+      }),
+    );
+    final result = await client.startBloggerAuthorization(
+      state: 'testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456',
+      codeVerifier: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc',
+    );
+    expect(result['expiresIn'], 600);
+    expect(result['authorizationUrl'], startsWith('https://accounts.google.com/'));
+    client.close();
+  });
+
   test('public Blogger feed uses the contracted Main route without bearer auth',
       () async {
     final client = TestagramApiClient(
