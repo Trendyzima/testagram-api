@@ -2518,7 +2518,7 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
-, minLength: 57, maxLength: 153 }
+, minLength: 60, maxLength: 156 }
                 code_verifier: { type: string, pattern: '^[A-Za-z0-9_-]{43,128}    post:
       operationId: exchangeMainMobileOAuthCode
       tags: [Authentication]
