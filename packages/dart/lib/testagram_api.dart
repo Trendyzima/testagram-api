@@ -98,8 +98,9 @@ class TestagramApiClient {
       final request = http.Request(method, _resolve(path, query))
         ..headers.addAll(requestHeaders);
       if (body != null) request.body = jsonEncode(body);
-      final streamed = await _http.send(request);
-      return http.Response.fromStream(streamed);
+      final timeout = Duration(seconds: method == 'GET' ? 45 : 60);
+      final streamed = await _http.send(request).timeout(timeout);
+      return http.Response.fromStream(streamed).timeout(timeout);
     }
 
     var response = await send();
