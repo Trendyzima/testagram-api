@@ -33,6 +33,41 @@ test("sends only the Testagram Main access token as the bearer credential", asyn
   assert.equal(result.user.id, "member-1");
 });
 
+test("starts native Blogger authorization through Main with validated PKCE inputs", async () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async (url, init) => {
+      assert.equal(String(url), apiOrigin + endpoints.mobileBloggerAuthorizationStart);
+      assert.equal(init.method, "POST");
+      assert.equal(new Headers(init.headers).get("authorization"), "Bearer main-access-token");
+      assert.deepEqual(JSON.parse(String(init.body)), {
+        state: "testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456",
+        code_verifier: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc",
+      });
+      return new Response(JSON.stringify({
+        ok: true,
+        authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=test",
+        expiresIn: 600,
+      }), { status: 200 });
+    },
+  });
+  const result = await client.startMobileBloggerAuthorization({
+    state: "testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456",
+    codeVerifier: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc",
+  });
+  assert.equal(result.expiresIn, 600);
+  assert.ok(result.authorizationUrl.startsWith("https://accounts.google.com/"));
+  assert.throws(() => client.startMobileBloggerAuthorization({
+    state: "invalid",
+    codeVerifier: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-abc",
+  }), /Blogger OAuth state/);
+  assert.throws(() => client.startMobileBloggerAuthorization({
+    state: "testagram_mobile_blogger_v1_abcdefghijklmnopqrstuvwxyz123456",
+    codeVerifier: "short",
+  }), /PKCE code verifier/);
+});
+
 test("preserves Main HTTP status, string error and request ID", async () => {
   const client = new TestagramApiClient({
     baseUrl: apiOrigin,
@@ -105,6 +140,7 @@ test("rejects unsafe idempotency keys before sending", async () => {
 });
 
 test("endpoint registry exposes only current Main Worker OpenAPI paths", () => {
+  assert.equal(endpoints.mobileBloggerAuthorizationStart, "/api/mobile/blogger/authorization/start");
   assert.equal(endpoints.publicPosts, "/api/public/posts");
   assert.equal(endpoints.refreshBloggerBlogs, "/api/blogs/refresh");
   assert.equal(endpoints.bloggerSyncStatus, "/api/blogs/sync-status");
