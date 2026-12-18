@@ -168,6 +168,4708 @@ paths:
                       displayName: { type: string }
                       avatarUrl: { type: [string, 'null'] }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/mobile/blogger/authorization/start:
+    post:
+      operationId: startMainMobileBloggerAuthorization
+      tags: [Authentication]
+      summary: Start user-bound native Blogger authorization
+      description: Requires an authenticated Testagram mobile bearer. Main stores the PKCE verifier encrypted in D1, derives the S256 challenge and returns a Google authorization URL using the registered GOOGLE_REDIRECT_URI. Provider tokens never enter the native app. After consent and server-side discovery, Main redirects to testagram://oauth/blogger/callback with the validated state and completion status only.
+      security: [{ testagramMobileBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [state, code_verifier]
+              properties:
+                state: { type: string, minLength: 32, maxLength: 128, pattern: '^testagram_mobile_blogger_v1_[A-Za-z0-9_-]{32,128}    get:
+      operationId: searchContent
+      tags: [Search]
+      summary: Search people and posts
+      description: Privacy-filtered product search. Authentication is optional for public results; Backend applies visibility and authorization rules. Advanced filters apply to post results; people discovery remains governed by account discoverability.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 120 }
+        - in: query
+          name: kind
+          required: false
+          schema: { type: string, enum: [all, people, posts], default: all }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: media_only
+          required: false
+          schema: { type: boolean, default: false }
+        - in: query
+          name: from
+          required: false
+          schema: { type: string, minLength: 2, maxLength: 30, pattern: '^[A-Za-z0-9_.]+$' }
+          description: Restrict post results to an exact username. A leading @ is accepted by the Flutter client and removed before sending.
+        - in: query
+          name: since
+          required: false
+          schema: { type: string }
+          description: Inclusive lower creation-time bound. Accepts RFC3339 timestamps or YYYY-MM-DD as UTC midnight.
+        - in: query
+          name: until
+          required: false
+          schema: { type: string }
+          description: Exclusive upper creation-time bound. Accepts RFC3339 timestamps or YYYY-MM-DD, interpreted as the following UTC midnight.
+        - in: query
+          name: language
+          required: false
+          schema: { type: string, maxLength: 35, pattern: '^[A-Za-z0-9-]+$' }
+          description: Exact language tag filter, case-insensitive.
+        - in: query
+          name: sort
+          required: false
+          schema: { type: string, enum: [latest, popular], default: latest }
+          description: Newest-first or engagement-weighted order; SQL ordering is selected from a fixed server enum.
+        - in: query
+          name: video_only
+          required: false
+          schema: { type: boolean, default: false }
+          description: Require a ready, public video asset owned by the post author. This never bypasses post visibility or media authorization.
+      responses:
+        '200':
+          description: Search result page; exact payload shape must be confirmed from Backend tests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/public/videos:
+    get:
+      operationId: listPublicBloggerVideos
+      tags: [Media]
+      summary: List public videos published on connected member-owned Blogger blogs
+      description: Returns the Main Worker public Blogger video index. Each entry retains its canonical Blogger post identity and original Blogger content markup. Direct Blogger CDN files are played by Testagram's native HTML5/Flutter media players; signed Blogger video.g tokens remain in Blogger's native player. This endpoint does not depend on YouTube, a separate video service, HLS manifests, or a VPS.
+      security: []
+      parameters:
+        - name: maxResults
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: startIndex
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Public Blogger video feed in the Testagram Atom-compatible JSON envelope
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feed]
+                properties:
+                  feed:
+                    type: object
+                    required: [entry, openSearch$totalResults]
+                    properties:
+                      title: { type: object, additionalProperties: true }
+                      entry:
+                        type: array
+                        maxItems: 50
+                        items: { type: object, additionalProperties: true }
+                      openSearch$totalResults: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/me:
+    get:
+      operationId: getMainAccount
+      tags: [Accounts]
+      summary: Get the authenticated member and connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member identity and member-owned connected Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/posts:
+    get:
+      operationId: getPublicBloggerPosts
+      tags: [Publishing]
+      summary: Read the unified public feed backed by member-owned Blogger publications
+      parameters:
+        - in: query
+          name: maxResults
+          schema: { type: integer, minimum: 1, maximum: 500, default: 500 }
+        - in: query
+          name: startIndex
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Public posts from connected member-owned Blogger blogs and Testagram-native publications. Public YouTube source rows are included only when the Worker feature is enabled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/blogs/refresh:
+    post:
+      operationId: refreshConnectedBloggerBlogs
+      tags: [Publishing]
+      summary: Refresh the authenticated member's connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Refreshed list of blogs owned or author-managed by the member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: No writable member-owned Blogger blog is connected. }
+  /api/blogs/sync-status:
+    get:
+      operationId: getBloggerSyncStatus
+      tags: [Publishing]
+      summary: Read the authenticated member's first Blogger post-indexing readiness
+      description: Reports owner-scoped connected-blog counts and the number of public Blogger posts indexed by Main. A blog is feed-ready only after its complete paginated public-post crawl finishes; fullCrawlBlogs and pendingBlogs remain non-zero while later pages are being indexed.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: First-page indexing readiness for the authenticated member's writable Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerSyncStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Blogger sync status polling is temporarily rate limited. }
+  /api/posts:
+    post:
+      operationId: publishBloggerPost
+      tags: [Publishing]
+      summary: Publish text and verified Blogger media to the member's own blog
+      description: Main revalidates the member-owned blog, media ownership, idempotency key and Blogger post synchronization before reporting success.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Canonical Blogger post published or idempotently reconciled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '409': { description: Idempotency conflict or ambiguous Blogger publication. }
+  /api/media/upload-session:
+    post:
+      operationId: prepareBloggerMediaDraft
+      tags: [Media]
+      summary: Prepare a metadata-only draft in the member's own Blogger blog
+      description: For image and video sessions, the member completes the binary upload in Blogger's native editor. Main stores lifecycle metadata only. Supported small images may alternatively use /api/media/upload for Gmail-authorized Mail2Blogger ingestion.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '202':
+          description: Blogger editor draft and idempotency marker prepared; binaryUploaded remains false until the member uploads media in Blogger and Main verifies it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The requested Blogger blog is not owned or author-managed by this member. }
+        '409': { description: The idempotency key was reused with different upload metadata. }
+        '429': { description: Member upload-session rate limit exceeded. }
+        '502': { description: Blogger draft creation or authorization failed. }
+  /api/media/upload:
+    post:
+      operationId: uploadImageToBlogger
+      tags: [Media]
+      summary: Send a supported image through the member's Gmail-authorized Blogger Mail2Blogger route
+      description: This is a multipart image-ingestion operation, not an object-store upload intent. A 202 response means Gmail accepted or may have accepted delivery; Main must reconcile the exact draft and verify the hosted image before reporting completion. Blogger remains the canonical binary host.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, blogId, idempotencyKey]
+              properties:
+                file: { type: string, format: binary }
+                blogId: { type: string }
+                idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+                altText: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: An idempotent request already has a verified Blogger media asset.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '202':
+          description: Gmail accepted or may have accepted delivery; Blogger draft discovery and hosted-image verification are still pending.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '412':
+          description: "Gmail send authorization, Google identity binding, or Mail2Blogger draft configuration is missing."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '413': { description: Image exceeds the 3 MB Mail2Blogger ingestion limit. }
+        '415':
+          description: "Unsupported media type or invalid image signature."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '429': { description: Member upload rate limit exceeded. }
+        '502': { description: Gmail or Blogger authorization/upstream operation failed. }
+  /api/media/draft-sync:
+    post:
+      operationId: synchronizeBloggerMediaDraft
+      tags: [Media]
+      summary: Synchronize and verify the exact Blogger draft after native media upload
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Exact owner-owned Blogger post and hosted media references synchronized.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/media/blogger-drafts:
+    get:
+      operationId: listBloggerMediaDrafts
+      tags: [Media]
+      summary: List the authenticated member's Blogger media drafts for reconciliation
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [DRAFT, LIVE, SCHEDULED], default: DRAFT }
+      responses:
+        '200':
+          description: Drafts belonging to the selected member-owned Blogger blog.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/public/blogger-video:
+    get:
+      operationId: resolvePublicBloggerVideo
+      tags: [Media]
+      summary: Resolve a verified Blogger-native video player or direct Blogger CDN URL
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Verified Blogger playback URL and player mode; never a YouTube fallback.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '404': { description: No verified Blogger video was found for the post. }
+
+  /api/profiles/link:
+    post:
+      operationId: updateMainMemberProfile
+      tags: [Accounts]
+      summary: Update the authenticated member's Testagram profile and verified Blogger-owned images
+      description: Main validates the handle, unique profile URL and ownership of avatar/cover media assets. Raw image URLs are not accepted as authority; use media asset IDs returned by the member's verified Blogger media library.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileLinkRequest' }
+      responses:
+        '201':
+          description: Profile updated and the public ActivityPub actor profile update queued when eligible.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileLinkResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected avatar or cover is not a verified image asset owned by this member. }
+        '409': { description: Testagram handle or Blogger profile URL is already linked to another member. }
+  /api/media/upload-status:
+    get:
+      operationId: getBloggerMediaUploadStatus
+      tags: [Media]
+      summary: Read and reconcile an authenticated member's Blogger media upload
+      description: The upload is scoped to the current member. Supply either the original idempotency key or the content fingerprint. A pending response is not proof of successful publication; only a verified media asset is.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: key
+          required: false
+          schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
+        - in: query
+          name: fingerprint
+          required: false
+          schema: { type: string, minLength: 43, maxLength: 43, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: Current owner-scoped upload state and optional verified Blogger media asset.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerUploadStatusResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: No upload job exists for the supplied member-owned key or fingerprint. }
+        '429': { description: Upload status checks are temporarily rate limited. }
+  /api/media:
+    get:
+      operationId: listOwnedBloggerMedia
+      tags: [Media]
+      summary: List verified media assets in the authenticated member's connected Blogger blogs
+      description: Results are always owner-scoped and include only assets whose Blogger blog remains connected with ADMIN or AUTHOR permission.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: false
+          schema: { type: string, pattern: '^\d{5,30}$' }
+      responses:
+        '200':
+          description: Verified Blogger media assets owned by the authenticated member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnedBloggerMediaResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/topics:
+    get:
+      operationId: getPublicTopicTrends
+      tags: [Hashtags]
+      summary: Read privacy-filtered public topic trends across the shared Blogger inventory
+      description: Public aggregate topic counts; private member profiles and their posts are excluded. The response is edge-cached for a short period.
+      security: []
+      responses:
+        '200':
+          description: Public topic counts and recent activity.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicTopicTrendsResponse' }
+  /api/members/suggested:
+    get:
+      operationId: getSuggestedMembers
+      tags: [Social]
+      summary: Discover suggested members with privacy and block filtering
+      description: Authentication is optional. When a member is signed in, mutual follows and shared communities personalize ordering; blocked and already-followed accounts are excluded.
+      security:
+        - testagramBearer: []
+        - {}
+      responses:
+        '200':
+          description: Suggested member profiles safe for discovery.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuggestedMembersResponse' }
+  /api/notifications:
+    get:
+      operationId: getMainNotifications
+      tags: [Notifications]
+      summary: Read the authenticated member's privacy-filtered notification inbox
+      description: Includes ordinary and aggregated events, sorted newest first, with a bounded response. Blocked actors are excluded.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Notification items and aggregate unread count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/notifications/read:
+    post:
+      operationId: markMainNotificationsRead
+      tags: [Notifications]
+      summary: Mark one notification or all notifications as read
+      description: If notificationId is omitted, all notifications and aggregates belonging to the authenticated member are marked read.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationReadRequest' }
+      responses:
+        '200':
+          description: Read-state update result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationReadResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    testagramBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Main Worker-issued opaque mobile access token. Main validates its SHA-256 hash, expiry and live revocation state against D1. Browser sessions use the Main-owned HttpOnly flixnet_session cookie; Google provider tokens are never accepted as API bearer credentials.
+    testagramMobileBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Main Worker-issued opaque access token; validates stored token hash, 15-minute expiry and live revocation state.
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  schemas:
+    MainMobileSessionTokens:
+      type: object
+      additionalProperties: false
+      required: [access_token, refresh_token, expires_in, refresh_expires_in, token_type]
+      properties:
+        access_token: { type: string, minLength: 40, maxLength: 256, writeOnly: true }
+        refresh_token: { type: string, minLength: 40, maxLength: 128, writeOnly: true }
+        expires_in: { type: integer, const: 900 }
+        refresh_expires_in: { type: integer, const: 2592000 }
+        token_type: { type: string, const: Bearer }
+    BloggerSyncStatus:
+      type: object
+      additionalProperties: false
+      required: [syncing, ready, totalBlogs, readyBlogs, pendingBlogs, fullCrawlBlogs, indexedPosts, lastSyncedAt]
+      properties:
+        syncing: { type: boolean, description: True while any connected writable blog has not completed its full paginated crawl. }
+        ready: { type: boolean, description: True when at least one writable blog exists and every connected writable blog has completed its full crawl. }
+        totalBlogs: { type: integer, minimum: 0 }
+        readyBlogs: { type: integer, minimum: 0 }
+        pendingBlogs: { type: integer, minimum: 0 }
+        fullCrawlBlogs: { type: integer, minimum: 0, description: Number of blogs with a continuation page token. }
+        indexedPosts: { type: integer, minimum: 0 }
+        lastSyncedAt: { type: [string, "null"], format: date-time }
+    ProfileLinkRequest:
+      type: object
+      additionalProperties: false
+      required: [username]
+      properties:
+        bloggerProfileUrl: { type: string, format: uri, maxLength: 2048 }
+        username: { type: string, minLength: 3, maxLength: 25, pattern: '^@?[a-z0-9_]{3,24}$' }
+        bio: { type: string, maxLength: 280 }
+        website: { type: string, format: uri, maxLength: 2048 }
+        location: { type: string, maxLength: 80 }
+        avatarMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        coverMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        clearAvatar: { type: boolean }
+        clearCover: { type: boolean }
+    ProfileLinkResponse:
+      type: object
+      required: [linked, username, handle, bio, website, location, coverUrl, customAvatarUrl, avatarUrl, federationActorUpdateQueued]
+      properties:
+        linked: { const: true }
+        profileUrl: { type: [string, "null"], format: uri }
+        username: { type: string }
+        handle: { type: string }
+        bio: { type: string }
+        website: { type: string }
+        location: { type: string }
+        coverUrl: { type: string }
+        customAvatarUrl: { type: string }
+        avatarUrl: { type: string }
+        federationActorUpdateQueued: { type: integer, minimum: 0 }
+    BloggerMediaAsset:
+      type: object
+      required: [id, blog_id, media_url, filename, mime_type, bytes, alt_text, created_at]
+      properties:
+        id: { type: string }
+        blog_id: { type: string }
+        media_url: { type: string, format: uri }
+        filename: { type: string }
+        mime_type: { type: string }
+        bytes: { type: integer, minimum: 0 }
+        alt_text: { type: string }
+        width: { type: [integer, "null"], minimum: 0 }
+        height: { type: [integer, "null"], minimum: 0 }
+        duration_seconds: { type: [number, "null"], minimum: 0 }
+        created_at: { type: string, format: date-time }
+    OwnedBloggerMediaResponse:
+      type: object
+      required: [media]
+      properties:
+        media:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/BloggerMediaAsset' }
+    BloggerUploadStatusResponse:
+      type: object
+      required: [uploadStatus]
+      properties:
+        uploadId: { type: string }
+        uploadStatus:
+          type: string
+          enum: [not_found, processing_blogger_email, awaiting_blogger_editor_upload, uploading, verifying, verified, unknown, failed]
+        postId: { type: [string, "null"] }
+        errorCode: { type: [string, "null"] }
+        updatedAt: { type: [string, "null"], format: date-time }
+        media:
+          oneOf:
+            - { $ref: '#/components/schemas/BloggerMediaAsset' }
+            - { type: 'null' }
+    PublicTopicTrend:
+      type: object
+      required: [name, count, recent, previous, rising, emerging]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 48 }
+        count: { type: integer, minimum: 0 }
+        recent: { type: integer, minimum: 0 }
+        previous: { type: integer, minimum: 0 }
+        rising: { type: boolean }
+        emerging: { type: boolean }
+    PublicTopicTrendsResponse:
+      type: object
+      required: [topics, updatedAt]
+      properties:
+        topics:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/PublicTopicTrend' }
+        updatedAt: { type: string, format: date-time }
+    SuggestedMember:
+      type: object
+      required: [id, display_name, avatar_url, username, bio, profile_url, is_private, verified_at, mutual_following, shared_communities, followers, published_posts]
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: [string, "null"] }
+        username: { type: [string, "null"] }
+        bio: { type: [string, "null"] }
+        profile_url: { type: [string, "null"], format: uri }
+        is_private: { type: boolean }
+        verified_at: { type: string }
+        mutual_following: { type: integer, minimum: 0 }
+        shared_communities: { type: integer, minimum: 0 }
+        followers: { type: integer, minimum: 0 }
+        published_posts: { type: integer, minimum: 0 }
+    SuggestedMembersResponse:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          maxItems: 16
+          items: { $ref: '#/components/schemas/SuggestedMember' }
+    NotificationItem:
+      type: object
+      required: [id, kind, entity_key, actor_id, target_key, read_at, created_at, display_name, avatar_url, event_count, aggregated, actor_avatars]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        entity_key: { type: string }
+        actor_id: { type: [string, "null"] }
+        target_key: { type: [string, "null"] }
+        read_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        display_name: { type: [string, "null"] }
+        avatar_url: { type: [string, "null"], format: uri }
+        event_count: { type: integer, minimum: 0 }
+        aggregated: { type: boolean }
+        actor_avatars: { type: array, items: { type: object, additionalProperties: true } }
+    NotificationListResponse:
+      type: object
+      required: [notifications, unread]
+      properties:
+        notifications:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/NotificationItem' }
+        unread: { type: integer, minimum: 0 }
+    NotificationReadRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        notificationId: { type: string, minLength: 1, maxLength: 128 }
+    NotificationReadResponse:
+      type: object
+      additionalProperties: false
+      required: [read]
+      properties:
+        read: { type: boolean }
+    TVChannelHealthItem:
+      type: object
+      additionalProperties: false
+      required: [channel_id, is_online, last_checked_at, latency_ms, consecutive_successes, priority]
+      properties:
+        channel_id: { type: string }
+        is_online: { type: boolean }
+        last_checked_at: { type: string, format: date-time }
+        latency_ms: { type: integer }
+        consecutive_successes: { type: integer, minimum: 0 }
+        priority: { type: integer }
+    TVHealthEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, channels, count]
+      properties:
+        ok: { const: true }
+        channels:
+          type: array
+          items: { $ref: '#/components/schemas/TVChannelHealthItem' }
+        count: { type: integer, minimum: 0, maximum: 20000 }
+    TVHealthError:
+      type: object
+      additionalProperties: false
+      required: [ok, error]
+      properties:
+        ok: { const: false }
+        error: { type: string }
+    SocialReportCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [target_type, target_id, reason_code]
+      properties:
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        reason_code: { type: string, enum: [spam, harassment, hate, violence, sexual_content, impersonation, privacy, copyright, self_harm, other] }
+        details: { type: string, maxLength: 2000, default: '' }
+        evidence_refs:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    SocialReportCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, target_type, target_id, status, created_at, created]
+          properties:
+            id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
+            created_at: { type: string, format: date-time }
+            created: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialReportStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_draft_id, content]
+      properties:
+        client_draft_id: { type: string, minLength: 8, maxLength: 128 }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftItem:
+      type: object
+      additionalProperties: false
+      required: [id, content, visibility, media_keys, poll_payload, client_draft_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private] }
+        media_keys: { type: array, items: { type: string } }
+        poll_payload: { type: object }
+        client_draft_id: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialDraftListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialDraftItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialDraftItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftSaveEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_draft_id, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_draft_id: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftUpdateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, updated]
+          properties:
+            id: { type: string, format: uuid }
+            updated: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_story_id, media_key]
+      properties:
+        client_story_id: { type: string, minLength: 8, maxLength: 128 }
+        media_key: { type: string, minLength: 1, maxLength: 512 }
+        caption: { type: string, maxLength: 1000, default: '' }
+        visibility: { type: string, enum: [public, followers], default: followers }
+    SocialStoryItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        media_key: { type: string }
+        media_type: { type: string, enum: [image, video] }
+        caption: { type: string, maxLength: 1000 }
+        visibility: { type: string, enum: [public, followers] }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    SocialStoryListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/SocialStoryItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialStoryItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_story_id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_story_id: { type: string }
+            author_id: { type: string, format: uuid }
+            media_key: { type: string }
+            media_type: { type: string, enum: [image, video] }
+            caption: { type: string, maxLength: 1000 }
+            visibility: { type: string, enum: [public, followers] }
+            created_at: { type: string, format: date-time }
+            expires_at: { type: string, format: date-time }
+            idempotent_replay: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryViewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [viewed]
+          properties:
+            viewed: { type: boolean }
+            is_owner: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, reaction]
+          properties:
+            story_id: { type: string, format: uuid }
+            reaction: { type: string, minLength: 1, maxLength: 32 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, removed]
+          properties:
+            story_id: { type: string, format: uuid }
+            removed: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationActionRequest:
+      type: object
+      additionalProperties: false
+      required: [action, reason]
+      properties:
+        action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+        expires_at: { type: string, format: date-time }
+    SocialModerationActionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, report_id, target_type, target_id, action, status, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            report_id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+            status: { type: string, enum: [actioned, dismissed] }
+            expires_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, action_id, appellant_id, reason, created_at, report_id, target_type, target_id, action, action_reason, original_reviewer_id, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        action_id: { type: string, format: uuid }
+        appellant_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 2000 }
+        created_at: { type: string, format: date-time }
+        report_id: { type: [string, 'null'], format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        action: { type: string, enum: [limit_reach, remove_content, suspend_account] }
+        action_reason: { type: string, maxLength: 2000 }
+        original_reviewer_id: { type: string, format: uuid }
+        expires_at: { type: [string, 'null'], format: date-time }
+    SocialModerationAppealsQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialModerationAppealQueueItem' } }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [upheld, reversed] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialModerationAppealDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, restoration_action_id, decided_by]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [upheld, reversed] }
+            restoration_action_id: { type: [string, 'null'], format: uuid }
+            decided_by: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialAppealCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [action_id, reason]
+      properties:
+        action_id: { type: string, format: uuid }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialAppealCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, action_id, status]
+          properties:
+            id: { type: string, format: uuid }
+            action_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending] }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialAppealStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, action_id, status, decision_reason, created_at, decided_at]
+          properties:
+            id: { type: string, format: uuid }
+            action_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending, upheld, reversed, withdrawn] }
+            decision_reason: { type: string, maxLength: 2000 }
+            created_at: { type: string, format: date-time }
+            decided_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationReport:
+      type: object
+      additionalProperties: false
+      required: [id, target_type, target_id, reason_code, details, severity, status, evidence_refs, assigned_reviewer_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        reason_code: { type: string, enum: [spam, harassment, hate, violence, sexual_content, impersonation, privacy, copyright, self_harm, other] }
+        details: { type: string, maxLength: 2000 }
+        severity: { type: string, enum: [low, normal, high, urgent] }
+        status: { type: string, enum: [open, triaged, appealed] }
+        evidence_refs:
+          type: array
+          maxItems: 5
+          items: { type: string, format: uuid }
+        assigned_reviewer_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialModerationQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/SocialModerationReport' }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationTriageRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        severity: { type: string, enum: [low, normal, high, urgent], default: normal }
+    SocialModerationTriageEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, severity, assigned_reviewer_id]
+          properties:
+            id: { type: string, format: uuid }
+            status: { const: triaged }
+            severity: { type: string, enum: [low, normal, high, urgent] }
+            assigned_reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialList:
+      type: object
+      required: [id, owner_id, name, description, visibility, created_at, members_count]
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 64 }
+        description: { type: string, maxLength: 280 }
+        visibility: { type: string, enum: [private, unlisted, public] }
+        pinned: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        members_count: { type: integer, minimum: 0, maximum: 500 }
+    SocialListMember:
+      type: object
+      required: [user_id, username, added_at, is_self]
+      properties:
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: [string, 'null'] }
+        avatar_key: { type: [string, 'null'] }
+        added_at: { type: string, format: date-time }
+        is_self: { type: boolean }
+    KnowledgeTopic:
+      type: object
+      required: [id, slug, name, description, followers_count, questions_count, is_following]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,62}$' }
+        name: { type: string, maxLength: 80 }
+        description: { type: string, maxLength: 500 }
+        followers_count: { type: integer, minimum: 0 }
+        questions_count: { type: integer, minimum: 0 }
+        is_following: { type: boolean }
+    KnowledgeQuestionPage:
+      type: object
+      required: [ok, data]
+      properties:
+        ok: { type: boolean, const: true }
+        data:
+          type: object
+          required: [items, has_more, next_cursor]
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, author_id, title, body, visibility, status, answers_count, topics, author]
+                properties:
+                  id: { type: string, format: uuid }
+                  author_id: { type: string, format: uuid }
+                  title: { type: string, maxLength: 180 }
+                  body: { type: string, maxLength: 20000 }
+                  visibility: { type: string, enum: [public, followers, private] }
+                  status: { type: string, enum: [open, answered, closed] }
+                  accepted_answer_id: { type: [string, 'null'], format: uuid }
+                  answers_count: { type: integer, minimum: 0 }
+                  topics:
+                    type: array
+                    items:
+                      type: object
+                      required: [slug, name]
+                      properties:
+                        slug: { type: string }
+                        name: { type: string }
+                  author:
+                    type: object
+                    required: [id, username, protected_account]
+                    properties:
+                      id: { type: string, format: uuid }
+                      username: { type: string }
+                      display_name: { type: [string, 'null'] }
+                      avatar_key: { type: [string, 'null'] }
+                      avatar_url: { type: string }
+                      protected_account: { type: boolean }
+            has_more: { type: boolean }
+            next_cursor: { type: string }
+        request_id: { type: string }
+    KnowledgeAnswer:
+      type: object
+      required: [id, question_id, author_id, body, revision_number, created_at, updated_at, accepted, author]
+      properties:
+        id: { type: string, format: uuid }
+        question_id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        body: { type: string, maxLength: 20000 }
+        revision_number: { type: integer, minimum: 1 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        accepted: { type: boolean }
+        author:
+          type: object
+          required: [id, username]
+          properties:
+            id: { type: string, format: uuid }
+            username: { type: string }
+            display_name: { type: [string, 'null'] }
+            avatar_key: { type: [string, 'null'] }
+            avatar_url: { type: string }
+    NativeAuthResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { type: boolean, const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [access_token, refresh_token, token_type, expires_in, user]
+          properties:
+            access_token: { type: string, minLength: 32 }
+            refresh_token: { type: string, minLength: 40 }
+            token_type: { type: string, const: Bearer }
+            expires_in: { type: integer, const: 900 }
+            user:
+              type: object
+              required: [id, email]
+              properties:
+                id: { type: string, format: uuid }
+                email: { type: string, format: email }
+        error: { type: 'null' }
+        request_id: { type: string }
+    GenericAuthMessage:
+      type: object
+      required: [ok, message]
+      properties:
+        ok: { type: boolean, const: true }
+        message: { type: string }
+    PollOption:
+      type: object
+      additionalProperties: false
+      required: [id, label, position, votes]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string, minLength: 1, maxLength: 200 }
+        position: { type: integer, minimum: 0 }
+        votes: { type: integer, minimum: 0 }
+    Poll:
+      type: object
+      additionalProperties: false
+      required: [id, question, description, status, ends_at, created_at, total_votes, options, has_voted]
+      properties:
+        id: { type: string, format: uuid }
+        question: { type: string, minLength: 5, maxLength: 500 }
+        description: { type: string, maxLength: 1000 }
+        status: { type: string, enum: [open, closed] }
+        ends_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        total_votes: { type: integer, minimum: 0 }
+        options:
+          type: array
+          items: { $ref: '#/components/schemas/PollOption' }
+        has_voted: { type: boolean }
+        media_url: { type: string, format: uri }
+        media_type: { type: string }
+    PollEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/Poll' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PollListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, next_offset, has_more]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Poll' }
+            next_offset: { type: integer, minimum: 0 }
+            has_more: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PollVoteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [poll_id, option_id, voted]
+          properties:
+            poll_id: { type: string, format: uuid }
+            option_id: { type: string, format: uuid }
+            voted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialProfile:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, username, display_name, bio, website, location, social_links, avatar_key, avatar_url, avatar_storage_provider, cover_key, cover_url, protected_account, followers_count, following_count, follow_status, is_following, is_followed_by, can_view_posts, is_self]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        bio: { type: string }
+        website: { type: string }
+        location: { type: string }
+        social_links: { type: object, additionalProperties: { type: string } }
+        avatar_key: { type: string }
+        avatar_url: { type: string }
+        avatar_storage_provider: { type: string }
+        cover_key: { type: string }
+        cover_url: { type: string }
+        protected_account: { type: boolean }
+        followers_count: { type: integer, minimum: 0 }
+        following_count: { type: integer, minimum: 0 }
+        follow_status: { type: string, enum: ["", pending, accepted] }
+        is_following: { type: boolean }
+        is_followed_by: { type: boolean }
+        can_view_posts: { type: boolean }
+        is_self: { type: boolean }
+    SocialFollowRequestItem:
+      type: object
+      additionalProperties: false
+      required: [user_id, username, display_name, avatar_key, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_key: { type: string }
+        created_at: { type: string, format: date-time }
+    SocialFollowRequestsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/SocialFollowRequestItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialFollowRequestResponseEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [status, accepted]
+          properties:
+            status: { type: string, enum: [accepted, rejected] }
+            accepted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ProfileEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialProfile' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ProfileConnection:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_url, bio, follow_status, is_following, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: string }
+        bio: { type: string }
+        follow_status: { type: string, enum: ["", pending, accepted] }
+        is_following: { type: boolean }
+        created_at: { type: string, format: date-time }
+    ProfileConnectionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, next_cursor, has_more, kind]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ProfileConnection' }
+            next_cursor: { type: string }
+            has_more: { type: boolean }
+            kind: { type: string, enum: [followers, following] }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ProfilePost:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, content, visibility, media_ids, media_urls, media_content_types, is_video, is_following, language, created_at, likes_count, replies_count, reposts_count, author, origin]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        content: { type: string }
+        visibility: { type: string, enum: [public, followers, private] }
+        media_ids: { type: array, items: { type: string } }
+        media_urls: { type: array, items: { type: string, format: uri } }
+        media_content_types: { type: array, items: { type: string } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        is_video: { type: boolean }
+        is_following: { type: boolean }
+        language: { type: string }
+        created_at: { type: string, format: date-time }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        author: { type: object, additionalProperties: true }
+        origin: { type: string, const: local }
+    ProfilePostsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [posts, has_more, next_cursor]
+          properties:
+            posts:
+              type: array
+              items: { $ref: '#/components/schemas/ProfilePost' }
+            has_more: { type: boolean }
+            next_cursor: { type: string }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialSuggestion:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_url, bio, mutual_followers_count, recent_posts_count, followers_count, is_following, reason]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string, maxLength: 64 }
+        display_name: { type: string, maxLength: 256 }
+        avatar_url: { type: string }
+        bio: { type: string, maxLength: 500 }
+        mutual_followers_count: { type: integer, minimum: 0 }
+        recent_posts_count: { type: integer, minimum: 0 }
+        followers_count: { type: integer, minimum: 0 }
+        is_following: { type: boolean }
+        reason: { type: string, enum: [followed_by_people_you_follow, active_in_testagram, popular_in_testagram] }
+    SocialSuggestionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 20
+              items: { $ref: '#/components/schemas/SocialSuggestion' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    UnifiedFeedEnvelope:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/UnifiedFeedPage' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    UnifiedFeedPage:
+      type: object
+      required: [posts, next_cursor, has_more, ranking_mode, feed_mode]
+      properties:
+        posts:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/UnifiedFeedItem' }
+        next_cursor: { type: [string, 'null'], maxLength: 2048 }
+        has_more: { type: boolean }
+        ranking_mode: { type: string, enum: [algorithm, chronological] }
+        feed_mode: { type: string, enum: [for_you, following, latest, media, discover, federated] }
+        video_only: { type: boolean }
+        bookmarks_only: { type: boolean }
+        list_id: { type: [string, 'null'], format: uuid }
+    UnifiedFeedItem:
+      type: object
+      additionalProperties: true
+      required: [id, content, created_at, origin, author]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 256, description: Opaque stable feed ID; not necessarily a UUID. }
+        user_id: { type: [string, 'null'], format: uuid }
+        content: { type: string, maxLength: 100000 }
+        visibility: { type: string, enum: [public, unlisted, followers, private, direct] }
+        created_at: { type: string, format: date-time }
+        origin: { type: string, enum: [local, activitypub, atproto] }
+        source_post_id: { type: [string, 'null'], maxLength: 2048 }
+        canonical_uri: { type: [string, 'null'], format: uri, maxLength: 2048 }
+        atproto_cid: { type: [string, 'null'], maxLength: 256 }
+        author:
+          type: object
+          required: [id, protected_account]
+          properties:
+            id: { type: string, maxLength: 2048, description: Local UUID or protocol-native remote identity; never an account-linking assertion. }
+            username: { type: [string, 'null'], maxLength: 253 }
+            display_name: { type: [string, 'null'], maxLength: 256 }
+            avatar_url: { type: [string, 'null'], format: uri }
+            profile_url: { type: [string, 'null'], format: uri }
+            protected_account: { type: boolean }
+            kind: { type: string, enum: [local, remote] }
+            source_identity:
+              type: object
+              properties:
+                protocol: { type: string, enum: [activitypub, atproto] }
+                actor_uri: { type: [string, 'null'], format: uri, maxLength: 2048 }
+                did: { type: [string, 'null'], maxLength: 512 }
+                handle: { type: [string, 'null'], maxLength: 253 }
+                instance: { type: [string, 'null'], maxLength: 253 }
+        media_urls: { type: array, maxItems: 20, items: { type: string, format: uri, maxLength: 2048 } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        media_content_types: { type: array, items: { type: string, maxLength: 128 } }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        capabilities:
+          type: object
+          required: [like, reply, repost, quote, follow_author]
+          properties:
+            like: { type: boolean }
+            reply: { type: boolean }
+            repost: { type: boolean }
+            quote: { type: boolean }
+            follow_author: { type: boolean }
+        ranking_score: { type: number, minimum: 0, maximum: 1 }
+        ranking_reasons: { type: array, maxItems: 8, items: { type: string, maxLength: 128 } }
+    SocialPost:
+      type: object
+      additionalProperties: false
+      required: [id, content, created_at, author_id, user_id, visibility, language, media_ids, media_urls, media_content_types, is_video, video_url, image_url, likes_count, replies_count, reposts_count, profiles, user_profiles]
+      properties:
+        id: { type: string, format: uuid }
+        content: { type: string }
+        created_at: { type: string, format: date-time }
+        author_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        visibility: { type: string, enum: [public, followers, private] }
+        language: { type: string }
+        media_ids: { type: array, items: { type: string } }
+        media_urls: { type: array, items: { type: string, format: uri } }
+        media_content_types: { type: array, items: { type: string } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        is_video: { type: boolean }
+        video_url: { type: string }
+        image_url: { type: string }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        profiles: { type: object, additionalProperties: true }
+        user_profiles: { type: object, additionalProperties: true }
+    SocialPostEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialPost' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostInteraction:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, post_id, created_at, profile, user_profiles]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        post_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        profile: { type: object, additionalProperties: true }
+        user_profiles: { type: object, additionalProperties: true }
+        quote: { type: string }
+        content: { type: string }
+        quoted_post_id: { type: string, format: uuid }
+    PostInteractionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, has_more]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/PostInteraction' }
+            has_more: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadLikeEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, liked]
+          properties:
+            thread_id: { type: string, format: uuid }
+            liked: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadRepostEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, reposted]
+          properties:
+            thread_id: { type: string, format: uuid }
+            reposted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadBookmarkEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, bookmarked]
+          properties:
+            thread_id: { type: string, format: uuid }
+            bookmarked: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadMediaEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, attached, media]
+          properties:
+            thread_id: { type: string, format: uuid }
+            attached: { const: true }
+            media:
+              type: object
+              additionalProperties: false
+              required: [url, name, type, size]
+              properties:
+                key: { type: string }
+                url: { type: string, format: uri }
+                name: { type: string }
+                type: { type: string }
+                size: { type: integer, minimum: 1 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    TvChannel:
+      type: object
+      additionalProperties: false
+      required: [id, name, playback_type, availability, updated_at]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 256 }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        description: { type: string, maxLength: 2000 }
+        logo_url: { type: string, format: uri }
+        country_code: { type: string, pattern: "^[A-Z]{2}$" }
+        language: { type: string, maxLength: 16 }
+        categories:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 64 }
+        website_url: { type: string, format: uri }
+        playback_type: { type: string, enum: [hls, dash, mp4, external] }
+        availability: { type: string, enum: [available, degraded, offline, scheduled, unknown] }
+        health_checked_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: string, format: date-time }
+    TvChannelPage:
+      type: object
+      additionalProperties: false
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TvChannel' }
+        next_cursor: { type: [string, 'null'], maxLength: 2048 }
+    TvPlaybackGrant:
+      type: object
+      additionalProperties: false
+      required: [channel_id, playback_url, expires_at, playback_type]
+      properties:
+        channel_id: { type: string, minLength: 1, maxLength: 256 }
+        playback_url: { type: string, format: uri }
+        expires_at: { type: string, format: date-time }
+        playback_type: { type: string, enum: [hls, dash, mp4, external] }
+        required_headers:
+          type: object
+          maxProperties: 8
+          additionalProperties: { type: string, maxLength: 512 }
+    IdentityApplicationCreateResponse:
+      oneOf:
+        - $ref: '#/components/schemas/IdentityApplicationCreated'
+        - $ref: '#/components/schemas/IdentityApplicationResumed'
+        - $ref: '#/components/schemas/IdentityApplicationAccepted'
+    IdentityApplicationCreated:
+      type: object
+      additionalProperties: false
+      required: [ok, application_id, application_token, verification_session_id, verification_session_token, status, adult_verification_status, verification_method, expires_in_seconds]
+      properties:
+        ok: { const: true }
+        application_id: { type: string, format: uuid }
+        application_token: { type: string, minLength: 32, maxLength: 128 }
+        verification_session_id: { type: string, format: uuid }
+        verification_session_token: { type: string, minLength: 32, maxLength: 128 }
+        status: { type: string, const: verification_pending }
+        adult_verification_status: { type: string, const: pending }
+        verification_method: { type: string, const: manual_review }
+        expires_in_seconds: { type: integer, minimum: 1, maximum: 86400 }
+    IdentityApplicationResumed:
+      type: object
+      additionalProperties: false
+      required: [ok, application_id, application_token, verification_session_id, verification_session_token, status, verification_method]
+      properties:
+        ok: { const: true }
+        application_id: { type: string, format: uuid }
+        application_token: { type: string, minLength: 32, maxLength: 128 }
+        verification_session_id: { type: string, const: "" }
+        verification_session_token: { type: string, const: "" }
+        status: { type: string, maxLength: 32 }
+        verification_method: { type: string, const: existing_application }
+    IdentityApplicationAccepted:
+      type: object
+      additionalProperties: false
+      required: [ok, message]
+      properties:
+        ok: { const: true }
+        message: { type: string, minLength: 1, maxLength: 256 }
+    IdentityApplicationStatus:
+      type: object
+      additionalProperties: false
+      required: [application_id, status, adult_verification_status, adult_verification_threshold, verification_session_id, updated_at]
+      properties:
+        application_id: { type: string, format: uuid }
+        status: { type: string, maxLength: 32 }
+        adult_verification_status: { type: string, maxLength: 32 }
+        adult_verification_threshold: { type: integer, const: 18 }
+        verification_session_id:
+          oneOf:
+            - type: string
+              minLength: 36
+              maxLength: 36
+              pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+            - type: string
+              const: ""
+        updated_at: { type: string, format: date-time }
+    IdentityVerificationSessionStatus:
+      type: object
+      additionalProperties: false
+      required: [session_id, application_id, purpose, status, created_at, expires_at, submitted_at]
+      properties:
+        session_id: { type: string, format: uuid }
+        application_id: { type: string, format: uuid }
+        purpose: { type: string, const: age_assurance }
+        status: { type: string, maxLength: 32 }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        submitted_at: { type: [string, 'null'], format: date-time }
+    PublicFeedAuthor:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_key, avatar_url, protected_account]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_key: { type: string }
+        avatar_url: { type: string }
+        protected_account: { type: boolean }
+    PublicFeedPost:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, content, visibility, media_ids, media_urls, media_content_types, is_video, is_following, language, created_at, likes_count, replies_count, reposts_count, author, origin]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        content: { type: string }
+        visibility: { type: string, const: public }
+        media_ids: { type: array, items: { type: string } }
+        media_urls: { type: array, items: { type: string, format: uri } }
+        media_content_types: { type: array, items: { type: string } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        is_video: { type: boolean }
+        is_following: { type: boolean }
+        language: { type: string }
+        created_at: { type: string, format: date-time }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        author: { $ref: '#/components/schemas/PublicFeedAuthor' }
+        origin: { type: string, const: local }
+        ranking_score: { type: number, minimum: 0, maximum: 1 }
+        ranking_reasons: { type: array, items: { type: string } }
+    PublicFeedPage:
+      type: object
+      additionalProperties: false
+      required: [posts, next_cursor, has_more, ranking_mode]
+      properties:
+        posts:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/PublicFeedPost' }
+        next_cursor: { type: string, maxLength: 2048 }
+        has_more: { type: boolean }
+        ranking_mode: { type: string, enum: [algorithm, chronological] }
+    PublicFeedEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/PublicFeedPage' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadInteractionProfile:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_url]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: string }
+    ThreadInteraction:
+      type: object
+      additionalProperties: false
+      required: [user_id, profile, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        profile: { $ref: '#/components/schemas/ThreadInteractionProfile' }
+        created_at: { type: string, format: date-time }
+    ThreadInteractionListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ThreadInteraction' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadLikeStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [liked]
+          properties:
+            liked: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadRepostStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [reposted]
+          properties:
+            reposted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadBatchStateRequest:
+      type: object
+      additionalProperties: false
+      required: [thread_ids]
+      properties:
+        thread_ids:
+          type: array
+          maxItems: 100
+          items: { type: string, format: uuid }
+    ThreadBatchStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_ids]
+          properties:
+            thread_ids:
+              type: array
+              maxItems: 100
+              items: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted, media_cleanup_queued]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+            media_cleanup_queued: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    BrowsingHistoryRecordRequest:
+      type: object
+      additionalProperties: false
+      required: [entity_type, entity_id]
+      properties:
+        entity_type: { type: string, enum: [post, thread, video] }
+        entity_id: { type: string, format: uuid }
+        metadata: { type: object, additionalProperties: true }
+    BrowsingHistoryItem:
+      type: object
+      additionalProperties: false
+      required: [entity_type, entity_id, metadata, created_at]
+      properties:
+        entity_type: { type: string, enum: [post, thread, video] }
+        entity_id: { type: string, format: uuid }
+        metadata: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+    BrowsingHistoryListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/BrowsingHistoryItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    BrowsingHistoryRecordEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [recorded]
+          properties:
+            recorded: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    BrowsingHistoryClearEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [deleted]
+          properties:
+            deleted: { type: integer, minimum: 0 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    OwnedMediaItem:
+      type: object
+      additionalProperties: false
+      required: [id, name, path, url, type, size, updatedAt, visibility, content_type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 1024 }
+        name: { type: string, maxLength: 255 }
+        path: { type: string, minLength: 1, maxLength: 1024 }
+        url: { type: string, maxLength: 4096 }
+        type: { type: string, enum: [image, video, file] }
+        size: { type: integer, minimum: 0 }
+        updatedAt: { type: string, format: date-time }
+        visibility: { type: string, enum: [public, private] }
+        content_type: { type: string, maxLength: 255 }
+    OwnedMediaListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/OwnedMediaItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PrivateMediaDownloadRequest:
+      type: object
+      additionalProperties: false
+      required: [key]
+      properties:
+        key: { type: string, minLength: 1, maxLength: 1024 }
+    PrivateMediaDownloadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [url, expires_in_seconds]
+          properties:
+            url: { type: string, format: uri, maxLength: 4096 }
+            expires_in_seconds: { type: integer, const: 300 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostReactionStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [liked, emoji, likes_count]
+          properties:
+            liked: { type: boolean }
+            emoji: { type: string, maxLength: 32, description: Empty string when no reaction exists. }
+            likes_count: { type: integer, minimum: 0 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostRepostStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [reposted, reposts_count]
+          properties:
+            reposted: { type: boolean }
+            reposts_count: { type: integer, minimum: 0 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ExtensibleObject:
+      type: object
+      additionalProperties: true
+      description: Temporary extensible schema. Replace with an implementation-backed DTO when exact wire shape is verified.
+    PostPrepublicationReviewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [review_id, status, created, publication]
+          properties:
+            review_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending] }
+            created: { type: boolean }
+            publication: { const: withheld_pending_review }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationReviewStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, post_id, visibility, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [pending, approved, rejected, cancelled] }
+            post_id: { type: [string, 'null'], format: uuid, description: Published post ID; null until the review is approved. }
+            visibility: { type: string, enum: [public, followers, private] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, has_more, next_cursor, reviewer_id]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/SocialPrepublicationQueueItem' }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            has_more: { type: boolean }
+            next_cursor: { type: string, description: Empty when there is no next page. }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, content, requested_visibility, moderation, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        content: { type: string, minLength: 1, maxLength: 5000 }
+        requested_visibility: { type: string, enum: [public, followers, private] }
+        moderation:
+          type: object
+          additionalProperties: true
+          description: Testagram-native moderation result metadata; never exposed to the submitting author.
+        created_at: { type: string, format: date-time }
+    SocialPrepublicationDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [approve, reject] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialPrepublicationDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, post_id]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [approved, rejected] }
+            post_id: { type: string, description: Empty for a rejected submission; UUID for an approved submission. }
+        error: { type: 'null' }
+        request_id: { type: string }
+
+    PostCreateEnvelope:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          required: [id, author_id, content, visibility, created_at, idempotent_replay]
+          properties:
+            id: { type: string }
+            author_id: { type: string, format: uuid }
+            content: { type: string, minLength: 1, maxLength: 5000 }
+            visibility: { type: string, enum: [public, followers, private] }
+            created_at: { type: string, format: date-time }
+            idempotent_replay: { const: false }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostCreateReplayEnvelope:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          required: [id, idempotent_replay]
+          properties:
+            id: { type: string }
+            idempotent_replay: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ApiError:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: false }
+        data: { type: 'null' }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+          additionalProperties: false
+        request_id: { type: string }
+      additionalProperties: true
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthorized:
+      description: Missing, expired or invalid Testagram-native access JWT or live session.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: The Testagram-native session is valid, but the account is inactive or has not completed Testagram's independent identity review, two-person approval, email verification and canonical provisioning workflow. Use IDENTITY_APPROVAL_REQUIRED for missing approval, EMAIL_VERIFICATION_REQUIRED for an unverified email, and AUTH_FORBIDDEN for another account-level denial.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Resource not found or not visible to the caller.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    RequestTooLarge:
+      description: Request body or uploaded media exceeds the configured byte limit.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    RateLimited:
+      description: Request rate limit exceeded.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    ServiceUnavailable:
+      description: Backend or required dependency is not ready.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+ }
+                code_verifier: { type: string, minLength: 43, maxLength: 128, pattern: '^[A-Za-z0-9_-]{43,128}    get:
+      operationId: searchContent
+      tags: [Search]
+      summary: Search people and posts
+      description: Privacy-filtered product search. Authentication is optional for public results; Backend applies visibility and authorization rules. Advanced filters apply to post results; people discovery remains governed by account discoverability.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 120 }
+        - in: query
+          name: kind
+          required: false
+          schema: { type: string, enum: [all, people, posts], default: all }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: media_only
+          required: false
+          schema: { type: boolean, default: false }
+        - in: query
+          name: from
+          required: false
+          schema: { type: string, minLength: 2, maxLength: 30, pattern: '^[A-Za-z0-9_.]+$' }
+          description: Restrict post results to an exact username. A leading @ is accepted by the Flutter client and removed before sending.
+        - in: query
+          name: since
+          required: false
+          schema: { type: string }
+          description: Inclusive lower creation-time bound. Accepts RFC3339 timestamps or YYYY-MM-DD as UTC midnight.
+        - in: query
+          name: until
+          required: false
+          schema: { type: string }
+          description: Exclusive upper creation-time bound. Accepts RFC3339 timestamps or YYYY-MM-DD, interpreted as the following UTC midnight.
+        - in: query
+          name: language
+          required: false
+          schema: { type: string, maxLength: 35, pattern: '^[A-Za-z0-9-]+$' }
+          description: Exact language tag filter, case-insensitive.
+        - in: query
+          name: sort
+          required: false
+          schema: { type: string, enum: [latest, popular], default: latest }
+          description: Newest-first or engagement-weighted order; SQL ordering is selected from a fixed server enum.
+        - in: query
+          name: video_only
+          required: false
+          schema: { type: boolean, default: false }
+          description: Require a ready, public video asset owned by the post author. This never bypasses post visibility or media authorization.
+      responses:
+        '200':
+          description: Search result page; exact payload shape must be confirmed from Backend tests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/public/videos:
+    get:
+      operationId: listPublicBloggerVideos
+      tags: [Media]
+      summary: List public videos published on connected member-owned Blogger blogs
+      description: Returns the Main Worker public Blogger video index. Each entry retains its canonical Blogger post identity and original Blogger content markup. Direct Blogger CDN files are played by Testagram's native HTML5/Flutter media players; signed Blogger video.g tokens remain in Blogger's native player. This endpoint does not depend on YouTube, a separate video service, HLS manifests, or a VPS.
+      security: []
+      parameters:
+        - name: maxResults
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: startIndex
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Public Blogger video feed in the Testagram Atom-compatible JSON envelope
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feed]
+                properties:
+                  feed:
+                    type: object
+                    required: [entry, openSearch$totalResults]
+                    properties:
+                      title: { type: object, additionalProperties: true }
+                      entry:
+                        type: array
+                        maxItems: 50
+                        items: { type: object, additionalProperties: true }
+                      openSearch$totalResults: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/me:
+    get:
+      operationId: getMainAccount
+      tags: [Accounts]
+      summary: Get the authenticated member and connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member identity and member-owned connected Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/posts:
+    get:
+      operationId: getPublicBloggerPosts
+      tags: [Publishing]
+      summary: Read the unified public feed backed by member-owned Blogger publications
+      parameters:
+        - in: query
+          name: maxResults
+          schema: { type: integer, minimum: 1, maximum: 500, default: 500 }
+        - in: query
+          name: startIndex
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Public posts from connected member-owned Blogger blogs and Testagram-native publications. Public YouTube source rows are included only when the Worker feature is enabled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/blogs/refresh:
+    post:
+      operationId: refreshConnectedBloggerBlogs
+      tags: [Publishing]
+      summary: Refresh the authenticated member's connected Blogger blogs
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Refreshed list of blogs owned or author-managed by the member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: No writable member-owned Blogger blog is connected. }
+  /api/blogs/sync-status:
+    get:
+      operationId: getBloggerSyncStatus
+      tags: [Publishing]
+      summary: Read the authenticated member's first Blogger post-indexing readiness
+      description: Reports owner-scoped connected-blog counts and the number of public Blogger posts indexed by Main. A blog is feed-ready only after its complete paginated public-post crawl finishes; fullCrawlBlogs and pendingBlogs remain non-zero while later pages are being indexed.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: First-page indexing readiness for the authenticated member's writable Blogger blogs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerSyncStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Blogger sync status polling is temporarily rate limited. }
+  /api/posts:
+    post:
+      operationId: publishBloggerPost
+      tags: [Publishing]
+      summary: Publish text and verified Blogger media to the member's own blog
+      description: Main revalidates the member-owned blog, media ownership, idempotency key and Blogger post synchronization before reporting success.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Canonical Blogger post published or idempotently reconciled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '409': { description: Idempotency conflict or ambiguous Blogger publication. }
+  /api/media/upload-session:
+    post:
+      operationId: prepareBloggerMediaDraft
+      tags: [Media]
+      summary: Prepare a metadata-only draft in the member's own Blogger blog
+      description: For image and video sessions, the member completes the binary upload in Blogger's native editor. Main stores lifecycle metadata only. Supported small images may alternatively use /api/media/upload for Gmail-authorized Mail2Blogger ingestion.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '202':
+          description: Blogger editor draft and idempotency marker prepared; binaryUploaded remains false until the member uploads media in Blogger and Main verifies it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The requested Blogger blog is not owned or author-managed by this member. }
+        '409': { description: The idempotency key was reused with different upload metadata. }
+        '429': { description: Member upload-session rate limit exceeded. }
+        '502': { description: Blogger draft creation or authorization failed. }
+  /api/media/upload:
+    post:
+      operationId: uploadImageToBlogger
+      tags: [Media]
+      summary: Send a supported image through the member's Gmail-authorized Blogger Mail2Blogger route
+      description: This is a multipart image-ingestion operation, not an object-store upload intent. A 202 response means Gmail accepted or may have accepted delivery; Main must reconcile the exact draft and verify the hosted image before reporting completion. Blogger remains the canonical binary host.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, blogId, idempotencyKey]
+              properties:
+                file: { type: string, format: binary }
+                blogId: { type: string }
+                idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+                altText: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: An idempotent request already has a verified Blogger media asset.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '202':
+          description: Gmail accepted or may have accepted delivery; Blogger draft discovery and hosted-image verification are still pending.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+        '412':
+          description: "Gmail send authorization, Google identity binding, or Mail2Blogger draft configuration is missing."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '413': { description: Image exceeds the 3 MB Mail2Blogger ingestion limit. }
+        '415':
+          description: "Unsupported media type or invalid image signature."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '429': { description: Member upload rate limit exceeded. }
+        '502': { description: Gmail or Blogger authorization/upstream operation failed. }
+  /api/media/draft-sync:
+    post:
+      operationId: synchronizeBloggerMediaDraft
+      tags: [Media]
+      summary: Synchronize and verify the exact Blogger draft after native media upload
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtensibleObject' }
+      responses:
+        '200':
+          description: Exact owner-owned Blogger post and hosted media references synchronized.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/media/blogger-drafts:
+    get:
+      operationId: listBloggerMediaDrafts
+      tags: [Media]
+      summary: List the authenticated member's Blogger media drafts for reconciliation
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [DRAFT, LIVE, SCHEDULED], default: DRAFT }
+      responses:
+        '200':
+          description: Drafts belonging to the selected member-owned Blogger blog.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
+  /api/public/blogger-video:
+    get:
+      operationId: resolvePublicBloggerVideo
+      tags: [Media]
+      summary: Resolve a verified Blogger-native video player or direct Blogger CDN URL
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Verified Blogger playback URL and player mode; never a YouTube fallback.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '404': { description: No verified Blogger video was found for the post. }
+
+  /api/profiles/link:
+    post:
+      operationId: updateMainMemberProfile
+      tags: [Accounts]
+      summary: Update the authenticated member's Testagram profile and verified Blogger-owned images
+      description: Main validates the handle, unique profile URL and ownership of avatar/cover media assets. Raw image URLs are not accepted as authority; use media asset IDs returned by the member's verified Blogger media library.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileLinkRequest' }
+      responses:
+        '201':
+          description: Profile updated and the public ActivityPub actor profile update queued when eligible.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileLinkResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: The selected avatar or cover is not a verified image asset owned by this member. }
+        '409': { description: Testagram handle or Blogger profile URL is already linked to another member. }
+  /api/media/upload-status:
+    get:
+      operationId: getBloggerMediaUploadStatus
+      tags: [Media]
+      summary: Read and reconcile an authenticated member's Blogger media upload
+      description: The upload is scoped to the current member. Supply either the original idempotency key or the content fingerprint. A pending response is not proof of successful publication; only a verified media asset is.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: key
+          required: false
+          schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
+        - in: query
+          name: fingerprint
+          required: false
+          schema: { type: string, minLength: 43, maxLength: 43, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: Current owner-scoped upload state and optional verified Blogger media asset.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerUploadStatusResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: No upload job exists for the supplied member-owned key or fingerprint. }
+        '429': { description: Upload status checks are temporarily rate limited. }
+  /api/media:
+    get:
+      operationId: listOwnedBloggerMedia
+      tags: [Media]
+      summary: List verified media assets in the authenticated member's connected Blogger blogs
+      description: Results are always owner-scoped and include only assets whose Blogger blog remains connected with ADMIN or AUTHOR permission.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: blogId
+          required: false
+          schema: { type: string, pattern: '^\d{5,30}$' }
+      responses:
+        '200':
+          description: Verified Blogger media assets owned by the authenticated member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnedBloggerMediaResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/public/topics:
+    get:
+      operationId: getPublicTopicTrends
+      tags: [Hashtags]
+      summary: Read privacy-filtered public topic trends across the shared Blogger inventory
+      description: Public aggregate topic counts; private member profiles and their posts are excluded. The response is edge-cached for a short period.
+      security: []
+      responses:
+        '200':
+          description: Public topic counts and recent activity.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicTopicTrendsResponse' }
+  /api/members/suggested:
+    get:
+      operationId: getSuggestedMembers
+      tags: [Social]
+      summary: Discover suggested members with privacy and block filtering
+      description: Authentication is optional. When a member is signed in, mutual follows and shared communities personalize ordering; blocked and already-followed accounts are excluded.
+      security:
+        - testagramBearer: []
+        - {}
+      responses:
+        '200':
+          description: Suggested member profiles safe for discovery.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuggestedMembersResponse' }
+  /api/notifications:
+    get:
+      operationId: getMainNotifications
+      tags: [Notifications]
+      summary: Read the authenticated member's privacy-filtered notification inbox
+      description: Includes ordinary and aggregated events, sorted newest first, with a bounded response. Blocked actors are excluded.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Notification items and aggregate unread count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/notifications/read:
+    post:
+      operationId: markMainNotificationsRead
+      tags: [Notifications]
+      summary: Mark one notification or all notifications as read
+      description: If notificationId is omitted, all notifications and aggregates belonging to the authenticated member are marked read.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationReadRequest' }
+      responses:
+        '200':
+          description: Read-state update result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationReadResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    testagramBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Main Worker-issued opaque mobile access token. Main validates its SHA-256 hash, expiry and live revocation state against D1. Browser sessions use the Main-owned HttpOnly flixnet_session cookie; Google provider tokens are never accepted as API bearer credentials.
+    testagramMobileBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Main Worker-issued opaque access token; validates stored token hash, 15-minute expiry and live revocation state.
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  schemas:
+    MainMobileSessionTokens:
+      type: object
+      additionalProperties: false
+      required: [access_token, refresh_token, expires_in, refresh_expires_in, token_type]
+      properties:
+        access_token: { type: string, minLength: 40, maxLength: 256, writeOnly: true }
+        refresh_token: { type: string, minLength: 40, maxLength: 128, writeOnly: true }
+        expires_in: { type: integer, const: 900 }
+        refresh_expires_in: { type: integer, const: 2592000 }
+        token_type: { type: string, const: Bearer }
+    BloggerSyncStatus:
+      type: object
+      additionalProperties: false
+      required: [syncing, ready, totalBlogs, readyBlogs, pendingBlogs, fullCrawlBlogs, indexedPosts, lastSyncedAt]
+      properties:
+        syncing: { type: boolean, description: True while any connected writable blog has not completed its full paginated crawl. }
+        ready: { type: boolean, description: True when at least one writable blog exists and every connected writable blog has completed its full crawl. }
+        totalBlogs: { type: integer, minimum: 0 }
+        readyBlogs: { type: integer, minimum: 0 }
+        pendingBlogs: { type: integer, minimum: 0 }
+        fullCrawlBlogs: { type: integer, minimum: 0, description: Number of blogs with a continuation page token. }
+        indexedPosts: { type: integer, minimum: 0 }
+        lastSyncedAt: { type: [string, "null"], format: date-time }
+    ProfileLinkRequest:
+      type: object
+      additionalProperties: false
+      required: [username]
+      properties:
+        bloggerProfileUrl: { type: string, format: uri, maxLength: 2048 }
+        username: { type: string, minLength: 3, maxLength: 25, pattern: '^@?[a-z0-9_]{3,24}$' }
+        bio: { type: string, maxLength: 280 }
+        website: { type: string, format: uri, maxLength: 2048 }
+        location: { type: string, maxLength: 80 }
+        avatarMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        coverMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        clearAvatar: { type: boolean }
+        clearCover: { type: boolean }
+    ProfileLinkResponse:
+      type: object
+      required: [linked, username, handle, bio, website, location, coverUrl, customAvatarUrl, avatarUrl, federationActorUpdateQueued]
+      properties:
+        linked: { const: true }
+        profileUrl: { type: [string, "null"], format: uri }
+        username: { type: string }
+        handle: { type: string }
+        bio: { type: string }
+        website: { type: string }
+        location: { type: string }
+        coverUrl: { type: string }
+        customAvatarUrl: { type: string }
+        avatarUrl: { type: string }
+        federationActorUpdateQueued: { type: integer, minimum: 0 }
+    BloggerMediaAsset:
+      type: object
+      required: [id, blog_id, media_url, filename, mime_type, bytes, alt_text, created_at]
+      properties:
+        id: { type: string }
+        blog_id: { type: string }
+        media_url: { type: string, format: uri }
+        filename: { type: string }
+        mime_type: { type: string }
+        bytes: { type: integer, minimum: 0 }
+        alt_text: { type: string }
+        width: { type: [integer, "null"], minimum: 0 }
+        height: { type: [integer, "null"], minimum: 0 }
+        duration_seconds: { type: [number, "null"], minimum: 0 }
+        created_at: { type: string, format: date-time }
+    OwnedBloggerMediaResponse:
+      type: object
+      required: [media]
+      properties:
+        media:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/BloggerMediaAsset' }
+    BloggerUploadStatusResponse:
+      type: object
+      required: [uploadStatus]
+      properties:
+        uploadId: { type: string }
+        uploadStatus:
+          type: string
+          enum: [not_found, processing_blogger_email, awaiting_blogger_editor_upload, uploading, verifying, verified, unknown, failed]
+        postId: { type: [string, "null"] }
+        errorCode: { type: [string, "null"] }
+        updatedAt: { type: [string, "null"], format: date-time }
+        media:
+          oneOf:
+            - { $ref: '#/components/schemas/BloggerMediaAsset' }
+            - { type: 'null' }
+    PublicTopicTrend:
+      type: object
+      required: [name, count, recent, previous, rising, emerging]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 48 }
+        count: { type: integer, minimum: 0 }
+        recent: { type: integer, minimum: 0 }
+        previous: { type: integer, minimum: 0 }
+        rising: { type: boolean }
+        emerging: { type: boolean }
+    PublicTopicTrendsResponse:
+      type: object
+      required: [topics, updatedAt]
+      properties:
+        topics:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/PublicTopicTrend' }
+        updatedAt: { type: string, format: date-time }
+    SuggestedMember:
+      type: object
+      required: [id, display_name, avatar_url, username, bio, profile_url, is_private, verified_at, mutual_following, shared_communities, followers, published_posts]
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: [string, "null"] }
+        username: { type: [string, "null"] }
+        bio: { type: [string, "null"] }
+        profile_url: { type: [string, "null"], format: uri }
+        is_private: { type: boolean }
+        verified_at: { type: string }
+        mutual_following: { type: integer, minimum: 0 }
+        shared_communities: { type: integer, minimum: 0 }
+        followers: { type: integer, minimum: 0 }
+        published_posts: { type: integer, minimum: 0 }
+    SuggestedMembersResponse:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          maxItems: 16
+          items: { $ref: '#/components/schemas/SuggestedMember' }
+    NotificationItem:
+      type: object
+      required: [id, kind, entity_key, actor_id, target_key, read_at, created_at, display_name, avatar_url, event_count, aggregated, actor_avatars]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        entity_key: { type: string }
+        actor_id: { type: [string, "null"] }
+        target_key: { type: [string, "null"] }
+        read_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        display_name: { type: [string, "null"] }
+        avatar_url: { type: [string, "null"], format: uri }
+        event_count: { type: integer, minimum: 0 }
+        aggregated: { type: boolean }
+        actor_avatars: { type: array, items: { type: object, additionalProperties: true } }
+    NotificationListResponse:
+      type: object
+      required: [notifications, unread]
+      properties:
+        notifications:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/NotificationItem' }
+        unread: { type: integer, minimum: 0 }
+    NotificationReadRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        notificationId: { type: string, minLength: 1, maxLength: 128 }
+    NotificationReadResponse:
+      type: object
+      additionalProperties: false
+      required: [read]
+      properties:
+        read: { type: boolean }
+    TVChannelHealthItem:
+      type: object
+      additionalProperties: false
+      required: [channel_id, is_online, last_checked_at, latency_ms, consecutive_successes, priority]
+      properties:
+        channel_id: { type: string }
+        is_online: { type: boolean }
+        last_checked_at: { type: string, format: date-time }
+        latency_ms: { type: integer }
+        consecutive_successes: { type: integer, minimum: 0 }
+        priority: { type: integer }
+    TVHealthEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, channels, count]
+      properties:
+        ok: { const: true }
+        channels:
+          type: array
+          items: { $ref: '#/components/schemas/TVChannelHealthItem' }
+        count: { type: integer, minimum: 0, maximum: 20000 }
+    TVHealthError:
+      type: object
+      additionalProperties: false
+      required: [ok, error]
+      properties:
+        ok: { const: false }
+        error: { type: string }
+    SocialReportCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [target_type, target_id, reason_code]
+      properties:
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        reason_code: { type: string, enum: [spam, harassment, hate, violence, sexual_content, impersonation, privacy, copyright, self_harm, other] }
+        details: { type: string, maxLength: 2000, default: '' }
+        evidence_refs:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    SocialReportCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, target_type, target_id, status, created_at, created]
+          properties:
+            id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
+            created_at: { type: string, format: date-time }
+            created: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialReportStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [open, triaged, actioned, dismissed, appealed, closed] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_draft_id, content]
+      properties:
+        client_draft_id: { type: string, minLength: 8, maxLength: 128 }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private], default: public }
+        media_keys:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 512 }
+        poll_payload: { type: object, default: {} }
+    SocialDraftItem:
+      type: object
+      additionalProperties: false
+      required: [id, content, visibility, media_keys, poll_payload, client_draft_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        content: { type: string, maxLength: 10000 }
+        visibility: { type: string, enum: [public, followers, private] }
+        media_keys: { type: array, items: { type: string } }
+        poll_payload: { type: object }
+        client_draft_id: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialDraftListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialDraftItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialDraftItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftSaveEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_draft_id, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_draft_id: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftUpdateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, updated]
+          properties:
+            id: { type: string, format: uuid }
+            updated: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialDraftDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [client_story_id, media_key]
+      properties:
+        client_story_id: { type: string, minLength: 8, maxLength: 128 }
+        media_key: { type: string, minLength: 1, maxLength: 512 }
+        caption: { type: string, maxLength: 1000, default: '' }
+        visibility: { type: string, enum: [public, followers], default: followers }
+    SocialStoryItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        media_key: { type: string }
+        media_type: { type: string, enum: [image, video] }
+        caption: { type: string, maxLength: 1000 }
+        visibility: { type: string, enum: [public, followers] }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    SocialStoryListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/SocialStoryItem' } }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialStoryItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, client_story_id, author_id, media_key, media_type, caption, visibility, created_at, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            client_story_id: { type: string }
+            author_id: { type: string, format: uuid }
+            media_key: { type: string }
+            media_type: { type: string, enum: [image, video] }
+            caption: { type: string, maxLength: 1000 }
+            visibility: { type: string, enum: [public, followers] }
+            created_at: { type: string, format: date-time }
+            expires_at: { type: string, format: date-time }
+            idempotent_replay: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryViewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [viewed]
+          properties:
+            viewed: { type: boolean }
+            is_owner: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, reaction]
+          properties:
+            story_id: { type: string, format: uuid }
+            reaction: { type: string, minLength: 1, maxLength: 32 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialStoryReactionDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [story_id, removed]
+          properties:
+            story_id: { type: string, format: uuid }
+            removed: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationActionRequest:
+      type: object
+      additionalProperties: false
+      required: [action, reason]
+      properties:
+        action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+        expires_at: { type: string, format: date-time }
+    SocialModerationActionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, report_id, target_type, target_id, action, status, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            report_id: { type: string, format: uuid }
+            target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+            target_id: { type: string, format: uuid }
+            action: { type: string, enum: [no_action, label, limit_reach, remove_content, suspend_account] }
+            status: { type: string, enum: [actioned, dismissed] }
+            expires_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, action_id, appellant_id, reason, created_at, report_id, target_type, target_id, action, action_reason, original_reviewer_id, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        action_id: { type: string, format: uuid }
+        appellant_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 2000 }
+        created_at: { type: string, format: date-time }
+        report_id: { type: [string, 'null'], format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        action: { type: string, enum: [limit_reach, remove_content, suspend_account] }
+        action_reason: { type: string, maxLength: 2000 }
+        original_reviewer_id: { type: string, format: uuid }
+        expires_at: { type: [string, 'null'], format: date-time }
+    SocialModerationAppealsQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SocialModerationAppealQueueItem' } }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationAppealDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [upheld, reversed] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialModerationAppealDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, restoration_action_id, decided_by]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [upheld, reversed] }
+            restoration_action_id: { type: [string, 'null'], format: uuid }
+            decided_by: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialAppealCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [action_id, reason]
+      properties:
+        action_id: { type: string, format: uuid }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialAppealCreateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, action_id, status]
+          properties:
+            id: { type: string, format: uuid }
+            action_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending] }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialAppealStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, action_id, status, decision_reason, created_at, decided_at]
+          properties:
+            id: { type: string, format: uuid }
+            action_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending, upheld, reversed, withdrawn] }
+            decision_reason: { type: string, maxLength: 2000 }
+            created_at: { type: string, format: date-time }
+            decided_at: { type: [string, 'null'], format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationReport:
+      type: object
+      additionalProperties: false
+      required: [id, target_type, target_id, reason_code, details, severity, status, evidence_refs, assigned_reviewer_id, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { type: string, enum: [account, post, reply, thread, message, story] }
+        target_id: { type: string, format: uuid }
+        reason_code: { type: string, enum: [spam, harassment, hate, violence, sexual_content, impersonation, privacy, copyright, self_harm, other] }
+        details: { type: string, maxLength: 2000 }
+        severity: { type: string, enum: [low, normal, high, urgent] }
+        status: { type: string, enum: [open, triaged, appealed] }
+        evidence_refs:
+          type: array
+          maxItems: 5
+          items: { type: string, format: uuid }
+        assigned_reviewer_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SocialModerationQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, reviewer_id]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/SocialModerationReport' }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialModerationTriageRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        severity: { type: string, enum: [low, normal, high, urgent], default: normal }
+    SocialModerationTriageEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, severity, assigned_reviewer_id]
+          properties:
+            id: { type: string, format: uuid }
+            status: { const: triaged }
+            severity: { type: string, enum: [low, normal, high, urgent] }
+            assigned_reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialList:
+      type: object
+      required: [id, owner_id, name, description, visibility, created_at, members_count]
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 64 }
+        description: { type: string, maxLength: 280 }
+        visibility: { type: string, enum: [private, unlisted, public] }
+        pinned: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        members_count: { type: integer, minimum: 0, maximum: 500 }
+    SocialListMember:
+      type: object
+      required: [user_id, username, added_at, is_self]
+      properties:
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: [string, 'null'] }
+        avatar_key: { type: [string, 'null'] }
+        added_at: { type: string, format: date-time }
+        is_self: { type: boolean }
+    KnowledgeTopic:
+      type: object
+      required: [id, slug, name, description, followers_count, questions_count, is_following]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,62}$' }
+        name: { type: string, maxLength: 80 }
+        description: { type: string, maxLength: 500 }
+        followers_count: { type: integer, minimum: 0 }
+        questions_count: { type: integer, minimum: 0 }
+        is_following: { type: boolean }
+    KnowledgeQuestionPage:
+      type: object
+      required: [ok, data]
+      properties:
+        ok: { type: boolean, const: true }
+        data:
+          type: object
+          required: [items, has_more, next_cursor]
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, author_id, title, body, visibility, status, answers_count, topics, author]
+                properties:
+                  id: { type: string, format: uuid }
+                  author_id: { type: string, format: uuid }
+                  title: { type: string, maxLength: 180 }
+                  body: { type: string, maxLength: 20000 }
+                  visibility: { type: string, enum: [public, followers, private] }
+                  status: { type: string, enum: [open, answered, closed] }
+                  accepted_answer_id: { type: [string, 'null'], format: uuid }
+                  answers_count: { type: integer, minimum: 0 }
+                  topics:
+                    type: array
+                    items:
+                      type: object
+                      required: [slug, name]
+                      properties:
+                        slug: { type: string }
+                        name: { type: string }
+                  author:
+                    type: object
+                    required: [id, username, protected_account]
+                    properties:
+                      id: { type: string, format: uuid }
+                      username: { type: string }
+                      display_name: { type: [string, 'null'] }
+                      avatar_key: { type: [string, 'null'] }
+                      avatar_url: { type: string }
+                      protected_account: { type: boolean }
+            has_more: { type: boolean }
+            next_cursor: { type: string }
+        request_id: { type: string }
+    KnowledgeAnswer:
+      type: object
+      required: [id, question_id, author_id, body, revision_number, created_at, updated_at, accepted, author]
+      properties:
+        id: { type: string, format: uuid }
+        question_id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        body: { type: string, maxLength: 20000 }
+        revision_number: { type: integer, minimum: 1 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        accepted: { type: boolean }
+        author:
+          type: object
+          required: [id, username]
+          properties:
+            id: { type: string, format: uuid }
+            username: { type: string }
+            display_name: { type: [string, 'null'] }
+            avatar_key: { type: [string, 'null'] }
+            avatar_url: { type: string }
+    NativeAuthResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { type: boolean, const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [access_token, refresh_token, token_type, expires_in, user]
+          properties:
+            access_token: { type: string, minLength: 32 }
+            refresh_token: { type: string, minLength: 40 }
+            token_type: { type: string, const: Bearer }
+            expires_in: { type: integer, const: 900 }
+            user:
+              type: object
+              required: [id, email]
+              properties:
+                id: { type: string, format: uuid }
+                email: { type: string, format: email }
+        error: { type: 'null' }
+        request_id: { type: string }
+    GenericAuthMessage:
+      type: object
+      required: [ok, message]
+      properties:
+        ok: { type: boolean, const: true }
+        message: { type: string }
+    PollOption:
+      type: object
+      additionalProperties: false
+      required: [id, label, position, votes]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string, minLength: 1, maxLength: 200 }
+        position: { type: integer, minimum: 0 }
+        votes: { type: integer, minimum: 0 }
+    Poll:
+      type: object
+      additionalProperties: false
+      required: [id, question, description, status, ends_at, created_at, total_votes, options, has_voted]
+      properties:
+        id: { type: string, format: uuid }
+        question: { type: string, minLength: 5, maxLength: 500 }
+        description: { type: string, maxLength: 1000 }
+        status: { type: string, enum: [open, closed] }
+        ends_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        total_votes: { type: integer, minimum: 0 }
+        options:
+          type: array
+          items: { $ref: '#/components/schemas/PollOption' }
+        has_voted: { type: boolean }
+        media_url: { type: string, format: uri }
+        media_type: { type: string }
+    PollEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/Poll' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PollListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, next_offset, has_more]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Poll' }
+            next_offset: { type: integer, minimum: 0 }
+            has_more: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PollVoteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [poll_id, option_id, voted]
+          properties:
+            poll_id: { type: string, format: uuid }
+            option_id: { type: string, format: uuid }
+            voted: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialProfile:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, username, display_name, bio, website, location, social_links, avatar_key, avatar_url, avatar_storage_provider, cover_key, cover_url, protected_account, followers_count, following_count, follow_status, is_following, is_followed_by, can_view_posts, is_self]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        bio: { type: string }
+        website: { type: string }
+        location: { type: string }
+        social_links: { type: object, additionalProperties: { type: string } }
+        avatar_key: { type: string }
+        avatar_url: { type: string }
+        avatar_storage_provider: { type: string }
+        cover_key: { type: string }
+        cover_url: { type: string }
+        protected_account: { type: boolean }
+        followers_count: { type: integer, minimum: 0 }
+        following_count: { type: integer, minimum: 0 }
+        follow_status: { type: string, enum: ["", pending, accepted] }
+        is_following: { type: boolean }
+        is_followed_by: { type: boolean }
+        can_view_posts: { type: boolean }
+        is_self: { type: boolean }
+    SocialFollowRequestItem:
+      type: object
+      additionalProperties: false
+      required: [user_id, username, display_name, avatar_key, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_key: { type: string }
+        created_at: { type: string, format: date-time }
+    SocialFollowRequestsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/SocialFollowRequestItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialFollowRequestResponseEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [status, accepted]
+          properties:
+            status: { type: string, enum: [accepted, rejected] }
+            accepted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ProfileEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialProfile' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ProfileConnection:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_url, bio, follow_status, is_following, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: string }
+        bio: { type: string }
+        follow_status: { type: string, enum: ["", pending, accepted] }
+        is_following: { type: boolean }
+        created_at: { type: string, format: date-time }
+    ProfileConnectionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, next_cursor, has_more, kind]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ProfileConnection' }
+            next_cursor: { type: string }
+            has_more: { type: boolean }
+            kind: { type: string, enum: [followers, following] }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ProfilePost:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, content, visibility, media_ids, media_urls, media_content_types, is_video, is_following, language, created_at, likes_count, replies_count, reposts_count, author, origin]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        content: { type: string }
+        visibility: { type: string, enum: [public, followers, private] }
+        media_ids: { type: array, items: { type: string } }
+        media_urls: { type: array, items: { type: string, format: uri } }
+        media_content_types: { type: array, items: { type: string } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        is_video: { type: boolean }
+        is_following: { type: boolean }
+        language: { type: string }
+        created_at: { type: string, format: date-time }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        author: { type: object, additionalProperties: true }
+        origin: { type: string, const: local }
+    ProfilePostsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [posts, has_more, next_cursor]
+          properties:
+            posts:
+              type: array
+              items: { $ref: '#/components/schemas/ProfilePost' }
+            has_more: { type: boolean }
+            next_cursor: { type: string }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialSuggestion:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_url, bio, mutual_followers_count, recent_posts_count, followers_count, is_following, reason]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string, maxLength: 64 }
+        display_name: { type: string, maxLength: 256 }
+        avatar_url: { type: string }
+        bio: { type: string, maxLength: 500 }
+        mutual_followers_count: { type: integer, minimum: 0 }
+        recent_posts_count: { type: integer, minimum: 0 }
+        followers_count: { type: integer, minimum: 0 }
+        is_following: { type: boolean }
+        reason: { type: string, enum: [followed_by_people_you_follow, active_in_testagram, popular_in_testagram] }
+    SocialSuggestionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 20
+              items: { $ref: '#/components/schemas/SocialSuggestion' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    UnifiedFeedEnvelope:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/UnifiedFeedPage' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    UnifiedFeedPage:
+      type: object
+      required: [posts, next_cursor, has_more, ranking_mode, feed_mode]
+      properties:
+        posts:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/UnifiedFeedItem' }
+        next_cursor: { type: [string, 'null'], maxLength: 2048 }
+        has_more: { type: boolean }
+        ranking_mode: { type: string, enum: [algorithm, chronological] }
+        feed_mode: { type: string, enum: [for_you, following, latest, media, discover, federated] }
+        video_only: { type: boolean }
+        bookmarks_only: { type: boolean }
+        list_id: { type: [string, 'null'], format: uuid }
+    UnifiedFeedItem:
+      type: object
+      additionalProperties: true
+      required: [id, content, created_at, origin, author]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 256, description: Opaque stable feed ID; not necessarily a UUID. }
+        user_id: { type: [string, 'null'], format: uuid }
+        content: { type: string, maxLength: 100000 }
+        visibility: { type: string, enum: [public, unlisted, followers, private, direct] }
+        created_at: { type: string, format: date-time }
+        origin: { type: string, enum: [local, activitypub, atproto] }
+        source_post_id: { type: [string, 'null'], maxLength: 2048 }
+        canonical_uri: { type: [string, 'null'], format: uri, maxLength: 2048 }
+        atproto_cid: { type: [string, 'null'], maxLength: 256 }
+        author:
+          type: object
+          required: [id, protected_account]
+          properties:
+            id: { type: string, maxLength: 2048, description: Local UUID or protocol-native remote identity; never an account-linking assertion. }
+            username: { type: [string, 'null'], maxLength: 253 }
+            display_name: { type: [string, 'null'], maxLength: 256 }
+            avatar_url: { type: [string, 'null'], format: uri }
+            profile_url: { type: [string, 'null'], format: uri }
+            protected_account: { type: boolean }
+            kind: { type: string, enum: [local, remote] }
+            source_identity:
+              type: object
+              properties:
+                protocol: { type: string, enum: [activitypub, atproto] }
+                actor_uri: { type: [string, 'null'], format: uri, maxLength: 2048 }
+                did: { type: [string, 'null'], maxLength: 512 }
+                handle: { type: [string, 'null'], maxLength: 253 }
+                instance: { type: [string, 'null'], maxLength: 253 }
+        media_urls: { type: array, maxItems: 20, items: { type: string, format: uri, maxLength: 2048 } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        media_content_types: { type: array, items: { type: string, maxLength: 128 } }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        capabilities:
+          type: object
+          required: [like, reply, repost, quote, follow_author]
+          properties:
+            like: { type: boolean }
+            reply: { type: boolean }
+            repost: { type: boolean }
+            quote: { type: boolean }
+            follow_author: { type: boolean }
+        ranking_score: { type: number, minimum: 0, maximum: 1 }
+        ranking_reasons: { type: array, maxItems: 8, items: { type: string, maxLength: 128 } }
+    SocialPost:
+      type: object
+      additionalProperties: false
+      required: [id, content, created_at, author_id, user_id, visibility, language, media_ids, media_urls, media_content_types, is_video, video_url, image_url, likes_count, replies_count, reposts_count, profiles, user_profiles]
+      properties:
+        id: { type: string, format: uuid }
+        content: { type: string }
+        created_at: { type: string, format: date-time }
+        author_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        visibility: { type: string, enum: [public, followers, private] }
+        language: { type: string }
+        media_ids: { type: array, items: { type: string } }
+        media_urls: { type: array, items: { type: string, format: uri } }
+        media_content_types: { type: array, items: { type: string } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        is_video: { type: boolean }
+        video_url: { type: string }
+        image_url: { type: string }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        profiles: { type: object, additionalProperties: true }
+        user_profiles: { type: object, additionalProperties: true }
+    SocialPostEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/SocialPost' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostInteraction:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, post_id, created_at, profile, user_profiles]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        post_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        profile: { type: object, additionalProperties: true }
+        user_profiles: { type: object, additionalProperties: true }
+        quote: { type: string }
+        content: { type: string }
+        quoted_post_id: { type: string, format: uuid }
+    PostInteractionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, has_more]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/PostInteraction' }
+            has_more: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadLikeEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, liked]
+          properties:
+            thread_id: { type: string, format: uuid }
+            liked: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadRepostEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, reposted]
+          properties:
+            thread_id: { type: string, format: uuid }
+            reposted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadBookmarkEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, bookmarked]
+          properties:
+            thread_id: { type: string, format: uuid }
+            bookmarked: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadMediaEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_id, attached, media]
+          properties:
+            thread_id: { type: string, format: uuid }
+            attached: { const: true }
+            media:
+              type: object
+              additionalProperties: false
+              required: [url, name, type, size]
+              properties:
+                key: { type: string }
+                url: { type: string, format: uri }
+                name: { type: string }
+                type: { type: string }
+                size: { type: integer, minimum: 1 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    TvChannel:
+      type: object
+      additionalProperties: false
+      required: [id, name, playback_type, availability, updated_at]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 256 }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        description: { type: string, maxLength: 2000 }
+        logo_url: { type: string, format: uri }
+        country_code: { type: string, pattern: "^[A-Z]{2}$" }
+        language: { type: string, maxLength: 16 }
+        categories:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 64 }
+        website_url: { type: string, format: uri }
+        playback_type: { type: string, enum: [hls, dash, mp4, external] }
+        availability: { type: string, enum: [available, degraded, offline, scheduled, unknown] }
+        health_checked_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: string, format: date-time }
+    TvChannelPage:
+      type: object
+      additionalProperties: false
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TvChannel' }
+        next_cursor: { type: [string, 'null'], maxLength: 2048 }
+    TvPlaybackGrant:
+      type: object
+      additionalProperties: false
+      required: [channel_id, playback_url, expires_at, playback_type]
+      properties:
+        channel_id: { type: string, minLength: 1, maxLength: 256 }
+        playback_url: { type: string, format: uri }
+        expires_at: { type: string, format: date-time }
+        playback_type: { type: string, enum: [hls, dash, mp4, external] }
+        required_headers:
+          type: object
+          maxProperties: 8
+          additionalProperties: { type: string, maxLength: 512 }
+    IdentityApplicationCreateResponse:
+      oneOf:
+        - $ref: '#/components/schemas/IdentityApplicationCreated'
+        - $ref: '#/components/schemas/IdentityApplicationResumed'
+        - $ref: '#/components/schemas/IdentityApplicationAccepted'
+    IdentityApplicationCreated:
+      type: object
+      additionalProperties: false
+      required: [ok, application_id, application_token, verification_session_id, verification_session_token, status, adult_verification_status, verification_method, expires_in_seconds]
+      properties:
+        ok: { const: true }
+        application_id: { type: string, format: uuid }
+        application_token: { type: string, minLength: 32, maxLength: 128 }
+        verification_session_id: { type: string, format: uuid }
+        verification_session_token: { type: string, minLength: 32, maxLength: 128 }
+        status: { type: string, const: verification_pending }
+        adult_verification_status: { type: string, const: pending }
+        verification_method: { type: string, const: manual_review }
+        expires_in_seconds: { type: integer, minimum: 1, maximum: 86400 }
+    IdentityApplicationResumed:
+      type: object
+      additionalProperties: false
+      required: [ok, application_id, application_token, verification_session_id, verification_session_token, status, verification_method]
+      properties:
+        ok: { const: true }
+        application_id: { type: string, format: uuid }
+        application_token: { type: string, minLength: 32, maxLength: 128 }
+        verification_session_id: { type: string, const: "" }
+        verification_session_token: { type: string, const: "" }
+        status: { type: string, maxLength: 32 }
+        verification_method: { type: string, const: existing_application }
+    IdentityApplicationAccepted:
+      type: object
+      additionalProperties: false
+      required: [ok, message]
+      properties:
+        ok: { const: true }
+        message: { type: string, minLength: 1, maxLength: 256 }
+    IdentityApplicationStatus:
+      type: object
+      additionalProperties: false
+      required: [application_id, status, adult_verification_status, adult_verification_threshold, verification_session_id, updated_at]
+      properties:
+        application_id: { type: string, format: uuid }
+        status: { type: string, maxLength: 32 }
+        adult_verification_status: { type: string, maxLength: 32 }
+        adult_verification_threshold: { type: integer, const: 18 }
+        verification_session_id:
+          oneOf:
+            - type: string
+              minLength: 36
+              maxLength: 36
+              pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+            - type: string
+              const: ""
+        updated_at: { type: string, format: date-time }
+    IdentityVerificationSessionStatus:
+      type: object
+      additionalProperties: false
+      required: [session_id, application_id, purpose, status, created_at, expires_at, submitted_at]
+      properties:
+        session_id: { type: string, format: uuid }
+        application_id: { type: string, format: uuid }
+        purpose: { type: string, const: age_assurance }
+        status: { type: string, maxLength: 32 }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        submitted_at: { type: [string, 'null'], format: date-time }
+    PublicFeedAuthor:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_key, avatar_url, protected_account]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_key: { type: string }
+        avatar_url: { type: string }
+        protected_account: { type: boolean }
+    PublicFeedPost:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, content, visibility, media_ids, media_urls, media_content_types, is_video, is_following, language, created_at, likes_count, replies_count, reposts_count, author, origin]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        content: { type: string }
+        visibility: { type: string, const: public }
+        media_ids: { type: array, items: { type: string } }
+        media_urls: { type: array, items: { type: string, format: uri } }
+        media_content_types: { type: array, items: { type: string } }
+        media_auth_headers: { type: object, additionalProperties: { type: string } }
+        is_video: { type: boolean }
+        is_following: { type: boolean }
+        language: { type: string }
+        created_at: { type: string, format: date-time }
+        likes_count: { type: integer, minimum: 0 }
+        replies_count: { type: integer, minimum: 0 }
+        reposts_count: { type: integer, minimum: 0 }
+        author: { $ref: '#/components/schemas/PublicFeedAuthor' }
+        origin: { type: string, const: local }
+        ranking_score: { type: number, minimum: 0, maximum: 1 }
+        ranking_reasons: { type: array, items: { type: string } }
+    PublicFeedPage:
+      type: object
+      additionalProperties: false
+      required: [posts, next_cursor, has_more, ranking_mode]
+      properties:
+        posts:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/PublicFeedPost' }
+        next_cursor: { type: string, maxLength: 2048 }
+        has_more: { type: boolean }
+        ranking_mode: { type: string, enum: [algorithm, chronological] }
+    PublicFeedEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data: { $ref: '#/components/schemas/PublicFeedPage' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadInteractionProfile:
+      type: object
+      additionalProperties: false
+      required: [id, username, display_name, avatar_url]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: string }
+    ThreadInteraction:
+      type: object
+      additionalProperties: false
+      required: [user_id, profile, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        profile: { $ref: '#/components/schemas/ThreadInteractionProfile' }
+        created_at: { type: string, format: date-time }
+    ThreadInteractionListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ThreadInteraction' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadLikeStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [liked]
+          properties:
+            liked: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadRepostStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [reposted]
+          properties:
+            reposted: { type: boolean }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadBatchStateRequest:
+      type: object
+      additionalProperties: false
+      required: [thread_ids]
+      properties:
+        thread_ids:
+          type: array
+          maxItems: 100
+          items: { type: string, format: uuid }
+    ThreadBatchStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [thread_ids]
+          properties:
+            thread_ids:
+              type: array
+              maxItems: 100
+              items: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ThreadDeleteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, deleted, media_cleanup_queued]
+          properties:
+            id: { type: string, format: uuid }
+            deleted: { const: true }
+            media_cleanup_queued: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    BrowsingHistoryRecordRequest:
+      type: object
+      additionalProperties: false
+      required: [entity_type, entity_id]
+      properties:
+        entity_type: { type: string, enum: [post, thread, video] }
+        entity_id: { type: string, format: uuid }
+        metadata: { type: object, additionalProperties: true }
+    BrowsingHistoryItem:
+      type: object
+      additionalProperties: false
+      required: [entity_type, entity_id, metadata, created_at]
+      properties:
+        entity_type: { type: string, enum: [post, thread, video] }
+        entity_id: { type: string, format: uuid }
+        metadata: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+    BrowsingHistoryListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/BrowsingHistoryItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    BrowsingHistoryRecordEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [recorded]
+          properties:
+            recorded: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    BrowsingHistoryClearEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [deleted]
+          properties:
+            deleted: { type: integer, minimum: 0 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    OwnedMediaItem:
+      type: object
+      additionalProperties: false
+      required: [id, name, path, url, type, size, updatedAt, visibility, content_type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 1024 }
+        name: { type: string, maxLength: 255 }
+        path: { type: string, minLength: 1, maxLength: 1024 }
+        url: { type: string, maxLength: 4096 }
+        type: { type: string, enum: [image, video, file] }
+        size: { type: integer, minimum: 0 }
+        updatedAt: { type: string, format: date-time }
+        visibility: { type: string, enum: [public, private] }
+        content_type: { type: string, maxLength: 255 }
+    OwnedMediaListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/OwnedMediaItem' }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PrivateMediaDownloadRequest:
+      type: object
+      additionalProperties: false
+      required: [key]
+      properties:
+        key: { type: string, minLength: 1, maxLength: 1024 }
+    PrivateMediaDownloadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [url, expires_in_seconds]
+          properties:
+            url: { type: string, format: uri, maxLength: 4096 }
+            expires_in_seconds: { type: integer, const: 300 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostReactionStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [liked, emoji, likes_count]
+          properties:
+            liked: { type: boolean }
+            emoji: { type: string, maxLength: 32, description: Empty string when no reaction exists. }
+            likes_count: { type: integer, minimum: 0 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostRepostStateEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [reposted, reposts_count]
+          properties:
+            reposted: { type: boolean }
+            reposts_count: { type: integer, minimum: 0 }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ExtensibleObject:
+      type: object
+      additionalProperties: true
+      description: Temporary extensible schema. Replace with an implementation-backed DTO when exact wire shape is verified.
+    PostPrepublicationReviewEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [review_id, status, created, publication]
+          properties:
+            review_id: { type: string, format: uuid }
+            status: { type: string, enum: [pending] }
+            created: { type: boolean }
+            publication: { const: withheld_pending_review }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationReviewStatusEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, post_id, visibility, created_at, updated_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [pending, approved, rejected, cancelled] }
+            post_id: { type: [string, 'null'], format: uuid, description: Published post ID; null until the review is approved. }
+            visibility: { type: string, enum: [public, followers, private] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationQueueEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, count, has_more, next_cursor, reviewer_id]
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items: { $ref: '#/components/schemas/SocialPrepublicationQueueItem' }
+            count: { type: integer, minimum: 0, maximum: 100 }
+            has_more: { type: boolean }
+            next_cursor: { type: string, description: Empty when there is no next page. }
+            reviewer_id: { type: string, format: uuid }
+        error: { type: 'null' }
+        request_id: { type: string }
+    SocialPrepublicationQueueItem:
+      type: object
+      additionalProperties: false
+      required: [id, author_id, content, requested_visibility, moderation, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        author_id: { type: string, format: uuid }
+        content: { type: string, minLength: 1, maxLength: 5000 }
+        requested_visibility: { type: string, enum: [public, followers, private] }
+        moderation:
+          type: object
+          additionalProperties: true
+          description: Testagram-native moderation result metadata; never exposed to the submitting author.
+        created_at: { type: string, format: date-time }
+    SocialPrepublicationDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [approve, reject] }
+        reason: { type: string, minLength: 8, maxLength: 2000 }
+    SocialPrepublicationDecisionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, status, post_id]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [approved, rejected] }
+            post_id: { type: string, description: Empty for a rejected submission; UUID for an approved submission. }
+        error: { type: 'null' }
+        request_id: { type: string }
+
+    PostCreateEnvelope:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          required: [id, author_id, content, visibility, created_at, idempotent_replay]
+          properties:
+            id: { type: string }
+            author_id: { type: string, format: uuid }
+            content: { type: string, minLength: 1, maxLength: 5000 }
+            visibility: { type: string, enum: [public, followers, private] }
+            created_at: { type: string, format: date-time }
+            idempotent_replay: { const: false }
+        error: { type: 'null' }
+        request_id: { type: string }
+    PostCreateReplayEnvelope:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: true }
+        data:
+          type: object
+          required: [id, idempotent_replay]
+          properties:
+            id: { type: string }
+            idempotent_replay: { const: true }
+        error: { type: 'null' }
+        request_id: { type: string }
+    ApiError:
+      type: object
+      required: [ok, data, error, request_id]
+      properties:
+        ok: { const: false }
+        data: { type: 'null' }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+          additionalProperties: false
+        request_id: { type: string }
+      additionalProperties: true
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthorized:
+      description: Missing, expired or invalid Testagram-native access JWT or live session.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: The Testagram-native session is valid, but the account is inactive or has not completed Testagram's independent identity review, two-person approval, email verification and canonical provisioning workflow. Use IDENTITY_APPROVAL_REQUIRED for missing approval, EMAIL_VERIFICATION_REQUIRED for an unverified email, and AUTH_FORBIDDEN for another account-level denial.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Resource not found or not visible to the caller.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    RequestTooLarge:
+      description: Request body or uploaded media exceeds the configured byte limit.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    RateLimited:
+      description: Request rate limit exceeded.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    ServiceUnavailable:
+      description: Backend or required dependency is not ready.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+ }
+      responses:
+        '200':
+          description: A short-lived Google authorization URL. Main retains the encrypted verifier and owns the callback and provider token exchange.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, authorizationUrl, expiresIn]
+                properties:
+                  ok: { const: true }
+                  authorizationUrl: { type: string, format: uri }
+                  expiresIn: { type: integer, const: 600 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /api/search:
     get:
       operationId: searchContent
