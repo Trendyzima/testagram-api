@@ -33,15 +33,15 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "c26a8943c5c95796bff5bb1a55353b96bdeb2b24"
+    "3169a3bf4bcd72ef6638e9d38209aef963dca443"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "c4686c5cb8d71ca412aab8479d8dc7419291d721"
+    "5dfbe8faa84e14f7b58ec9d8e6dd97f0f9002599"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "a685408fd4bb963c4c50d81922f8fa9eeef356d6"
+    "0eb24f9791a7fdca7b0a61ae2048be2948b6b65b"
   ],
   "federation": [
     "Trendyzima/federation",
@@ -49,7 +49,7 @@ const expectedPeerPins = {
   ],
   "cdn": [
     "Trendyzima/cdn-",
-    "14942584f3aad664d1ed0f5d186cd3e9c2d4ab32"
+    "b97ec1b44b9552dbd4fa3ed508e5e80cfce5d447"
   ]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
