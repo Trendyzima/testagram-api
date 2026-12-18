@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 const sourceArg = process.env.TESTAGRAM_MAIN_WORKER_SOURCE;
 assert.ok(
@@ -9,6 +9,8 @@ assert.ok(
 );
 const workerPath = resolve(process.cwd(), sourceArg);
 const worker = readFileSync(workerPath, "utf8");
+const federationWorkerPath = resolve(dirname(workerPath), "federation.ts");
+const federationWorker = readFileSync(federationWorkerPath, "utf8");
 const inventory = JSON.parse(
   readFileSync("contracts/route-inventory/backend-public-routes.json", "utf8"),
 );
@@ -60,11 +62,11 @@ assert.ok(activityPubPaths.length >= 20, "The active ActivityPub contract must i
 for (const path of activityPubPaths) {
   if (path.includes("{actor_id}")) {
     assert.ok(
-      worker.includes(String.raw`const actorMatch = /^\/ap\/actors\/`),
+      federationWorker.includes(String.raw`const actorMatch = /^\/ap\/actors\/`),
       "Main Worker actor collection route is missing for " + path,
     );
   } else if (path === "/inbox") {
-    assert.ok(worker.includes('path === "/inbox"'), "Main Worker default inbox route is missing.");
+    assert.ok(federationWorker.includes('path === "/inbox"'), "Main Worker default inbox route is missing.");
   } else {
     assert.ok(
       worker.includes('path === "' + path + '"'),
