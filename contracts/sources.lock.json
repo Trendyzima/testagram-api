@@ -50,14 +50,14 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "c4a965469c55949e1717b34a158270182771bc16",
+      "ref": "0e70439d7d9095e28cd19e3c223037b76f4c4dc1",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         "README.md",
         "integration-contract.json",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "c4a965469c55949e1717b34a158270182771bc16"
+      "mainIntegratedRef": "0e70439d7d9095e28cd19e3c223037b76f4c4dc1"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
