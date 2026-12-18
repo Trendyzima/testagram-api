@@ -58,7 +58,7 @@ const expectedPeerPins = {
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "c4a965469c55949e1717b34a158270182771bc16"
+    "0e70439d7d9095e28cd19e3c223037b76f4c4dc1"
   ],
   "federation": [
     "Trendyzima/federation",
@@ -77,7 +77,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "c4a965469c55949e1717b34a158270182771bc16",
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "0e70439d7d9095e28cd19e3c223037b76f4c4dc1",
   "Main's Actions Rank integration must remain on the reviewed v89 contract pin until deliberately upgraded");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "7020bc4e1185d978b1ad7419e9f64d0c0b974585",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
