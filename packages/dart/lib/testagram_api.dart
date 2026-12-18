@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-/// Resolves the current short-lived Testagram-native Backend access token.
-/// Return null only for public operations; authenticated calls fail closed.
+/// Resolves the current short-lived Testagram Main Worker access token.
+/// Return null only for explicitly public operations.
 typedef TestagramTokenProvider = Future<String?> Function();
 
 class TestagramApiException implements Exception {
@@ -25,6 +25,11 @@ class TestagramApiException implements Exception {
   String toString() => message;
 }
 
+/// Shared transport for the canonical Testagram Main Worker API.
+///
+/// Main owns authentication, account identity, Blogger OAuth and synchronization,
+/// canonical posts, feeds and media lifecycle. This client never calls Google or
+/// Blogger directly and never creates a competing API runtime.
 class TestagramApiClient {
   TestagramApiClient({
     required Uri baseUri,
@@ -40,19 +45,21 @@ class TestagramApiClient {
 
   static Uri _validateBaseUri(Uri uri) {
     if (!uri.isAbsolute ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.scheme != 'https' ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         uri.hasQuery ||
         uri.hasFragment) {
-      throw ArgumentError.value(uri, 'baseUri', 'Use an absolute HTTP(S) API origin.');
+      throw ArgumentError.value(uri, 'baseUri',
+          'Use the absolute HTTPS origin of the Testagram Main API.');
     }
     return uri.replace(path: uri.path.replaceFirst(RegExp(r'/+$'), ''));
   }
 
   Uri _resolve(String path, [Map<String, String>? query]) {
     if (!path.startsWith('/') || path.startsWith('//')) {
-      throw ArgumentError.value(path, 'path', 'API path must be origin-relative.');
+      throw ArgumentError.value(
+          path, 'path', 'API path must be origin-relative.');
     }
     return _baseUri.replace(
       path: '${_baseUri.path}${path}',
@@ -76,7 +83,7 @@ class TestagramApiClient {
     if (authenticated) {
       final token = await _tokenProvider();
       if (token == null || token.trim().isEmpty) {
-        throw StateError('A Testagram-native Backend access token is required.');
+        throw StateError('A Testagram Main access token is required.');
       }
       requestHeaders['Authorization'] = 'Bearer $token';
     }
@@ -101,7 +108,10 @@ class TestagramApiClient {
       final error = root['error'];
       final nested = error is Map ? error : const <String, dynamic>{};
       throw TestagramApiException(
-        message: (nested['message'] ?? root['message'] ?? 'Testagram API request failed.')
+        message: (nested['message'] ??
+                (error is String ? error : null) ??
+                root['message'] ??
+                'Testagram API request failed.')
             .toString(),
         statusCode: response.statusCode,
         code: nested['code']?.toString(),
@@ -109,9 +119,11 @@ class TestagramApiClient {
         body: decoded,
       );
     }
+    if (response.statusCode == 204 || decoded == null) {
+      return <String, dynamic>{};
+    }
     if (decoded is Map<String, dynamic>) return decoded;
-    if (decoded == null) return <String, dynamic>{};
-    throw const FormatException('Expected a JSON object from Testagram Backend.');
+    throw const FormatException('Expected a JSON object from Testagram Main.');
   }
 
   Future<Map<String, dynamic>> get(
@@ -128,20 +140,53 @@ class TestagramApiClient {
   }) =>
       request('POST', path, body: body, headers: headers);
 
-  Future<Map<String, dynamic>> delete(String path) => request('DELETE', path);
+  Future<Map<String, dynamic>> getMe() => get('/api/me');
 
-  Future<Map<String, dynamic>> createPost({
+  Future<Map<String, dynamic>> getPublicPosts({
+    int maxResults = 50,
+    int startIndex = 1,
+  }) =>
+      get(
+        '/api/public/posts',
+        authenticated: false,
+        query: {
+          'maxResults': '$maxResults',
+          'startIndex': '$startIndex',
+        },
+      );
+
+  Future<Map<String, dynamic>> refreshConnectedBloggerBlogs() =>
+      post('/api/blogs/refresh');
+
+  Future<Map<String, dynamic>> getBloggerSyncStatus() =>
+      get('/api/blogs/sync-status');
+
+  Future<Map<String, dynamic>> publishBloggerPost({
+    required String blogId,
+    required String title,
     required String content,
-    required String visibility,
+    List<String> labels = const [],
     required String idempotencyKey,
   }) {
-    if (idempotencyKey.length < 8 || idempotencyKey.length > 128 ||
+    if (idempotencyKey.length < 16 ||
+        idempotencyKey.length > 128 ||
         !RegExp(r'^[A-Za-z0-9._:-]+$').hasMatch(idempotencyKey)) {
-      throw ArgumentError.value(idempotencyKey, 'idempotencyKey', 'Use 8-128 safe characters.');
+      throw ArgumentError.value(
+        idempotencyKey,
+        'idempotencyKey',
+        'Use 16-128 safe characters.',
+      );
     }
-    return post(
-      '/api/social/posts',
-      body: {'content': content, 'visibility': visibility},
+    return request(
+      'POST',
+      '/api/posts',
+      body: {
+        'blogId': blogId,
+        'title': title,
+        'content': content,
+        'labels': labels,
+        'draft': false,
+      },
       headers: {'Idempotency-Key': idempotencyKey},
     );
   }

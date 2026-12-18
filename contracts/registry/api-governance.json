@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "authority": {
+    "repository": "Trendyzima/testagram-api",
+    "role": "central-api-contract-and-integration-control-plane",
+    "owns": [
+      "canonical public OpenAPI contract for the Main Worker",
+      "internal service and protocol OpenAPI contracts",
+      "all registered route inventory and contract maturity status",
+      "shared JSON schemas and event envelopes",
+      "TypeScript and Dart client transport foundations and endpoint helpers",
+      "API versioning, deprecation and compatibility policy",
+      "immutable source pins and cross-repository API compatibility gates"
+    ],
+    "does_not_host_runtime": true,
+    "does_not_own_identity_or_data": true
+  },
+  "runtime": {
+    "repository": "Trendyzima/blogger-and-GitHub-",
+    "role": "sole-production-api-runtime-and-application-authority",
+    "origin": "https://api.blueski.top",
+    "hosting": ["Cloudflare Workers", "Cloudflare D1"],
+    "owns": [
+      "request handling and production API availability",
+      "Google and mobile OAuth execution",
+      "member identity, authorization and D1 persistence",
+      "Blogger account authorization, discovery and synchronization",
+      "social graph, posts, feeds, moderation and notifications",
+      "federation eligibility, ActivityPub routes, persistence and delivery orchestration"
+    ]
+  },
+  "repositories": [
+    {
+      "id": "main",
+      "fullName": "Trendyzima/blogger-and-GitHub-",
+      "role": "runtime-provider",
+      "apiDirection": "implements contracts from testagram-api; publishes runtime responses"
+    },
+    {
+      "id": "flutter",
+      "fullName": "Trendyzima/testagram-flutter-client-",
+      "role": "native-client",
+      "apiDirection": "consumes reviewed Main API contracts and shared Dart client; no direct Google/Blogger or secondary API runtime"
+    },
+    {
+      "id": "api",
+      "fullName": "Trendyzima/testagram-api",
+      "role": "central-api-control-plane",
+      "apiDirection": "governs all public, internal and event contracts for the six repositories"
+    },
+    {
+      "id": "ranking",
+      "fullName": "Trendyzima/actions-rank",
+      "role": "integration-validation",
+      "apiDirection": "validates feed/ranking integration against pinned Main and API contracts; no product endpoints"
+    },
+    {
+      "id": "federation",
+      "fullName": "Trendyzima/federation",
+      "role": "protocol-library",
+      "apiDirection": "provides ActivityPub/WebFinger protocol primitives; Main exposes and operates federation APIs"
+    },
+    {
+      "id": "cdn",
+      "fullName": "Trendyzima/cdn-",
+      "role": "media-compatibility",
+      "apiDirection": "provides Blogger-origin compatibility fixtures only; no product API or media origin"
+    }
+  ],
+  "api_surfaces": {
+    "public_client_api": {
+      "contract": "contracts/openapi/testagram-v1.yaml",
+      "runtime": "Main Worker",
+      "consumers": ["web", "flutter"]
+    },
+    "internal_service_apis": {
+      "contract_directory": "contracts/internal/openapi/",
+      "runtime_owner": "Main Worker",
+      "consumers": ["Main Worker", "approved protocol adapters"]
+    },
+    "activitypub_protocol": {
+      "contract_directory": "contracts/upstream/federation/",
+      "implementation_library": "Trendyzima/federation",
+      "runtime_owner": "Main Worker"
+    },
+    "media_compatibility": {
+      "contract_directory": "contracts/upstream/cdn/",
+      "canonical_binary_host": "member-owned Blogger blogs",
+      "runtime_owner": "Main Worker"
+    },
+    "events_and_webhooks": {
+      "contract_directory": "contracts/schemas/",
+      "governance_owner": "Trendyzima/testagram-api",
+      "producer_consumer_validation": "Trendyzima/actions-rank"
+    }
+  },
+  "contract_lifecycle": {
+    "states": ["registered-only", "contracted", "deprecated", "retired"],
+    "promotion_requirements": [
+      "source handler and HTTP method verified against the pinned Main commit",
+      "request and response schemas documented",
+      "authentication and authorization behavior documented",
+      "visibility, ownership and privacy semantics documented",
+      "error and retry behavior documented",
+      "contract tests and consumer compatibility checks pass"
+    ],
+    "client_policy": "Clients may call only contracted operations. Registered-only routes are visible for planning but are not stable client APIs.",
+    "source_pinning": "Every peer source is pinned by immutable commit SHA; no floating branches in release validation."
+  },
+  "non_negotiable_invariants": [
+    "testagram-api is the central authority for API contracts, not a competing API server.",
+    "Main Worker is the only production API runtime and the source of truth for identity, authorization and application data.",
+    "Web and Flutter use the same Main API origin and reviewed public contracts.",
+    "Blogger authorization and publishing remain member-owned and decentralized.",
+    "Federation protocol code never becomes a second identity, database or production API authority.",
+    "Actions Rank and CDN never host product API endpoints.",
+    "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced."
+  ]
+}

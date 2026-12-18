@@ -1,41 +1,24 @@
-# Testagram Dart API client
+# Testagram Main API Dart client
 
-This directory is a reusable Dart transport package for Flutter clients. It does not own authentication: pass the current short-lived Testagram-native Backend access token through `tokenProvider`.
+This reusable Dart transport is aligned to the authoritative Main Worker API at `https://api.blueski.top`. Main owns Google OIDC, native Testagram sessions, member identity, Blogger authorization, post publishing, synchronization, feeds and media lifecycle. This package owns transport and typed endpoint helpers only.
 
-## Use from Flutter after the API repository is merged and tagged
-
-```yaml
-dependencies:
-  testagram_api:
-    git:
-      url: https://github.com/Trendyzima/testagram-api.git
-      ref: api-v0.1.0
-      path: packages/dart
-```
-
-Until a release tag exists, do not pin production applications to a moving feature branch. Use a reviewed immutable commit during development.
+The client never accepts Google or Blogger provider tokens. Supply the current short-lived Testagram Main access token through `tokenProvider`; public feed reads may explicitly opt out of authentication.
 
 ## Example
 
 ```dart
 final api = TestagramApiClient(
-  baseUri: Uri.parse(const String.fromEnvironment('TESTAGRAM_API_URL')),
+  baseUri: Uri.parse('https://api.blueski.top'),
   tokenProvider: () => nativeAuthClient.accessToken(),
 );
 
-final feed = await api.get('/api/feed/home', query: {
-  'limit': '20',
-  'following_only': 'false',
-});
-
-final post = await api.createPost(
-  content: 'Hello Testagram',
-  visibility: 'public',
-  idempotencyKey: 'composer-session-0001',
-);
+final account = await api.getMe();
+final blogs = await api.refreshConnectedBloggerBlogs();
+final readiness = await api.getBloggerSyncStatus();
+final feed = await api.getPublicPosts(maxResults: 50);
 ```
 
-The client parses the Backend's nested `error.code/message` envelope, preserves HTTP status and request IDs, and fails closed when an authenticated call has no native access token. It does not silently retry writes or invent successful responses.
+Publishing always targets the authenticated member's own connected Blogger blog and requires an idempotency key. The Main Worker verifies blog ownership and provider synchronization before reporting success.
 
 ## Validate
 

@@ -1,33 +1,18 @@
-import 'package:http/http.dart' as http;
+import 'package:testagram_api/testagram_api.dart';
 
-/// Minimal reference only. Production Flutter wiring should use the
-/// Testagram-native authentication lifecycle in the Flutter app repo.
-class TestagramApiTransport {
-  TestagramApiTransport({
-    required this.baseUrl,
-    required this.accessToken,
-    http.Client? client,
-  }) : _client = client ?? http.Client();
+/// Example Main API client construction for a Flutter integration.
+TestagramApiClient createMainApiClient({
+  required Future<String?> Function() accessToken,
+}) {
+  return TestagramApiClient(
+    baseUri: Uri.parse('https://api.blueski.top'),
+    tokenProvider: accessToken,
+  );
+}
 
-  final String baseUrl;
-  final Future<String?> Function() accessToken;
-  final http.Client _client;
-
-  Future<http.Response> get(String path, {bool authenticated = true}) async {
-    if (!path.startsWith('/') || path.startsWith('//')) {
-      throw ArgumentError('API path must be origin-relative');
-    }
-    final headers = <String, String>{'Accept': 'application/json'};
-    if (authenticated) {
-      final token = await accessToken();
-      if (token == null || token.isEmpty) {
-        throw StateError('Testagram-native Backend access token is required');
-      }
-      headers['Authorization'] = 'Bearer $token';
-    }
-    return _client.get(Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+$'), '')}$path'),
-        headers: headers);
-  }
-
-  void close() => _client.close();
+/// The shared Dart client uses Main routes, not retired Backend endpoints.
+Future<Map<String, dynamic>> loadMainAccount(
+  TestagramApiClient client,
+) {
+  return client.getMe();
 }
