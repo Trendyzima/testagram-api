@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "ddef5404ad1a2c73128b29f3bad467d187d2c908",
+  "sourceRef": "bf68c85492ce0a3333441fa8d51ce454ec177fdb",
   "sourceFile": "worker/index.ts",
   "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
   "dynamicAuthActions": [],
@@ -658,11 +658,6 @@
     },
     {
       "method": "POST",
-      "path": "/api/mobile/blogger/authorization/start",
-      "status": "contracted"
-    },
-    {
-      "method": "POST",
       "path": "/api/moderation/refunds",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
@@ -1002,6 +997,12 @@
       "path": "/media/proxy",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/blogger/authorization/start",
+      "status": "contracted",
+      "reason": "Main Worker validates the signed-in member, rate-limits the request, persists an encrypted expiring PKCE verifier and returns the Google authorization URL. Provider tokens remain server-side."
     }
   ]
 }
