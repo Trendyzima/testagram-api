@@ -44,7 +44,7 @@ void main() {
         expect(request.url.path, '/api/public/posts');
         expect(
           request.url.queryParameters,
-          {'maxResults': '40', 'startIndex': '1'},
+          {'maxResults': '50', 'startIndex': '1'},
         );
         expect(request.headers.containsKey('authorization'), isFalse);
         return http.Response('{"ok":true,"posts":[]}', 200);
