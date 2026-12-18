@@ -1,0 +1,699 @@
+openapi: 3.1.0
+info:
+  title: Testagram Main Worker ActivityPub and Federation API
+  version: 1.0.0
+  description: |
+    Active production federation contract. Every endpoint in this document is
+    implemented by the sole Testagram Main Cloudflare Worker at api.blueski.top.
+    Trendyzima/federation is a protocol library and conformance-test repository,
+    not a separately deployed API server. Main owns canonical identity,
+    authorization, D1 persistence, Blogger media ownership, inbound acceptance
+    and outbound delivery orchestration.
+servers:
+  - url: https://api.blueski.top
+    description: Sole production Main Worker API origin.
+security: []
+tags:
+  - name: Discovery
+  - name: ActivityPub
+  - name: Member federation
+  - name: Federated media
+paths:
+  /.well-known/webfinger:
+    get:
+      operationId: webfingerLocalMember
+      tags: [Discovery]
+      summary: Resolve a public, federation-enabled member handle
+      parameters:
+        - in: query
+          name: resource
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 512 }
+        - in: query
+          name: rel
+          required: false
+          schema: { type: array, items: { type: string } }
+          style: form
+          explode: true
+      responses:
+        '200':
+          description: RFC 7033 JRD with the canonical stable actor URL.
+          content:
+            application/jrd+json:
+              schema: { $ref: '#/components/schemas/WebFingerResponse' }
+        '400': { description: Missing resource parameter. }
+        '404': { description: Unknown, private, disabled or non-federated account. }
+  /.well-known/nodeinfo:
+    get:
+      operationId: getNodeInfoDiscovery
+      tags: [Discovery]
+      summary: Discover the instance NodeInfo document
+      responses:
+        '200':
+          description: NodeInfo discovery links.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NodeInfoDiscovery' }
+  /nodeinfo/2.0:
+    get:
+      operationId: getNodeInfo
+      tags: [Discovery]
+      summary: Read privacy-filtered instance capabilities and public aggregate counts
+      responses:
+        '200':
+          description: NodeInfo 2.0 instance metadata.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NodeInfoResponse' }
+  /ap/actors/{actor_id}:
+    get:
+      operationId: getActivityPubActor
+      tags: [ActivityPub]
+      summary: Resolve a stable local actor document
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Public actor document for an enabled, discoverable member.
+          content:
+            application/activity+json:
+              schema: { $ref: '#/components/schemas/ActivityPubActor' }
+            application/ld+json:
+              schema: { $ref: '#/components/schemas/ActivityPubActor' }
+        '404': { description: Actor is missing, private, disabled or no longer discoverable. }
+  /ap/actors/{actor_id}/outbox:
+    get:
+      operationId: getActivityPubOutbox
+      tags: [ActivityPub]
+      summary: Read the bounded public ActivityPub outbox collection
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: ActivityPub OrderedCollection of public activities.
+          content:
+            application/activity+json:
+              schema: { $ref: '#/components/schemas/OrderedCollection' }
+        '404': { description: Actor or public outbox is unavailable. }
+  /ap/actors/{actor_id}/followers:
+    get:
+      operationId: getActivityPubFollowers
+      tags: [ActivityPub]
+      summary: Read the accepted remote followers collection
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Bounded collection of verified remote actor URIs.
+          content:
+            application/activity+json:
+              schema: { $ref: '#/components/schemas/OrderedCollection' }
+        '404': { description: Actor or collection is unavailable. }
+  /ap/actors/{actor_id}/following:
+    get:
+      operationId: getActivityPubFollowing
+      tags: [ActivityPub]
+      summary: Read the local actor's accepted outbound follows
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Bounded collection of verified remote actor URIs.
+          content:
+            application/activity+json:
+              schema: { $ref: '#/components/schemas/OrderedCollection' }
+        '404': { description: Actor or collection is unavailable. }
+  /ap/actors/{actor_id}/inbox:
+    post:
+      operationId: receiveActorActivity
+      tags: [ActivityPub]
+      summary: Verify and durably accept a signed ActivityPub activity for a stable actor
+      description: |
+        The request must use an ActivityPub media type and a valid HTTP Message
+        Signature or supported legacy HTTP Signature. Main validates actor/key
+        ownership, consent and activity bounds before durable D1 acceptance.
+        HTTP 202 means durable receipt, not completed asynchronous processing.
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+      requestBody:
+        required: true
+        content:
+          application/activity+json:
+            schema: { type: object, additionalProperties: true }
+          application/ld+json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '202': { description: Signed activity durably accepted for asynchronous processing. }
+        '400': { description: Malformed or oversized activity. }
+        '401': { description: Signature or actor-key verification failed. }
+        '403': { description: Local actor has disabled federation or rejected the activity. }
+        '413': { description: Activity exceeds the configured body limit. }
+        '415': { description: Unsupported ActivityPub media type. }
+        '422': { description: Unsupported activity type or invalid activity semantics. }
+        '429': { description: Inbox rate limit reached. }
+  /inbox:
+    post:
+      operationId: receiveDefaultActivity
+      tags: [ActivityPub]
+      summary: Receive signed ActivityPub activities at the instance inbox
+      description: Compatibility inbox route; uses the same signature verification, local consent checks, durable receipt and processing pipeline as actor-specific inboxes.
+      requestBody:
+        required: true
+        content:
+          application/activity+json:
+            schema: { type: object, additionalProperties: true }
+          application/ld+json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '202': { description: Signed activity durably accepted. }
+        '400': { description: Malformed activity. }
+        '401': { description: Invalid HTTP signature. }
+        '413': { description: Activity exceeds the configured body limit. }
+        '415': { description: Unsupported ActivityPub media type. }
+        '422': { description: Unsupported activity type. }
+  /api/federation/resolve:
+    get:
+      operationId: resolveRemoteActivityPubAccount
+      tags: [Discovery]
+      summary: Resolve a remote Fediverse handle through WebFinger and actor dereferencing
+      description: When the member is signed in, Main may use that member's authorized-fetch identity for remote servers that require it. Remote redirects are never followed.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: handle
+          required: true
+          schema: { type: string, pattern: '^@?[A-Za-z0-9_.-]{1,100}@[A-Za-z0-9.-]{1,253}$' }
+      responses:
+        '200':
+          description: Verified remote actor identity.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemoteActorResolution' }
+        '400': { description: Invalid Fediverse handle. }
+        '404': { description: Remote account could not be resolved or verified. }
+        '429': { description: Lookup rate limit reached. }
+  /api/federation/instances:
+    get:
+      operationId: discoverActivityPubInstance
+      tags: [Discovery]
+      summary: Discover safe public metadata for a remote ActivityPub instance
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: domain
+          required: true
+          schema: { type: string, maxLength: 253 }
+      responses:
+        '200':
+          description: Normalized remote instance metadata and safe peer domains.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '400': { description: Missing or invalid instance domain. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { description: Instance metadata could not be safely resolved. }
+        '429': { description: Instance discovery rate limit reached. }
+  /api/federation/settings:
+    get:
+      operationId: getMemberFederationSettings
+      tags: [Member federation]
+      summary: Read the authenticated member's federation settings
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member federation state and canonical actor identity.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FederationSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: updateMemberFederationSettings
+      tags: [Member federation]
+      summary: Enable or disable member federation and configure follow requests
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+                acceptFollowRequests: { type: boolean }
+      responses:
+        '200':
+          description: Updated member federation state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FederationSettings' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Profile is private or missing a permanent Testagram handle. }
+        '500': { description: Key generation or D1 persistence failed. }
+  /api/federation/follow:
+    post:
+      operationId: followRemoteActivityPubActor
+      tags: [Member federation]
+      summary: Resolve and request to follow a remote actor
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemoteActorRequest' }
+      responses:
+        '202': { description: Follow activity and delivery job durably queued; follow remains pending until accepted. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Remote actor is blocked. }
+        '409': { description: Local federation is disabled. }
+    delete:
+      operationId: unfollowRemoteActivityPubActor
+      tags: [Member federation]
+      summary: Undo an outbound remote follow
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemoteActorRequest' }
+      responses:
+        '200': { description: Follow is removed or was already absent. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/follow-requests:
+    get:
+      operationId: listInboundActivityPubFollowRequests
+      tags: [Member federation]
+      summary: List pending signed inbound follow requests for the current member
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Pending remote actors and bounded profile metadata.
+          content:
+            application/json:
+              schema: { type: object, required: [requests], properties: { requests: { type: array, items: { type: object, additionalProperties: true } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/follow-requests/respond:
+    post:
+      operationId: respondToActivityPubFollowRequest
+      tags: [Member federation]
+      summary: Accept or reject a pending signed inbound follow request
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [actorUrl, decision]
+              properties:
+                actorUrl: { type: string, format: uri, maxLength: 2048 }
+                decision: { type: string, enum: [accept, reject] }
+      responses:
+        '200': { description: Decision durably queued and inbound relationship state updated. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Pending follow request not found. }
+        '409': { description: Federation is disabled or original signed Follow is unavailable. }
+  /api/federation/block:
+    post:
+      operationId: blockRemoteActivityPubActor
+      tags: [Member federation]
+      summary: Block a remote actor and queue required Undo activities
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemoteActorRequest' }
+      responses:
+        '200': { description: Remote actor blocked. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      operationId: unblockRemoteActivityPubActor
+      tags: [Member federation]
+      summary: Remove a remote actor block
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemoteActorRequest' }
+      responses:
+        '200': { description: Remote actor unblocked or already absent. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/interactions:
+    post:
+      operationId: createRemoteActivityPubInteraction
+      tags: [Member federation]
+      summary: Like or announce a followed public remote object
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [objectId, type]
+              properties:
+                objectId: { type: string, format: uri, maxLength: 2048 }
+                type: { type: string, enum: [Like, Announce] }
+      responses:
+        '200': { description: Interaction state and delivery queue result. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Remote object is unavailable, blocked or not from an accepted follow. }
+        '409': { description: Federation is disabled or profile is private. }
+    delete:
+      operationId: undoRemoteActivityPubInteraction
+      tags: [Member federation]
+      summary: Undo a prior Like or Announce interaction
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [objectId, type]
+              properties:
+                objectId: { type: string, format: uri, maxLength: 2048 }
+                type: { type: string, enum: [Like, Announce] }
+      responses:
+        '200': { description: Interaction is inactive or Undo delivery is queued. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/publish:
+    post:
+      operationId: publishBloggerPostToActivityPub
+      tags: [Member federation]
+      summary: Publish an eligible member-owned Blogger post to ActivityPub
+      description: Main resolves the post from the authenticated member's connected Blogger blog and applies the same public visibility and federation consent checks used by feed publication.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [postKey]
+              properties:
+                postKey: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '201': { description: Canonical public ActivityPub object created and delivery queued. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Post is not eligible or federation is disabled. }
+  /api/federation/published:
+    get:
+      operationId: listMemberFederatedPosts
+      tags: [Member federation]
+      summary: List the current member's federated Blogger posts
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Member-owned published ActivityPub objects.
+          content:
+            application/json:
+              schema: { type: object, required: [posts], properties: { posts: { type: array, items: { type: object, additionalProperties: true } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/unpublish:
+    post:
+      operationId: unpublishBloggerPostFromActivityPub
+      tags: [Member federation]
+      summary: Delete a previously federated Blogger post from remote followers' views
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [postKey]
+              properties:
+                postKey: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200': { description: Delete activities queued and local federation projections removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Post has not been federated. }
+        '409': { description: Federation is disabled. }
+  /api/federation/feed:
+    get:
+      operationId: getMemberFederatedFeed
+      tags: [Member federation]
+      summary: Read the authenticated member's accepted-follow ActivityPub feed
+      description: Results exclude deleted, private, blocked, moderated and unaccepted remote objects. The Main Worker remains the viewer authorization authority.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: objectId
+          required: false
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200':
+          description: Viewer-authorized remote posts and engagement state.
+          content:
+            application/json:
+              schema: { type: object, required: [posts], properties: { posts: { type: array, items: { type: object, additionalProperties: true } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/discovery:
+    get:
+      operationId: discoverFederatedPosts
+      tags: [Member federation]
+      summary: Read bounded public remote posts for the authenticated discovery view
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 24 }
+        - in: query
+          name: offset
+          required: false
+          schema: { type: integer, minimum: 0, maximum: 50000, default: 0 }
+      responses:
+        '200': { description: Privacy-filtered federated discovery posts. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Discovery rate limit reached. }
+  /api/federation/keys/rotate:
+    post:
+      operationId: rotateActivityPubSigningKey
+      tags: [Member federation]
+      summary: Rotate a member's ActivityPub signing key while retaining the stable actor identity
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: New key is active and previous public key remains accepted for the overlap period.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KeyRotationResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Federation is disabled or profile is private. }
+        '429': { description: Key rotation rate limit reached. }
+  /api/federation/media/import-status:
+    get:
+      operationId: getFederatedMediaImportStatus
+      tags: [Federated media]
+      summary: Read the authenticated member's rights-gated Blogger media import jobs
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: objectId
+          required: true
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200': { description: Owner-scoped federated media import jobs. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/federation/media/import:
+    post:
+      operationId: startFederatedMediaImport
+      tags: [Federated media]
+      summary: Import permitted public remote attachments into the member's own Blogger blog
+      description: Requires explicit redistribution-rights confirmation and an exact connected Blogger blog owned by the current member. The Worker never becomes a public media binary host.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [objectId, blogId, rightsConfirmed]
+              properties:
+                objectId: { type: string, maxLength: 2048 }
+                blogId: { type: string, pattern: '^\d{5,30}$' }
+                rightsConfirmed: { const: true }
+                rightsBasis: { type: string, maxLength: 500 }
+      responses:
+        '202': { description: Bounded import jobs queued for eligible remote attachments. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Destination Blogger blog is not owned by the authenticated member. }
+        '412': { description: Redistribution-rights confirmation is required. }
+        '429': { description: Media import rate limit reached. }
+  /api/federation/media/complete:
+    post:
+      operationId: verifyBloggerNativeFederatedVideoUpload
+      tags: [Federated media]
+      summary: Verify a member-completed native Blogger video upload for a rights-gated import job
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [jobId, providerMediaUrl]
+              properties:
+                jobId: { type: string, pattern: '^fmi_[a-f0-9]{32}$' }
+                providerMediaUrl: { type: string, format: uri, maxLength: 2048 }
+      responses:
+        '200': { description: Blogger-hosted media URL verified and linked to the member-owned import job. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Import job does not belong to the member. }
+        '409': { description: Import job or source eligibility changed before completion. }
+        '429': { description: Verification rate limit reached. }
+components:
+  securitySchemes:
+    testagramBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Short-lived Testagram Main access token; never a Google or Blogger provider token.
+  parameters:
+    ActorId:
+      in: path
+      name: actor_id
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
+    ActivityPubAccept:
+      in: header
+      name: Accept
+      required: true
+      schema:
+        type: string
+        description: application/activity+json or profiled application/ld+json.
+  schemas:
+    WebFingerResponse:
+      type: object
+      required: [subject, aliases, links]
+      properties:
+        subject: { type: string }
+        aliases: { type: array, items: { type: string, format: uri } }
+        links: { type: array, items: { type: object, required: [rel, type, href], properties: { rel: { type: string }, type: { type: string }, href: { type: string, format: uri } } } }
+    NodeInfoDiscovery:
+      type: object
+      required: [links]
+      properties:
+        links: { type: array, items: { type: object, required: [rel, href], properties: { rel: { type: string, format: uri }, href: { type: string, format: uri } } } }
+    NodeInfoResponse:
+      type: object
+      required: [version, software, protocols, services, openRegistrations, usage, metadata]
+      properties:
+        version: { const: "2.0" }
+        software: { type: object, properties: { name: { const: testagram }, version: { type: string } } }
+        protocols: { type: array, items: { const: activitypub } }
+        services: { type: object }
+        openRegistrations: { type: boolean }
+        usage: { type: object }
+        metadata: { type: object }
+    ActivityPubActor:
+      type: object
+      required: [id, type, preferredUsername, inbox, outbox, publicKey]
+      properties:
+        "@context": { type: array, items: {} }
+        id: { type: string, format: uri }
+        type: { type: string, const: Person }
+        preferredUsername: { type: string }
+        inbox: { type: string, format: uri }
+        outbox: { type: string, format: uri }
+        followers: { type: string, format: uri }
+        following: { type: string, format: uri }
+        publicKey: { type: object, required: [id, owner, publicKeyPem], properties: { id: { type: string, format: uri }, owner: { type: string, format: uri }, publicKeyPem: { type: string } } }
+    OrderedCollection:
+      type: object
+      required: [id, type, totalItems, orderedItems]
+      properties:
+        "@context": { type: string, format: uri }
+        id: { type: string, format: uri }
+        type: { type: string, const: OrderedCollection }
+        totalItems: { type: integer, minimum: 0 }
+        orderedItems: { type: array, items: {} }
+    RemoteActorResolution:
+      type: object
+      required: [handle, actorUrl, profileUrl, name]
+      properties:
+        handle: { type: string }
+        actorUrl: { type: string, format: uri }
+        profileUrl: { type: string, format: uri }
+        name: { type: string, maxLength: 120 }
+    RemoteActorRequest:
+      type: object
+      additionalProperties: false
+      required: [actorUrl]
+      properties:
+        actorUrl: { type: string, format: uri, maxLength: 2048 }
+    FederationSettings:
+      type: object
+      required: [enabled, acceptFollowRequests, actorUrl, webfingerHandle, mediaStorage, metadataStorage]
+      properties:
+        enabled: { type: boolean }
+        acceptFollowRequests: { type: boolean }
+        actorUrl: { type: [string, "null"], format: uri }
+        webfingerHandle: { type: [string, "null"] }
+        mediaStorage: { const: blogger }
+        metadataStorage: { const: cloudflare-d1 }
+    KeyRotationResponse:
+      type: object
+      required: [rotated, actorUrl, keyId, previousKeyAcceptedUntil, stableActorIdentity, actorUpdateQueued]
+      properties:
+        rotated: { const: true }
+        actorUrl: { type: string, format: uri }
+        keyId: { type: string, format: uri }
+        previousKeyAcceptedUntil: { type: string, format: date-time }
+        stableActorIdentity: { const: true }
+        actorUpdateQueued: { type: integer, minimum: 0 }
+  responses:
+    Unauthorized:
+      description: Missing or invalid Testagram Main access token.
+    BadRequest:
+      description: Invalid request parameters or JSON body.
