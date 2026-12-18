@@ -1,85 +1,41 @@
-# Federation private API and event contract
+# Federation API ownership and protocol contract
 
-**Provider:** `Trendyzima/federated-content`  
-**Consumer:** Testagram Backend  
-**Status:** private activity ingress is implemented; complete public federation rollout remains gated.
+## Current production architecture
 
-## Ownership
+All production federation APIs are implemented by the single Testagram Main Cloudflare Worker at `https://api.blueski.top`, in `worker/federation.ts`. The Worker owns canonical member identity, federation consent, blocks, local posts, visibility, D1 persistence, HTTP ingress, outbound delivery orchestration and the API responses consumed by the web and Android clients.
 
-Backend owns local canonical identity, account status, federation consent, blocks, local posts, visibility, moderation and authorization. Federation owns protocol state: actor key material, remote actor/object cache, inbox receipts, ActivityPub outbox and delivery attempts.
+`Trendyzima/federation` is a protocol library and conformance-test repository. Main imports its ActivityPub/WebFinger primitives through the pinned package dependency. It is **not** a separately deployed service, API server, database, identity authority or private network dependency.
 
-Federation must not create canonical local users/posts or grant local visibility. Flutter must never call Federation's private API.
+The active machine-readable contract is [ActivityPub Main Worker OpenAPI](../../contracts/protocols/activitypub-main-worker-v1.yaml). The central API repository owns this contract; Main CI checks the candidate Worker against it.
 
-## Backend -> Federation activity ingress
+## API boundaries
 
-`POST /internal/v1/activities`
+- **Client to Main:** authenticated Testagram routes for federation settings, remote actor resolution, follows, blocks, interactions, discovery, feeds, publishing and Blogger media imports.
+- **Remote server to Main:** public WebFinger, NodeInfo, stable actor documents, collections and signed ActivityPub inboxes.
+- **Main to protocol library:** local cryptographic signing/verification, actor/note/activity construction and protocol validation. This is an in-process library boundary, not HTTP.
+- **Main persistence:** Cloudflare D1 owns canonical federation accounts, remote actors, follows, objects, activities, delivery jobs, moderation and media import jobs.
+- **Media:** public imported media is copied only to the authenticated member's own connected Blogger blog after rights confirmation. Main stores metadata and ownership references, not public media bytes.
 
-Required headers:
-- `Authorization: Bearer <FEDERATION_INTERNAL_TOKEN>` (the Backend-to-Federation secret; injected into the Federation container as `FEDERATION_INGRESS_TOKEN`)
-- `Content-Type: application/json`
+## Security and behavior
 
-The Backend client also sends `X-Request-ID` and `Idempotency-Key` as correlation hints. The provider currently generates a request ID if absent and uses the body `activity_id` as its durable idempotency identity; it does not require the `Idempotency-Key` header.
+1. A remote handle is resolved through WebFinger JRD, and the returned subject and actor identity must match the requested account.
+2. Remote URLs are HTTPS-only, public-host validated, bounded and fetched with manual redirect handling. Redirects are never followed automatically.
+3. When a signed-in member resolves a remote account, Main may use that member's authorized-fetch identity where the remote server requires it. The Google/Blogger provider token is never sent to a remote server.
+4. Actor identifiers are stable and keyed to the canonical local member identity, not a mutable username.
+5. Inbox activities require valid HTTP signatures and actor/key ownership. Local federation consent is checked before and after signature verification.
+6. Inbox receipts are durably deduplicated before HTTP 202 is returned. A 202 means accepted for asynchronous processing, not completed processing.
+7. Only supported Follow and Undo inbound activity projections mutate the local social graph. Unsupported activity types remain rejected until their authorization and projection behavior is implemented.
+8. Private, blocked, moderated, deleted and unaccepted remote content is excluded from member feeds and public actor collections.
+9. Outbound delivery is asynchronous, bounded, retried and domain-throttled. A successful local publish does not wait for every remote server.
+10. Federation does not create a second local identity, social graph or database.
 
-Request shape:
-```json
-{
-  "activity_id": "https://testagram.site/activities/opaque-id",
-  "actor_user_id": "canonical-backend-user-id",
-  "activity": {
-    "id": "https://testagram.site/activities/opaque-id",
-    "type": "Create",
-    "actor": "https://federation.testagram.site/users/handle",
-    "object": {"id": "https://testagram.site/posts/opaque-id"}
-  }
-}
-```
+## Retired contract snapshots
 
-- Accepted first-slice activity types: Create, Update, Delete, Like and Announce.
-- Request body maximum: 1 MiB.
-- Unknown top-level JSON fields and trailing JSON values are rejected.
-- Activity ID is idempotent. Reusing an ID with a different actor or payload is rejected.
-- HTTP 202 is returned only after protocol outbox and delivery jobs are durably accepted.
-- Delivery happens asynchronously outside the database transaction.
+The following files describe a former standalone Federation HTTP service and are retained only as historical migration records:
 
-## Federation -> Backend private actor API
+- `contracts/upstream/federation/public-activitypub.openapi.yaml`
+- `contracts/internal/openapi/federation-ingress-v1.yaml`
+- `contracts/internal/openapi/backend-federation-provider-v1.yaml`
+- `contracts/internal/federation-feed-v1.yaml`
 
-The six-runtime-repository integration contract documents these Backend endpoints for Federation:
-- `GET /internal/v1/federation/readyz`
-- `GET /internal/v1/federation/actors/{handle}`
-- `GET /internal/v1/federation/actors/by-id/{user_id}`
-
-These are private service interfaces, not public client APIs. Federation uses the distinct `FEDERATION_BACKEND_INTERNAL_TOKEN` (injected into the Federation container as `BACKEND_INTERNAL_TOKEN`); Backend-to-Federation uses `FEDERATION_INTERNAL_TOKEN` (injected as `FEDERATION_INGRESS_TOKEN`). These values must be independently generated and at least 32 characters. No shared-token fallback is permitted. Never reuse user access tokens or one directional token for the reverse direction.
-
-Actor responses and outbox cursor DTOs must be promoted to strict machine-readable schemas after provider/consumer tests are aligned. This document does not invent response fields that are not currently frozen.
-
-## Backend-owned public ActivityPub objects and outbound Create
-
-- Backend inserts a `Create` activity into its transactional outbox in the same PostgreSQL transaction as an opted-in account's public post.
-- Federation's dispatcher performs asynchronous signed delivery to the accepted remote-follower routing cache; a post request never waits for remote network delivery. Fan-out enumerates distinct shared inboxes in stable cursor pages; each page is durably inserted idempotently before the Backend event cursor advances. Replaying a partially completed event cannot duplicate delivery jobs or truncate large follower sets.
-- Public Note IDs use `https://<federation-origin>/objects/{post_id}`. The Backend publisher and Federation outbox poller must emit this exact URI; `/posts/{post_id}` is not an ActivityPub object route.
-- Federation dereferences those IDs through `GET /internal/v1/federation/objects/{post_id}`; Backend rechecks that the post is public and its author remains active, discoverable, non-protected and federation-enabled.
-- The public object route is `GET /objects/{post_id}` and returns ActivityPub JSON only. Private, deleted, protected or opted-out posts return 404.
-- Backend readiness and actor resolution fail closed if the transactional Federation publisher is not configured. Users cannot newly enable federation without that publisher.
-
-## Verified inbound remote follows
-
-Federation validates the remote actor's HTTP Signature and the activity identity before calling the Backend private API:
-
-- `POST /internal/v1/federation/remote-follows` records the remote follower in Backend's canonical social graph.
-- `POST /internal/v1/federation/remote-follows/undo` removes that canonical relationship only when the request includes the exact original `follow_activity_id` referenced by the signed Undo.
-- Backend rechecks local account activity, federation consent, discoverability and public-account privacy on every mutation.
-- Federation's `remote_followers` rows are a delivery-routing cache only. They are updated only after the Backend transaction succeeds.
-- Backend failure is retryable. A policy rejection is permanent and must not trigger an ActivityPub Accept.
-- The Backend migration is `migrations/20261112_federation_remote_follows.sql`; the Neon mirror is `migrations/neon/003_federation_remote_follows.sql`.
-
-## Published-post event
-
-The private provider interfaces are specified in [Federation ingress OpenAPI](../../contracts/internal/openapi/federation-ingress-v1.yaml) and [Backend actor-provider OpenAPI](../../contracts/internal/openapi/backend-federation-provider-v1.yaml). Their source handlers are pinned in the source lock. Actor response DTOs are strict in the current Backend handler; outbox cursor DTOs must be promoted only when the exact provider endpoints are registered and tested.
-
-The canonical event schema is mirrored from `federated-content/api/events/post-published.v1.schema.json` at the exact commit in `contracts/sources.lock.json`.
-
-The transport is the Backend transactional PostgreSQL outbox and Federation's bounded poller, not a generic message broker. Federation must fetch canonical content and recipients through authenticated Backend APIs, recheck federation consent, and exclude direct/private content. Event payload is a notification of a committed change, not proof of authorization.
-
-## Public ActivityPub endpoints
-
-Public WebFinger, actor, inbox and outbox routes are owned by Federation and documented in the provider's OpenAPI snapshot. The provider registers `POST /users/{username}/inbox`; it verifies the remote HTTP Signature, rechecks local Backend eligibility, persists the inbox receipt and only then returns HTTP 202. Readiness requires both Federation PostgreSQL and the private Backend identity dependency; unavailable dependencies return HTTP 503. Route registration and durable acceptance do not mean that public routing or background workers are enabled. Follow and Undo are the only inbound activity types accepted by the current HTTP inbox and have active Backend-authorized processing. Create, Update, Delete, Like, Announce, Accept, Reject and Block return HTTP 422 until their Backend-authorized projections exist. Inbound HTTP Signatures are separate from private service bearer authentication. Keep public inbox routing and delivery/inbox/outbox workers disabled until projection, replay, consent, fan-out, monitoring, restore, key rotation and external interoperability gates pass.
+They are not active deployment instructions, must not be used by clients, and must not be treated as additional production APIs. The active Main Worker contract above supersedes them.

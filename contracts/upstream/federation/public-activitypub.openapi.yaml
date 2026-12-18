@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
-  title: Testagram Federated Content API
+  title: Historical retired standalone Federation service API (not active)
   version: 0.1.0
   description: >
-    Public ActivityPub discovery, actor, outbox and signed inbox endpoints. Route registration
-    does not imply production public exposure or worker activation; those remain gated by
-    interoperability, security, operational recovery and explicit deployment approval.
-servers:
-  - url: https://testagram.site
+    HISTORICAL ONLY - NOT ACTIVE. This snapshot describes a retired standalone Federation
+    service and is superseded by contracts/protocols/activitypub-main-worker-v1.yaml.
+    Production ActivityPub and WebFinger routes are owned exclusively by the Main Worker
+    at https://api.blueski.top. Trendyzima/federation is an in-process protocol library.
+x-testagram-lifecycle: historical-not-active
+servers: []
 security: []
 paths:
   /healthz:

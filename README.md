@@ -46,7 +46,8 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 ## Repository layout
 
 - contracts/openapi/ — public Main API OpenAPI specification.
-- contracts/internal/openapi/ — internal protocol contracts; never ship these to Flutter.
+- contracts/internal/openapi/ — private contract snapshots; historical Federation service snapshots are not active runtime APIs.
+- contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
 - contracts/registry/six-repository-architecture.json — authoritative six-repository ownership and media invariants.
 - contracts/registry/six-repository-media-authority.json — media storage authority.

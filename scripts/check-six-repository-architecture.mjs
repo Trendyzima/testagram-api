@@ -16,6 +16,8 @@ assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
 assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
+assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.repositories.length, 6);
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");

@@ -1,7 +1,7 @@
 {
   "name": "@trendyzima/testagram-api-client",
   "version": "0.1.0",
-  "description": "Typed Testagram public Backend API client",
+  "description": "Typed client for the authoritative Testagram Main Worker API",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

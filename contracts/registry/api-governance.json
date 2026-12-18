@@ -19,7 +19,10 @@
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-production-api-runtime-and-application-authority",
     "origin": "https://api.blueski.top",
-    "hosting": ["Cloudflare Workers", "Cloudflare D1"],
+    "hosting": [
+      "Cloudflare Workers",
+      "Cloudflare D1"
+    ],
     "owns": [
       "request handling and production API availability",
       "Google and mobile OAuth execution",
@@ -71,17 +74,33 @@
     "public_client_api": {
       "contract": "contracts/openapi/testagram-v1.yaml",
       "runtime": "Main Worker",
-      "consumers": ["web", "flutter"]
+      "consumers": [
+        "web",
+        "flutter"
+      ]
     },
     "internal_service_apis": {
       "contract_directory": "contracts/internal/openapi/",
       "runtime_owner": "Main Worker",
-      "consumers": ["Main Worker", "approved protocol adapters"]
+      "consumers": [
+        "Main Worker",
+        "approved protocol adapters"
+      ],
+      "description": "Private service contracts are only active where a real Main-owned producer/consumer exists. Retired standalone Federation HTTP service snapshots are explicitly historical and must never be deployed or called."
     },
     "activitypub_protocol": {
-      "contract_directory": "contracts/upstream/federation/",
+      "contract_file": "contracts/protocols/activitypub-main-worker-v1.yaml",
       "implementation_library": "Trendyzima/federation",
-      "runtime_owner": "Main Worker"
+      "runtime_owner": "Trendyzima/blogger-and-GitHub-",
+      "runtime_origin": "https://api.blueski.top",
+      "ownership": "Main Worker owns every production ActivityPub/WebFinger route, identity decision, D1 persistence, consent check and delivery orchestration. Federation is a protocol library only.",
+      "legacy_contracts_status": "historical-not-active",
+      "legacy_contracts": [
+        "contracts/upstream/federation/public-activitypub.openapi.yaml",
+        "contracts/internal/openapi/federation-ingress-v1.yaml",
+        "contracts/internal/openapi/backend-federation-provider-v1.yaml",
+        "contracts/internal/federation-feed-v1.yaml"
+      ]
     },
     "media_compatibility": {
       "contract_directory": "contracts/upstream/cdn/",
@@ -95,7 +114,12 @@
     }
   },
   "contract_lifecycle": {
-    "states": ["registered-only", "contracted", "deprecated", "retired"],
+    "states": [
+      "registered-only",
+      "contracted",
+      "deprecated",
+      "retired"
+    ],
     "promotion_requirements": [
       "source handler and HTTP method verified against the pinned Main commit",
       "request and response schemas documented",
