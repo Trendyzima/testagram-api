@@ -2,7 +2,7 @@
 
 This reusable Dart transport is aligned to the authoritative Main Worker API at `https://api.blueski.top`. Main owns Google OIDC, native Testagram sessions, member identity, Blogger authorization, post publishing, synchronization, feeds and media lifecycle. This package owns transport and typed endpoint helpers only.
 
-The client never accepts Google or Blogger provider tokens. Supply the current short-lived Testagram Main access token through `tokenProvider`; public feed reads may explicitly opt out of authentication.
+The client never accepts Google or Blogger provider tokens. Supply the current short-lived Testagram Main access token through `tokenProvider` and the native rotating-session callback through `refreshTokenProvider`; a 401 is retried exactly once. Public feed reads may explicitly opt out of authentication.
 
 ## Example
 
@@ -10,6 +10,7 @@ The client never accepts Google or Blogger provider tokens. Supply the current s
 final api = TestagramApiClient(
   baseUri: Uri.parse('https://api.blueski.top'),
   tokenProvider: () => nativeAuthClient.accessToken(),
+  refreshTokenProvider: () => nativeAuthClient.refreshAccessToken(),
 );
 
 final account = await api.getMe();

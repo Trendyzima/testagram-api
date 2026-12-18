@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 /// Resolves the current short-lived Testagram Main Worker access token.
 /// Return null only for explicitly public operations.
 typedef TestagramTokenProvider = Future<String?> Function();
+typedef TestagramTokenRefreshProvider = Future<String?> Function();
 
 class TestagramApiException implements Exception {
   const TestagramApiException({
@@ -34,13 +35,16 @@ class TestagramApiClient {
   TestagramApiClient({
     required Uri baseUri,
     required TestagramTokenProvider tokenProvider,
+    TestagramTokenRefreshProvider? refreshTokenProvider,
     http.Client? httpClient,
   })  : _baseUri = _validateBaseUri(baseUri),
         _tokenProvider = tokenProvider,
+        _refreshTokenProvider = refreshTokenProvider,
         _http = httpClient ?? http.Client();
 
   final Uri _baseUri;
   final TestagramTokenProvider _tokenProvider;
+  final TestagramTokenRefreshProvider? _refreshTokenProvider;
   final http.Client _http;
 
   static Uri _validateBaseUri(Uri uri) {
@@ -75,25 +79,36 @@ class TestagramApiClient {
     Map<String, String>? headers,
     bool authenticated = true,
   }) async {
-    final requestHeaders = <String, String>{
-      'Accept': 'application/json',
-      if (body != null) 'Content-Type': 'application/json',
-      ...?headers,
-    };
-    if (authenticated) {
-      final token = await _tokenProvider();
-      if (token == null || token.trim().isEmpty) {
-        throw StateError('A Testagram Main access token is required.');
+    Future<http.Response> send({bool forceRefresh = false}) async {
+      final requestHeaders = <String, String>{
+        'Accept': 'application/json',
+        if (body != null) 'Content-Type': 'application/json',
+        ...?headers,
+      };
+      if (authenticated) {
+        final token = forceRefresh && _refreshTokenProvider != null
+            ? await _refreshTokenProvider()
+            : await _tokenProvider();
+        if (token == null || token.trim().isEmpty) {
+          throw StateError('A Testagram Main access token is required.');
+        }
+        requestHeaders['Authorization'] = 'Bearer $token';
       }
-      requestHeaders['Authorization'] = 'Bearer $token';
+
+      final request = http.Request(method, _resolve(path, query))
+        ..headers.addAll(requestHeaders);
+      if (body != null) request.body = jsonEncode(body);
+      final timeout = Duration(seconds: method == 'GET' ? 45 : 60);
+      final streamed = await _http.send(request).timeout(timeout);
+      return http.Response.fromStream(streamed).timeout(timeout);
     }
 
-    final request = http.Request(method, _resolve(path, query))
-      ..headers.addAll(requestHeaders);
-    if (body != null) request.body = jsonEncode(body);
-
-    final streamed = await _http.send(request);
-    final response = await http.Response.fromStream(streamed);
+    var response = await send();
+    if (authenticated &&
+        response.statusCode == 401 &&
+        _refreshTokenProvider != null) {
+      response = await send(forceRefresh: true);
+    }
     final requestId = response.headers['x-request-id'];
     Object? decoded;
     if (response.body.isNotEmpty) {
