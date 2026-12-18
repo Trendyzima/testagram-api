@@ -536,7 +536,7 @@ components:
         pendingBlogs: { type: integer, minimum: 0 }
         fullCrawlBlogs: { type: integer, minimum: 0, description: Number of blogs with a continuation page token. }
         indexedPosts: { type: integer, minimum: 0 }
-        lastSyncedAt: { type: string, format: date-time, nullable: true }
+        lastSyncedAt: { type: [string, "null"], format: date-time }
     TVChannelHealthItem:
       type: object
       additionalProperties: false
