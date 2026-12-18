@@ -92,5 +92,21 @@
       "cross-repository contract validation",
       "no competing runtime checks"
     ]
+  },
+  "blogger_onboarding": {
+    "authority": "Trendyzima/blogger-and-GitHub-",
+    "web_flow": "new Google OIDC account -> Testagram session -> Main redirects to Blogger OAuth consent -> Main verifies exact Google identity and Blogger scope -> discover all writable blogs -> owner-scoped sync",
+    "mobile_flow": "new Google OIDC account -> auto_connect_pending -> Flutter requests Main mobile Blogger authorization using opaque bearer -> Main stores encrypted PKCE transaction -> Google OAuth callback -> Main verifies identity and scope -> discover all writable blogs -> owner-scoped sync",
+    "no_blog": "idempotent Testagram inbox notification blogger_setup_required; member creates a Blogger blog using the same Google identity; on app/web return Main refreshes all blog pages and syncs automatically",
+    "mobile_authorization_start": "POST /api/mobile/blogger/authorization/start",
+    "mobile_callback": "testagram://oauth/callback?flow=blogger",
+    "provider_token_boundary": "Google/Blogger refresh tokens are encrypted and stored only by Main; never returned to Flutter or API clients",
+    "responsibilities": {
+      "flutter": "native UX and Main API consumer only",
+      "api": "OpenAPI, schemas and SDK governance only",
+      "actions_rank": "cross-repository CI and contract enforcement only",
+      "federation": "ActivityPub protocol/conformance only; no OAuth or account discovery",
+      "cdn": "compatibility fixtures only; no OAuth or account discovery"
+    }
   }
 }
