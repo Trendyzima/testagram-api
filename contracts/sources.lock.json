@@ -20,7 +20,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "c4686c5cb8d71ca412aab8479d8dc7419291d721",
+      "ref": "5dfbe8faa84e14f7b58ec9d8e6dd97f0f9002599",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         "README.md",
@@ -33,7 +33,9 @@
         "lib/core/app_config.dart",
         "lib/features/video/creator_video_channel_screen.dart",
         "test/app_config_test.dart",
-        "scripts/read-native-verification-mail.py"
+        "scripts/read-native-verification-mail.py",
+        "lib/features/main_blogger/main_blogger_shell.dart",
+        "test/core/main_blogger_api_test.dart"
       ]
     },
     "actions-rank": {
