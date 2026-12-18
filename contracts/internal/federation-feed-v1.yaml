@@ -1,14 +1,13 @@
 openapi: 3.1.0
 info:
-  title: Testagram Private Federation Feed API
+  title: Historical retired Federation feed service contract
   version: 1.0.0
   summary: Backend-to-Federation internal contract for authorized remote feed source retrieval.
   description: |
-    This contract is private service-to-service traffic. The Backend is the
-    only viewer-authorization authority. It supplies the exact actor URI or DID
-    allowlist after applying viewer-specific follows, blocks, mutes, moderation
-    and visibility policy. Federation retrieves public source material and
-    returns protocol-native identities; it never provisions Testagram accounts.
+    HISTORICAL ONLY - NOT ACTIVE. Main Worker now owns all production federation APIs
+    at https://api.blueski.top. Trendyzima/federation is an in-process protocol library,
+    not a separately deployed service. See contracts/protocols/activitypub-main-worker-v1.yaml.
+x-testagram-lifecycle: historical-not-active
 servers:
   - url: http://federation:8081
     description: Private Docker/service network only; never expose to mobile clients.
