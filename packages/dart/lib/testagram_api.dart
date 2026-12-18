@@ -173,8 +173,8 @@ class TestagramApiClient {
   Future<Map<String, dynamic>> refreshConnectedBloggerBlogs() =>
       post('/api/blogs/refresh');
 
-  /// Starts Main-owned, user-bound native Blogger OAuth using PKCE.
-  /// Google credentials and provider tokens remain on Main, never in the app.
+  /// Starts a Main-owned, user-bound native Blogger OAuth transaction.
+  /// Google credentials and provider tokens remain on Main.
   Future<Map<String, dynamic>> startMobileBloggerAuthorization({
     required String state,
     required String codeVerifier,
