@@ -62,7 +62,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "b97ec1b9c2f04cb55d60cc6177ed9c1a2c2f8d7d",
+      "ref": "b97ec1b44b9552dbd4fa3ed508e5e80cfce5d447",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         "README.md",
