@@ -28,7 +28,6 @@
         "worker/actions-rank.ts",
         "worker/blogger-access.ts",
         "worker/index.ts",
-        "worker/migrations/20261218_mobile_blogger_oauth_transactions.sql",
         "wrangler.toml"
       ]
     },
