@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "3d3e0f15398a2652eb6f84422cd78e6ba83f246c",
+  "sourceRef": "ddef5404ad1a2c73128b29f3bad467d187d2c908",
   "sourceFile": "worker/index.ts",
   "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
   "dynamicAuthActions": [],
@@ -654,6 +654,11 @@
     {
       "method": "GET",
       "path": "/api/mobile/auth/session",
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/blogger/authorization/start",
       "status": "contracted"
     },
     {
