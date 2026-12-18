@@ -91,6 +91,25 @@ export class TestagramApiClient {
     return this.request<T>(path, { method: "DELETE" });
   }
 
+  startMobileBloggerAuthorization(input: {
+    state: string;
+    codeVerifier: string;
+  }): Promise<{ ok: true; authorizationUrl: string; expiresIn: number }> {
+    if (!/^testagram_mobile_blogger_v1_[A-Za-z0-9_-]{32,128}$/.test(input.state)) {
+      throw new Error("Invalid Blogger OAuth state");
+    }
+    if (!/^[A-Za-z0-9_-]{43,128}$/.test(input.codeVerifier)) {
+      throw new Error("Invalid PKCE code verifier");
+    }
+    return this.request("/api/mobile/blogger/authorization/start", {
+      method: "POST",
+      body: JSON.stringify({
+        state: input.state,
+        code_verifier: input.codeVerifier,
+      }),
+    });
+  }
+
   publishBloggerPost<T = unknown>(input: {
     blogId: string;
     title: string;
@@ -122,6 +141,7 @@ export const endpoints = {
   mobileAuthRefresh: "/api/mobile/auth/refresh",
   mobileAuthLogout: "/api/mobile/auth/logout",
   mobileAuthSession: "/api/mobile/auth/session",
+  mobileBloggerAuthorizationStart: "/api/mobile/blogger/authorization/start",
   me: "/api/me",
   search: "/api/search",
   publicPosts: "/api/public/posts",
