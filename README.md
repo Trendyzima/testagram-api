@@ -1,6 +1,8 @@
-# Testagram API Contracts
+# Testagram Central API
 
-This repository is the **contract and CI control plane** for the six-repository Testagram architecture. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all six Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+
+See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
 ## Authoritative six-repository architecture
 
@@ -11,7 +13,7 @@ The authoritative ownership map is [six-repository-architecture.json](contracts/
 | [Main Testagram](https://github.com/Trendyzima/blogger-and-GitHub-) | Sole product runtime: Cloudflare Worker/Pages, authentication, APIs, publishing, feeds and media orchestration |
 | [Flutter Client](https://github.com/Trendyzima/testagram-flutter-client-) | Native UI and native Blogger video player; calls Main |
 | [Actions Rank](https://github.com/Trendyzima/actions-rank) | Ranking contracts, evaluation and CI only |
-| [Testagram API](https://github.com/Trendyzima/testagram-api) | This repository: OpenAPI, route inventory, SDKs and cross-repository contract tests only |
+| [Testagram API](https://github.com/Trendyzima/testagram-api) | Central source of truth for all public/internal API contracts, schemas, route inventory, SDKs, versioning and cross-repository compatibility; no runtime |
 | [Federation](https://github.com/Trendyzima/federation) | ActivityPub/WebFinger protocol library used through Main |
 | [CDN](https://github.com/Trendyzima/cdn-) | Compatibility/delivery tooling only; not a canonical public media store or separate video runtime |
 
@@ -59,12 +61,16 @@ Install Node.js and run:
 
 ```sh
 npm ci
-npm test
-npm run lint:openapi
-npm run audit:flutter-backend
+npm run check
 ```
 
+The check validates OpenAPI, SDK types, tests, six-repository ownership, source pins and route-contract parity. Dart SDK validation runs in the dedicated CI job.
+
 The source checkout is pinned by immutable commit SHA. It must validate the candidate Flutter client and Main Worker contracts without adding a runtime dependency. Never replace immutable pins with a floating branch name.
+
+## API governance boundary
+
+Every API surface across the six repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
 
 ## Production boundaries
 
