@@ -23,6 +23,7 @@ for (let i = 0; i < pathEntries.length; i += 1) {
 const mainBloggerOperations = [
   ["GET", "/api/me"],
   ["GET", "/api/public/posts"],
+  ["POST", "/api/mobile/blogger/authorization/start"],
   ["POST", "/api/blogs/refresh"],
   ["POST", "/api/posts"],
   ["POST", "/api/media/upload-session"],
