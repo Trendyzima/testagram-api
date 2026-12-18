@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "aaa9dc908fdb11e5afa1bc7fdced95de930cc6b4",
+  "sourceRef": "3d3e0f15398a2652eb6f84422cd78e6ba83f246c",
   "sourceFile": "worker/index.ts",
   "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
   "dynamicAuthActions": [],

@@ -50,15 +50,15 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "aaa9dc908fdb11e5afa1bc7fdced95de930cc6b4"
+    "3d3e0f15398a2652eb6f84422cd78e6ba83f246c"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "ba04bacdcd2fea0704500a12d2b28ad4611a7995"
+    "5229c271300a5e5b20ed0d197f81648e08039aa0"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "05bd4133965c7651566018741c9e9cf32a689e9d"
+    "4843b7b2bfda4901c4bd2ef13aab87f8dd505d37"
   ],
   "federation": [
     "Trendyzima/federation",
@@ -78,7 +78,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "05bd4133965c7651566018741c9e9cf32a689e9d",
-  "Main's Actions Rank integration must remain on the reviewed v89 contract pin until deliberately upgraded");
+  "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "7020bc4e1185d978b1ad7419e9f64d0c0b974585",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
