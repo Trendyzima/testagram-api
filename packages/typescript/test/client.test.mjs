@@ -109,6 +109,13 @@ test("endpoint registry exposes only current Main Worker OpenAPI paths", () => {
   assert.equal(endpoints.refreshBloggerBlogs, "/api/blogs/refresh");
   assert.equal(endpoints.bloggerSyncStatus, "/api/blogs/sync-status");
   assert.equal(endpoints.publishBloggerPost, "/api/posts");
+  assert.equal(endpoints.updateMemberProfile, "/api/profiles/link");
+  assert.equal(endpoints.bloggerMediaUploadStatus, "/api/media/upload-status");
+  assert.equal(endpoints.ownedBloggerMedia, "/api/media");
+  assert.equal(endpoints.publicTopics, "/api/public/topics");
+  assert.equal(endpoints.suggestedMembers, "/api/members/suggested");
+  assert.equal(endpoints.notifications, "/api/notifications");
+  assert.equal(endpoints.notificationsRead, "/api/notifications/read");
   assert.equal(endpoints.homeFeed, undefined);
   assert.equal(endpoints.socialPosts, undefined);
 });
