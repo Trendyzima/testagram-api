@@ -91,7 +91,7 @@ for (const route of [
 assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
 assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
 
-const openApiPaths = [...openapi.matchAll(/^  (\\/[^:\\n]+):$/gm)].map((match) => match[1]);
+const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
 const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
 const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
 assert.ok(openApiPaths.length > 0, "central OpenAPI catalogue must not be empty");
@@ -99,9 +99,9 @@ for (const route of contractedRoutes) {
   const marker = `  ${route.path}:`;
   const start = openapi.indexOf(marker);
   assert.notEqual(start, -1, `Contracted route missing from central OpenAPI: ${route.method} ${route.path}`);
-  const next = openapi.indexOf("\\n  /", start + marker.length);
+  const next = openapi.indexOf("\n  /", start + marker.length);
   const block = openapi.slice(start, next < 0 ? openapi.length : next);
-  assert.ok(block.includes(`\\n    ${route.method.toLowerCase()}:`),
+  assert.ok(block.includes(`\n    ${route.method.toLowerCase()}:`),
     `Contracted HTTP method missing from OpenAPI: ${route.method} ${route.path}`);
 }
 for (const path of openApiPaths) {
