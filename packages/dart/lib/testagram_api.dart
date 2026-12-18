@@ -172,6 +172,25 @@ class TestagramApiClient {
 
   Future<Map<String, dynamic>> refreshConnectedBloggerBlogs() =>
       post('/api/blogs/refresh');
+  /// Starts a Main-owned, user-bound native Blogger OAuth transaction.
+  /// Google credentials and provider tokens remain on Main.
+  Future<Map<String, dynamic>> startMobileBloggerAuthorization({
+    required String state,
+    required String codeVerifier,
+  }) {
+    final stateMatch = RegExp(r'^testagram_mobile_blogger_v1_[A-Za-z0-9_-]{32,128}').firstMatch(state);
+    if (stateMatch == null || stateMatch.group(0) != state) {
+      throw ArgumentError.value(state, 'state', 'Invalid Blogger OAuth state.');
+    }
+    final verifierMatch = RegExp(r'^[A-Za-z0-9_-]{43,128}').firstMatch(codeVerifier);
+    if (verifierMatch == null || verifierMatch.group(0) != codeVerifier) {
+      throw ArgumentError.value(codeVerifier, 'codeVerifier', 'Invalid PKCE code verifier.');
+    }
+    return post(
+      '/api/mobile/blogger/authorization/start',
+      body: {'state': state, 'code_verifier': codeVerifier},
+    );
+  }
 
   Future<Map<String, dynamic>> getBloggerSyncStatus() =>
       get('/api/blogs/sync-status');

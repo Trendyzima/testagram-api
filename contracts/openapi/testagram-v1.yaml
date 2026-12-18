@@ -168,6 +168,57 @@ paths:
                       displayName: { type: string }
                       avatarUrl: { type: [string, 'null'] }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/mobile/blogger/authorization/start:
+    post:
+      operationId: startMainMobileBloggerAuthorization
+      tags: [Authentication]
+      summary: Start user-bound native Blogger authorization
+      description: Requires an authenticated Testagram mobile bearer. Main stores the PKCE verifier encrypted in D1, derives the S256 challenge and returns a Google authorization URL using the registered GOOGLE_REDIRECT_URI. Provider tokens never enter the native app. After consent and server-side discovery, Main redirects to testagram://oauth/blogger/callback with validated state and completion status only.
+      security:
+        - testagramMobileBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [state, code_verifier]
+              properties:
+                state:
+                  type: string
+                  minLength: 32
+                  maxLength: 128
+                  pattern: '^testagram_mobile_blogger_v1_[A-Za-z0-9_-]{32,128}$'
+                code_verifier:
+                  type: string
+                  minLength: 43
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]{43,128}$'
+      responses:
+        '200':
+          description: Main-owned Google authorization URL and transaction expiry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, authorizationUrl, expiresIn]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  authorizationUrl:
+                    type: string
+                    format: uri
+                  expiresIn:
+                    type: integer
+                    const: 600
+        '400':
+          description: Invalid PKCE transaction
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          description: Blogger authorization rate limit exceeded
   /api/search:
     get:
       operationId: searchContent

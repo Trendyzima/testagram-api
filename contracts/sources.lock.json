@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "3d3e0f15398a2652eb6f84422cd78e6ba83f246c",
+      "ref": "bf68c85492ce0a3333441fa8d51ce454ec177fdb",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -28,6 +28,7 @@
         "worker/actions-rank.ts",
         "worker/blogger-access.ts",
         "worker/index.ts",
+        "worker/migrations/20261218_mobile_blogger_oauth_transactions.sql",
         "wrangler.toml"
       ]
     },
