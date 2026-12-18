@@ -1,80 +1,114 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TestagramApiClient, TestagramApiError } from "../src/index.ts";
+import { TestagramApiClient, TestagramApiError, endpoints } from "../src/index.ts";
 
-test("requires a Testagram-native access token for authenticated requests", async () => {
+const apiOrigin = "https://api.blueski.top";
+
+test("requires a Testagram Main access token for authenticated requests", async () => {
   const client = new TestagramApiClient({
-    baseUrl: "https://api.testagram.site",
+    baseUrl: apiOrigin,
     fetch: async () => new Response("{}", { status: 200 }),
   });
-  await assert.rejects(() => client.get("/api/feed/home"), /Testagram-native access token is required/);
+  await assert.rejects(
+    () => client.get(endpoints.me),
+    /Testagram Main access token is required/,
+  );
 });
 
-test("sends only the Testagram-native access token as the bearer credential", async () => {
+test("sends only the Testagram Main access token as the bearer credential", async () => {
   const client = new TestagramApiClient({
-    baseUrl: "https://api.testagram.site",
-    getAccessToken: () => "testagram-native-access-token",
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
     fetch: async (_url, init) => {
-      assert.equal(new Headers(init.headers).get("authorization"), "Bearer testagram-native-access-token");
-      return new Response(JSON.stringify({ ok: true, data: {} }), { status: 200 });
+      assert.equal(
+        new Headers(init.headers).get("authorization"),
+        "Bearer main-access-token",
+      );
+      return new Response(JSON.stringify({ ok: true, user: { id: "member-1" } }), {
+        status: 200,
+      });
     },
   });
-  await client.get("/api/feed/home");
+  const result = await client.get(endpoints.me);
+  assert.equal(result.user.id, "member-1");
 });
 
-test("preserves HTTP status and error body", async () => {
+test("preserves Main HTTP status, string error and request ID", async () => {
   const client = new TestagramApiClient({
-    baseUrl: "https://api.testagram.site",
-    getAccessToken: () => "testagram-access-token",
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
     fetch: async () => new Response(JSON.stringify({
       ok: false,
-      data: null,
-      error: { code: "FORBIDDEN", message: "Denied by Backend" },
-      request_id: "ta-test-1",
-    }), { status: 403, headers: { "x-request-id": "ta-test-1" } }),
+      error: "Denied by Main",
+    }), { status: 403, headers: { "x-request-id": "ta-main-1" } }),
   });
   await assert.rejects(
-    () => client.get("/api/feed/home"),
-    (error) => error instanceof TestagramApiError && error.status === 403 && error.message === "Denied by Backend" && error.requestId === "ta-test-1",
+    () => client.get(endpoints.me),
+    (error) => error instanceof TestagramApiError &&
+      error.status === 403 &&
+      error.message === "Denied by Main" &&
+      error.requestId === "ta-main-1",
   );
 });
 
 test("rejects protocol-relative paths", async () => {
-  const client = new TestagramApiClient({ baseUrl: "https://api.testagram.site" });
-  await assert.rejects(() => client.get("//evil.example/path"), /absolute path/);
+  const client = new TestagramApiClient({ baseUrl: apiOrigin });
+  await assert.rejects(
+    () => client.get("//evil.example/path"),
+    /absolute path/,
+  );
 });
 
-test("creates a main-feed post with the required idempotency header", async () => {
+test("publishes through the member-owned Blogger route with idempotency", async () => {
   const client = new TestagramApiClient({
-    baseUrl: "https://api.testagram.site",
-    getAccessToken: () => "test-jwt",
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
     fetch: async (url, init) => {
-      assert.equal(String(url), "https://api.testagram.site/api/social/posts");
-      assert.equal(new Headers(init.headers).get("idempotency-key"), "post-key-0001");
+      assert.equal(String(url), apiOrigin + endpoints.publishBloggerPost);
+      assert.equal(new Headers(init.headers).get("idempotency-key"), "blogger-post-key-0001");
       assert.deepEqual(JSON.parse(String(init.body)), {
-        content: "Hello Testagram",
-        visibility: "public",
+        blogId: "owned-blog-1",
+        title: "Hello Testagram",
+        content: "<p>Hello</p>",
+        labels: ["news"],
+        draft: false,
       });
-      return new Response(JSON.stringify({ ok: true, data: { id: "post-1" } }), { status: 201 });
+      return new Response(JSON.stringify({ ok: true, data: { id: "post-1" } }), {
+        status: 201,
+      });
     },
   });
-  const result = await client.createPost({
-    content: "Hello Testagram",
-    visibility: "public",
-    idempotencyKey: "post-key-0001",
+  const result = await client.publishBloggerPost({
+    blogId: "owned-blog-1",
+    title: "Hello Testagram",
+    content: "<p>Hello</p>",
+    labels: ["news"],
+    idempotencyKey: "blogger-post-key-0001",
   });
   assert.deepEqual(result, { ok: true, data: { id: "post-1" } });
 });
 
 test("rejects unsafe idempotency keys before sending", async () => {
   const client = new TestagramApiClient({
-    baseUrl: "https://api.testagram.site",
-    getAccessToken: () => "test-jwt",
-    fetch: async () => { throw new Error("fetch must not be called"); },
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async () => {
+      throw new Error("fetch must not be called");
+    },
   });
-  assert.throws(() => client.createPost({
-    content: "hello",
-    visibility: "public",
+  assert.throws(() => client.publishBloggerPost({
+    blogId: "owned-blog-1",
+    title: "Hello",
+    content: "Hello",
     idempotencyKey: "bad key",
   }), /Idempotency-Key/);
+});
+
+test("endpoint registry exposes only current Main Worker OpenAPI paths", () => {
+  assert.equal(endpoints.publicPosts, "/api/public/posts");
+  assert.equal(endpoints.refreshBloggerBlogs, "/api/blogs/refresh");
+  assert.equal(endpoints.bloggerSyncStatus, "/api/blogs/sync-status");
+  assert.equal(endpoints.publishBloggerPost, "/api/posts");
+  assert.equal(endpoints.homeFeed, undefined);
+  assert.equal(endpoints.socialPosts, undefined);
 });
