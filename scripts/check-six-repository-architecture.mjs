@@ -50,7 +50,7 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "8847d9a7fc358b830e9d7838c9f6057b0ca52643"
+    "387d226bd5d3b0826e9886a8f4d038aa7e0e799a"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
@@ -58,7 +58,7 @@ const expectedPeerPins = {
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "9a2d16a0ba07ac33b9393e9fb572b702dc351813"
+    "a2d708d2044c241c1c797c6c22bfae14838c271f"
   ],
   "federation": [
     "Trendyzima/federation",
@@ -77,7 +77,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "9a2d16a0ba07ac33b9393e9fb572b702dc351813",
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "a2d708d2044c241c1c797c6c22bfae14838c271f",
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
