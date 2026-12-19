@@ -129,6 +129,9 @@ assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "a9428eedfc
 assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
+assert.equal(architecture.runtime.email_password_auth.authority, "Main Worker and Cloudflare D1");
+assert.equal(architecture.runtime.email_password_auth.enabled_by_default, false);
+assert.equal(architecture.runtime.email_password_auth.consent, "18+ age confirmation and versioned Terms/Privacy acceptance");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
 for (const route of [
   "/auth/google/mobile/start:",
