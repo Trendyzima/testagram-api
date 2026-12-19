@@ -54,15 +54,15 @@ const expectedPeerPins = {
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "bba3b06850ec9430d21249de14ee83119c50eca2"
+    "9e9f82771b7df9059e30ee3f07c785d6a8828f64"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "960d4e724a1f23ec1d4bcffb0ff139de015b9566"
+    "9a2d16a0ba07ac33b9393e9fb572b702dc351813"
   ],
   "federation": [
     "Trendyzima/federation",
-    "457120822358f9a89891ddbb9ac018e3a33a06a1"
+    "b9edb345fbe577519bee1c5f4380b424e7629375"
   ],
   "cdn": [
     "Trendyzima/cdn-",
