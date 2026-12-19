@@ -139,6 +139,34 @@ test("rejects unsafe idempotency keys before sending", async () => {
   }), /Idempotency-Key/);
 });
 
+test("records bounded qualified post views through Main", async () => {
+  const requests = [];
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async (url, init) => {
+      requests.push({ url: String(url), init });
+      return new Response('{"recorded":1,"views":{}}', { status: 200 });
+    },
+  });
+  const postKey = "https://creator.blogspot.com/2026/12/video.html";
+  await client.recordQualifiedPostViews([postKey, postKey, ""]);
+  assert.equal(requests.length, 1);
+  assert.equal(new URL(requests[0].url).pathname, "/api/post-views");
+  assert.deepEqual(JSON.parse(String(requests[0].init.body)), { postKeys: [postKey] });
+  assert.equal(new Headers(requests[0].init.headers).get("authorization"), "Bearer main-access-token");
+});
+
+test("rejects empty qualified post-view batches before fetch", () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async () => { throw new Error("fetch must not run"); },
+  });
+  assert.throws(() => client.recordQualifiedPostViews([]), /At least one valid post key/);
+  assert.throws(() => client.recordQualifiedPostViews([""]), /At least one valid post key/);
+});
+
 test("uses canonical Main post keys for Reels engagement and comments", async () => {
   const requests = [];
   const client = new TestagramApiClient({
@@ -193,6 +221,7 @@ test("endpoint registry exposes only current Main Worker OpenAPI paths", () => {
   assert.equal(endpoints.refreshBloggerBlogs, "/api/blogs/refresh");
   assert.equal(endpoints.bloggerSyncStatus, "/api/blogs/sync-status");
   assert.equal(endpoints.publishBloggerPost, "/api/posts");
+  assert.equal(endpoints.postViews, "/api/post-views");
   assert.equal(endpoints.feedEngagement, "/api/feed/engagement");
   assert.equal(endpoints.postReactions, "/api/reactions");
   assert.equal(endpoints.postReposts, "/api/reposts");
