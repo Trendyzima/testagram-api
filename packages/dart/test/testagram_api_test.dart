@@ -417,6 +417,13 @@ void main() {
     await client.unblockMember('member-2');
     await client.getFollowRequests();
     await client.decideFollowRequest(requesterId: 'member-2', accept: true);
+    await client.updateMemberProfile(
+      username: 'creator_1',
+      displayName: 'Creator One',
+      headline: 'Video creator',
+      profileFields: {'Location': 'Nairobi'},
+      socialLinks: {'x': 'https://x.com/creator_1'},
+    );
 
     expect(requests.map((request) => request.url.path).toList(), [
       '/api/members',
@@ -431,6 +438,7 @@ void main() {
       '/api/blocks',
       '/api/follow-requests',
       '/api/follow-requests',
+      '/api/profiles/link',
     ]);
     expect(requests[0].url.queryParameters, {'userId': 'member-1'});
     expect(requests[3].url.queryParameters, {
@@ -446,6 +454,17 @@ void main() {
     expect(requests[9].method, 'DELETE');
     expect(jsonDecode(requests[11].body), {
       'requesterId': 'member-2', 'action': 'accept',
+    });
+    expect(jsonDecode(requests[12].body), {
+      'username': 'creator_1',
+      'bloggerProfileUrl': '',
+      'displayName': 'Creator One',
+      'bio': '',
+      'website': '',
+      'location': '',
+      'headline': 'Video creator',
+      'profileFields': {'Location': 'Nairobi'},
+      'socialLinks': {'x': 'https://x.com/creator_1'},
     });
     expect(requests.every((request) =>
         request.headers['authorization'] == 'Bearer main-access-token'), isTrue);
