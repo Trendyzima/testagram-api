@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "2cf74b90005360cd6191e1c660a15555e93f7026",
+      "ref": "8f14e24c92ff761b85ef3938af61a90264b22ba6",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -14,29 +14,30 @@
         "docs/ACTIONS_RANK_INTEGRATION.md",
         "docs/REPOSITORY_FUSION.md",
         "src/BloggerConnectionSettings.tsx",
+        "src/app-navigation.ts",
         "src/blogger.ts",
         "src/main.tsx",
         "src/notification-center.tsx",
+        "tests/federation_update_test.py",
+        "tests/profile_links_test.py",
         "tool/test-blogger-media-picker.mjs",
+        "tool/test-profile-avatar-upload.mjs",
         "tool/test-video-discovery.mjs",
         "tool/test_blogger_access_roles.mjs",
         "tool/test_blogger_auto_discovery.mjs",
         "tool/test_blogger_media_bridge.mjs",
+        "tool/test_blogger_reels_experience.mjs",
         "tool/test_federation_live.mjs",
         "tool/test_mobile_auth_contract.mjs",
         "tool/test_notification_center_discovery.mjs",
+        "tool/test_social_post_views.mjs",
         "worker/actions-rank.ts",
         "worker/blogger-access.ts",
+        "worker/federation.ts",
         "worker/index.ts",
         "worker/migrations/20261218_mobile_blogger_oauth_transactions.sql",
-        "wrangler.toml",
-        "worker/federation.ts",
-        "tool/test-profile-avatar-upload.mjs",
-        "tests/federation_update_test.py",
         "worker/migrations/20261219_social_post_views.sql",
-        "tool/test_social_post_views.mjs",
-        "src/app-navigation.ts",
-        "tool/test_blogger_reels_experience.mjs"
+        "wrangler.toml"
       ]
     },
     "flutter-client": {
