@@ -392,4 +392,80 @@ void main() {
     client.close();
   });
 
+  test('covers native member profile, activity, connections and safety routes', () async {
+    final requests = <http.Request>[];
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{}', 200);
+      }),
+    );
+
+    await client.getMemberProfile(userId: 'member-1');
+    await client.getMemberProfileLinks('member-1');
+    await client.updateMemberProfileLinks([
+      {'label': 'Portfolio', 'url': 'https://creator.example'},
+    ]);
+    await client.getMemberProfilePosts('member-1', limit: 25, offset: 50);
+    await client.getMemberActivity('member-1', kind: 'replies', offset: 20);
+    await client.getMemberConnections('member-1', kind: 'followers', limit: 40);
+    await client.followMember('member-2');
+    await client.unfollowMember('member-2');
+    await client.blockMember('member-2');
+    await client.unblockMember('member-2');
+    await client.getFollowRequests();
+    await client.decideFollowRequest(requesterId: 'member-2', accept: true);
+
+    expect(requests.map((request) => request.url.path).toList(), [
+      '/api/members',
+      '/api/profile/links',
+      '/api/profile/links',
+      '/api/members/posts',
+      '/api/members/activity',
+      '/api/followers',
+      '/api/follows',
+      '/api/follows',
+      '/api/blocks',
+      '/api/blocks',
+      '/api/follow-requests',
+      '/api/follow-requests',
+    ]);
+    expect(requests[0].url.queryParameters, {'userId': 'member-1'});
+    expect(requests[3].url.queryParameters, {
+      'userId': 'member-1', 'limit': '25', 'offset': '50',
+    });
+    expect(requests[4].url.queryParameters, {
+      'userId': 'member-1', 'kind': 'replies', 'limit': '20', 'offset': '20',
+    });
+    expect(requests[5].url.queryParameters, {
+      'userId': 'member-1', 'limit': '40', 'offset': '0',
+    });
+    expect(requests[7].method, 'DELETE');
+    expect(requests[9].method, 'DELETE');
+    expect(jsonDecode(requests[11].body), {
+      'requesterId': 'member-2', 'action': 'accept',
+    });
+    expect(requests.every((request) =>
+        request.headers['authorization'] == 'Bearer main-access-token'), isTrue);
+    client.close();
+  });
+
+  test('rejects invalid native member profile pagination and link lists', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((_) async => http.Response('{}', 200)),
+    );
+    expect(() => client.getMemberProfile(), throwsArgumentError);
+    expect(() => client.getMemberProfilePosts('member-1', limit: 51), throwsArgumentError);
+    expect(() => client.getMemberActivity('member-1', kind: 'likes'), throwsArgumentError);
+    expect(() => client.getMemberConnections('member-1', kind: 'followers', offset: 10001), throwsArgumentError);
+    expect(() => client.updateMemberProfileLinks([
+      {'label': '', 'url': 'https://creator.example'},
+    ]), throwsArgumentError);
+    client.close();
+  });
+
 }
