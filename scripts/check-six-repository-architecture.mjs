@@ -66,7 +66,7 @@ const expectedPeerPins = {
   ],
   "cdn": [
     "Trendyzima/cdn-",
-    "408ffa69f4b68799a576fd397a199d27b1ea40e7"
+    "fcb47e6cd6d847df9b502559a8e3a5faa6ee3b80"
   ]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
