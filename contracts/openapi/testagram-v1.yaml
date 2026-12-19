@@ -1037,7 +1037,7 @@ paths:
       operationId: listMemberFollowers
       tags: [Social]
       summary: List privacy-filtered followers for a member
-      description: Main enforces protected-profile access and removes blocked accounts. Results are bounded to 100 members.
+      description: Main enforces protected-profile access and removes blocked accounts. Offset pagination is bounded to 100 items per page.
       security:
         - testagramBearer: []
         - {}
@@ -1045,19 +1045,27 @@ paths:
         - in: query
           name: userId
           schema: { type: string, minLength: 1, maxLength: 128 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 30 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
       responses:
         '200':
-          description: Visible follower profiles.
+          description: Visible follower profiles and pagination state.
           content:
             application/json:
               schema:
                 type: object
-                required: [members]
+                required: [members, hasMore, limit, offset]
                 properties:
                   members:
                     type: array
-                    maxItems: 100
                     items: { type: object, additionalProperties: true }
+                  hasMore: { type: boolean }
+                  limit: { type: integer }
+                  offset: { type: integer }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /api/following:
@@ -1065,7 +1073,7 @@ paths:
       operationId: listMemberFollowing
       tags: [Social]
       summary: List privacy-filtered accounts followed by a member
-      description: Main enforces protected-profile access and removes blocked accounts. Results are bounded to 100 members.
+      description: Main enforces protected-profile access and removes blocked accounts. Offset pagination is bounded to 100 items per page.
       security:
         - testagramBearer: []
         - {}
@@ -1073,19 +1081,27 @@ paths:
         - in: query
           name: userId
           schema: { type: string, minLength: 1, maxLength: 128 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 30 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
       responses:
         '200':
-          description: Visible followed profiles.
+          description: Visible followed profiles and pagination state.
           content:
             application/json:
               schema:
                 type: object
-                required: [members]
+                required: [members, hasMore, limit, offset]
                 properties:
                   members:
                     type: array
-                    maxItems: 100
                     items: { type: object, additionalProperties: true }
+                  hasMore: { type: boolean }
+                  limit: { type: integer }
+                  offset: { type: integer }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /api/follow-requests:
