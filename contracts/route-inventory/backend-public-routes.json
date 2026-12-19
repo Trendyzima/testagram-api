@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "8847d9a7fc358b830e9d7838c9f6057b0ca52643",
+  "sourceRef": "387d226bd5d3b0826e9886a8f4d038aa7e0e799a",
   "sourceFile": "worker/index.ts",
   "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
   "dynamicAuthActions": [],
@@ -763,6 +763,11 @@
       "path": "/api/polls",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/post-views",
+      "status": "contracted"
     },
     {
       "method": "POST",
