@@ -609,6 +609,46 @@ paths:
               schema: { $ref: '#/components/schemas/BloggerSyncStatus' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: Blogger sync status polling is temporarily rate limited. }
+  /api/post-interactions:
+    get:
+      operationId: listCanonicalPostInteractions
+      tags: [Social]
+      summary: List visible members who liked, reposted or quoted a canonical post
+      description: Main enforces source-post visibility, member privacy and bidirectional blocks. Results are bounded and offset-paginated.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+        - in: query
+          name: kind
+          required: true
+          schema: { type: string, enum: [likes, reposts, quotes] }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 100 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+      responses:
+        '200':
+          description: Privacy-filtered interaction members.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, limit, offset, hasMore]
+                properties:
+                  items: { type: array, items: { type: object, additionalProperties: true } }
+                  limit: { type: integer }
+                  offset: { type: integer }
+                  hasMore: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/posts:
     get:
       operationId: getCanonicalPost
