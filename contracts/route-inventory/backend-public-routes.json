@@ -54,6 +54,18 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
+      "method": "DELETE",
+      "path": "/api/blocks",
+      "status": "contracted",
+      "reason": "Main removes the authenticated member's block edge."
+    },
+    {
+      "method": "POST",
+      "path": "/api/blocks",
+      "status": "contracted",
+      "reason": "Main creates an account block that participates in profile, feed and interaction visibility enforcement."
+    },
+    {
       "method": "POST",
       "path": "/api/blogs/refresh",
       "status": "contracted"
@@ -356,20 +368,32 @@
     {
       "method": "GET",
       "path": "/api/follow-requests",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main lists pending incoming follow requests for the authenticated member."
     },
     {
       "method": "POST",
       "path": "/api/follow-requests",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main accepts or rejects a pending request and creates the follow edge only on acceptance."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/follows",
+      "status": "contracted",
+      "reason": "Main removes an accepted follow and cancels any pending follow request for the target member."
     },
     {
       "method": "GET",
       "path": "/api/follows",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns the authenticated member's followed profile collection or follow state for a Blogger profile URL."
+    },
+    {
+      "method": "POST",
+      "path": "/api/follows",
+      "status": "contracted",
+      "reason": "Main creates an accepted follow or pending protected-profile request with block and self-follow checks."
     },
     {
       "method": "GET",
@@ -618,14 +642,14 @@
     {
       "method": "GET",
       "path": "/api/members",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main member lookup resolves canonical Testagram identity and applies block visibility before returning profile metadata."
     },
     {
       "method": "GET",
       "path": "/api/members/activity",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns bounded replies or reposts only when the referenced content remains visible to the viewer."
     },
     {
       "method": "GET",
@@ -783,8 +807,8 @@
     {
       "method": "GET",
       "path": "/api/profile/links",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns at most five ordered custom profile links after block and protected-profile visibility checks."
     },
     {
       "method": "POST",
