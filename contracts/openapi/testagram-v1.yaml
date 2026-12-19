@@ -1372,10 +1372,10 @@ components:
       additionalProperties: false
       required: [username]
       properties:
-        bloggerProfileUrl: { type: string, format: uri, maxLength: 2048 }
+        bloggerProfileUrl: { type: string, maxLength: 2048 }
         username: { type: string, minLength: 3, maxLength: 25, pattern: '^@?[a-z0-9_]{3,24}$' }
         bio: { type: string, maxLength: 280 }
-        website: { type: string, format: uri, maxLength: 2048 }
+        website: { type: string, maxLength: 2048 }
         location: { type: string, maxLength: 80 }
         avatarMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
         coverMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
