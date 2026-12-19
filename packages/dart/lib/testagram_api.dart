@@ -332,6 +332,14 @@ class TestagramApiClient {
     return post('/api/profile/links', body: {'links': links});
   }
 
+  Future<Map<String, dynamic>> getCanonicalPost(String postKey) {
+    final key = postKey.trim();
+    if (key.isEmpty || key.length > 2048) {
+      throw ArgumentError.value(postKey, 'postKey', 'Invalid canonical post key.');
+    }
+    return get('/api/posts', query: {'postKey': key});
+  }
+
   Future<Map<String, dynamic>> getMemberProfilePosts(
     String userId, {
     int limit = 20,
