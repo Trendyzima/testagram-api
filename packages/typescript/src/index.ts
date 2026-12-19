@@ -242,6 +242,12 @@ export class TestagramApiClient {
     return this.post<T>("/api/profile/links", { links });
   }
 
+  getCanonicalPost<T = unknown>(postKey: string): Promise<T> {
+    const key = postKey.trim();
+    if (!key || key.length > 2048) throw new Error("Invalid canonical post key");
+    return this.get<T>(`/api/posts?postKey=${encodeURIComponent(key)}`, true);
+  }
+
   getMemberProfilePosts<T = unknown>(userId: string, limit = 20, offset = 0): Promise<T> {
     if (!userId.trim() || limit < 1 || limit > 50 || offset < 0 || offset > 10000) {
       throw new Error("Invalid member post pagination");
