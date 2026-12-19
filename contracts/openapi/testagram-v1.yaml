@@ -1154,6 +1154,7 @@ paths:
       operationId: blockMember
       tags: [Social]
       summary: Block a Testagram member
+      description: Atomically creates the block and removes both follow edges, pending follow requests and mirrored Blogger-profile follow edges. Unblocking never restores those relationships.
       security:
         - testagramBearer: []
       requestBody:
