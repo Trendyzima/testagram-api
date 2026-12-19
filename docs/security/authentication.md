@@ -1,38 +1,58 @@
 # Authentication and authorization
 
-## End-user identity
+## Authority
 
-Testagram owns end-user identity, password verification, sessions, recovery and authorization. Flutter sends a short-lived Testagram-native access token to the Backend:
+`Trendyzima/blogger-and-GitHub-` is the sole production identity, session and authorization authority. It runs on Cloudflare Workers and D1. This repository defines OpenAPI and SDK contracts only; it is not an authentication server or alternate runtime.
 
-```http
-Authorization: Bearer <TESTAGRAM_ACCESS_TOKEN>
-```
+The canonical Testagram member key is the stable Main-owned `users.id`. Google is an identity-verification provider, not the owner of Testagram profiles, posts, followers, media or federation actors. Email is private account/recovery metadata and must never become a public handle, actor ID or media-owner key.
 
-The Backend verifies the HS256 signature, fixed issuer and audience, token lifetime, canonical Testagram UUID, session ID and token version. It then checks the live PostgreSQL session, revocation state, account enabled state and verified email. A valid signature alone is not sufficient. Ordinary account access does not depend on an identity application or evidence record; an explicitly disabled account remains blocked.
+## Account creation and sign-in
 
-- Access tokens are short-lived (15 minutes).
-- Refresh tokens are opaque, stored only as one-way hashes, rotated on use and revoked on reuse detection.
-- Logout revokes the current session; logout-all increments the account token version and revokes all active sessions.
-- Password recovery uses an opaque, hashed, single-use token with a 30-minute expiry. Password reset revokes existing sessions and increments the token version.
-- Email verification uses a separate expiring, single-use token.
-- Passwords must satisfy the Backend's 12–128 byte policy and are stored using the configured password KDF. Never fabricate or import password hashes.
+Main uses Google OpenID Connect for the current public web and native account journeys.
 
-## Account registration
+- Web: `GET /auth/google/start` begins Google sign-in in the browser. Main verifies the returned ID token's signature, issuer, audience, expiry, Google subject and verified email.
+- Native: `GET /auth/google/mobile/start` begins the system-browser flow. Flutter supplies S256 PKCE state/challenge and receives only a short-lived, one-time Testagram authorization code at `testagram://oauth/callback`. Google provider tokens never enter Flutter.
+- A first verified Google identity is provisioned as a Testagram member by Main. Main derives a stable user ID from the immutable Google subject, rejects verified-email collisions with a different existing Testagram identity, and idempotently provisions the private email identity, media identity and member profile.
+- A returning Google subject resolves to the existing Testagram member. Do not create a second member by changing display name, email case, Blogger account or username.
+- First-time web members return to Testagram with a welcome marker. Blogger authorization is a separate optional publishing connection and must never be a prerequisite for creating or using a basic Testagram account.
+- Ordinary account access does not require government ID, selfie, identity evidence, manual review or identity approval. Any optional identity-assurance process is separate and may protect only specifically designated sensitive capabilities.
 
-Ordinary public account creation uses the Testagram-native `POST /api/auth/signup` email/password endpoint. It creates a pending native account, records the user's Terms, Privacy and age self-declaration, and queues email verification. After the user verifies their email, they can sign in with their password and receive a native session. Ordinary registration does **not** require a government ID, ID number, selfie, identity evidence, manual identity review, identity approval, or identity-evidence storage.
+Google account recovery is the current sign-in recovery path. Main does not currently expose a public email/password signup, password-reset or password-change endpoint. Do not advertise those endpoints or route the default Flutter Main client to a separate native-password identity service unless Main implements and contract-tests that capability.
 
-The separate `POST /api/identity/applications` workflow is not the public signup path and does not create a basic account. It is isolated for optional, explicitly protected capabilities that may require additional assurance. Its evidence bytes remain private, and its reviewer/approval controls stay fail-closed when the dedicated identity service is disabled. Failure or unavailability of that optional workflow must never block ordinary signup, email verification, login, refresh, or logout.
+## Sessions and sign-out
 
-## Staff identity review
+### Web
 
-The Admin Console uses the same Testagram-native Backend identity authority. It verifies the current session and PostgreSQL staff principal/role, and stores the session only inside an encrypted `testagram-staff` cookie (`HttpOnly`, `Secure`, `SameSite=Strict`). A recorded `mfa_enrolled_at` timestamp is informational only; it is not a live second-factor proof. The Admin Console now fails closed for all identity-review queue, evidence, decision and approval operations unless a fresh phishing-resistant MFA proof is present in the staff session. The password-only `POST /api/admin/step-up` endpoint returns HTTP 503 and does not issue a step-up proof. The native-auth implementation adds one-time WebAuthn registration/assertion challenges, cryptographic verification, RP ID/origin checks, credential-counter and replay protection, and Backend-signed five-minute MFA elevation. Staff enrollment remains closed until owner-authorized enrollment and independent staff authorization are verified on the deployed stack. Optional identity-assurance intake remains closed until PostgreSQL and live Admin Console readiness pass end to end; this gate applies only to the separate identity workflow, never to ordinary public signup or login. The Backend's direct identity-review API routes additionally require a signed `mfa_at` timestamp claim from a verified phishing-resistant challenge within five minutes; the Backend verifies it against the live native session before authorizing direct reviewer routes, preventing a direct-API bypass of the Admin Console gate. The supported runtime has no external identity-provider dependency or fallback. Historical provider identifiers and migration artifacts are inert reconciliation records, never authentication credentials. Any legacy identifier retained for audit or account-reconciliation records is inert data and is never consulted to authenticate a request.
+Main sets a signed `flixnet_session` cookie with `HttpOnly`, `Secure`, and `SameSite=Lax` attributes. D1 stores a hash of the opaque session identifier and its expiry; the raw session identifier is not stored as the session lookup key. `POST /auth/logout` revokes the current web session and clears the cookie. Authenticated requests resolve the session through Main's `current()` authorization helper.
+
+### Native
+
+- Mobile authorization codes are hashed, short-lived (90 seconds), PKCE-bound and single-use.
+- Access tokens are opaque, short-lived (15 minutes), and stored only as SHA-256 hashes in D1.
+- Refresh tokens are opaque, one-time rotating credentials stored only as hashes in D1. Flutter persists only the refresh credential in platform secure storage; access tokens remain in memory.
+- Refresh-token replay revokes the affected mobile session.
+- `POST /api/mobile/auth/logout` revokes the current device session. `GET /api/mobile/auth/session` resolves the authenticated member.
+
+Current limitation: Main exposes current-session sign-out, but the public contract does not yet provide a cross-device session inventory or logout-all operation. Do not claim that signing out one device revokes every other device.
+
+## Separate integrations and identity boundaries
+
+- Blogger is an optional, independently authorized publishing destination. It is not Testagram sign-in and must not be required for account creation.
+- Flutter consumes Main's public API and must not keep a second member identity store.
+- Federation consumes Main's stable user/actor mapping. It must not create, merge or reassign Testagram users; email remains private.
+- Actions Rank evaluates ranking quality only and receives no member IDs, credentials, private reading history or session data.
+- CDN compatibility tooling is not an account, identity or session authority. It must never authenticate Testagram members or decide media ownership.
+
+## Additional account-management capabilities
+
+The current Main route inventory does not yet expose a public session-management page, logout-all endpoint, member account deletion workflow or member data-export endpoint. These are product gaps to implement in Main before clients advertise them. Account deletion must coordinate owned posts, Blogger publishing history, media references, federation tombstones, notifications and legal retention; it must not be implemented as a blind row delete.
 
 ## Security rules
 
-- Never ship JWT signing secrets, refresh tokens, internal service tokens, storage credentials or email-provider credentials to a client.
+- Never ship Google client secrets, OAuth refresh tokens, Main session secrets, mobile refresh tokens, internal service credentials or storage credentials to a client.
+- Never accept a Google access token as a Testagram API bearer token.
+- Never merge accounts on email equality alone; the immutable verified Google subject is the external identity key and Main's user ID is the permanent Testagram principal.
 - Never treat client-side role claims or hidden UI controls as authorization.
-- Backend authorizes every read/write against canonical identity, visibility, ownership, blocks, mutes and moderation policy.
-- Private Data Centre, Federation and Algorithm endpoints are service-to-service only.
-- Do not store bearer tokens, recovery tokens, evidence bytes or signed object URLs in logs, analytics, crash reports or test fixtures.
+- Every read/write must be scoped to the Main-authenticated member and current visibility, ownership, blocks, mutes and moderation policy.
+- Do not log authorization codes, cookies, bearer tokens, refresh tokens, recovery links or private email attributes.
 - Use TLS for all non-local traffic.
-The current Data Centre `vps/docker-compose.yml` selects the canonical Backend image through `TESTAGRAM_BACKEND_IMAGE`, built from `cmd/api`; `vps/DEPLOYMENT.md` documents Testagram-native PostgreSQL identity. The Backend retirement change removes the obsolete Fresh API entrypoint, provider adapters and associated image path from the native source branch. Do not route Flutter or new services to historical `/auth/v1/*` endpoints or accept foreign-provider bearer tokens as canonical credentials. Production traffic cutover, backup and rollback still require independent verification.

@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "7c867003b9aff020ca7d9ba8c209a786f52078c0",
+  "sourceRef": "8b6ecb1a5a636880b72d792eb748fec1217f8b09",
   "sourceFile": "worker/index.ts",
   "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
   "dynamicAuthActions": [],
@@ -1039,14 +1039,26 @@
     },
     {
       "method": "GET",
+      "path": "/auth/google/callback",
+      "status": "contracted",
+      "reason": "Main validates Google OIDC state and identity, provisions or resolves the canonical member, and establishes the signed web session."
+    },
+    {
+      "method": "GET",
       "path": "/auth/google/mobile/start",
       "status": "contracted"
     },
     {
+      "method": "GET",
+      "path": "/auth/google/start",
+      "status": "contracted",
+      "reason": "Main starts browser Google OIDC; first verified identity creates a Testagram member and Blogger authorization remains optional."
+    },
+    {
       "method": "POST",
       "path": "/auth/logout",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main revokes the current web session and clears the HttpOnly session cookie."
     },
     {
       "method": "GET",

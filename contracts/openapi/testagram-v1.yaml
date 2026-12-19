@@ -58,6 +58,42 @@ tags:
 security:
   - testagramBearer: []
 paths:
+  /auth/google/start:
+    get:
+      operationId: startMainGoogleWebOAuth
+      tags: [Authentication]
+      summary: Start browser Google sign-in or Testagram account creation
+      description: Starts the Main-owned Google OIDC browser flow. A first verified Google identity is provisioned as a Testagram member; a returning identity signs into its existing member. Blogger authorization is separate and optional.
+      security: []
+      responses:
+        '302': { description: Redirect to Google OIDC. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { description: Google OAuth is not configured or temporarily unavailable. }
+  /auth/google/callback:
+    get:
+      operationId: completeMainGoogleWebOAuth
+      tags: [Authentication]
+      summary: Complete browser Google sign-in and establish the Testagram web session
+      description: Main validates the OAuth state, exchanges the Google code, verifies the ID token and verified email, provisions or resolves the stable Testagram member, then sets the HttpOnly web session cookie. New members return to Testagram; Blogger is not required.
+      security: []
+      parameters:
+        - { name: code, in: query, required: false, schema: { type: string, minLength: 1 } }
+        - { name: state, in: query, required: true, schema: { type: string, minLength: 16, maxLength: 256 } }
+        - { name: error, in: query, required: false, schema: { type: string } }
+      responses:
+        '302': { description: Redirect to Testagram with the web session cookie set on successful authentication. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Verified email is already bound to a different Testagram member identity. }
+  /auth/logout:
+    post:
+      operationId: logoutMainWebSession
+      tags: [Authentication]
+      summary: Revoke the current Testagram web session
+      security:
+        - testagramWebSession: []
+      responses:
+        '204': { description: Current web session revoked and cookie cleared. }
   /auth/google/mobile/start:
     get:
       operationId: startMainGoogleMobileOAuth
@@ -328,6 +364,7 @@ paths:
       summary: Get the authenticated member and connected Blogger blogs
       security:
         - testagramBearer: []
+        - testagramWebSession: []
       responses:
         '200':
           description: Member identity and member-owned connected Blogger blogs.
@@ -1302,7 +1339,12 @@ components:
       type: http
       scheme: bearer
       bearerFormat: opaque
-      description: Main Worker-issued opaque mobile access token. Main validates its SHA-256 hash, expiry and live revocation state against D1. Browser sessions use the Main-owned HttpOnly flixnet_session cookie; Google provider tokens are never accepted as API bearer credentials.
+      description: Main Worker-issued opaque access token. Main validates its SHA-256 hash, expiry and live revocation state against D1. Google provider tokens are never accepted as API bearer credentials.
+    testagramWebSession:
+      type: apiKey
+      in: cookie
+      name: flixnet_session
+      description: Main Worker-owned signed HttpOnly web session cookie. Main validates its signature, D1 session hash and expiry.
     testagramMobileBearer:
       type: http
       scheme: bearer
