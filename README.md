@@ -19,15 +19,20 @@ The authoritative ownership map is [six-repository-architecture.json](contracts/
 
 There is no VPS, InstaBox machine, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
-## Native mobile authentication contract
+## Main-owned authentication contract
 
-- Google OIDC starts in the system browser through Main's `GET /auth/google/mobile/start` route.
-- The app callback is fixed to `testagram://oauth/callback`; state and S256 PKCE bind the transaction.
-- Main issues a hashed, single-use authorization code valid for 90 seconds.
-- Mobile access tokens are opaque and expire after 15 minutes; refresh tokens are opaque, hashed at rest, rotated on use and valid for 30 days.
+- Google OIDC remains available for web and mobile sign-in; Blogger authorization is a separate optional connection.
+- Main also owns the email/password lifecycle: registration, login, email verification and resend, password reset, web/mobile sessions and revocation.
+- Email/password registration requires 18+ confirmation and versioned Terms/Privacy acceptance. New accounts remain pending until email ownership is verified.
+- Passwords are stored only as salted PBKDF2-HMAC-SHA256 hashes. Verification/reset capabilities are stored as hashes, expire, are single-use and are rate-limited.
+- Password reset revokes existing web and mobile sessions. A verified Google identity with the same email links to the existing member instead of creating a duplicate.
+- Email/password remains disabled until the Testagram sender domain is verified and the Main Worker has its transactional mail secret. Google OIDC remains available independently.
+- Mobile clients send `X-Testagram-Client: mobile` to the email/password login route and receive Main's opaque access/rotating-refresh token pair.
+- The app callback remains fixed to `testagram://oauth/callback`; Google state and S256 PKCE bind the browser transaction.
+- Main issues a hashed, single-use Google authorization code valid for 90 seconds. Mobile access tokens expire after 15 minutes; refresh tokens are opaque, hashed at rest, rotated on use and valid for 30 days.
 - Reuse of a consumed refresh token revokes the entire mobile session. Logout revokes the session and all its refresh tokens.
 - Flutter stores only the refresh token in OS secure storage; access tokens remain in memory. Google provider tokens never enter the app.
-- Main owns all identity, OAuth, session and revocation decisions; this repository documents the contract and generates client types only.
+- Optional protected-capability identity review is separate and does not gate ordinary account creation, email verification, login or session refresh.
 
 ## Media and player contract
 
