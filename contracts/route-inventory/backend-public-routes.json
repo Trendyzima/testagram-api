@@ -629,6 +629,12 @@
     },
     {
       "method": "GET",
+      "path": "/api/members/posts",
+      "status": "contracted",
+      "reason": "Main Worker returns the member-owned, privacy-filtered Blogger/native/public-video profile timeline with bounded offset pagination."
+    },
+    {
+      "method": "GET",
       "path": "/api/members/suggested",
       "status": "contracted"
     },
