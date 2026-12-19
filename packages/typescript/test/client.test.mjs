@@ -295,9 +295,10 @@ test("covers native member profile, activity, connections and safety routes", as
   assert.equal(new URL(requests[1].url).searchParams.get("kind"), "likes");
   assert.equal(new URL(requests[1].url).searchParams.get("limit"), "40");
   assert.equal(new URL(requests[1].url).searchParams.get("offset"), "20");
-  assert.deepEqual(new URL(requests[3].url).searchParams.toString(),
+  assert.equal(new URL(requests[3].url).searchParams.toString(), "userId=member-1");
+  assert.equal(new URL(requests[5].url).searchParams.toString(),
     "userId=member-1&limit=25&offset=50");
-  assert.deepEqual(JSON.parse(String(requests[12].init.body)), {
+  assert.deepEqual(JSON.parse(String(requests[14].init.body)), {
     username: "creator_1",
     displayName: "Creator One",
     headline: "Video creator",
