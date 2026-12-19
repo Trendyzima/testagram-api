@@ -236,3 +236,78 @@ test("endpoint registry exposes only current Main Worker OpenAPI paths", () => {
   assert.equal(endpoints.homeFeed, undefined);
   assert.equal(endpoints.socialPosts, undefined);
 });
+
+
+test("covers native member profile, activity, connections and safety routes", async () => {
+  const requests = [];
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async (url, init) => {
+      requests.push({ url: String(url), init });
+      return new Response("{}", { status: 200 });
+    },
+  });
+
+  await client.getMemberProfile({ userId: "member-1" });
+  await client.getMemberProfileLinks("member-1");
+  await client.updateMemberProfileLinks([
+    { label: "Portfolio", url: "https://creator.example" },
+  ]);
+  await client.getMemberProfilePosts("member-1", 25, 50);
+  await client.getMemberActivity("member-1", "replies", 20, 20);
+  await client.getMemberConnections("member-1", "followers", 40, 0);
+  await client.followMember("member-2");
+  await client.unfollowMember("member-2");
+  await client.blockMember("member-2");
+  await client.unblockMember("member-2");
+  await client.listFollowRequests();
+  await client.decideFollowRequest("member-2", true);
+  await client.updateMemberProfile({
+    username: "creator_1",
+    displayName: "Creator One",
+    headline: "Video creator",
+    profileFields: { Location: "Nairobi" },
+    socialLinks: { x: "https://x.com/creator_1" },
+  });
+
+  assert.deepEqual(requests.map(({ url }) => new URL(url).pathname), [
+    "/api/members",
+    "/api/profile/links",
+    "/api/profile/links",
+    "/api/members/posts",
+    "/api/members/activity",
+    "/api/followers",
+    "/api/follows",
+    "/api/follows",
+    "/api/blocks",
+    "/api/blocks",
+    "/api/follow-requests",
+    "/api/follow-requests",
+    "/api/profiles/link",
+  ]);
+  assert.deepEqual(new URL(requests[3].url).searchParams.toString(),
+    "userId=member-1&limit=25&offset=50");
+  assert.deepEqual(JSON.parse(String(requests[12].init.body)), {
+    username: "creator_1",
+    displayName: "Creator One",
+    headline: "Video creator",
+    profileFields: { Location: "Nairobi" },
+    socialLinks: { x: "https://x.com/creator_1" },
+  });
+  assert.ok(requests.every(({ init }) =>
+    new Headers(init.headers).get("authorization") === "Bearer main-access-token"));
+});
+
+test("rejects invalid member profile pagination and handles before fetch", async () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async () => { throw new Error("fetch must not be called"); },
+  });
+  assert.throws(() => client.getMemberProfile({}), /member ID/);
+  assert.throws(() => client.getMemberProfilePosts("member-1", 51), /pagination/);
+  assert.throws(() => client.getMemberActivity("member-1", "likes"), /activity/);
+  assert.throws(() => client.getMemberConnections("member-1", "followers", 30, 10001), /connections/);
+  assert.throws(() => client.updateMemberProfile({ username: "bad handle" }), /username/);
+});
