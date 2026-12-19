@@ -755,6 +755,7 @@ paths:
         '403': { description: The selected Blogger blog is not owned or author-managed by this member. }
   /api/public/blogger-video:
     get:
+      security: []
       operationId: resolvePublicBloggerVideo
       tags: [Media]
       summary: Resolve a verified Blogger-native video player or direct Blogger CDN URL
