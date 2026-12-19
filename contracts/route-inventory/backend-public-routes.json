@@ -63,7 +63,7 @@
       "method": "POST",
       "path": "/api/blocks",
       "status": "contracted",
-      "reason": "Main creates an account block that participates in profile, feed and interaction visibility enforcement."
+      "reason": "Main atomically creates the block and removes both follow edges, pending requests and mirrored Blogger-profile follow edges; unblocking never restores them."
     },
     {
       "method": "POST",
