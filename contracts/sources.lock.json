@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "8b6ecb1a5a636880b72d792eb748fec1217f8b09",
+      "ref": "89d0a69adc2b1aedc1008ac66431600393d1b561",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -27,16 +27,20 @@
         "tool/test_blogger_auto_discovery.mjs",
         "tool/test_blogger_media_bridge.mjs",
         "tool/test_blogger_reels_experience.mjs",
+        "tool/test_email_auth_contract.mjs",
         "tool/test_federation_live.mjs",
         "tool/test_mobile_auth_contract.mjs",
         "tool/test_notification_center_discovery.mjs",
         "tool/test_social_post_views.mjs",
         "worker/actions-rank.ts",
         "worker/blogger-access.ts",
+        "worker/email-auth.ts",
         "worker/federation.ts",
         "worker/index.ts",
         "worker/migrations/20261218_mobile_blogger_oauth_transactions.sql",
         "worker/migrations/20261219_social_post_views.sql",
+        "worker/migrations/20261220_email_password_auth.sql",
+        "worker/schema.sql",
         "wrangler.toml"
       ]
     },
