@@ -50,7 +50,7 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "b7614d9489717bfc9bb9f8acb0da15568d920edf"
+    "bfea738ac44c2efe9b82f9fb10e4c7b4428a5a59"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
@@ -58,7 +58,7 @@ const expectedPeerPins = {
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "a339a53458f293756e8238017f88900ca280d161"
+    "960d4e724a1f23ec1d4bcffb0ff139de015b9566"
   ],
   "federation": [
     "Trendyzima/federation",
@@ -79,7 +79,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "05bd4133965c7651566018741c9e9cf32a689e9d",
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "457120822358f9a89891ddbb9ac018e3a33a06a1",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "7020bc4e1185d978b1ad7419e9f64d0c0b974585",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
