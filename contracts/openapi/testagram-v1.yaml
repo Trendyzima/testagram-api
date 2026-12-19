@@ -340,6 +340,8 @@ paths:
       operationId: getPublicBloggerPosts
       tags: [Publishing]
       summary: Read the unified public feed backed by member-owned Blogger publications
+      description: Public, unauthenticated feed. Responses are mutable as Blogger synchronization and native publishing update the shared D1 index; clients and intermediaries MUST NOT cache responses.
+      security: []
       parameters:
         - in: query
           name: maxResults
@@ -350,6 +352,13 @@ paths:
       responses:
         '200':
           description: Public posts from connected member-owned Blogger blogs and Testagram-native publications. Public YouTube source rows are included only when the Worker feature is enabled.
+          headers:
+            Cache-Control:
+              description: Always no-store because the unified feed changes as member-owned sources synchronize.
+              schema: { type: string, const: no-store }
+            X-Testagram-Cache:
+              description: Feed cache diagnostic; BYPASS means the response was read directly from the current D1 index.
+              schema: { type: string, const: BYPASS }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
