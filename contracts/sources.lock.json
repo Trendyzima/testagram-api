@@ -42,7 +42,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "c2fe0c5b4a376ae5a13f59d4c87ffa091197344e",
+      "ref": "d9fc6a15f54d1af7d4d84f07aa5cc536fcd3154f",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -53,20 +53,24 @@
         "lib/app.dart",
         "lib/core/app_config.dart",
         "lib/core/auth/native_auth_client.dart",
+        "lib/core/backend_api.dart",
         "lib/core/main_blogger_api.dart",
         "lib/features/main_blogger/main_blogger_shell.dart",
+        "lib/features/profile/profile_connections_screen.dart",
+        "lib/features/profile/profile_edit_screen.dart",
+        "lib/features/profile/profile_screen.dart",
+        "lib/features/video/blogger_video_feed_screen.dart",
         "lib/features/video/creator_video_channel_screen.dart",
         "scripts/read-native-verification-mail.py",
         "test/app_config_test.dart",
-        "test/core/main_blogger_api_test.dart",
-        "lib/core/backend_api.dart",
-        "lib/features/video/blogger_video_feed_screen.dart",
-        "test/blogger_reels_engagement_api_test.dart"
+        "test/backend_api_test.dart",
+        "test/blogger_reels_engagement_api_test.dart",
+        "test/core/main_blogger_api_test.dart"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "a9428eedfc8027d64d4344f768f479beef42874d",
+      "ref": "5f580cdc3b10d93adca2183e7889df0c89556080",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
