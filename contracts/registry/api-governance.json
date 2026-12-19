@@ -29,7 +29,8 @@
       "member identity, authorization and D1 persistence",
       "Blogger account authorization, discovery and synchronization",
       "social graph, posts, feeds, moderation and notifications",
-      "federation eligibility, ActivityPub routes, persistence and delivery orchestration"
+      "federation eligibility, ActivityPub routes, persistence and delivery orchestration",
+      "Main-owned email/password registration, verified-email activation and password recovery"
     ]
   },
   "repositories": [
