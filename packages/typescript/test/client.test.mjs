@@ -249,6 +249,7 @@ test("covers native member profile, activity, connections and safety routes", as
     },
   });
 
+  await client.getCanonicalPost("https://creator.blogspot.com/2026/12/post.html");
   await client.getMemberProfile({ userId: "member-1" });
   await client.getMemberProfileLinks("member-1");
   await client.updateMemberProfileLinks([
@@ -272,6 +273,7 @@ test("covers native member profile, activity, connections and safety routes", as
   });
 
   assert.deepEqual(requests.map(({ url }) => new URL(url).pathname), [
+    "/api/posts",
     "/api/members",
     "/api/profile/links",
     "/api/profile/links",
@@ -286,6 +288,8 @@ test("covers native member profile, activity, connections and safety routes", as
     "/api/follow-requests",
     "/api/profiles/link",
   ]);
+  assert.equal(new URL(requests[0].url).searchParams.get("postKey"),
+    "https://creator.blogspot.com/2026/12/post.html");
   assert.deepEqual(new URL(requests[3].url).searchParams.toString(),
     "userId=member-1&limit=25&offset=50");
   assert.deepEqual(JSON.parse(String(requests[12].init.body)), {
