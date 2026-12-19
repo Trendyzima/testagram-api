@@ -50,19 +50,19 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "bfea738ac44c2efe9b82f9fb10e4c7b4428a5a59"
+    "8847d9a7fc358b830e9d7838c9f6057b0ca52643"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "bba3b06850ec9430d21249de14ee83119c50eca2"
+    "9e9f82771b7df9059e30ee3f07c785d6a8828f64"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "960d4e724a1f23ec1d4bcffb0ff139de015b9566"
+    "9a2d16a0ba07ac33b9393e9fb572b702dc351813"
   ],
   "federation": [
     "Trendyzima/federation",
-    "457120822358f9a89891ddbb9ac018e3a33a06a1"
+    "b9edb345fbe577519bee1c5f4380b424e7629375"
   ],
   "cdn": [
     "Trendyzima/cdn-",
@@ -77,9 +77,9 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "05bd4133965c7651566018741c9e9cf32a689e9d",
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "9a2d16a0ba07ac33b9393e9fb572b702dc351813",
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "7020bc4e1185d978b1ad7419e9f64d0c0b974585",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
@@ -101,8 +101,8 @@ for (const path of openApiPaths) {
   assert.ok(contractedRoutes.some((route) => route.path === path),
     `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
 }
-assert.equal(contractedRoutes.length, openApiPaths.length,
-  "Every published OpenAPI path must be backed by exactly one contracted route inventory path.");
+assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, openApiPaths.length,
+  "Every published OpenAPI path must be backed by at least one contracted route inventory operation.");
 for (const path of [
   "/api/profiles/link",
   "/api/media/upload-status",
@@ -112,6 +112,10 @@ for (const path of [
   "/api/notifications",
   "/api/notifications/read",
   "/api/mobile/blogger/authorization/start",
+  "/api/feed/engagement",
+  "/api/reactions",
+  "/api/reposts",
+  "/api/comments",
 ]) {
   assert.ok(contractedRoutes.some((route) => route.path === path), "Flutter Main operation is not centrally contracted: " + path);
   assert.ok(dartClient.includes("'" + path + "'"), "Dart SDK is missing " + path);

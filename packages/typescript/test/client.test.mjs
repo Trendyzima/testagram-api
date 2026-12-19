@@ -139,12 +139,64 @@ test("rejects unsafe idempotency keys before sending", async () => {
   }), /Idempotency-Key/);
 });
 
+test("uses canonical Main post keys for Reels engagement and comments", async () => {
+  const requests = [];
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async (url, init) => {
+      requests.push({ url: String(url), init });
+      return new Response("{}", { status: init.method === "POST" ? 201 : 200 });
+    },
+  });
+  const postKey = "https://creator.blogspot.com/2026/12/video.html";
+  await client.getFeedEngagement([postKey]);
+  await client.setPostLiked(postKey, true);
+  await client.setPostLiked(postKey, false);
+  await client.setPostReposted(postKey, true);
+  await client.setPostReposted(postKey, false);
+  await client.getPostComments(postKey);
+  await client.createPostComment(postKey, "Nice video");
+  await client.deletePostComment("comment-1");
+
+  assert.deepEqual(requests.map((request) => new URL(request.url).pathname), [
+    "/api/feed/engagement", "/api/reactions", "/api/reactions",
+    "/api/reposts", "/api/reposts", "/api/comments",
+    "/api/comments", "/api/comments",
+  ]);
+  assert.equal(new URL(requests[0].url).searchParams.get("postKeys"), postKey);
+  assert.deepEqual(JSON.parse(String(requests[1].init.body)), { postKey });
+  assert.equal(requests[2].init.method, "DELETE");
+  assert.deepEqual(JSON.parse(String(requests[2].init.body)), { postKey });
+  assert.deepEqual(JSON.parse(String(requests[6].init.body)), { postKey, body: "Nice video" });
+  assert.deepEqual(JSON.parse(String(requests[7].init.body)), { commentId: "comment-1" });
+  assert.ok(requests.every(({ init }) =>
+    new Headers(init.headers).get("authorization") === "Bearer main-access-token"));
+});
+
+test("rejects invalid canonical post keys and comment payloads before network access", () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async () => { throw new Error("fetch must not run"); },
+  });
+  assert.throws(() => client.setPostLiked("", true), /canonical post key/);
+  assert.throws(() => client.setPostReposted("x".repeat(2049), false), /canonical post key/);
+  assert.throws(() => client.getPostComments(""), /canonical post key/);
+  assert.throws(() => client.createPostComment("https://creator.blogspot.com/post", " "), /comment text/);
+  assert.throws(() => client.deletePostComment(""), /comment ID/);
+});
+
 test("endpoint registry exposes only current Main Worker OpenAPI paths", () => {
   assert.equal(endpoints.mobileBloggerAuthorizationStart, "/api/mobile/blogger/authorization/start");
   assert.equal(endpoints.publicPosts, "/api/public/posts");
   assert.equal(endpoints.refreshBloggerBlogs, "/api/blogs/refresh");
   assert.equal(endpoints.bloggerSyncStatus, "/api/blogs/sync-status");
   assert.equal(endpoints.publishBloggerPost, "/api/posts");
+  assert.equal(endpoints.feedEngagement, "/api/feed/engagement");
+  assert.equal(endpoints.postReactions, "/api/reactions");
+  assert.equal(endpoints.postReposts, "/api/reposts");
+  assert.equal(endpoints.postComments, "/api/comments");
   assert.equal(endpoints.updateMemberProfile, "/api/profiles/link");
   assert.equal(endpoints.bloggerMediaUploadStatus, "/api/media/upload-status");
   assert.equal(endpoints.ownedBloggerMedia, "/api/media");

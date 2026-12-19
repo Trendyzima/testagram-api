@@ -258,4 +258,57 @@ void main() {
       throwsArgumentError,
     );
   });
+  test('uses canonical Main post keys for Reels engagement and comments', () async {
+    final requests = <http.Request>[];
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{}', request.method == 'POST' ? 201 : 200);
+      }),
+    );
+    const postKey = 'https://creator.blogspot.com/2026/12/video.html';
+    await client.getFeedEngagement([postKey]);
+    await client.setPostLiked(postKey, liked: true);
+    await client.setPostLiked(postKey, liked: false);
+    await client.setPostReposted(postKey, reposted: true);
+    await client.setPostReposted(postKey, reposted: false);
+    await client.getPostComments(postKey);
+    await client.createPostComment(postKey, 'Nice video');
+    await client.deletePostComment('comment-1');
+
+    expect(requests.map((request) => request.url.path).toList(), [
+      '/api/feed/engagement', '/api/reactions', '/api/reactions',
+      '/api/reposts', '/api/reposts', '/api/comments',
+      '/api/comments', '/api/comments',
+    ]);
+    expect(requests[0].url.queryParameters['postKeys'], postKey);
+    expect(requests[1].method, 'POST');
+    expect(jsonDecode(requests[1].body), {'postKey': postKey});
+    expect(requests[2].method, 'DELETE');
+    expect(jsonDecode(requests[2].body), {'postKey': postKey});
+    expect(requests[6].method, 'POST');
+    expect(jsonDecode(requests[6].body), {'postKey': postKey, 'body': 'Nice video'});
+    expect(requests[7].method, 'DELETE');
+    expect(jsonDecode(requests[7].body), {'commentId': 'comment-1'});
+    expect(requests.every((request) =>
+        request.headers['authorization'] == 'Bearer main-access-token'), isTrue);
+    client.close();
+  });
+
+  test('rejects invalid canonical post keys and comment payloads before network access', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((_) async => throw StateError('network must not run')),
+    );
+    expect(() => client.setPostLiked('', liked: true), throwsArgumentError);
+    expect(() => client.setPostReposted('x' * 2049, reposted: true), throwsArgumentError);
+    expect(() => client.getPostComments(''), throwsArgumentError);
+    expect(() => client.createPostComment('https://creator.blogspot.com/post', ' '), throwsArgumentError);
+    expect(() => client.deletePostComment(''), throwsArgumentError);
+    client.close();
+  });
+
 }

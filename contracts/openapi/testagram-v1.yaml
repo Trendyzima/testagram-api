@@ -362,6 +362,201 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/feed/engagement:
+    get:
+      operationId: getFeedEngagement
+      tags: [Social]
+      summary: Read batched engagement state for canonical social post keys
+      description: Returns cached aggregate counts and, when a Main session is available, the caller's like, repost and poll state. Public counts are not a substitute for authorization on mutations.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: postKeys
+          schema: { type: string, maxLength: 204800, description: "Comma-separated canonical post keys; at most 100 keys, each at most 2,048 characters." }
+      responses:
+        '200':
+          description: Batched engagement maps keyed by canonical post key.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeedEngagementResponse' }
+        '503': { description: Engagement counts are temporarily unavailable. }
+  /api/reactions:
+    get:
+      operationId: getPostReactions
+      tags: [Social]
+      summary: Read like counts and the caller's like state for canonical post keys
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: postKeys
+          schema: { type: string, maxLength: 204800 }
+        - in: query
+          name: postKey
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200':
+          description: Like state indexed by canonical post key.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostReactionsResponse' }
+    post:
+      operationId: likePost
+      tags: [Social]
+      summary: Like a canonical Testagram post
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostKeyRequest' }
+      responses:
+        '200':
+          description: Current like state and aggregate count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostReactionMutationResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { description: Invalid canonical post key. }
+    delete:
+      operationId: unlikePost
+      tags: [Social]
+      summary: Remove the caller's like from a canonical Testagram post
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostKeyRequest' }
+      responses:
+        '200':
+          description: Current like state and aggregate count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostReactionMutationResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/reposts:
+    get:
+      operationId: getPostReposts
+      tags: [Social]
+      summary: Read repost counts and the caller's repost state for canonical post keys
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: postKeys
+          schema: { type: string, maxLength: 204800 }
+        - in: query
+          name: postKey
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200':
+          description: Repost state indexed by canonical post key.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostRepostsResponse' }
+    post:
+      operationId: repostPost
+      tags: [Social]
+      summary: Repost a canonical Testagram post
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostKeyRequest' }
+      responses:
+        '200':
+          description: Current repost state and aggregate count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostRepostMutationResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { description: Invalid canonical post key. }
+    delete:
+      operationId: undoPostRepost
+      tags: [Social]
+      summary: Remove the caller's repost from a canonical Testagram post
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostKeyRequest' }
+      responses:
+        '200':
+          description: Current repost state and aggregate count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostRepostMutationResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/comments:
+    get:
+      operationId: getPostComments
+      tags: [Social]
+      summary: Read a unified conversation for a canonical post
+      description: Combines local Testagram comments, public federated replies and published Blogger-native comments. The owner-only Blogger synchronization path is rate-limited.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Unified comments and conversation source counts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostCommentsResponse' }
+        '400': { description: Invalid canonical post key. }
+    post:
+      operationId: createPostComment
+      tags: [Social]
+      summary: Add a comment to a canonical Testagram post
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePostCommentRequest' }
+      responses:
+        '201':
+          description: Comment created and eligible federation delivery queued.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatePostCommentResponse' }
+        '400': { description: Invalid post key or comment text. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      operationId: deletePostComment
+      tags: [Social]
+      summary: Delete a comment owned by the authenticated member
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeletePostCommentRequest' }
+      responses:
+        '200':
+          description: Comment and visible descendant replies removed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletePostCommentResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Comment not found or not owned by the caller. }
   /api/blogs/refresh:
     post:
       operationId: refreshConnectedBloggerBlogs
@@ -2349,6 +2544,121 @@ components:
             expires_in_seconds: { type: integer, const: 300 }
         error: { type: 'null' }
         request_id: { type: string }
+    PostKeyRequest:
+      type: object
+      additionalProperties: false
+      required: [postKey]
+      properties:
+        postKey: { type: string, minLength: 1, maxLength: 2048, description: Canonical URL or stable post key used by the unified Testagram feed. }
+    PostReactionItem:
+      type: object
+      additionalProperties: false
+      required: [count, liked]
+      properties:
+        count: { type: integer, minimum: 0 }
+        liked: { type: boolean }
+    PostRepostItem:
+      type: object
+      additionalProperties: false
+      required: [count, reposted]
+      properties:
+        count: { type: integer, minimum: 0 }
+        reposted: { type: boolean }
+    PostReactionsResponse:
+      type: object
+      additionalProperties: false
+      required: [reactions]
+      properties:
+        reactions:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/PostReactionItem' }
+    PostRepostsResponse:
+      type: object
+      additionalProperties: false
+      required: [reposts]
+      properties:
+        reposts:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/PostRepostItem' }
+    PostReactionMutationResponse:
+      type: object
+      additionalProperties: false
+      required: [liked, count]
+      properties:
+        liked: { type: boolean }
+        count: { type: integer, minimum: 0 }
+    PostRepostMutationResponse:
+      type: object
+      additionalProperties: false
+      required: [reposted, count]
+      properties:
+        reposted: { type: boolean }
+        count: { type: integer, minimum: 0 }
+    FeedEngagementResponse:
+      type: object
+      additionalProperties: true
+      required: [reactions, reposts, polls]
+      properties:
+        reactions:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/PostReactionItem' }
+        reposts:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/PostRepostItem' }
+        comments: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+        bookmarks: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+        quotes: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+        community: { type: object, additionalProperties: true }
+        polls: { type: object, additionalProperties: true }
+        stateAvailable: { type: boolean }
+    PostCommentsResponse:
+      type: object
+      additionalProperties: false
+      required: [comments, conversation]
+      properties:
+        comments:
+          type: array
+          items: { $ref: '#/components/schemas/ExtensibleObject' }
+          maxItems: 100
+        conversation:
+          type: object
+          additionalProperties: true
+          required: [postKey, localCount, remoteCount, bloggerNativeCount, bloggerSync]
+          properties:
+            postKey: { type: string, maxLength: 2048 }
+            localCount: { type: integer, minimum: 0 }
+            remoteCount: { type: integer, minimum: 0 }
+            bloggerNativeCount: { type: integer, minimum: 0 }
+            bloggerSync: { $ref: '#/components/schemas/ExtensibleObject' }
+    CreatePostCommentRequest:
+      type: object
+      additionalProperties: false
+      required: [postKey, body]
+      properties:
+        postKey: { type: string, minLength: 1, maxLength: 2048 }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+    CreatePostCommentResponse:
+      type: object
+      additionalProperties: false
+      required: [comment, created, federation]
+      properties:
+        comment: { $ref: '#/components/schemas/ExtensibleObject' }
+        created: { type: boolean, const: true }
+        federation: { $ref: '#/components/schemas/ExtensibleObject' }
+    DeletePostCommentRequest:
+      type: object
+      additionalProperties: false
+      required: [commentId]
+      properties:
+        commentId: { type: string, minLength: 1, maxLength: 128 }
+    DeletePostCommentResponse:
+      type: object
+      additionalProperties: false
+      required: [deleted, deletedRepliesCount, federation]
+      properties:
+        deleted: { type: boolean, const: true }
+        deletedRepliesCount: { type: integer, minimum: 0 }
+        federation: { $ref: '#/components/schemas/ExtensibleObject' }
     PostReactionStateEnvelope:
       type: object
       additionalProperties: false

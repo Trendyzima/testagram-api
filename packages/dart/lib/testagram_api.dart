@@ -299,5 +299,69 @@ class TestagramApiClient {
         },
       );
 
+  Future<Map<String, dynamic>> getFeedEngagement(List<String> postKeys) {
+    final keys = postKeys.map((key) => key.trim())
+        .where((key) => key.isNotEmpty && key.length <= 2048)
+        .toSet().take(100).toList();
+    return get('/api/feed/engagement',
+        query: {'postKeys': keys.join(',')});
+  }
+
+  Future<Map<String, dynamic>> getPostReactions(List<String> postKeys) {
+    final keys = postKeys.map((key) => key.trim())
+        .where((key) => key.isNotEmpty && key.length <= 2048)
+        .toSet().take(100).toList();
+    return get('/api/reactions', query: {'postKeys': keys.join(',')});
+  }
+
+  Future<Map<String, dynamic>> setPostLiked(String postKey,
+      {required bool liked}) {
+    _validatePostKey(postKey);
+    return request(liked ? 'POST' : 'DELETE', '/api/reactions',
+        body: {'postKey': postKey.trim()});
+  }
+
+  Future<Map<String, dynamic>> getPostReposts(List<String> postKeys) {
+    final keys = postKeys.map((key) => key.trim())
+        .where((key) => key.isNotEmpty && key.length <= 2048)
+        .toSet().take(100).toList();
+    return get('/api/reposts', query: {'postKeys': keys.join(',')});
+  }
+
+  Future<Map<String, dynamic>> setPostReposted(String postKey,
+      {required bool reposted}) {
+    _validatePostKey(postKey);
+    return request(reposted ? 'POST' : 'DELETE', '/api/reposts',
+        body: {'postKey': postKey.trim()});
+  }
+
+  Future<Map<String, dynamic>> getPostComments(String postKey) {
+    _validatePostKey(postKey);
+    return get('/api/comments', query: {'postKey': postKey.trim()});
+  }
+
+  Future<Map<String, dynamic>> createPostComment(String postKey, String body) {
+    _validatePostKey(postKey);
+    final text = body.trim();
+    if (text.isEmpty || text.length > 2000) {
+      throw ArgumentError.value(body, 'body', 'Comment must contain 1-2,000 characters.');
+    }
+    return post('/api/comments', body: {'postKey': postKey.trim(), 'body': text});
+  }
+
+  Future<Map<String, dynamic>> deletePostComment(String commentId) {
+    final id = commentId.trim();
+    if (id.isEmpty || id.length > 128) {
+      throw ArgumentError.value(commentId, 'commentId', 'Invalid comment ID.');
+    }
+    return request('DELETE', '/api/comments', body: {'commentId': id});
+  }
+
+  void _validatePostKey(String postKey) {
+    if (postKey.trim().isEmpty || postKey.trim().length > 2048) {
+      throw ArgumentError.value(postKey, 'postKey', 'Invalid canonical post key.');
+    }
+  }
+
   void close() => _http.close();
 }
