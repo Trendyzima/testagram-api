@@ -21,10 +21,11 @@ const paths = openapi
   .filter((line) => line.startsWith("  /") && line.endsWith(":"))
   .map((line) => line.slice(2, -1));
 
+const contractedPaths = new Set(contracted.map((route) => route.path));
 assert.equal(
-  contracted.length,
+  contractedPaths.size,
   paths.length,
-  "The route inventory and public OpenAPI must publish the same number of contracted paths.",
+  "Every public OpenAPI path must be represented by contracted route operations.",
 );
 for (const path of paths) {
   assert.ok(
