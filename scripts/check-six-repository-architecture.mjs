@@ -50,23 +50,23 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "04e64bce6be27b1b7605c70939d12f0f74991004"
+    "b7614d9489717bfc9bb9f8acb0da15568d920edf"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "0b158ac113886d9de4c24aa5957c41e44dde3687"
+    "bba3b06850ec9430d21249de14ee83119c50eca2"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "f42cc98917d37312ed1960c52001eaffc37d111d"
+    "a339a53458f293756e8238017f88900ca280d161"
   ],
   "federation": [
     "Trendyzima/federation",
-    "7020bc4e1185d978b1ad7419e9f64d0c0b974585"
+    "457120822358f9a89891ddbb9ac018e3a33a06a1"
   ],
   "cdn": [
     "Trendyzima/cdn-",
-    "b97ec1b44b9552dbd4fa3ed508e5e80cfce5d447"
+    "408ffa69f4b68799a576fd397a199d27b1ea40e7"
   ]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
@@ -79,7 +79,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "05bd4133965c7651566018741c9e9cf32a689e9d",
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "7020bc4e1185d978b1ad7419e9f64d0c0b974585",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "457120822358f9a89891ddbb9ac018e3a33a06a1",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
