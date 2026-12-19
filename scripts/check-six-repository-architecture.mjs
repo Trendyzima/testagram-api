@@ -66,9 +66,7 @@ const nativeProfileRoutes = [
 for (const [method, path] of nativeProfileRoutes) {
   assert.ok(routes.routes.some((item) => item.method === method && item.path === path && item.status === "contracted"),
     method + " " + path + " must be source-audited and contracted");
-  assert.match(openapi, new RegExp("^  " + path.replace(/[.*+?^${}()|[\]\\]/g, "\\const expectedPeerPins = {
-") + ":", "m"),
-    method + " " + path + " must appear in OpenAPI");
+  assert.ok(openapi.includes("\n  " + path + ":\n"), method + " " + path + " must appear in OpenAPI");
 }
 for (const operation of [
   "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
