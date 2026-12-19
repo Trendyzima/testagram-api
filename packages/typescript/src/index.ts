@@ -186,6 +186,32 @@ export class TestagramApiClient {
       }),
     });
   }
+  updateMemberProfile<T = unknown>(input: {
+    username: string;
+    bloggerProfileUrl?: string;
+    displayName?: string;
+    bio?: string;
+    website?: string;
+    location?: string;
+    headline?: string;
+    pronouns?: string;
+    profileCategory?: string;
+    profileFields?: Record<string, string>;
+    socialLinks?: Record<string, string>;
+    avatarMediaAssetId?: string;
+    coverMediaAssetId?: string;
+    clearAvatar?: boolean;
+    clearCover?: boolean;
+  }): Promise<T> {
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(input.username.trim())) {
+      throw new Error("Invalid Testagram username");
+    }
+    return this.post<T>("/api/profiles/link", {
+      ...input,
+      username: input.username.trim(),
+    });
+  }
+
   getMemberProfile<T = unknown>(input: {
     userId?: string; bloggerId?: string; handle?: string; q?: string;
   }): Promise<T> {
