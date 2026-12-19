@@ -1278,10 +1278,33 @@ components:
       required: [username]
       properties:
         bloggerProfileUrl: { type: string, format: uri, maxLength: 2048 }
-        username: { type: string, minLength: 3, maxLength: 25, pattern: '^@?[a-z0-9_]{3,24}$' }
+        username: { type: string, minLength: 3, maxLength: 25, pattern: '^@?[a-z0-9_]{3,24}        avatarMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        coverMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
+        clearAvatar: { type: boolean }
+        clearCover: { type: boolean }
+ }
+        displayName: { type: string, maxLength: 80 }
         bio: { type: string, maxLength: 280 }
         website: { type: string, format: uri, maxLength: 2048 }
         location: { type: string, maxLength: 80 }
+        headline: { type: string, maxLength: 120 }
+        pronouns: { type: string, maxLength: 40 }
+        profileCategory: { type: string, maxLength: 40 }
+        profileFields:
+          type: object
+          maxProperties: 4
+          additionalProperties: { type: string, maxLength: 120 }
+        socialLinks:
+          type: object
+          maxProperties: 6
+          properties:
+            x: { type: string, maxLength: 256 }
+            mastodon: { type: string, maxLength: 256 }
+            bluesky: { type: string, maxLength: 256 }
+            instagram: { type: string, maxLength: 256 }
+            linkedin: { type: string, maxLength: 256 }
+            facebook: { type: string, maxLength: 256 }
+          additionalProperties: false
         avatarMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
         coverMediaAssetId: { type: string, minLength: 12, maxLength: 128 }
         clearAvatar: { type: boolean }
@@ -1294,9 +1317,15 @@ components:
         profileUrl: { type: [string, "null"], format: uri }
         username: { type: string }
         handle: { type: string }
+        displayName: { type: string }
         bio: { type: string }
         website: { type: string }
         location: { type: string }
+        headline: { type: string }
+        pronouns: { type: string }
+        profileCategory: { type: string }
+        profileFields: { type: object, additionalProperties: { type: string } }
+        socialLinks: { type: object, additionalProperties: { type: string } }
         coverUrl: { type: string }
         customAvatarUrl: { type: string }
         avatarUrl: { type: string }
