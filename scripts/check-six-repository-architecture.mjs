@@ -84,11 +84,11 @@ assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follo
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "8f14e24c92ff761b85ef3938af61a90264b22ba6"
+    "7c867003b9aff020ca7d9ba8c209a786f52078c0"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "d9fc6a15f54d1af7d4d84f07aa5cc536fcd3154f"
+    "2ccdd75d089664de6a2d104a1cec55a2acac5b61"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
