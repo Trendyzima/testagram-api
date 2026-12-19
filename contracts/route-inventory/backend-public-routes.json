@@ -812,6 +812,12 @@
       "status": "contracted"
     },
     {
+      "method": "GET",
+      "path": "/api/posts",
+      "status": "contracted",
+      "reason": "Main resolves the exact canonical Blogger/native/public-YouTube metadata post key, then enforces owner privacy and bidirectional block visibility."
+    },
+    {
       "method": "POST",
       "path": "/api/posts",
       "status": "contracted"
