@@ -39,12 +39,19 @@
         "worker/migrations/20261219_social_post_views.sql",
         "wrangler.toml"
       ],
-      "candidateRef": "89d0a69adc2b1aedc1008ac66431600393d1b561",
+      "candidateRef": "34a33b3f73aff8e4811d8d635989f8babb7ceedd",
       "candidateSourcePaths": [
+        ".github/workflows/deploy-worker.yml",
+        ".github/workflows/testagram-ci.yml",
+        "package.json",
+        "src/auth-panel.tsx",
+        "src/main.tsx",
+        "src/style.css",
+        "tool/test_email_auth_contract.mjs",
         "worker/email-auth.ts",
-        "worker/schema.sql",
         "worker/migrations/20261220_email_password_auth.sql",
-        "tool/test_email_auth_contract.mjs"
+        "worker/schema.sql",
+        "wrangler.toml"
       ]
     },
     "flutter-client": {
