@@ -58,7 +58,7 @@ const expectedPeerPins = {
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "a45679b729a8750af787351450eb52f2992f57c8"
+    "f58c6048e9401fedc2f64822358fd12daa40f989"
   ],
   "federation": [
     "Trendyzima/federation",
