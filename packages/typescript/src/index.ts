@@ -87,8 +87,11 @@ export class TestagramApiClient {
     });
   }
 
-  delete<T>(path: string): Promise<T> {
-    return this.request<T>(path, { method: "DELETE" });
+  delete<T>(path: string, payload?: unknown): Promise<T> {
+    return this.request<T>(path, {
+      method: "DELETE",
+      ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+    });
   }
 
   startMobileBloggerAuthorization(input: {
@@ -108,6 +111,51 @@ export class TestagramApiClient {
         code_verifier: input.codeVerifier,
       }),
     });
+  }
+
+  getFeedEngagement<T = unknown>(postKeys: string[]): Promise<T> {
+    const keys = [...new Set(postKeys.map((key) => key.trim()).filter((key) => key.length > 0 && key.length <= 2048))].slice(0, 100);
+    return this.get(`/api/feed/engagement?postKeys=${encodeURIComponent(keys.join(","))}`, true);
+  }
+
+  getPostReactions<T = unknown>(postKeys: string[]): Promise<T> {
+    const keys = [...new Set(postKeys.map((key) => key.trim()).filter((key) => key.length > 0 && key.length <= 2048))].slice(0, 100);
+    return this.get(`/api/reactions?postKeys=${encodeURIComponent(keys.join(","))}`, true);
+  }
+
+  setPostLiked<T = unknown>(postKey: string, liked: boolean): Promise<T> {
+    const key = postKey.trim();
+    if (!key || key.length > 2048) throw new Error("Invalid canonical post key");
+    return liked ? this.post<T>("/api/reactions", { postKey: key }) : this.delete<T>("/api/reactions", { postKey: key });
+  }
+
+  getPostReposts<T = unknown>(postKeys: string[]): Promise<T> {
+    const keys = [...new Set(postKeys.map((key) => key.trim()).filter((key) => key.length > 0 && key.length <= 2048))].slice(0, 100);
+    return this.get(`/api/reposts?postKeys=${encodeURIComponent(keys.join(","))}`, true);
+  }
+
+  setPostReposted<T = unknown>(postKey: string, reposted: boolean): Promise<T> {
+    const key = postKey.trim();
+    if (!key || key.length > 2048) throw new Error("Invalid canonical post key");
+    return reposted ? this.post<T>("/api/reposts", { postKey: key }) : this.delete<T>("/api/reposts", { postKey: key });
+  }
+
+  getPostComments<T = unknown>(postKey: string): Promise<T> {
+    const key = postKey.trim();
+    if (!key || key.length > 2048) throw new Error("Invalid canonical post key");
+    return this.get(`/api/comments?postKey=${encodeURIComponent(key)}`, true);
+  }
+
+  createPostComment<T = unknown>(postKey: string, body: string): Promise<T> {
+    const key = postKey.trim(), text = body.trim();
+    if (!key || key.length > 2048 || !text || text.length > 2000) throw new Error("Invalid post key or comment text");
+    return this.post<T>("/api/comments", { postKey: key, body: text });
+  }
+
+  deletePostComment<T = unknown>(commentId: string): Promise<T> {
+    const id = commentId.trim();
+    if (!id || id.length > 128) throw new Error("Invalid comment ID");
+    return this.delete<T>("/api/comments", { commentId: id });
   }
 
   publishBloggerPost<T = unknown>(input: {
@@ -159,6 +207,10 @@ export const endpoints = {
   suggestedMembers: "/api/members/suggested",
   notifications: "/api/notifications",
   notificationsRead: "/api/notifications/read",
+  feedEngagement: "/api/feed/engagement",
+  postReactions: "/api/reactions",
+  postReposts: "/api/reposts",
+  postComments: "/api/comments",
   publicVideos: "/api/public/videos",
   publicBloggerVideo: "/api/public/blogger-video",
 } as const;
