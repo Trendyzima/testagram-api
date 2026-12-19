@@ -452,21 +452,22 @@ void main() {
       'kind': 'likes', 'limit': '40', 'offset': '20',
     });
     expect(requests[2].url.queryParameters, {'userId': 'member-1'});
-    expect(requests[3].url.queryParameters, {
+    expect(requests[3].url.queryParameters, {'userId': 'member-1'});
+    expect(requests[5].url.queryParameters, {
       'userId': 'member-1', 'limit': '25', 'offset': '50',
     });
-    expect(requests[4].url.queryParameters, {
+    expect(requests[6].url.queryParameters, {
       'userId': 'member-1', 'kind': 'replies', 'limit': '20', 'offset': '20',
     });
-    expect(requests[5].url.queryParameters, {
+    expect(requests[7].url.queryParameters, {
       'userId': 'member-1', 'limit': '40', 'offset': '0',
     });
-    expect(requests[7].method, 'DELETE');
     expect(requests[9].method, 'DELETE');
-    expect(jsonDecode(requests[11].body), {
+    expect(requests[11].method, 'DELETE');
+    expect(jsonDecode(requests[13].body), {
       'requesterId': 'member-2', 'action': 'accept',
     });
-    expect(jsonDecode(requests[12].body), {
+    expect(jsonDecode(requests[14].body), {
       'username': 'creator_1',
       'bloggerProfileUrl': '',
       'displayName': 'Creator One',
