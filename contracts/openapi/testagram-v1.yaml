@@ -1032,6 +1032,62 @@ paths:
             application/json:
               schema: { type: object, additionalProperties: true }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/followers:
+    get:
+      operationId: listMemberFollowers
+      tags: [Social]
+      summary: List privacy-filtered followers for a member
+      description: Main enforces protected-profile access and removes blocked accounts. Results are bounded to 100 members.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: userId
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Visible follower profiles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [members]
+                properties:
+                  members:
+                    type: array
+                    maxItems: 100
+                    items: { type: object, additionalProperties: true }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/following:
+    get:
+      operationId: listMemberFollowing
+      tags: [Social]
+      summary: List privacy-filtered accounts followed by a member
+      description: Main enforces protected-profile access and removes blocked accounts. Results are bounded to 100 members.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: userId
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Visible followed profiles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [members]
+                properties:
+                  members:
+                    type: array
+                    maxItems: 100
+                    items: { type: object, additionalProperties: true }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/follow-requests:
     get:
       operationId: listIncomingFollowRequests
