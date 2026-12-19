@@ -870,7 +870,269 @@ paths:
           schema: { type: string, minLength: 1, maxLength: 128 }
         - in: query
           name: bloggerId
-          schema: { type: string, pattern: '^[0-9]{5,30}    get:
+          schema: { type: string, minLength: 5, maxLength: 30 }
+        - in: query
+          name: handle
+          schema: { type: string, minLength: 3, maxLength: 24 }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '200':
+          description: Canonical member profile or bounded member directory.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  member: { type: object, additionalProperties: true }
+                  members: { type: array, items: { type: object, additionalProperties: true } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/profile/links:
+    get:
+      operationId: getMemberProfileLinks
+      tags: [Social]
+      summary: Read visible custom links for a member profile
+      description: Main enforces account blocks and protected-profile access before returning custom links.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: userId
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Ordered profile links.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      required: [id, label, url, position]
+                      properties:
+                        id: { type: string }
+                        label: { type: string, maxLength: 48 }
+                        url: { type: string, format: uri }
+                        position: { type: integer, minimum: 0, maximum: 4 }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/members/activity:
+    get:
+      operationId: getMemberProfileActivity
+      tags: [Social]
+      summary: Read a member's visible replies or reposts
+      description: Main filters activity by visible referenced posts, blocks and protected-profile access. Offset pagination is bounded.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+        - in: query
+          name: kind
+          required: true
+          schema: { type: string, enum: [replies, reposts] }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 40, default: 20 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+      responses:
+        '200':
+          description: Chronological profile activity page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [activity, hasMore, limit, offset, kind]
+                properties:
+                  activity:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+                  hasMore: { type: boolean }
+                  limit: { type: integer }
+                  offset: { type: integer }
+                  kind: { type: string, enum: [replies, reposts] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/follows:
+    get:
+      operationId: listFollowedProfiles
+      tags: [Social]
+      summary: Read the authenticated member's followed profiles
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: profileUrl
+          schema: { type: string, format: uri }
+      responses:
+        '200':
+          description: Followed profile list or state for one profile URL.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: followMember
+      tags: [Social]
+      summary: Follow a Testagram member or request access to a protected profile
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Follow or follow-request state.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: unfollowMember
+      tags: [Social]
+      summary: Unfollow a Testagram member and cancel a pending follow request
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Updated follow state and counts.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/follow-requests:
+    get:
+      operationId: listIncomingFollowRequests
+      tags: [Social]
+      summary: List pending follow requests for the authenticated member
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Pending requester profiles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requests]
+                properties:
+                  requests:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: decideFollowRequest
+      tags: [Social]
+      summary: Accept or reject a pending follow request
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requesterId, action]
+              properties:
+                requesterId: { type: string, minLength: 1, maxLength: 128 }
+                action: { type: string, enum: [accept, reject] }
+      responses:
+        '200':
+          description: Follow request decision.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/blocks:
+    post:
+      operationId: blockMember
+      tags: [Social]
+      summary: Block a Testagram member
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Block state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [blocked]
+                properties:
+                  blocked: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      operationId: unblockMember
+      tags: [Social]
+      summary: Unblock a Testagram member
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Block state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [blocked]
+                properties:
+                  blocked: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/members/posts:
+    get:
       operationId: listMemberOwnedProfilePosts
       tags: [Social]
       summary: Read a member's published Blogger, native and eligible public video posts
