@@ -170,6 +170,37 @@ class TestagramApiClient {
         },
       );
 
+  /// Lists the public Blogger-native video inventory from Main.
+  /// This is an unauthenticated read; Blogger ownership and visibility filtering
+  /// are enforced by Main before an entry is returned.
+  Future<Map<String, dynamic>> getPublicVideos({
+    int maxResults = 30,
+    int startIndex = 1,
+  }) {
+    if (maxResults < 1 || maxResults > 50) {
+      throw ArgumentError.value(maxResults, 'maxResults', 'Must be between 1 and 50.');
+    }
+    if (startIndex < 1) {
+      throw ArgumentError.value(startIndex, 'startIndex', 'Must be at least 1.');
+    }
+    return get(
+      '/api/public/videos',
+      authenticated: false,
+      query: {'maxResults': '$maxResults', 'startIndex': '$startIndex'},
+    );
+  }
+
+  /// Resolves one canonical Blogger post to a verified direct Blogger CDN
+  /// resource or Blogger's opaque native player URL. Never invents a fallback.
+  Future<Map<String, dynamic>> resolvePublicBloggerVideo(String postKey) {
+    _validatePostKey(postKey);
+    return get(
+      '/api/public/blogger-video',
+      authenticated: false,
+      query: {'postKey': postKey.trim()},
+    );
+  }
+
   Future<Map<String, dynamic>> refreshConnectedBloggerBlogs() =>
       post('/api/blogs/refresh');
   /// Starts a Main-owned, user-bound native Blogger OAuth transaction.
