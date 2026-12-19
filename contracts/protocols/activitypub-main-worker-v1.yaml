@@ -2,6 +2,8 @@ openapi: 3.1.0
 info:
   title: Testagram Main Worker ActivityPub and Federation API
   version: 1.0.0
+  license:
+    name: Proprietary
   description: |
     Active production federation contract. Every endpoint in this document is
     implemented by the sole Testagram Main Cloudflare Worker at api.blueski.top.
@@ -15,9 +17,13 @@ servers:
 security: []
 tags:
   - name: Discovery
+    description: Public instance discovery and WebFinger resolution.
   - name: ActivityPub
+    description: ActivityPub actor, object and collection endpoints.
   - name: Member federation
+    description: Authenticated local-member federation operations.
   - name: Federated media
+    description: Member-owned Blogger media attribution and import status.
 paths:
   /.well-known/webfinger:
     get:
@@ -54,6 +60,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/NodeInfoDiscovery' }
+        '404': { description: NodeInfo discovery is unavailable. }
+        '503': { description: NodeInfo discovery is temporarily unavailable. }
   /nodeinfo/2.0:
     get:
       operationId: getNodeInfo
@@ -65,6 +73,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/NodeInfoResponse' }
+        '404': { description: NodeInfo document is unavailable. }
+        '503': { description: NodeInfo data is temporarily unavailable. }
   /ap/actors/{actor_id}:
     get:
       operationId: getActivityPubActor
