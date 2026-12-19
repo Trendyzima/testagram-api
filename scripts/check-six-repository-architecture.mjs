@@ -50,7 +50,7 @@ assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "2cf74b90005360cd6191e1c660a15555e93f7026"
+    "8f14e24c92ff761b85ef3938af61a90264b22ba6"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
