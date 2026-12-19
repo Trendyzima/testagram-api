@@ -47,6 +47,38 @@ assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") |
   "legacy CDN and feed service routes must not appear in the current route inventory");
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "retired video routes must not remain active");
 assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
+const nativeProfileRoutes = [
+  ["GET", "/api/members"],
+  ["GET", "/api/profile/links"],
+  ["POST", "/api/profile/links"],
+  ["GET", "/api/members/posts"],
+  ["GET", "/api/members/activity"],
+  ["GET", "/api/follows"],
+  ["POST", "/api/follows"],
+  ["DELETE", "/api/follows"],
+  ["GET", "/api/follow-requests"],
+  ["POST", "/api/follow-requests"],
+  ["POST", "/api/blocks"],
+  ["DELETE", "/api/blocks"],
+  ["GET", "/api/followers"],
+  ["GET", "/api/following"],
+];
+for (const [method, path] of nativeProfileRoutes) {
+  assert.ok(routes.routes.some((item) => item.method === method && item.path === path && item.status === "contracted"),
+    method + " " + path + " must be source-audited and contracted");
+  assert.match(openapi, new RegExp("^  " + path.replace(/[.*+?^${}()|[\]\\]/g, "\\const expectedPeerPins = {
+") + ":", "m"),
+    method + " " + path + " must appear in OpenAPI");
+}
+for (const operation of [
+  "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
+  "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
+  "followMember", "unfollowMember", "blockMember", "unblockMember",
+  "getFollowRequests", "decideFollowRequest",
+]) {
+  assert.ok(dartClient.includes(operation), "Dart SDK missing native profile operation: " + operation);
+  assert.ok(tsClient.includes(operation), "TypeScript SDK missing native profile operation: " + operation);
+}
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
