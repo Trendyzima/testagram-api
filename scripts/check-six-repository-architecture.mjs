@@ -72,11 +72,13 @@ for (const operation of [
   "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
   "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
   "followMember", "unfollowMember", "blockMember", "unblockMember",
-  "getFollowRequests", "decideFollowRequest",
+  "decideFollowRequest",
 ]) {
   assert.ok(dartClient.includes(operation), "Dart SDK missing native profile operation: " + operation);
   assert.ok(tsClient.includes(operation), "TypeScript SDK missing native profile operation: " + operation);
 }
+assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
+assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
