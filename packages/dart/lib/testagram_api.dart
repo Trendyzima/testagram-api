@@ -262,12 +262,12 @@ class TestagramApiClient {
     String bio = '',
     String website = '',
     String location = '',
-    String displayName = '',
-    String headline = '',
-    String pronouns = '',
-    String profileCategory = '',
-    Map<String, String> profileFields = const {},
-    Map<String, String> socialLinks = const {},
+    String? displayName,
+    String? headline,
+    String? pronouns,
+    String? profileCategory,
+    Map<String, String>? profileFields,
+    Map<String, String>? socialLinks,
     String? avatarMediaAssetId,
     String? coverMediaAssetId,
     bool clearAvatar = false,
@@ -278,15 +278,15 @@ class TestagramApiClient {
         body: {
           'username': username,
           'bloggerProfileUrl': bloggerProfileUrl,
-          'displayName': displayName,
+          if (displayName != null) 'displayName': displayName.trim(),
           'bio': bio,
           'website': website,
           'location': location,
-          'headline': headline,
-          'pronouns': pronouns,
-          'profileCategory': profileCategory,
-          'profileFields': profileFields,
-          'socialLinks': socialLinks,
+          if (headline != null) 'headline': headline,
+          if (pronouns != null) 'pronouns': pronouns,
+          if (profileCategory != null) 'profileCategory': profileCategory,
+          if (profileFields != null) 'profileFields': profileFields,
+          if (socialLinks != null) 'socialLinks': socialLinks,
           if (avatarMediaAssetId != null) 'avatarMediaAssetId': avatarMediaAssetId,
           if (coverMediaAssetId != null) 'coverMediaAssetId': coverMediaAssetId,
           if (clearAvatar) 'clearAvatar': true,
@@ -320,8 +320,13 @@ class TestagramApiClient {
     List<Map<String, String>> links,
   ) {
     if (links.length > 5 ||
-        links.any((link) => (link['label'] ?? '').trim().isEmpty ||
-            (link['url'] ?? '').trim().isEmpty)) {
+        links.any((link) {
+          final label = (link['label'] ?? '').trim();
+          final uri = Uri.tryParse((link['url'] ?? '').trim());
+          return label.isEmpty || uri == null || uri.scheme != 'https' ||
+              !uri.hasAuthority || uri.host.isEmpty ||
+              uri.userInfo.isNotEmpty;
+        })) {
       throw ArgumentError.value(links, 'links', 'Provide up to five labelled HTTPS links.');
     }
     return post('/api/profile/links', body: {'links': links});
