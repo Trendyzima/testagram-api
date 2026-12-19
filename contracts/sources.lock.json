@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "8847d9a7fc358b830e9d7838c9f6057b0ca52643",
+      "ref": "387d226bd5d3b0826e9886a8f4d038aa7e0e799a",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -32,12 +32,14 @@
         "wrangler.toml",
         "worker/federation.ts",
         "tool/test-profile-avatar-upload.mjs",
-        "tests/federation_update_test.py"
+        "tests/federation_update_test.py",
+        "worker/migrations/20261219_social_post_views.sql",
+        "tool/test_social_post_views.mjs"
       ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "9e9f82771b7df9059e30ee3f07c785d6a8828f64",
+      "ref": "c2fe0c5b4a376ae5a13f59d4c87ffa091197344e",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -61,7 +63,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "9a2d16a0ba07ac33b9393e9fb572b702dc351813",
+      "ref": "a2d708d2044c241c1c797c6c22bfae14838c271f",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -73,7 +75,7 @@
         "tool/test_actions_rank_orchestration.py",
         "tool/verify_integration_contract.py"
       ],
-      "mainIntegratedRef": "9a2d16a0ba07ac33b9393e9fb572b702dc351813"
+      "mainIntegratedRef": "a2d708d2044c241c1c797c6c22bfae14838c271f"
     },
     "federation": {
       "fullName": "Trendyzima/federation",

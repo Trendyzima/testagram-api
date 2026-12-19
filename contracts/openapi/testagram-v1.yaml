@@ -362,6 +362,27 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/post-views:
+    post:
+      operationId: recordQualifiedPostViews
+      tags: [Social]
+      summary: Record qualified visibility views for eligible public social posts
+      description: Records a privacy-preserving daily deduplicated view after the Main frontend visibility threshold. The server validates current public eligibility, ignores owner self-views, rate-limits writes and retains aggregate daily counts separately from short-lived deduplication hashes.
+      security:
+        - testagramBearer: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostViewsRequest' }
+      responses:
+        '200':
+          description: Number of newly recorded views and aggregate counts for requested canonical post keys.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostViewsResponse' }
+        '429': { description: View recording rate limit reached. }
   /api/feed/engagement:
     get:
       operationId: getFeedEngagement
@@ -2611,6 +2632,25 @@ components:
         community: { type: object, additionalProperties: true }
         polls: { type: object, additionalProperties: true }
         stateAvailable: { type: boolean }
+        views: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+    PostViewsRequest:
+      type: object
+      additionalProperties: false
+      required: [postKeys]
+      properties:
+        postKeys:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 2048 }
+    PostViewsResponse:
+      type: object
+      additionalProperties: false
+      required: [recorded, views]
+      properties:
+        recorded: { type: integer, minimum: 0 }
+        views: { type: object, additionalProperties: { type: integer, minimum: 0 } }
     PostCommentsResponse:
       type: object
       additionalProperties: false

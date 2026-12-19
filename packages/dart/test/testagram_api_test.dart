@@ -311,4 +311,35 @@ void main() {
     client.close();
   });
 
+  test('records bounded qualified post views through Main', () async {
+    final requests = <http.Request>[];
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{"recorded":1,"views":{}}', 200);
+      }),
+    );
+    const postKey = 'https://creator.blogspot.com/2026/12/video.html';
+    await client.recordQualifiedPostViews([postKey, postKey, '']);
+    expect(requests, hasLength(1));
+    expect(requests.single.method, 'POST');
+    expect(requests.single.url.path, '/api/post-views');
+    expect(jsonDecode(requests.single.body), {'postKeys': [postKey]});
+    expect(requests.single.headers['authorization'], 'Bearer main-access-token');
+    client.close();
+  });
+
+  test('rejects empty qualified post-view batches before network access', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((_) async => throw StateError('network must not run')),
+    );
+    expect(() => client.recordQualifiedPostViews([]), throwsArgumentError);
+    expect(() => client.recordQualifiedPostViews(['']), throwsArgumentError);
+    client.close();
+  });
+
 }

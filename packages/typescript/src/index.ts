@@ -113,6 +113,12 @@ export class TestagramApiClient {
     });
   }
 
+  recordQualifiedPostViews<T = unknown>(postKeys: string[]): Promise<T> {
+    const keys = [...new Set(postKeys.map((key) => key.trim()).filter((key) => key.length > 0 && key.length <= 2048))].slice(0, 20);
+    if (keys.length === 0) throw new Error("At least one valid post key is required");
+    return this.post<T>("/api/post-views", { postKeys: keys });
+  }
+
   getFeedEngagement<T = unknown>(postKeys: string[]): Promise<T> {
     const keys = [...new Set(postKeys.map((key) => key.trim()).filter((key) => key.length > 0 && key.length <= 2048))].slice(0, 100);
     return this.get(`/api/feed/engagement?postKeys=${encodeURIComponent(keys.join(","))}`, true);
@@ -207,6 +213,7 @@ export const endpoints = {
   suggestedMembers: "/api/members/suggested",
   notifications: "/api/notifications",
   notificationsRead: "/api/notifications/read",
+  postViews: "/api/post-views",
   feedEngagement: "/api/feed/engagement",
   postReactions: "/api/reactions",
   postReposts: "/api/reposts",
