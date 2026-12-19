@@ -186,6 +186,88 @@ export class TestagramApiClient {
       }),
     });
   }
+  getMemberProfile<T = unknown>(input: {
+    userId?: string; bloggerId?: string; handle?: string; q?: string;
+  }): Promise<T> {
+    const query = new URLSearchParams();
+    for (const key of ['userId', 'bloggerId', 'handle', 'q'] as const) {
+      const value = input[key]?.trim();
+      if (value) query.set(key, value);
+    }
+    if (!query.size) throw new Error("A member ID, Blogger ID, handle or directory query is required");
+    return this.get<T>(`/api/members?${query.toString()}`, true);
+  }
+
+  getMemberProfileLinks<T = unknown>(userId: string): Promise<T> {
+    if (!userId.trim()) throw new Error("A member ID is required");
+    return this.get<T>(`/api/profile/links?userId=${encodeURIComponent(userId)}`, true);
+  }
+
+  updateMemberProfileLinks<T = unknown>(links: Array<{label: string; url: string}>): Promise<T> {
+    if (links.length > 5 || links.some((item) => !item.label.trim() || !item.url.trim())) {
+      throw new Error("Provide up to five labelled profile links");
+    }
+    return this.post<T>("/api/profile/links", { links });
+  }
+
+  getMemberProfilePosts<T = unknown>(userId: string, limit = 20, offset = 0): Promise<T> {
+    if (!userId.trim() || limit < 1 || limit > 50 || offset < 0 || offset > 10000) {
+      throw new Error("Invalid member post pagination");
+    }
+    const query = new URLSearchParams({ userId, limit: String(limit), offset: String(offset) });
+    return this.get<T>(`/api/members/posts?${query.toString()}`, true);
+  }
+
+  getMemberActivity<T = unknown>(userId: string, kind: "replies" | "reposts", limit = 20, offset = 0): Promise<T> {
+    if (!userId.trim() || (kind !== "replies" && kind !== "reposts") ||
+        limit < 1 || limit > 40 || offset < 0 || offset > 10000) {
+      throw new Error("Invalid member activity request");
+    }
+    const query = new URLSearchParams({ userId, kind, limit: String(limit), offset: String(offset) });
+    return this.get<T>(`/api/members/activity?${query.toString()}`, true);
+  }
+
+  getMemberConnections<T = unknown>(userId: string, kind: "followers" | "following", limit = 30, offset = 0): Promise<T> {
+    if (!userId.trim() || (kind !== "followers" && kind !== "following") ||
+        limit < 1 || limit > 100 || offset < 0 || offset > 10000) {
+      throw new Error("Invalid member connections request");
+    }
+    const query = new URLSearchParams({ userId, limit: String(limit), offset: String(offset) });
+    return this.get<T>(`/api/${kind}?${query.toString()}`, true);
+  }
+
+  followMember<T = unknown>(userId: string): Promise<T> {
+    if (!userId.trim()) throw new Error("A member ID is required");
+    return this.post<T>("/api/follows", { userId });
+  }
+
+  unfollowMember<T = unknown>(userId: string): Promise<T> {
+    if (!userId.trim()) throw new Error("A member ID is required");
+    return this.delete<T>("/api/follows", { userId });
+  }
+
+  blockMember<T = unknown>(userId: string): Promise<T> {
+    if (!userId.trim()) throw new Error("A member ID is required");
+    return this.post<T>("/api/blocks", { userId });
+  }
+
+  unblockMember<T = unknown>(userId: string): Promise<T> {
+    if (!userId.trim()) throw new Error("A member ID is required");
+    return this.delete<T>("/api/blocks", { userId });
+  }
+
+  listFollowRequests<T = unknown>(): Promise<T> {
+    return this.get<T>("/api/follow-requests", true);
+  }
+
+  decideFollowRequest<T = unknown>(requesterId: string, accept: boolean): Promise<T> {
+    if (!requesterId.trim()) throw new Error("A requester ID is required");
+    return this.post<T>("/api/follow-requests", {
+      requesterId,
+      action: accept ? "accept" : "reject",
+    });
+  }
+
 }
 
 /** Reviewed operations from contracts/openapi/testagram-v1.yaml. */
@@ -207,6 +289,15 @@ export const endpoints = {
   mediaDraftSync: "/api/media/draft-sync",
   bloggerMediaDrafts: "/api/media/blogger-drafts",
   updateMemberProfile: "/api/profiles/link",
+  memberProfile: "/api/members",
+  memberProfileLinks: "/api/profile/links",
+  memberProfilePosts: "/api/members/posts",
+  memberActivity: "/api/members/activity",
+  memberFollows: "/api/follows",
+  memberFollowRequests: "/api/follow-requests",
+  memberBlocks: "/api/blocks",
+  memberFollowers: "/api/followers",
+  memberFollowing: "/api/following",
   bloggerMediaUploadStatus: "/api/media/upload-status",
   ownedBloggerMedia: "/api/media",
   publicTopics: "/api/public/topics",
