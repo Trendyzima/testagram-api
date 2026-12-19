@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "8847d9a7fc358b830e9d7838c9f6057b0ca52643",
+      "ref": "387d226bd5d3b0826e9886a8f4d038aa7e0e799a",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -32,7 +32,9 @@
         "wrangler.toml",
         "worker/federation.ts",
         "tool/test-profile-avatar-upload.mjs",
-        "tests/federation_update_test.py"
+        "tests/federation_update_test.py",
+        "worker/migrations/20261219_social_post_views.sql",
+        "tool/test_social_post_views.mjs"
       ]
     },
     "flutter-client": {
