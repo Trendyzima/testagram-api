@@ -404,6 +404,7 @@ void main() {
     );
 
     await client.getCanonicalPost('https://creator.blogspot.com/2026/12/post.html');
+    await client.getCanonicalPostInteractions('https://creator.blogspot.com/2026/12/post.html', kind: 'likes', limit: 40, offset: 20);
     await client.getMemberProfile(userId: 'member-1');
     await client.getMemberProfileLinks('member-1');
     await client.updateMemberProfileLinks([
@@ -428,6 +429,7 @@ void main() {
 
     expect(requests.map((request) => request.url.path).toList(), [
       '/api/posts',
+      '/api/post-interactions',
       '/api/members',
       '/api/profile/links',
       '/api/profile/links',
@@ -445,7 +447,11 @@ void main() {
     expect(requests[0].url.queryParameters, {
       'postKey': 'https://creator.blogspot.com/2026/12/post.html',
     });
-    expect(requests[1].url.queryParameters, {'userId': 'member-1'});
+    expect(requests[1].url.queryParameters, {
+      'postKey': 'https://creator.blogspot.com/2026/12/post.html',
+      'kind': 'likes', 'limit': '40', 'offset': '20',
+    });
+    expect(requests[2].url.queryParameters, {'userId': 'member-1'});
     expect(requests[3].url.queryParameters, {
       'userId': 'member-1', 'limit': '25', 'offset': '50',
     });
