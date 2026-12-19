@@ -102,20 +102,17 @@
     {
       "method": "DELETE",
       "path": "/api/comments",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted"
     },
     {
       "method": "GET",
       "path": "/api/comments",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted"
     },
     {
       "method": "POST",
       "path": "/api/comments",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted"
     },
     {
       "method": "GET",
@@ -348,8 +345,7 @@
     {
       "method": "GET",
       "path": "/api/feed/engagement",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted"
     },
     {
       "method": "POST",
@@ -658,6 +654,12 @@
     },
     {
       "method": "POST",
+      "path": "/api/mobile/blogger/authorization/start",
+      "status": "contracted",
+      "reason": "Main Worker validates the signed-in member, rate-limits the request, persists an encrypted expiring PKCE verifier and returns the Google authorization URL. Provider tokens remain server-side."
+    },
+    {
+      "method": "POST",
       "path": "/api/moderation/refunds",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
@@ -871,10 +873,19 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
+      "method": "DELETE",
+      "path": "/api/reactions",
+      "status": "contracted"
+    },
+    {
       "method": "GET",
       "path": "/api/reactions",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reactions",
+      "status": "contracted"
     },
     {
       "method": "POST",
@@ -883,10 +894,19 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
+      "method": "DELETE",
+      "path": "/api/reposts",
+      "status": "contracted"
+    },
+    {
       "method": "GET",
       "path": "/api/reposts",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reposts",
+      "status": "contracted"
     },
     {
       "method": "GET",
@@ -997,12 +1017,6 @@
       "path": "/media/proxy",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
-    },
-    {
-      "method": "POST",
-      "path": "/api/mobile/blogger/authorization/start",
-      "status": "contracted",
-      "reason": "Main Worker validates the signed-in member, rate-limits the request, persists an encrypted expiring PKCE verifier and returns the Google authorization URL. Provider tokens remain server-side."
     }
   ]
 }
