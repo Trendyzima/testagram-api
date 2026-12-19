@@ -299,6 +299,16 @@ class TestagramApiClient {
         },
       );
 
+  Future<Map<String, dynamic>> recordQualifiedPostViews(List<String> postKeys) {
+    final keys = postKeys.map((key) => key.trim())
+        .where((key) => key.isNotEmpty && key.length <= 2048)
+        .toSet().take(20).toList();
+    if (keys.isEmpty) {
+      throw ArgumentError.value(postKeys, 'postKeys', 'At least one valid post key is required.');
+    }
+    return post('/api/post-views', body: {'postKeys': keys});
+  }
+
   Future<Map<String, dynamic>> getFeedEngagement(List<String> postKeys) {
     final keys = postKeys.map((key) => key.trim())
         .where((key) => key.isNotEmpty && key.length <= 2048)
