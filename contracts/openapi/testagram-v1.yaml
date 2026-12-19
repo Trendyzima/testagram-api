@@ -2597,7 +2597,7 @@ components:
     FeedEngagementResponse:
       type: object
       additionalProperties: true
-      required: [reactions, reposts, polls, stateAvailable]
+      required: [reactions, reposts, polls]
       properties:
         reactions:
           type: object
