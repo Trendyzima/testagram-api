@@ -155,6 +155,56 @@ void main() {
     client.close();
   });
 
+  test('public Blogger video feed uses Main contract without bearer auth', () async {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => null,
+      httpClient: MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/public/videos');
+        expect(request.url.queryParameters, {'maxResults': '30', 'startIndex': '31'});
+        expect(request.headers.containsKey('authorization'), isFalse);
+        return http.Response('{"feed":{"entry":[]}}', 200);
+      }),
+    );
+    final result = await client.getPublicVideos(startIndex: 31);
+    expect((result['feed'] as Map)['entry'], isEmpty);
+    client.close();
+  });
+
+  test('Blogger video resolver preserves the canonical post key and uses no bearer auth', () async {
+    const postKey = 'https://creator.blogspot.com/2026/12/video.html';
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => null,
+      httpClient: MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/public/blogger-video');
+        expect(request.url.queryParameters, {'postKey': postKey});
+        expect(request.headers.containsKey('authorization'), isFalse);
+        return http.Response('{"provider":"blogger","resolved":true,"playerMode":"blogger_native","videoUrl":"https://www.blogger.com/video.g?token=opaque"}', 200);
+      }),
+    );
+    final result = await client.resolvePublicBloggerVideo(postKey);
+    expect(result['provider'], 'blogger');
+    expect(result['resolved'], isTrue);
+    client.close();
+  });
+
+  test('public Blogger video SDK validates pagination and canonical post keys', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => null,
+      httpClient: MockClient((_) async => throw StateError('network must not run')),
+    );
+    expect(() => client.getPublicVideos(maxResults: 0), throwsArgumentError);
+    expect(() => client.getPublicVideos(maxResults: 51), throwsArgumentError);
+    expect(() => client.getPublicVideos(startIndex: 0), throwsArgumentError);
+    expect(() => client.resolvePublicBloggerVideo(''), throwsArgumentError);
+    expect(() => client.resolvePublicBloggerVideo('x' * 2049), throwsArgumentError);
+    client.close();
+  });
+
   test('Blogger publishing uses member-owned Main route and idempotency key',
       () async {
     final client = TestagramApiClient(
