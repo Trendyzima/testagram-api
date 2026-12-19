@@ -374,7 +374,7 @@ paths:
       parameters:
         - in: query
           name: postKeys
-          schema: { type: string, maxLength: 204800, description: Comma-separated canonical post keys; at most 100 keys, each at most 2,048 characters. }
+          schema: { type: string, maxLength: 204800, description: "Comma-separated canonical post keys; at most 100 keys, each at most 2,048 characters." }
       responses:
         '200':
           description: Batched engagement maps keyed by canonical post key.
