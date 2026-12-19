@@ -610,6 +610,32 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: Blogger sync status polling is temporarily rate limited. }
   /api/posts:
+    get:
+      operationId: getCanonicalPost
+      tags: [Social]
+      summary: Resolve a visible canonical post from Blogger, native Testagram or public YouTube metadata
+      description: Main resolves the exact canonical post key, enforces owner profile privacy and bidirectional blocks, and returns a unified detail DTO. YouTube results remain metadata-only and do not expose an embedded player.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: postKey
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Privacy-filtered canonical post detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [post]
+                properties:
+                  post: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     post:
       operationId: publishBloggerPost
       tags: [Publishing]
