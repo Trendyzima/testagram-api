@@ -101,8 +101,8 @@ for (const path of openApiPaths) {
   assert.ok(contractedRoutes.some((route) => route.path === path),
     `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
 }
-assert.equal(contractedRoutes.length, openApiPaths.length,
-  "Every published OpenAPI path must be backed by exactly one contracted route inventory path.");
+assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, openApiPaths.length,
+  "Every published OpenAPI path must be backed by at least one contracted route inventory operation.");
 for (const path of [
   "/api/profiles/link",
   "/api/media/upload-status",
