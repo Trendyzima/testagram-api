@@ -717,7 +717,7 @@ paths:
       operationId: publishBloggerPost
       tags: [Publishing]
       summary: Publish text and verified Blogger media to the member's own blog
-      description: Main revalidates the member-owned blog, media ownership, idempotency key and Blogger post synchronization before reporting success.
+      description: Main revalidates the member-owned blog, media ownership, idempotency key and Blogger post synchronization before reporting success. Optional quoteOf, quoteOfTitle and quoteOfAuthor fields create a durable quote relationship only after Blogger confirms the member-owned quote post; a repost toggle is not a quote publication.
       security:
         - testagramBearer: []
       parameters:
