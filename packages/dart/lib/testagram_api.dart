@@ -282,6 +282,116 @@ class TestagramApiClient {
         },
       );
 
+  /// Reads a privacy-filtered member profile from Main.
+  Future<Map<String, dynamic>> getMemberProfile({
+    String? userId,
+    String? bloggerId,
+    String? handle,
+    String? query,
+  }) {
+    final params = <String, String>{
+      if (userId != null && userId.isNotEmpty) 'userId': userId,
+      if (bloggerId != null && bloggerId.isNotEmpty) 'bloggerId': bloggerId,
+      if (handle != null && handle.isNotEmpty) 'handle': handle,
+      if (query != null && query.isNotEmpty) 'q': query,
+    };
+    if (params.isEmpty) {
+      throw ArgumentError('Supply a member ID, Blogger ID, handle or directory query.');
+    }
+    return get('/api/members', query: params);
+  }
+
+  Future<Map<String, dynamic>> getMemberProfileLinks(String userId) =>
+      get('/api/profile/links', query: {'userId': userId});
+
+  Future<Map<String, dynamic>> updateMemberProfileLinks(
+    List<Map<String, String>> links,
+  ) {
+    if (links.length > 5 ||
+        links.any((link) => (link['label'] ?? '').trim().isEmpty ||
+            (link['url'] ?? '').trim().isEmpty)) {
+      throw ArgumentError.value(links, 'links', 'Provide up to five labelled HTTPS links.');
+    }
+    return post('/api/profile/links', body: {'links': links});
+  }
+
+  Future<Map<String, dynamic>> getMemberProfilePosts(
+    String userId, {
+    int limit = 20,
+    int offset = 0,
+  }) {
+    if (userId.trim().isEmpty || limit < 1 || limit > 50 ||
+        offset < 0 || offset > 10000) {
+      throw ArgumentError('Member post pagination is invalid.');
+    }
+    return get('/api/members/posts', query: {
+      'userId': userId,
+      'limit': '$limit',
+      'offset': '$offset',
+    });
+  }
+
+  Future<Map<String, dynamic>> getMemberActivity(
+    String userId, {
+    required String kind,
+    int limit = 20,
+    int offset = 0,
+  }) {
+    if (userId.trim().isEmpty ||
+        !const {'replies', 'reposts'}.contains(kind) ||
+        limit < 1 || limit > 40 || offset < 0 || offset > 10000) {
+      throw ArgumentError('Member activity request is invalid.');
+    }
+    return get('/api/members/activity', query: {
+      'userId': userId,
+      'kind': kind,
+      'limit': '$limit',
+      'offset': '$offset',
+    });
+  }
+
+  Future<Map<String, dynamic>> getMemberConnections(
+    String userId, {
+    required String kind,
+    int limit = 30,
+    int offset = 0,
+  }) {
+    if (userId.trim().isEmpty ||
+        !const {'followers', 'following'}.contains(kind) ||
+        limit < 1 || limit > 100 || offset < 0 || offset > 10000) {
+      throw ArgumentError('Member connections request is invalid.');
+    }
+    return get('/api/$kind', query: {
+      'userId': userId,
+      'limit': '$limit',
+      'offset': '$offset',
+    });
+  }
+
+  Future<Map<String, dynamic>> followMember(String userId) =>
+      post('/api/follows', body: {'userId': userId});
+
+  Future<Map<String, dynamic>> unfollowMember(String userId) =>
+      request('DELETE', '/api/follows', body: {'userId': userId});
+
+  Future<Map<String, dynamic>> blockMember(String userId) =>
+      post('/api/blocks', body: {'userId': userId});
+
+  Future<Map<String, dynamic>> unblockMember(String userId) =>
+      request('DELETE', '/api/blocks', body: {'userId': userId});
+
+  Future<Map<String, dynamic>> getFollowRequests() =>
+      get('/api/follow-requests');
+
+  Future<Map<String, dynamic>> decideFollowRequest({
+    required String requesterId,
+    required bool accept,
+  }) =>
+      post('/api/follow-requests', body: {
+        'requesterId': requesterId,
+        'action': accept ? 'accept' : 'reject',
+      });
+
   Future<Map<String, dynamic>> getBloggerMediaUploadStatus({
     String? key,
     String? fingerprint,
