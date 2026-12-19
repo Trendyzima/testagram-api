@@ -34,7 +34,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "bba3b06850ec9430d21249de14ee83119c50eca2",
+      "ref": "9e9f82771b7df9059e30ee3f07c785d6a8828f64",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -50,12 +50,15 @@
         "lib/features/video/creator_video_channel_screen.dart",
         "scripts/read-native-verification-mail.py",
         "test/app_config_test.dart",
-        "test/core/main_blogger_api_test.dart"
+        "test/core/main_blogger_api_test.dart",
+        "lib/core/backend_api.dart",
+        "lib/features/video/blogger_video_feed_screen.dart",
+        "test/blogger_reels_engagement_api_test.dart"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "960d4e724a1f23ec1d4bcffb0ff139de015b9566",
+      "ref": "9a2d16a0ba07ac33b9393e9fb572b702dc351813",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -71,7 +74,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "457120822358f9a89891ddbb9ac018e3a33a06a1",
+      "ref": "b9edb345fbe577519bee1c5f4380b424e7629375",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         "README.md",
