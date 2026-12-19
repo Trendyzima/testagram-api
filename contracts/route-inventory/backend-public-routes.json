@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "89d0a69adc2b1aedc1008ac66431600393d1b561",
+  "sourceRef": "8b6ecb1a5a636880b72d792eb748fec1217f8b09",
   "sourceFile": "worker/index.ts",
-  "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers. Authentication handlers are split between worker/index.ts (Google OIDC/session authority) and worker/email-auth.ts (Main-owned email/password lifecycle). Only operations also present in the reviewed public OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
+  "note": "The accepted sourceRef pins the last merged Main mainline. candidateSourceRef identifies the immutable Main authentication pull-request source verified by producer CI. Authentication handlers are split between worker/index.ts (Google OIDC/session authority) and worker/email-auth.ts (Main-owned email/password lifecycle). Only operations also present in reviewed public OpenAPI are marked contracted.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -1138,5 +1138,6 @@
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
-  ]
+  ],
+  "candidateSourceRef": "89d0a69adc2b1aedc1008ac66431600393d1b561"
 }
