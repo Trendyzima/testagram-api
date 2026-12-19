@@ -48,6 +48,7 @@ assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") |
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "retired video routes must not remain active");
 assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
 const nativeProfileRoutes = [
+  ["GET", "/api/posts"],
   ["GET", "/api/members"],
   ["GET", "/api/profile/links"],
   ["POST", "/api/profile/links"],
@@ -69,7 +70,7 @@ for (const [method, path] of nativeProfileRoutes) {
   assert.ok(openapi.includes("\n  " + path + ":\n"), method + " " + path + " must appear in OpenAPI");
 }
 for (const operation of [
-  "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
+  "getCanonicalPost", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
   "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
   "followMember", "unfollowMember", "blockMember", "unblockMember",
   "decideFollowRequest",
