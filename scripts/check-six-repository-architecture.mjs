@@ -54,6 +54,9 @@ for (const path of [
 assert.ok(openapi.includes("Google OIDC"), "Google OIDC must remain an available Main authentication method.");
 assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
 assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
+assert.equal(routes.candidateSourceRef, sources.repositories.main.candidateRef, "candidate route inventory must pin the immutable Main pull-request source");
+assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/email-auth.ts"));
+assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/migrations/20261220_email_password_auth.sql"));
 assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/mobile/auth/exchange" && item.status === "contracted"));
 assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/media/upload-session" && item.status === "contracted"));
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") || item.path.startsWith("/v1/feed/")),
@@ -97,7 +100,7 @@ assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follo
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "89d0a69adc2b1aedc1008ac66431600393d1b561"
+    "8b6ecb1a5a636880b72d792eb748fec1217f8b09"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
