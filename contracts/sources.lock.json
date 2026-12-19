@@ -58,10 +58,14 @@
       "ref": "f42cc98917d37312ed1960c52001eaffc37d111d",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
+        ".github/workflows/feed-ranking-evaluation.yml",
+        ".github/workflows/integration-contract.yml",
+        ".github/workflows/six-repository-fusion.yml",
         "INTEGRATION_CONTRACT.md",
-        "README.md",
         "integration-contract.json",
-        "tool/test_actions_rank_orchestration.py"
+        "README.md",
+        "tool/test_actions_rank_orchestration.py",
+        "tool/verify_integration_contract.py"
       ],
       "mainIntegratedRef": "05bd4133965c7651566018741c9e9cf32a689e9d"
     },
