@@ -42,7 +42,6 @@
       "candidateRef": "34a33b3f73aff8e4811d8d635989f8babb7ceedd",
       "candidateSourcePaths": [
         ".github/workflows/deploy-worker.yml",
-        ".github/workflows/testagram-ci.yml",
         "package.json",
         "src/auth-panel.tsx",
         "src/main.tsx",
