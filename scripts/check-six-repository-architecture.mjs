@@ -49,6 +49,7 @@ assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "r
 assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
 const nativeProfileRoutes = [
   ["GET", "/api/posts"],
+  ["GET", "/api/post-interactions"],
   ["GET", "/api/members"],
   ["GET", "/api/profile/links"],
   ["POST", "/api/profile/links"],
@@ -70,7 +71,7 @@ for (const [method, path] of nativeProfileRoutes) {
   assert.ok(openapi.includes("\n  " + path + ":\n"), method + " " + path + " must appear in OpenAPI");
 }
 for (const operation of [
-  "getCanonicalPost", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
+  "getCanonicalPost", "getCanonicalPostInteractions", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
   "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
   "followMember", "unfollowMember", "blockMember", "unblockMember",
   "decideFollowRequest",
