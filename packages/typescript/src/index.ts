@@ -220,7 +220,7 @@ export class TestagramApiClient {
       const value = input[key]?.trim();
       if (value) query.set(key, value);
     }
-    if (!query.size) throw new Error("A member ID, Blogger ID, handle or directory query is required");
+    if (!query.toString()) throw new Error("A member ID, Blogger ID, handle or directory query is required");
     return this.get<T>(`/api/members?${query.toString()}`, true);
   }
 
@@ -230,8 +230,14 @@ export class TestagramApiClient {
   }
 
   updateMemberProfileLinks<T = unknown>(links: Array<{label: string; url: string}>): Promise<T> {
-    if (links.length > 5 || links.some((item) => !item.label.trim() || !item.url.trim())) {
-      throw new Error("Provide up to five labelled profile links");
+    if (links.length > 5 || links.some((item) => {
+      if (!item.label.trim() || !item.url.trim()) return true;
+      try {
+        const url = new URL(item.url.trim());
+        return url.protocol !== "https:" || !url.hostname || !!url.username || !!url.password;
+      } catch { return true; }
+    })) {
+      throw new Error("Provide up to five labelled HTTPS profile links");
     }
     return this.post<T>("/api/profile/links", { links });
   }
