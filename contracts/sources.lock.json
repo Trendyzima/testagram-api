@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "387d226bd5d3b0826e9886a8f4d038aa7e0e799a",
+      "ref": "c9add153148667ff2e09f6f18bf1252af79fcc96",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -34,7 +34,9 @@
         "tool/test-profile-avatar-upload.mjs",
         "tests/federation_update_test.py",
         "worker/migrations/20261219_social_post_views.sql",
-        "tool/test_social_post_views.mjs"
+        "tool/test_social_post_views.mjs",
+        "src/app-navigation.ts",
+        "tool/test_blogger_reels_experience.mjs"
       ]
     },
     "flutter-client": {
@@ -63,7 +65,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "a2d708d2044c241c1c797c6c22bfae14838c271f",
+      "ref": "a9428eedfc8027d64d4344f768f479beef42874d",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -75,7 +77,7 @@
         "tool/test_actions_rank_orchestration.py",
         "tool/verify_integration_contract.py"
       ],
-      "mainIntegratedRef": "a2d708d2044c241c1c797c6c22bfae14838c271f"
+      "mainIntegratedRef": "9a2d16a0ba07ac33b9393e9fb572b702dc351813"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
