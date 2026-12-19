@@ -825,8 +825,8 @@
     {
       "method": "POST",
       "path": "/api/profile/links",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main replaces up to five ordered custom links for the authenticated member, requiring unique HTTPS URLs and enforcing owner scope."
     },
     {
       "method": "GET",
