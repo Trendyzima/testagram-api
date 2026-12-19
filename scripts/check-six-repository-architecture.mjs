@@ -38,7 +38,20 @@ assert.ok(dartClient.includes("'/api/posts'") && dartClient.includes("'/api/publ
 assert.ok(tsClient.includes('publishBloggerPost') && tsClient.includes('"/api/posts"'));
 assert.doesNotMatch(dartClient + tsClient, /\/api\/social\/posts|\/api\/feed\/home/,
   "Shared SDKs must not expose retired Backend routes.");
-assert.ok(!/^  \/api\/auth\//m.test(openapi), "retired native email/password routes must not be published");
+for (const path of [
+  "/api/auth/capabilities",
+  "/api/auth/signup",
+  "/api/auth/login",
+  "/api/auth/verify-email",
+  "/api/auth/resend-verification",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+]) {
+  assert.ok(openapi.includes("\\n  " + path + ":\\n"), "Main email/password route must be contracted: " + path);
+  assert.ok(routes.routes.some((item) => item.path === path && item.status === "contracted"),
+    "Main email/password route must be contracted in the source-audited inventory: " + path);
+}
+assert.ok(openapi.includes("Google OIDC"), "Google OIDC must remain an available Main authentication method.");
 assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
 assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
 assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/mobile/auth/exchange" && item.status === "contracted"));
