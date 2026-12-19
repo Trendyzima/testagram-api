@@ -248,6 +248,23 @@ export class TestagramApiClient {
     return this.get<T>(`/api/posts?postKey=${encodeURIComponent(key)}`, true);
   }
 
+  getCanonicalPostInteractions<T = unknown>(
+    postKey: string,
+    kind: "likes" | "reposts" | "quotes",
+    limit = 100,
+    offset = 0,
+  ): Promise<T> {
+    const key = postKey.trim();
+    if (!key || key.length > 2048 || !["likes", "reposts", "quotes"].includes(kind) ||
+        limit < 1 || limit > 100 || offset < 0 || offset > 10000) {
+      throw new Error("Invalid canonical post interactions request");
+    }
+    const query = new URLSearchParams({
+      postKey: key, kind, limit: String(limit), offset: String(offset),
+    });
+    return this.get<T>(`/api/post-interactions?${query.toString()}`, true);
+  }
+
   getMemberProfilePosts<T = unknown>(userId: string, limit = 20, offset = 0): Promise<T> {
     if (!userId.trim() || limit < 1 || limit > 50 || offset < 0 || offset > 10000) {
       throw new Error("Invalid member post pagination");
