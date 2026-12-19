@@ -103,7 +103,10 @@ paths:
       operationId: signInMainEmailPasswordMember
       tags: [Authentication]
       summary: Sign in an email-verified Testagram member
-      description: Browser clients receive the existing HttpOnly Main session cookie. Native clients send X-Testagram-Client: mobile and receive the same opaque Main access/rotating-refresh token pair as Google OIDC. Unverified accounts cannot establish a session.
+      description: >-
+        Browser clients receive the existing HttpOnly Main session cookie. Native clients send
+        X-Testagram-Client: mobile and receive the same opaque Main access/rotating-refresh token
+        pair as Google OIDC. Unverified accounts cannot establish a session.
       security: []
       parameters:
         - { name: X-Testagram-Client, in: header, required: false, schema: { type: string, enum: [mobile] } }
