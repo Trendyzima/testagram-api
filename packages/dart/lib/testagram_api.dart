@@ -340,6 +340,25 @@ class TestagramApiClient {
     return get('/api/posts', query: {'postKey': key});
   }
 
+  Future<Map<String, dynamic>> getCanonicalPostInteractions(
+    String postKey, {
+    required String kind,
+    int limit = 100,
+    int offset = 0,
+  }) {
+    if (postKey.trim().isEmpty || postKey.length > 2048 ||
+        !const {'likes', 'reposts', 'quotes'}.contains(kind) ||
+        limit < 1 || limit > 100 || offset < 0 || offset > 10000) {
+      throw ArgumentError('Canonical post interaction request is invalid.');
+    }
+    return get('/api/post-interactions', query: {
+      'postKey': postKey.trim(),
+      'kind': kind,
+      'limit': '$limit',
+      'offset': '$offset',
+    });
+  }
+
   Future<Map<String, dynamic>> getMemberProfilePosts(
     String userId, {
     int limit = 20,
