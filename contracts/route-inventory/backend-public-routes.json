@@ -378,6 +378,18 @@
       "reason": "Main accepts or rejects a pending request and creates the follow edge only on acceptance."
     },
     {
+      "method": "GET",
+      "path": "/api/followers",
+      "status": "contracted",
+      "reason": "Main returns at most 100 follower profiles after protected-profile authorization and bidirectional block filtering."
+    },
+    {
+      "method": "GET",
+      "path": "/api/following",
+      "status": "contracted",
+      "reason": "Main returns at most 100 followed profiles after protected-profile authorization and bidirectional block filtering."
+    },
+    {
       "method": "DELETE",
       "path": "/api/follows",
       "status": "contracted",
