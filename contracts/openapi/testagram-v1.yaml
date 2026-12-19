@@ -67,6 +67,7 @@ paths:
       security: []
       responses:
         '200': { description: Current Main authentication capabilities. }
+        '503': { description: "Main authentication capability service is temporarily unavailable." }
   /api/auth/signup:
     post:
       operationId: registerMainEmailPasswordMember
@@ -207,7 +208,7 @@ paths:
                 password: { type: string, minLength: 12, maxLength: 128, writeOnly: true }
       responses:
         '200': { description: Password updated; member must sign in again. }
-        '400': { description: Reset token is invalid or expired, or password does not meet the requirements. }
+        '400': { description: "Reset token is invalid or expired, or password does not meet the requirements." }
   /auth/google/start:
     get:
       operationId: startMainGoogleWebOAuth
