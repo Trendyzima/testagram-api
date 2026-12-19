@@ -112,6 +112,10 @@ for (const path of [
   "/api/notifications",
   "/api/notifications/read",
   "/api/mobile/blogger/authorization/start",
+  "/api/feed/engagement",
+  "/api/reactions",
+  "/api/reposts",
+  "/api/comments",
 ]) {
   assert.ok(contractedRoutes.some((route) => route.path === path), "Flutter Main operation is not centrally contracted: " + path);
   assert.ok(dartClient.includes("'" + path + "'"), "Dart SDK is missing " + path);
