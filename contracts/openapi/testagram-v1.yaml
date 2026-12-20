@@ -1512,7 +1512,7 @@ components:
         width: { type: [integer, "null"], minimum: 0 }
         height: { type: [integer, "null"], minimum: 0 }
         duration_seconds: { type: [number, "null"], minimum: 0 }
-        created_at: { type: string, format: date-time }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
     OwnedBloggerMediaResponse:
       type: object
       required: [media]
@@ -3256,7 +3256,7 @@ components:
       additionalProperties: false
       required: [createdAt, id]
       properties:
-        createdAt: { type: string, format: date-time }
+        createdAt: { type: string, minLength: 1, maxLength: 64 }
         id: { type: string, minLength: 1, maxLength: 128 }
     CommentRepliesResponse:
       type: object
