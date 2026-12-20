@@ -11,6 +11,8 @@ const workerPath = resolve(process.cwd(), sourceArg);
 const worker = readFileSync(workerPath, "utf8");
 const federationWorkerPath = resolve(dirname(workerPath), "federation.ts");
 const federationWorker = readFileSync(federationWorkerPath, "utf8");
+const emailAuthWorkerPath = resolve(dirname(workerPath), "email-auth.ts");
+const emailAuthWorker = readFileSync(emailAuthWorkerPath, "utf8");
 const inventory = JSON.parse(
   readFileSync("contracts/route-inventory/backend-public-routes.json", "utf8"),
 );
@@ -36,8 +38,11 @@ for (const path of paths) {
 for (const route of contracted) {
   const token = 'p==="' + route.path + '"';
   const spacedToken = 'p === "' + route.path + '"';
+  const emailAuthRoute = route.path.startsWith("/api/auth/") &&
+    (emailAuthWorker.includes('case "' + route.path + '":') ||
+      (route.method === "GET" && emailAuthWorker.includes('path === "' + route.path + '"')));
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken),
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );

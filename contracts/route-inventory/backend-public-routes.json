@@ -2,7 +2,7 @@
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
   "sourceRef": "8b6ecb1a5a636880b72d792eb748fec1217f8b09",
   "sourceFile": "worker/index.ts",
-  "note": "Source-audited route inventory generated from explicit Main Worker path/method handlers on the accepted Main mainline. Only operations also present in the reviewed OpenAPI are marked contracted. Other registered Main handlers remain registered-only until their DTO, authorization and visibility semantics are reviewed. Internal CDN/data-centre/VPS routes and retired /v1 feed aliases are excluded.",
+  "note": "The accepted sourceRef pins the last merged Main mainline. candidateSourceRef identifies the immutable Main authentication pull-request source verified by producer CI. Authentication handlers are split between worker/index.ts (Google OIDC/session authority) and worker/email-auth.ts (Main-owned email/password lifecycle). Only operations also present in reviewed public OpenAPI are marked contracted.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -52,6 +52,55 @@
       "path": "/api/answers/revisions",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/capabilities",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Returns whether Main email/password registration and recovery are enabled; the capability remains false until sender DNS and Worker secrets are configured."
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/forgot-password",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Requests a short-lived reset link with an account-enumeration-resistant response."
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Authenticates verified email/password members and issues either a Main web session cookie or the same opaque rotating mobile session tokens used by Google OIDC."
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/resend-verification",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Resends verification to pending email/password accounts with generic responses and per-IP/per-email rate limits."
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/reset-password",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Consumes a one-time reset token, updates the PBKDF2 credential and revokes existing web/mobile sessions."
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Creates a pending Main-owned member with PBKDF2 credentials and recorded 18+ Terms/Privacy consent, then sends email verification; no session is issued before verification."
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "status": "contracted",
+      "sourceFile": "worker/email-auth.ts",
+      "reason": "Consumes a hashed, expiring, one-time verification link or six-digit code and activates the email identity in Main."
     },
     {
       "method": "DELETE",
@@ -1089,5 +1138,6 @@
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
-  ]
+  ],
+  "candidateSourceRef": "34a33b3f73aff8e4811d8d635989f8babb7ceedd"
 }

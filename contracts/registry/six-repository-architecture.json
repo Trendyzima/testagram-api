@@ -24,7 +24,7 @@
     },
     "mobile_auth": {
       "authority": "Main Worker and Cloudflare D1",
-      "provider": "Google OIDC; Flutter receives no Google access or refresh token",
+      "provider": "Google OIDC and optional Main-owned email/password; Flutter receives only Main-issued opaque session tokens and never Google provider tokens.",
       "start_route": "GET /auth/google/mobile/start",
       "callback": "testagram://oauth/callback",
       "pkce": "S256",
@@ -33,6 +33,16 @@
       "refresh_token_lifetime_seconds": 2592000,
       "token_storage": "SHA-256 hashes only in D1; Flutter stores only refresh token in platform secure storage",
       "refresh_reuse": "revoke entire mobile session"
+    },
+    "email_password_auth": {
+      "authority": "Main Worker and Cloudflare D1",
+      "enabled_by_default": false,
+      "email_delivery": "Resend transactional email via a Main Worker secret; enable only after sender-domain verification",
+      "password_hash": "PBKDF2-HMAC-SHA256 with per-account salt",
+      "verification": "Hashed one-time 24-hour link token or six-digit code",
+      "password_reset": "Hashed one-time 30-minute token; revoke all web/mobile sessions",
+      "consent": "18+ age confirmation and versioned Terms/Privacy acceptance",
+      "google_linking": "A verified Google identity with the same email links to the existing Main email/password member; no duplicate member"
     }
   },
   "repositories": [

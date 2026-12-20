@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram architecture contains exactly six repositories, recorded in contracts/registry/six-repository-architecture.json. This lock pins the five peer repositories consumed by this API-contracts repository; the API-contracts repository itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA of its accepted mainline, never a floating branch or an unmerged candidate. Source paths are limited to contract-critical files. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment. Flutter consumes Main; Actions Rank is GitHub Actions evaluation only; Federation is a protocol library; CDN is compatibility-only. Blogger remains each member's own canonical public media host. No VPS, competing API, data-centre media runtime, HLS service, R2/B2 media origin, YouTube upload or YouTube playback dependency is permitted. Main's production CI integrates Actions Rank v91 at a9428eedfc8027d64d4344f768f479beef42874d and Federation at b9edb345fbe577519bee1c5f4380b424e7629375. The mainIntegratedRef fields record those exact Main-consumed dependency pins separately from each peer repository's latest accepted mainline ref.",
+  "policy": "The approved Testagram architecture contains exactly six repositories, recorded in contracts/registry/six-repository-architecture.json. This lock pins the five peer repositories consumed by this API-contracts repository; the API-contracts repository itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA of its accepted mainline, never a floating branch. During an active Main pull request, candidateRef and candidateSourcePaths identify the immutable unmerged candidate used only by producer CI; they do not replace the accepted mainline pin. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -37,6 +37,19 @@
         "worker/index.ts",
         "worker/migrations/20261218_mobile_blogger_oauth_transactions.sql",
         "worker/migrations/20261219_social_post_views.sql",
+        "wrangler.toml"
+      ],
+      "candidateRef": "34a33b3f73aff8e4811d8d635989f8babb7ceedd",
+      "candidateSourcePaths": [
+        ".github/workflows/deploy-worker.yml",
+        "package.json",
+        "src/auth-panel.tsx",
+        "src/main.tsx",
+        "src/style.css",
+        "tool/test_email_auth_contract.mjs",
+        "worker/email-auth.ts",
+        "worker/migrations/20261220_email_password_auth.sql",
+        "worker/schema.sql",
         "wrangler.toml"
       ]
     },
