@@ -825,7 +825,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreateCommentReplyResponse' }
-        '400': { description: Invalid parent, reply body, media list or general-audience content. }
+        '400': { description: 'Invalid parent, reply body, media list or general-audience content.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Conversation unavailable or one or more media assets are not owned by the caller. }
         '404': { description: Parent reply or root conversation was not found. }
