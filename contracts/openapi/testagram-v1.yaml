@@ -766,6 +766,70 @@ paths:
               schema: { $ref: '#/components/schemas/DeletePostCommentResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Comment not found or not owned by the caller. }
+  /api/comment-replies:
+    get:
+      operationId: listCommentReplies
+      tags: [Social]
+      summary: Read one level of a recursively nested post conversation
+      description: Returns bounded chronological replies for exactly one root comment or immediate parent reply. The Main Worker enforces conversation visibility, block relationships and parent/root integrity. Cursor pagination is stable by created_at and id.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - in: query
+          name: parentCommentId
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 128 }
+          description: Root comment ID. Supply this or parentReplyId, never both.
+        - in: query
+          name: parentReplyId
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 128 }
+          description: Immediate parent reply ID for a nested branch. Supply this or parentCommentId, never both.
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 30 }
+        - in: query
+          name: beforeCreatedAt
+          required: false
+          schema: { type: string, maxLength: 64 }
+        - in: query
+          name: beforeId
+          required: false
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '200':
+          description: One bounded level of replies with media, reaction aggregates and an optional next cursor.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentRepliesResponse' }
+        '400': { description: 'Exactly one valid parent is required.' }
+        '403': { description: 'Conversation is unavailable under current block or visibility rules.' }
+        '404': { description: 'Parent reply or root conversation was not found.' }
+    post:
+      operationId: createCommentReply
+      tags: [Social]
+      summary: Add a reply to a root comment or an immediate reply
+      description: Creates a recursively nested reply under the specified parent while preserving the canonical root comment. Main validates the full ancestor chain, blocks, audience policy and ownership of up to four Blogger-hosted media assets, then queues eligible ActivityPub delivery.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCommentReplyRequest' }
+      responses:
+        '201':
+          description: Reply created with its canonical root and immediate parent references.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreateCommentReplyResponse' }
+        '400': { description: 'Invalid parent, reply body, media list or general-audience content.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Conversation unavailable or one or more media assets are not owned by the caller.' }
+        '404': { description: 'Parent reply or root conversation was not found.' }
+        '429': { description: 'Reply rate limit exceeded.' }
   /api/blogs/refresh:
     post:
       operationId: refreshConnectedBloggerBlogs
@@ -1599,7 +1663,7 @@ components:
         width: { type: [integer, "null"], minimum: 0 }
         height: { type: [integer, "null"], minimum: 0 }
         duration_seconds: { type: [number, "null"], minimum: 0 }
-        created_at: { type: string, format: date-time }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
     OwnedBloggerMediaResponse:
       type: object
       required: [media]
@@ -3300,6 +3364,81 @@ components:
       required: [commentId]
       properties:
         commentId: { type: string, minLength: 1, maxLength: 128 }
+    CommentReplyReaction:
+      type: object
+      additionalProperties: false
+      required: [reaction, count, mine]
+      properties:
+        reaction: { type: string, minLength: 1, maxLength: 32 }
+        count: { type: integer, minimum: 0 }
+        mine: { type: boolean }
+    CommentReplyItem:
+      type: object
+      additionalProperties: true
+      required: [id, parent_comment_id, body, created_at, user_id, display_name, replies_count, media, reactions, myReaction]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        parent_comment_id: { type: string, minLength: 1, maxLength: 128 }
+        parent_reply_id: { type: [string, 'null'], maxLength: 128 }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
+        user_id: { type: string, minLength: 1, maxLength: 128 }
+        display_name: { type: string, maxLength: 160 }
+        avatar_url: { type: [string, 'null'], format: uri }
+        replies_count: { type: integer, minimum: 0 }
+        media:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/ExtensibleObject' }
+        reactions:
+          type: array
+          items: { $ref: '#/components/schemas/CommentReplyReaction' }
+        myReaction: { type: [string, 'null'], maxLength: 32 }
+    CommentRepliesCursor:
+      type: object
+      additionalProperties: false
+      required: [createdAt, id]
+      properties:
+        createdAt: { type: string, minLength: 1, maxLength: 64 }
+        id: { type: string, minLength: 1, maxLength: 128 }
+    CommentRepliesResponse:
+      type: object
+      additionalProperties: false
+      required: [replies, hasMore, nextCursor]
+      properties:
+        replies:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/CommentReplyItem' }
+        hasMore: { type: boolean }
+        nextCursor:
+          oneOf:
+            - { $ref: '#/components/schemas/CommentRepliesCursor' }
+            - { type: 'null' }
+    CreateCommentReplyRequest:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        parentCommentId: { type: string, minLength: 1, maxLength: 128 }
+        parentReplyId: { type: string, minLength: 1, maxLength: 128 }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+        mediaAssetIds:
+          type: array
+          maxItems: 4
+          uniqueItems: true
+          items: { type: string, pattern: '^med_[A-Za-z0-9_-]{12,80}$' }
+      oneOf:
+        - required: [parentCommentId]
+        - required: [parentReplyId]
+    CreateCommentReplyResponse:
+      type: object
+      additionalProperties: false
+      required: [reply, created, federation]
+      properties:
+        reply: { $ref: '#/components/schemas/CommentReplyItem' }
+        created: { type: boolean, const: true }
+        federation: { $ref: '#/components/schemas/ExtensibleObject' }
     DeletePostCommentResponse:
       type: object
       additionalProperties: false
