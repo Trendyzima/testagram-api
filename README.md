@@ -52,7 +52,7 @@ This repository is the **central API contract and integration control plane** fo
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
-## Authoritative six-repository architecture
+## Historical six-repository baseline (superseded by the nine-repository architecture)
 
 The authoritative ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json).
 
