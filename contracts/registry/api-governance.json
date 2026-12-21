@@ -171,7 +171,7 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced.",
+    "No Supabase, Xclone, general-purpose VPS backend, competing API runtime or second media binary store is introduced; the only permitted VPS role is the optional bounded InstaBox video-metadata worker.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "Exactly nine repositories belong to the Testagram ecosystem; Testagram-data-centre- remains excluded.",
     "An optional InstaBox worker is permitted only for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
