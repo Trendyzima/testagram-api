@@ -18,6 +18,7 @@ The authoritative ownership map is [nine-repository-architecture.json](contracts
 | [CDN](https://github.com/Trendyzima/cdn-) | Compatibility/delivery tooling only; not a canonical public media store or separate video runtime |
 | [The Algorithm](https://github.com/Trendyzima/the-algorithm) | Ranking research and deterministic offline evaluation; no standalone production runtime; AGPL-3.0 review required before source reuse |
 | [Community Notes](https://github.com/Trendyzima/communitynotes) | Notes/rating/scoring research and offline evaluation; Main owns product records; Apache-2.0 and third-party artifact notices must be reviewed |
+| [Testagram Backend](https://github.com/Trendyzima/Testagram-backend-) | Ninth repository: legacy Go/PostgreSQL source and owner-reported current Instabox VPS workload; migrate required responsibilities before VPS retirement; not a target runtime |
 
 `Trendyzima/Testagram-backend-` is repository nine: the existing Go/PostgreSQL backend source and owner-reported current Instabox VPS workload. Inventory and migrate its required responsibilities into Main/approved managed services; it is not an approved target runtime. `Trendyzima/Testagram-data-centre-` remains supporting/legacy pending reconciliation. There is no VPS, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the target architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
