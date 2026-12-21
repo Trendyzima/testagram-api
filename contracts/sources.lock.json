@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram product architecture contains exactly eight repositories, recorded in contracts/registry/eight-repository-architecture.json. This lock pins the seven peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Algorithm and Community Notes are source/evaluation inputs only until their licensing and Worker compatibility reviews are accepted; neither may become a standalone runtime. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
+  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is an optional bounded InstaBox video-discovery worker only; it is not a general-purpose backend, identity authority, database, media store or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -140,6 +140,26 @@
       "license": "Apache-2.0",
       "runtimeAllowed": false,
       "note": "Review THIRD_PARTY_LICENSES and model/data asset terms before reusing any implementation or artifacts."
+    },
+    "video-worker": {
+      "fullName": "Trendyzima/Testagram-backend-",
+      "ref": "c4b0ff78e42092c9e8c5e01eae93f5a656257e1e",
+      "checkoutPath": "source-repos/video-worker",
+      "sourcePaths": [
+        "README.md",
+        "video-ingestion/worker.py",
+        "video-ingestion/test_worker.py",
+        "video-ingestion/Dockerfile",
+        ".github/workflows/video-ingestion-worker-ci.yml",
+        "archive/retired-vps/scripts/instabox-exec.py",
+        "archive/retired-vps/scripts/instabox-machine-lifecycle.py"
+      ],
+      "integrationMode": "optional-bounded-public-blogger-metadata-discovery-only",
+      "runtimeAllowed": true,
+      "persistentStateAllowed": false,
+      "publicApiAllowed": false,
+      "mediaBytesDownloaded": false,
+      "note": "Main revalidates all candidates. Do not deploy the legacy all-in-one Go/PostgreSQL/MinIO stack."
     }
   },
   "snapshots": []
