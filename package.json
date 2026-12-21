@@ -9,10 +9,11 @@
     "bundle:openapi": "redocly bundle contracts/openapi/testagram-v1.yaml -o dist/openapi.yaml",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test",
-    "check": "npm run lint:openapi && npm run typecheck && npm test && npm run build:sdk && npm run audit:six-repository",
+    "check": "npm run lint:openapi && npm run typecheck && npm test && npm run build:sdk && npm run audit:eight-repository",
     "build:sdk": "tsc -p packages/typescript/tsconfig.build.json",
-    "audit:six-repository": "node scripts/check-six-repository-architecture.mjs",
-    "verify:main-worker": "node scripts/check-main-worker-contract.mjs"
+    "audit:six-repository": "npm run audit:eight-repository",
+    "verify:main-worker": "node scripts/check-main-worker-contract.mjs",
+    "audit:eight-repository": "node scripts/check-six-repository-architecture.mjs"
   },
   "devDependencies": {
     "@redocly/cli": "^2.77.0",
