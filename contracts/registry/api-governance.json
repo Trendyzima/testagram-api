@@ -10,7 +10,8 @@
       "shared JSON schemas and event envelopes",
       "TypeScript and Dart client transport foundations and endpoint helpers",
       "API versioning, deprecation and compatibility policy",
-      "immutable source pins and cross-repository API compatibility gates"
+      "immutable source pins and cross-repository API compatibility gates",
+      "eight-repository architecture registry and explicit exclusion policy"
     ],
     "does_not_host_runtime": true,
     "does_not_own_identity_or_data": true
@@ -38,37 +39,49 @@
       "id": "main",
       "fullName": "Trendyzima/blogger-and-GitHub-",
       "role": "runtime-provider",
-      "apiDirection": "implements contracts from testagram-api; publishes runtime responses"
+      "apiDirection": "sole production product/runtime authority"
     },
     {
       "id": "flutter",
       "fullName": "Trendyzima/testagram-flutter-client-",
       "role": "native-client",
-      "apiDirection": "consumes reviewed Main API contracts and shared Dart client; no direct Google/Blogger or secondary API runtime"
+      "apiDirection": "consumes reviewed Main APIs only"
     },
     {
       "id": "api",
       "fullName": "Trendyzima/testagram-api",
       "role": "central-api-control-plane",
-      "apiDirection": "governs all public, internal and event contracts for the six repositories"
+      "apiDirection": "governs contracts for all eight repositories; no runtime"
     },
     {
       "id": "ranking",
       "fullName": "Trendyzima/actions-rank",
       "role": "integration-validation",
-      "apiDirection": "validates feed/ranking integration against pinned Main and API contracts; no product endpoints"
+      "apiDirection": "GitHub Actions and offline evaluation only"
     },
     {
       "id": "federation",
       "fullName": "Trendyzima/federation",
       "role": "protocol-library",
-      "apiDirection": "provides ActivityPub/WebFinger protocol primitives; Main exposes and operates federation APIs"
+      "apiDirection": "ActivityPub/WebFinger primitives; Main operates production routes"
     },
     {
       "id": "cdn",
       "fullName": "Trendyzima/cdn-",
       "role": "media-compatibility",
-      "apiDirection": "provides Blogger-origin compatibility fixtures only; no product API or media origin"
+      "apiDirection": "Blogger-origin fixtures only; no API or media origin"
+    },
+    {
+      "id": "algorithm",
+      "fullName": "Trendyzima/the-algorithm",
+      "role": "ranking-research",
+      "apiDirection": "deterministic ranking components and offline evaluation; no standalone runtime"
+    },
+    {
+      "id": "community-notes",
+      "fullName": "Trendyzima/communitynotes",
+      "role": "knowledge-context",
+      "apiDirection": "notes/rating/scoring research; Main owns runtime records and authorization"
     }
   ],
   "api_surfaces": {
@@ -139,6 +152,9 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced."
+    "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced.",
+    "Exactly eight repositories belong to the product architecture; Testagram-backend- and Testagram-data-centre- are excluded.",
+    "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
+    "No VPS or persistent self-hosted production runner is permitted."
   ]
 }

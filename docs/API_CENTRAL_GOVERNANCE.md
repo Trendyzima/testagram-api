@@ -2,11 +2,11 @@
 
 ## The API repository is the centre of all API contracts
 
-`Trendyzima/testagram-api` is the single control plane for the six-repository platform's API surface. Every public endpoint, internal service interface, protocol bridge, event schema, SDK surface, version, deprecation and compatibility rule is catalogued and reviewed here.
+`Trendyzima/testagram-api` is the single control plane for the eight-repository platform's API surface. Every public endpoint, internal service interface, protocol bridge, event schema, SDK surface, version, deprecation and compatibility rule is catalogued and reviewed here.
 
 This does **not** create a second production API server. The only production API runtime is the Cloudflare Worker in `Trendyzima/blogger-and-GitHub-`, served at `https://api.blueski.top`. Main owns execution, member identity, authorization, D1 data, Blogger OAuth and synchronization, social operations, federation routes and delivery. The API repository owns the contracts those routes must implement.
 
-## Six-repository API ownership
+## Eight-repository API ownership
 
 | Repository | API responsibility |
 |---|---|
@@ -16,8 +16,10 @@ This does **not** create a second production API server. The only production API
 | `actions-rank` | Validates API/feed integration against immutable source pins; never serves product endpoints. |
 | `federation` | Supplies ActivityPub/WebFinger protocol primitives; Main owns all production federation endpoints and state. |
 | `cdn-` | Supplies Blogger-origin media compatibility fixtures; it is not a media API or origin. |
+| `the-algorithm` | Supplies ranking research and deterministic offline components; no standalone runtime. |
+| `communitynotes` | Supplies note/rating/scoring research and offline evaluation; Main owns records and authorization. |
 
-The machine-readable source of truth is `contracts/registry/api-governance.json`. The six-repository ownership map remains in `contracts/registry/six-repository-architecture.json`.
+The machine-readable source of truth is `contracts/registry/api-governance.json`. The eight-repository ownership map remains in `contracts/registry/eight-repository-architecture.json`.
 
 ## API flow
 
@@ -68,3 +70,8 @@ dart format --set-exit-if-changed .
 dart analyze
 dart test
 ```
+
+
+## Explicitly excluded repositories
+
+`Trendyzima/Testagram-backend-` and `Trendyzima/Testagram-data-centre-` are outside the eight-repository product architecture. They must not appear in source locks, client SDKs, API routes, CI checkout dependencies or production deployment configuration.

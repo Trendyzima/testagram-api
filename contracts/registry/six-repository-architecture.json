@@ -1,6 +1,9 @@
 {
-  "schemaVersion": 1,
-  "architecture": "testagram-six-repository-no-vps",
+  "schemaVersion": 2,
+  "architecture": "testagram-eight-repository-no-vps",
+  "canonicalRegistry": "contracts/registry/eight-repository-architecture.json",
+  "deprecatedFilename": true,
+  "note": "Compatibility filename only. The authoritative roster is eight repositories; this file must never be interpreted as a six-repository architecture.",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime",
@@ -12,7 +15,6 @@
     "vps_required": false,
     "competing_api_runtime_allowed": false,
     "public_media_binary_authority": "Blogger",
-    "private_media_authority": "Separate private attachment path; Flutter refuses uploads unless the server attests encrypted storage. Production encryption/recipient-authorization acceptance remains required.",
     "public_video_feed": "GET /api/public/videos",
     "native_video_playback": {
       "direct_blogger_files": "Testagram HTMLMediaElement / Flutter video_player with HTTP range support",
@@ -54,49 +56,59 @@
     {
       "id": "flutter",
       "full_name": "Trendyzima/testagram-flutter-client-",
-      "role": "native client; calls Main APIs; native Blogger media player; no separate video API or public media bucket"
+      "role": "native client; calls Main APIs; native Blogger media player"
     },
     {
       "id": "ranking",
       "full_name": "Trendyzima/actions-rank",
-      "role": "ranking contracts, evaluation and GitHub Actions checks; no production API or worker runtime"
+      "role": "ranking contracts, evaluation and GitHub Actions checks; no production runtime"
     },
     {
       "id": "api-contracts",
       "full_name": "Trendyzima/testagram-api",
-      "role": "OpenAPI, route inventory, SDK and cross-repository contract validation; no production gateway/runtime"
+      "role": "OpenAPI, route inventory, SDK and cross-repository contract validation; no runtime"
     },
     {
       "id": "federation",
       "full_name": "Trendyzima/federation",
-      "role": "ActivityPub protocol library/conformance; Main owns local identity, media bytes and publishing authority"
+      "role": "ActivityPub protocol library/conformance; Main owns production routes and state"
     },
     {
       "id": "cdn",
       "full_name": "Trendyzima/cdn-",
-      "role": "compatibility and delivery tooling only; no canonical storage, no second video API, no VPS"
+      "role": "compatibility and delivery tooling only; no canonical storage or API"
+    },
+    {
+      "id": "algorithm",
+      "full_name": "Trendyzima/the-algorithm",
+      "role": "ranking research and deterministic components; no standalone Docker/VPS runtime"
+    },
+    {
+      "id": "community-notes",
+      "full_name": "Trendyzima/communitynotes",
+      "role": "community notes, ratings, scoring and offline evaluation; Main owns records and authorization"
     }
+  ],
+  "excludedRepositories": [
+    "Trendyzima/Testagram-backend-",
+    "Trendyzima/Testagram-data-centre-"
   ],
   "retired_competing_services": [
     "Standalone Data Centre video API and HLS manifest/segment service",
     "Separate Flutter creator-video channel/upload service",
-    "YouTube as a Testagram-authored media upload or playback dependency",
-    "Vimeo as a Testagram-authored media playback dependency",
-    "CDN/R2/B2 as canonical public media storage",
     "Any VPS-hosted product API or video-processing runtime"
   ],
   "media_invariants": [
-    "Every Testagram public media upload is verified against the publishing member's own connected Blogger blog.",
-    "Blogger owns public image/video bytes and the canonical Blogger post.",
-    "Main stores media ownership, lifecycle, fingerprint, visibility and synchronization metadata, never public media binaries.",
-    "Flutter and web clients consume the same Main public video feed and never upload public video bytes to a second provider.",
-    "Federation distributes public references/activities and never copies media binaries.",
-    "The native player does not embed or call YouTube; direct Blogger files play natively and opaque Blogger video.g tokens stay in Blogger's player."
+    "Every public Blogger upload is verified against the publishing member's own connected blog.",
+    "Blogger owns public image/video bytes and canonical Blogger posts.",
+    "Main stores metadata and ownership references, not public media binaries.",
+    "Flutter and web consume the same Main public video feed.",
+    "Federation distributes public references, not media binaries."
   ],
   "ci_policy": {
     "cross_repository_pins": "immutable commit SHA",
     "permissions": "least privilege",
-    "production_deployments": "GitHub Actions only, with environment approval and post-deploy health checks",
+    "production_deployments": "Main GitHub Actions only",
     "merge_requires": [
       "source CI",
       "cross-repository contract validation",
