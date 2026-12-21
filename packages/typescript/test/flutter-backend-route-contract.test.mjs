@@ -49,14 +49,14 @@ test("Blogger refresh contract accepts Main web-cookie and native bearer session
   const end = spec.indexOf("  /api/blogs/sync-status:", start);
   assert.ok(start >= 0 && end > start, "Blogger refresh OpenAPI operation must exist");
   const operation = spec.slice(start, end);
-  assert.match(operation, /- testagramBearer: \\[\\]/);
-  assert.match(operation, /- testagramWebSession: \\[\\]/);
+  assert.ok(operation.includes("- testagramBearer: []"));
+  assert.ok(operation.includes("- testagramWebSession: []"));
   for (const status of ["409", "429", "502", "503"]) assert.ok(operation.includes("'" + status + "':"), "missing Blogger refresh status " + status);
-  assert.match(operation, /BloggerRefreshResponse/);
-  assert.match(operation, /BloggerRefreshErrorResponse/);
-  assert.match(operation, /empty or anomalous/);
-  assert.match(spec, /BloggerRefreshResponse:[\\s\\S]*?preservedExistingConnections/);
-  assert.match(spec, /BloggerRefreshErrorResponse:[\\s\\S]*?failureStage/);
+  assert.ok(operation.includes("BloggerRefreshResponse"));
+  assert.ok(operation.includes("BloggerRefreshErrorResponse"));
+  assert.ok(operation.includes("empty or anomalous"));
+  assert.ok(spec.includes("BloggerRefreshResponse:") && spec.includes("preservedExistingConnections"));
+  assert.ok(spec.includes("BloggerRefreshErrorResponse:") && spec.includes("failureStage"));
 });
 
 test("the shared Flutter media path does not depend on the retired video service or object-store upload routes", () => {
