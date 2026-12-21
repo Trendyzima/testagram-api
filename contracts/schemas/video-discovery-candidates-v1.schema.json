@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/schemas/video-discovery-candidates-v1.schema.json",
+  "title": "Testagram public Blogger video discovery candidates v1",
+  "description": "Metadata-only candidate batch emitted by the isolated InstaBox scanner. Main must re-fetch and authorize every candidate before indexing it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "job_id",
+    "status",
+    "sources_requested",
+    "candidates_found",
+    "feed_bytes_read",
+    "duration_ms",
+    "candidates",
+    "source_errors",
+    "media_bytes_downloaded"
+  ],
+  "properties": {
+    "schema": {
+      "const": "testagram.video-discovery-candidates.v1"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "completed_with_errors"
+      ]
+    },
+    "sources_requested": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "candidates_found": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "feed_bytes_read": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12000000
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 300000
+    },
+    "media_bytes_downloaded": {
+      "const": 0
+    },
+    "candidates": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blog_id",
+          "post_url",
+          "title",
+          "published_at",
+          "updated_at",
+          "video_url",
+          "thumbnail_url"
+        ],
+        "properties": {
+          "blog_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "post_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "pattern": "^https://"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "published_at": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "updated_at": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 4096,
+            "pattern": "^https://(?:www\\.blogger\\.com/video\\.g\\?token=|(?:[A-Za-z0-9.-]*blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/)"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        }
+      }
+    },
+    "source_errors": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blog_id",
+          "error"
+        ],
+        "properties": {
+          "blog_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "error": {
+            "type": "string",
+            "maxLength": 180
+          }
+        }
+      }
+    }
+  }
+}
