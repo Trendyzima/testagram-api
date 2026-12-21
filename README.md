@@ -2,7 +2,7 @@
 
 ## Purpose in the Testagram ecosystem
 
-The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines how all eight peer repositories exchange data with Main.
+The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines the reviewed API boundary shared by all nine integrated repositories, with Main as the sole runtime.
 
 **Boundary:** It hosts no product runtime and cannot independently change production behavior. Main implements the contracts; clients and workers consume them.
 
@@ -57,7 +57,7 @@ Prove duplicate-safe discovery; Main-side ownership and visibility enforcement; 
 
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all six Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all nine Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
@@ -111,7 +111,7 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/internal/openapi/ — private contract snapshots; historical Federation service snapshots are not active runtime APIs.
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
-- contracts/registry/six-repository-architecture.json — authoritative six-repository ownership and media invariants.
+- contracts/registry/nine-repository-architecture.json — authoritative nine-repository ownership and runtime invariants.
 - contracts/registry/six-repository-media-authority.json — media storage authority.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
@@ -127,18 +127,18 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, six-repository ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, nine-repository ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
-The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:six-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
+The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:nine-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
 ## API governance boundary
 
-Every API surface across the six repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
+Every API surface across all nine repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
 
 ## Production boundaries
 
 - Do not deploy this repository as an API server.
-- Do not configure a VPS, Docker service, container registry, InstaBox machine or standalone video backend.
+- Do not deploy a general-purpose VPS backend, persistent worker database, public API, media origin or always-on machine. The only permitted VPS role is the optional bounded InstaBox metadata-ingestion worker, with per-job cleanup, hard resource ceilings and Main-side validation.
 - Do not change DNS or production origins from this repository.
 - Do not publish private internal schemas or service credentials in Flutter builds.
 - Production deployment is owned by Main's GitHub Actions workflows and Cloudflare environments.
