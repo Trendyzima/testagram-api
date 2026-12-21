@@ -106,13 +106,13 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "main": ["Trendyzima/blogger-and-GitHub-", "a3bf327e822defc3980034a9f188d3006818e6ed"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "28718ae82fb1b6f88c61718157358f0bf317eef3"],
-  "actions-rank": ["Trendyzima/actions-rank", "d6d9382e44f9b321ddbd7be4fd49caa1916301de"],
-  "federation": ["Trendyzima/federation", "b66ea065ba80b3268cd95285cc057349c1d81e5c"],
-  "cdn": ["Trendyzima/cdn-", "e87cdceea5aade36b9dcd9821977422a5d186923"],
-  "algorithm": ["Trendyzima/the-algorithm", "5db2a1c8bc901c52ef3d907d7ed2444593e1da25"],
-  "community-notes": ["Trendyzima/communitynotes", "2704b2d9c871a404017d989317b3cf011b6eb384"]
+  "main": ["Trendyzima/blogger-and-GitHub-", "cdb53115ceef150292f0abfd12bdf5f4e8f5f4a1"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "809f849677dfd3ab1b12629a591a909512b714d7"],
+  "actions-rank": ["Trendyzima/actions-rank", "013225948b25602ad7c127c721a3fab800f4c866"],
+  "federation": ["Trendyzima/federation", "78aa8e312120c26616a75c9a242e739b4b8478b2"],
+  "cdn": ["Trendyzima/cdn-", "3debdd9d178692e77bd5ddc22330df8ea6d6b6b8"],
+  "algorithm": ["Trendyzima/the-algorithm", "2962719b5fe5d1b2033da65b1f5ee2752f901656"],
+  "community-notes": ["Trendyzima/communitynotes", "f5eb2afa20a9d88a40a3cb21133dfa1b3f9ed42f"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Exactly seven peer repositories are pinned; the two excluded legacy backend/data-centre repositories are forbidden.");
