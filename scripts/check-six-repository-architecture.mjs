@@ -100,19 +100,19 @@ assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follo
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "8b6ecb1a5a636880b72d792eb748fec1217f8b09"
+    "fd0135b1b5de7f8d8f08497be269571423f9f65e"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "2ccdd75d089664de6a2d104a1cec55a2acac5b61"
+    "f81140dcbbda22a6fc2d6b84f3f2a4b45124e947"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "5f580cdc3b10d93adca2183e7889df0c89556080"
+    "e34527636b29563ac62b225fe70db9aa792176c4"
   ],
   "federation": [
     "Trendyzima/federation",
-    "b9edb345fbe577519bee1c5f4380b424e7629375"
+    "b66ea065ba80b3268cd95285cc057349c1d81e5c"
   ],
   "cdn": [
     "Trendyzima/cdn-",
@@ -129,7 +129,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "a9428eedfc8027d64d4344f768f479beef42874d",
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "b66ea065ba80b3268cd95285cc057349c1d81e5c",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.email_password_auth.authority, "Main Worker and Cloudflare D1");
