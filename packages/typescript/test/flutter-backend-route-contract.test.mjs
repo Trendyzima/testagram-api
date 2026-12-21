@@ -44,6 +44,26 @@ test("Main Blogger publishing and native video operations are registered and con
   }
 });
 
+test("Blogger refresh contract accepts Main web-cookie and native bearer sessions and documents provider failures", () => {
+  const start = spec.indexOf("  /api/blogs/refresh:");
+  const end = spec.indexOf("  /api/blogs/sync-status:", start);
+  assert.ok(start >= 0 && end > start, "Blogger refresh OpenAPI operation must exist");
+  const operation = spec.slice(start, end);
+  assert.ok(operation.includes("- testagramBearer: []"));
+  assert.ok(operation.includes("- testagramWebSession: []"));
+  for (const status of ["409", "429", "502", "503"]) assert.ok(operation.includes("'" + status + "':"), "missing Blogger refresh status " + status);
+  assert.ok(operation.includes("BloggerRefreshResponse"));
+  assert.ok(operation.includes("BloggerRefreshErrorResponse"));
+  assert.ok(operation.includes("empty or anomalous"));
+  assert.ok(spec.includes("BloggerRefreshResponse:") && spec.includes("preservedExistingConnections"));
+  assert.ok(spec.includes("BloggerRefreshErrorResponse:") && spec.includes("failureStage"));
+  const syncStart = spec.indexOf("  /api/blogs/sync-status:");
+  const syncEnd = spec.indexOf("  /api/post-interactions:", syncStart);
+  const syncOperation = spec.slice(syncStart, syncEnd);
+  assert.ok(syncOperation.includes("- testagramBearer: []"));
+  assert.ok(syncOperation.includes("- testagramWebSession: []"));
+});
+
 test("the shared Flutter media path does not depend on the retired video service or object-store upload routes", () => {
   assert.ok(!inventory.routes.some((route) => route.path.startsWith("/api/video/")),
     "retired /api/video routes must not remain in the public inventory");
