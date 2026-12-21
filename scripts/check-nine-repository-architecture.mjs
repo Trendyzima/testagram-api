@@ -30,7 +30,7 @@ assert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);
 assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 20);
 assert.equal(videoSourcesSchema.properties.sources.maxItems, 20);
 assert.match(videoSourcesSchema.properties.sources.items.properties.feed_url.pattern, /blogspot/);
-assert.match(videoSourcesSchema.properties.sources.items.properties.feed_url.pattern, /feeds\\\\/posts\\\\/default/);
+assert.ok(videoSourcesSchema.properties.sources.items.properties.feed_url.pattern.includes("feeds/posts/default"));
 assert.equal(apiGovernance.api_surfaces.video_discovery.openapi_file, "contracts/internal/openapi/video-discovery-worker-v1.yaml");
 assert.ok(readFileSync("contracts/internal/openapi/video-discovery-worker-v1.yaml", "utf8").includes("/api/internal/video-discovery/candidates"));
 assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
