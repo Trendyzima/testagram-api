@@ -139,7 +139,11 @@
       "runtime_owner": "Trendyzima/blogger-and-GitHub-",
       "validation": "Main re-fetches each candidate with existing member-owned Blogger grant and checks blog ownership, post ID, public visibility and canonical video reference",
       "media_bytes_downloaded_by_worker": 0,
-      "durability": "Main D1 metadata catalogue; Blogger remains canonical public video binary host"
+      "durability": "Main D1 metadata catalogue; Blogger remains canonical public video binary host",
+      "openapi_file": "contracts/internal/openapi/video-discovery-worker-v1.yaml",
+      "operation_id": "submitVideoDiscoveryCandidates",
+      "authentication": "dedicated VIDEO_INGESTION_TOKEN bearer secret; server-side only",
+      "maximum_blog_ids_per_request": 4
     }
   },
   "contract_lifecycle": {
