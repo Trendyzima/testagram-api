@@ -16,6 +16,10 @@ assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
 assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.runtime.optional_vps_ingestion.scratch_ttl_max_seconds, 14400);
+assert.equal(apiGovernance.runtime.optional_vps_ingestion.stores_video_binaries, false);
+assert.equal(apiGovernance.runtime.optional_vps_ingestion.hosts_federation, false);
+assert.ok(apiGovernance.non_negotiable_invariants.some((item) => item.includes("Federation endpoints, signing keys, inbox/outbox")));
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.repositories.length, 9);
