@@ -39,7 +39,7 @@
         "worker/migrations/20261219_social_post_views.sql",
         "wrangler.toml"
       ],
-      "candidateRef": "f921c9cf9a95d816e8c95012e8d62e85d4ea3376",
+      "candidateRef": "66d8ae373652b10f6fdb448fc69da850da2e2236",
       "candidateSourcePaths": [
         "worker/index.ts",
         "tool/test-instabox-video-ingestion.mjs",
@@ -150,7 +150,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "e29a042ab149f92e2bafafebdab81898643bbfaf",
+      "ref": "ee84691ad0690a93fe04d17e21aec35bf0684f14",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         "README.md",
