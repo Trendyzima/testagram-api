@@ -11,6 +11,29 @@ servers:
   - url: https://api.blueski.top
     description: Main production Worker origin
 paths:
+  /api/internal/video-discovery/sources:
+    get:
+      operationId: getVideoDiscoverySources
+      summary: Get bounded public Blogger feed sources for the temporary worker
+      description: |
+        Requires the same dedicated VIDEO_INGESTION_TOKEN bearer secret as
+        candidate submission. Main returns at most 20 public-feed URLs and blog
+        IDs for connected writable blogs with public Testagram profiles. It
+        returns no owner IDs, Google grants, OAuth tokens or private post content.
+        The worker must treat all source URLs as untrusted and fetch metadata only.
+      security:
+        - VideoIngestionBearer: []
+      responses:
+        "200":
+          description: Bounded public Blogger source list
+          content:
+            application/json:
+              schema:
+                $ref: ../../schemas/video-discovery-sources-v1.schema.json
+        "401":
+          description: Missing or invalid worker bearer token
+        "503":
+          description: Worker integration is not configured in this Main environment
   /api/internal/video-discovery/candidates:
     post:
       operationId: submitVideoDiscoveryCandidates
