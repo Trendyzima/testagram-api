@@ -1151,5 +1151,5 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": "66d8ae373652b10f6fdb448fc69da850da2e2236"
 }
