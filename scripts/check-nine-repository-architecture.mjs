@@ -26,7 +26,7 @@ assert.equal(architecture.runtime.vps_required, false);
 assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
 assert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
 assert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);
-assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 500);
+assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 20);
 assert.equal(apiGovernance.api_surfaces.video_discovery.openapi_file, "contracts/internal/openapi/video-discovery-worker-v1.yaml");
 assert.ok(readFileSync("contracts/internal/openapi/video-discovery-worker-v1.yaml", "utf8").includes("/api/internal/video-discovery/candidates"));
 assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
