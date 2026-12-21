@@ -11,7 +11,7 @@
       "TypeScript and Dart client transport foundations and endpoint helpers",
       "API versioning, deprecation and compatibility policy",
       "immutable source pins and cross-repository API compatibility gates",
-      "eight-repository architecture registry and explicit exclusion policy"
+      "nine-repository architecture registry and explicit exclusion policy"
     ],
     "does_not_host_runtime": true,
     "does_not_own_identity_or_data": true
@@ -51,7 +51,7 @@
       "id": "api",
       "fullName": "Trendyzima/testagram-api",
       "role": "central-api-control-plane",
-      "apiDirection": "governs contracts for all eight repositories; no runtime"
+      "apiDirection": "governs contracts for all nine repositories; no runtime"
     },
     {
       "id": "ranking",
@@ -82,6 +82,12 @@
       "fullName": "Trendyzima/communitynotes",
       "role": "knowledge-context",
       "apiDirection": "notes/rating/scoring research; Main owns runtime records and authorization"
+    },
+    {
+      "id": "video-worker",
+      "fullName": "Trendyzima/Testagram-backend-",
+      "role": "optional-bounded-ingestion-worker",
+      "apiDirection": "temporary InstaBox public Blogger metadata scanner; submits untrusted candidates to Main for independent validation; no identity, feed database or public API authority"
     }
   ],
   "api_surfaces": {
@@ -125,6 +131,15 @@
       "contract_directory": "contracts/schemas/",
       "governance_owner": "Trendyzima/testagram-api",
       "producer_consumer_validation": "Trendyzima/actions-rank"
+    },
+    "video_discovery": {
+      "contract_file": "contracts/schemas/video-discovery-candidates-v1.schema.json",
+      "worker": "Trendyzima/Testagram-backend-",
+      "worker_runtime": "optional bounded InstaBox machine",
+      "runtime_owner": "Trendyzima/blogger-and-GitHub-",
+      "validation": "Main re-fetches each candidate with existing member-owned Blogger grant and checks blog ownership, post ID, public visibility and canonical video reference",
+      "media_bytes_downloaded_by_worker": 0,
+      "durability": "Main D1 metadata catalogue; Blogger remains canonical public video binary host"
     }
   },
   "contract_lifecycle": {
@@ -153,8 +168,10 @@
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
     "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced.",
-    "Exactly eight repositories belong to the product architecture; Testagram-backend- and Testagram-data-centre- are excluded.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
-    "No VPS or persistent self-hosted production runner is permitted."
+    "Exactly nine repositories belong to the Testagram ecosystem; Testagram-data-centre- remains excluded.",
+    "An optional InstaBox worker is permitted only for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
+    "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
+    "The existing Main-side Blogger synchronization and D1 catalogue remain authoritative when InstaBox is idle, stopped or unavailable."
   ]
 }
