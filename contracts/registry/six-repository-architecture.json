@@ -1,106 +1,30 @@
 {
-  "schemaVersion": 1,
-  "architecture": "testagram-six-repository-no-vps",
-  "runtime": {
-    "repository": "Trendyzima/blogger-and-GitHub-",
-    "role": "sole-product-runtime",
-    "hosting": [
-      "Cloudflare Workers",
-      "Cloudflare Pages",
-      "Cloudflare D1"
-    ],
-    "vps_required": false,
-    "competing_api_runtime_allowed": false,
-    "public_media_binary_authority": "Blogger",
-    "private_media_authority": "Separate private attachment path; Flutter refuses uploads unless the server attests encrypted storage. Production encryption/recipient-authorization acceptance remains required.",
-    "public_video_feed": "GET /api/public/videos",
-    "native_video_playback": {
-      "direct_blogger_files": "Testagram HTMLMediaElement / Flutter video_player with HTTP range support",
-      "opaque_blogger_video_tokens": "Blogger native video.g player",
-      "youtube_required": false,
-      "youtube_fallback": false,
-      "vimeo_fallback": false,
-      "hls_service_required": false
-    },
-    "mobile_auth": {
-      "authority": "Main Worker and Cloudflare D1",
-      "provider": "Google OIDC and optional Main-owned email/password; Flutter receives only Main-issued opaque session tokens and never Google provider tokens.",
-      "start_route": "GET /auth/google/mobile/start",
-      "callback": "testagram://oauth/callback",
-      "pkce": "S256",
-      "code_lifetime_seconds": 90,
-      "access_token_lifetime_seconds": 900,
-      "refresh_token_lifetime_seconds": 2592000,
-      "token_storage": "SHA-256 hashes only in D1; Flutter stores only refresh token in platform secure storage",
-      "refresh_reuse": "revoke entire mobile session"
-    },
-    "email_password_auth": {
-      "authority": "Main Worker and Cloudflare D1",
-      "enabled_by_default": false,
-      "email_delivery": "Resend transactional email via a Main Worker secret; enable only after sender-domain verification",
-      "password_hash": "PBKDF2-HMAC-SHA256 with per-account salt",
-      "verification": "Hashed one-time 24-hour link token or six-digit code",
-      "password_reset": "Hashed one-time 30-minute token; revoke all web/mobile sessions",
-      "consent": "18+ age confirmation and versioned Terms/Privacy acceptance",
-      "google_linking": "A verified Google identity with the same email links to the existing Main email/password member; no duplicate member"
-    }
-  },
+  "schemaVersion": 2,
+  "architecture": "testagram-eight-repository-no-vps",
+  "canonicalRegistry": "contracts/registry/eight-repository-architecture.json",
+  "deprecatedFilename": true,
+  "note": "This legacy six-repository filename is retained for compatibility only. The canonical architecture contains eight repositories. Do not use this file as a six-repository roster.",
   "repositories": [
-    {
-      "id": "main",
-      "full_name": "Trendyzima/blogger-and-GitHub-",
-      "role": "sole runtime, auth, API, publishing, feed, media verification and orchestration"
-    },
-    {
-      "id": "flutter",
-      "full_name": "Trendyzima/testagram-flutter-client-",
-      "role": "native client; calls Main APIs; native Blogger media player; no separate video API or public media bucket"
-    },
-    {
-      "id": "ranking",
-      "full_name": "Trendyzima/actions-rank",
-      "role": "ranking contracts, evaluation and GitHub Actions checks; no production API or worker runtime"
-    },
-    {
-      "id": "api-contracts",
-      "full_name": "Trendyzima/testagram-api",
-      "role": "OpenAPI, route inventory, SDK and cross-repository contract validation; no production gateway/runtime"
-    },
-    {
-      "id": "federation",
-      "full_name": "Trendyzima/federation",
-      "role": "ActivityPub protocol library/conformance; Main owns local identity, media bytes and publishing authority"
-    },
-    {
-      "id": "cdn",
-      "full_name": "Trendyzima/cdn-",
-      "role": "compatibility and delivery tooling only; no canonical storage, no second video API, no VPS"
-    }
+    "Trendyzima/blogger-and-GitHub-",
+    "Trendyzima/testagram-flutter-client-",
+    "Trendyzima/testagram-api",
+    "Trendyzima/actions-rank",
+    "Trendyzima/federation",
+    "Trendyzima/cdn-",
+    "Trendyzima/the-algorithm",
+    "Trendyzima/communitynotes"
   ],
-  "retired_competing_services": [
-    "Standalone Data Centre video API and HLS manifest/segment service",
-    "Separate Flutter creator-video channel/upload service",
-    "YouTube as a Testagram-authored media upload or playback dependency",
-    "Vimeo as a Testagram-authored media playback dependency",
-    "CDN/R2/B2 as canonical public media storage",
-    "Any VPS-hosted product API or video-processing runtime"
+  "excluded": [
+    "Trendyzima/Testagram-backend-",
+    "Trendyzima/Testagram-data-centre-"
   ],
-  "media_invariants": [
-    "Every Testagram public media upload is verified against the publishing member's own connected Blogger blog.",
-    "Blogger owns public image/video bytes and the canonical Blogger post.",
-    "Main stores media ownership, lifecycle, fingerprint, visibility and synchronization metadata, never public media binaries.",
-    "Flutter and web clients consume the same Main public video feed and never upload public video bytes to a second provider.",
-    "Federation distributes public references/activities and never copies media binaries.",
-    "The native player does not embed or call YouTube; direct Blogger files play natively and opaque Blogger video.g tokens stay in Blogger's player."
-  ],
-  "ci_policy": {
-    "cross_repository_pins": "immutable commit SHA",
-    "permissions": "least privilege",
-    "production_deployments": "GitHub Actions only, with environment approval and post-deploy health checks",
-    "merge_requires": [
-      "source CI",
-      "cross-repository contract validation",
-      "no competing runtime checks"
+  "runtime": {
+    "soleProductionRuntime": "Trendyzima/blogger-and-GitHub-",
+    "vpsRequired": false,
+    "productionDomains": [
+      "blueski.top",
+      "www.blueski.top",
+      "api.blueski.top"
     ]
   }
 }
