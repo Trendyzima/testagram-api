@@ -35,7 +35,8 @@ assert.equal(apiGovernance.api_surfaces.video_discovery.openapi_file, "contracts
 assert.ok(readFileSync("contracts/internal/openapi/video-discovery-worker-v1.yaml", "utf8").includes("/api/internal/video-discovery/candidates"));
 assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
 assert.equal(sources.repositories["video-worker"].ref.length, 40);
-assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
+assert.match(architecture.runtime.public_media_binary_authority, /Blogger/);
+assert.match(architecture.runtime.blogger_ownership, /Each member publishes through their own connected Blogger blog/);
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
 assert.equal(architecture.repositories.length, 9);
