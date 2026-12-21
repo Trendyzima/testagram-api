@@ -65,7 +65,7 @@ See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-rea
 
 ## Historical six-repository baseline (superseded by the nine-repository architecture)
 
-The authoritative ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json).
+The archived six-repository ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json); it is retained for historical audit only and is not the current roster.
 
 | Repository | Responsibility |
 |---|---|
@@ -114,7 +114,7 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
 - contracts/registry/nine-repository-architecture.json — authoritative nine-repository ownership and runtime invariants.
-- contracts/registry/six-repository-media-authority.json — media storage authority.
+- contracts/registry/six-repository-media-authority.json — historical media-authority snapshot; the nine-repository registry and current Blogger ownership contract take precedence.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
 - scripts/ — contract source checkout, schema and route validation.
