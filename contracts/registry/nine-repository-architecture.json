@@ -37,6 +37,20 @@
       "wake_policy": "bounded scheduled or operator-authorized jobs only; no keepalive traffic",
       "cleanup_policy": "per-job scratch cleanup, CPU/memory/disk/time limits, container --rm; never prune persistent volumes",
       "fallback": "Main's existing scheduled Blogger sync remains authoritative and continues when InstaBox is unavailable"
+    },
+    "native_video_playback": {
+      "youtube_required": false,
+      "youtube_fallback": false,
+      "canonical_public_media_origin": "each member's own Blogger blog"
+    },
+    "mobile_auth": {
+      "authority": "Main Worker and Cloudflare D1",
+      "callback": "testagram://oauth/callback"
+    },
+    "email_password_auth": {
+      "authority": "Main Worker and Cloudflare D1",
+      "enabled_by_default": false,
+      "consent": "18+ age confirmation and versioned Terms/Privacy acceptance"
     }
   },
   "repositories": [
