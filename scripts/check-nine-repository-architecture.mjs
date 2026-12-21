@@ -8,7 +8,8 @@ const dartClient = readFileSync("packages/dart/lib/testagram_api.dart", "utf8");
 const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
-const apiGovernance = readJson("contracts/registry/api-governance.json");\nconst videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");
+const apiGovernance = readJson("contracts/registry/api-governance.json");
+const videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");
 
 assert.equal(architecture.architecture, "testagram-nine-repository-optional-instabox-video-worker");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
@@ -21,7 +22,13 @@ assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Tre
 assert.equal(apiGovernance.repositories.length, 9);
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
-assert.equal(architecture.runtime.vps_required, false);\nassert.equal(architecture.runtime.instabox_video_worker.enabled, true);\nassert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);\nassert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);\nassert.equal(videoDiscoverySchema.properties.candidates.maxItems, 500);\nassert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");\nassert.equal(sources.repositories["video-worker"].ref.length, 40);
+assert.equal(architecture.runtime.vps_required, false);
+assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
+assert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
+assert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);
+assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 500);
+assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
+assert.equal(sources.repositories["video-worker"].ref.length, 40);
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
@@ -50,7 +57,9 @@ for (const path of [
   "/api/auth/forgot-password",
   "/api/auth/reset-password",
 ]) {
-  assert.ok(openapi.includes("\n  " + path + ":\n"), "Main email/password route must be contracted: " + path);
+  assert.ok(openapi.includes("
+  " + path + ":
+"), "Main email/password route must be contracted: " + path);
   assert.ok(routes.routes.some((item) => item.path === path && item.status === "contracted"),
     "Main email/password route must be contracted in the source-audited inventory: " + path);
 }
@@ -92,7 +101,9 @@ const nativeProfileRoutes = [
 for (const [method, path] of nativeProfileRoutes) {
   assert.ok(routes.routes.some((item) => item.method === method && item.path === path && item.status === "contracted"),
     method + " " + path + " must be source-audited and contracted");
-  assert.ok(openapi.includes("\n  " + path + ":\n"), method + " " + path + " must appear in OpenAPI");
+  assert.ok(openapi.includes("
+  " + path + ":
+"), method + " " + path + " must appear in OpenAPI");
 }
 for (const operation of [
   "getCanonicalPost", "getCanonicalPostInteractions", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
@@ -112,7 +123,8 @@ const expectedPeerPins = {
   "federation": ["Trendyzima/federation", "b66ea065ba80b3268cd95285cc057349c1d81e5c"],
   "cdn": ["Trendyzima/cdn-", "e87cdceea5aade36b9dcd9821977422a5d186923"],
   "algorithm": ["Trendyzima/the-algorithm", "5db2a1c8bc901c52ef3d907d7ed2444593e1da25"],
-  "community-notes": ["Trendyzima/communitynotes", "2704b2d9c871a404017d989317b3cf011b6eb384"],\n  "video-worker": ["Trendyzima/Testagram-backend-", "c4b0ff78e42092c9e8c5e01eae93f5a656257e1e"]
+  "community-notes": ["Trendyzima/communitynotes", "2704b2d9c871a404017d989317b3cf011b6eb384"],
+  "video-worker": ["Trendyzima/Testagram-backend-", "c4b0ff78e42092c9e8c5e01eae93f5a656257e1e"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Exactly eight peer repositories are pinned; only the legacy Data Centre repository is excluded.");
@@ -146,7 +158,8 @@ for (const route of [
 assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
 assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
 
-const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
+const openApiPaths = openapi.split("
+").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
 const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
 const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
 for (const path of openApiPaths) {
@@ -182,9 +195,11 @@ for (const route of contractedRoutes) {
   const marker = `  ${route.path}:`;
   const start = openapi.indexOf(marker);
   assert.notEqual(start, -1, `Contracted route missing from central OpenAPI: ${route.method} ${route.path}`);
-  const next = openapi.indexOf("\n  /", start + marker.length);
+  const next = openapi.indexOf("
+  /", start + marker.length);
   const block = openapi.slice(start, next < 0 ? openapi.length : next);
-  assert.ok(block.includes(`\n    ${route.method.toLowerCase()}:`),
+  assert.ok(block.includes(`
+    ${route.method.toLowerCase()}:`),
     `Contracted HTTP method missing from OpenAPI: ${route.method} ${route.path}`);
 }
 
