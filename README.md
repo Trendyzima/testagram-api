@@ -57,7 +57,7 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
 - contracts/registry/eight-repository-architecture.json — authoritative eight-repository ownership and runtime invariants.
-- contracts/registry/six-repository-media-authority.json — media storage authority.
+- contracts/registry/eight-repository-media-authority.json — media storage authority.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
 - scripts/ — contract source checkout, schema and route validation.
