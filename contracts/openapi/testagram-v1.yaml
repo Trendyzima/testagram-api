@@ -1620,7 +1620,7 @@ components:
             additionalProperties: true
             required: [blog_id, name, url, role]
             properties:
-              blog_id: { type: string, pattern: '^\\d{5,30}$' }
+              blog_id: { type: string, pattern: '^\d{5,30}$' }
               name: { type: string }
               url: { type: string, format: uri }
               role: { type: string, enum: [ADMIN, AUTHOR] }
