@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The temporary InstaBox worker scans public Blogger Atom feeds and emits candidate metadata. It does not download video bytes, own Google credentials, or decide whether a video is eligible for Testagram's public feed.
+The temporary InstaBox worker scans public blogspot.com-hosted Blogger Atom feeds and emits candidate metadata. It does not download video bytes, own Google credentials, or decide whether a video is eligible for Testagram's public feed.
 
 Schema: [video-discovery-candidates-v1.schema.json](../contracts/schemas/video-discovery-candidates-v1.schema.json)
 
