@@ -11,7 +11,7 @@
       "TypeScript and Dart client transport foundations and endpoint helpers",
       "API versioning, deprecation and compatibility policy",
       "immutable source pins and cross-repository API compatibility gates",
-      "eight-repository architecture registry and explicit exclusion policy"
+      "nine-repository architecture registry and explicit exclusion policy"
     ],
     "does_not_host_runtime": true,
     "does_not_own_identity_or_data": true
@@ -82,6 +82,12 @@
       "fullName": "Trendyzima/communitynotes",
       "role": "knowledge-context",
       "apiDirection": "notes/rating/scoring research; Main owns runtime records and authorization"
+    },
+    {
+      "id": "backend-migration-source",
+      "fullName": "Trendyzima/Testagram-backend-",
+      "role": "migration-source",
+      "apiDirection": "ninth integrated repository; owner-reported Instabox VPS workload/source to be inventoried and migrated; not an approved target runtime"
     }
   ],
   "api_surfaces": {
@@ -153,7 +159,7 @@
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
     "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced.",
-    "Exactly eight repositories belong to the product architecture; Testagram-backend- and Testagram-data-centre- are excluded.",
+    "Exactly nine repositories participate in the integrated programme; Testagram-backend- is the ninth migration source and Testagram-data-centre- remains supporting/legacy.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "No VPS or persistent self-hosted production runner is permitted."
   ]
