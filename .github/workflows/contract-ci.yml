@@ -2,7 +2,7 @@ name: API contract CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'integration/**']
   pull_request:
   workflow_dispatch:
 
