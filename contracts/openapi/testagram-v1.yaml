@@ -835,16 +835,42 @@ paths:
       operationId: refreshConnectedBloggerBlogs
       tags: [Publishing]
       summary: Refresh the authenticated member's connected Blogger blogs
+      description: |
+        Uses the Main Worker session authority. Web clients authenticate with the
+        HttpOnly flixnet_session cookie; native clients authenticate with a
+        Main-issued opaque bearer token. These are alternative credentials, not
+        credentials that must be sent together. The handler refreshes the saved
+        Google Blogger grant, discovers writable blogs, and reconciles only records
+        owned by the authenticated Testagram member. An empty or anomalous provider
+        result preserves previously connected member-owned blogs. Provider, token,
+        rate-limit and persistence failures return stage-aware diagnostics; they
+        do not authorize deletion of existing blog records.
       security:
         - testagramBearer: []
+        - testagramWebSession: []
       responses:
         '200':
-          description: Refreshed list of blogs owned or author-managed by the member.
+          description: Discovery and owner-scoped reconciliation result, including connected blogs and aggregate recovery diagnostics.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+              schema: { $ref: '#/components/schemas/BloggerRefreshResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: No writable member-owned Blogger blog is connected. }
+        '409':
+          description: No saved Blogger authorization exists; the member must complete Blogger authorization before discovery.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerRefreshErrorResponse' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '502':
+          description: Google token or Blogger provider discovery failed; existing connections are preserved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerRefreshErrorResponse' }
+        '503':
+          description: Main could not complete the request or safely reconcile persistence; retry according to the returned diagnostic.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerRefreshErrorResponse' }
   /api/blogs/sync-status:
     get:
       operationId: getBloggerSyncStatus
@@ -1582,6 +1608,43 @@ components:
         expires_in: { type: integer, const: 900 }
         refresh_expires_in: { type: integer, const: 2592000 }
         token_type: { type: string, const: Bearer }
+    BloggerRefreshResponse:
+      type: object
+      additionalProperties: true
+      required: [blogs, onboardingStatus, syncQueued, discoveredBlogCount, connectedBlogCount, knownBlogCount, revokedBlogCount, preservedExistingConnections, restoredRevokedConnections]
+      properties:
+        blogs:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required: [blog_id, name, url, role]
+            properties:
+              blog_id: { type: string, pattern: '^\\d{5,30}$' }
+              name: { type: string }
+              url: { type: string, format: uri }
+              role: { type: string, enum: [ADMIN, AUTHOR] }
+        onboardingStatus: { type: string, enum: [connected, blogger_setup_required] }
+        syncQueued: { type: boolean }
+        discoveredBlogCount: { type: integer, minimum: 0 }
+        connectedBlogCount: { type: integer, minimum: 0 }
+        knownBlogCount: { type: integer, minimum: 0 }
+        revokedBlogCount: { type: integer, minimum: 0 }
+        preservedExistingConnections: { type: boolean }
+        restoredRevokedConnections: { type: integer, minimum: 0 }
+        discoveryWarning: { type: [string, "null"] }
+    BloggerRefreshErrorResponse:
+      type: object
+      additionalProperties: true
+      required: [error]
+      properties:
+        error: { type: string }
+        onboardingStatus: { type: string, enum: [authorization_required, discovery_error, persistence_error] }
+        diagnosticCode: { type: string }
+        lastErrorCode: { type: string }
+        failureStage: { type: string }
+        requestId: { type: string }
+        retryable: { type: boolean }
     BloggerSyncStatus:
       type: object
       additionalProperties: false
