@@ -143,7 +143,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "c4b0ff78e42092c9e8c5e01eae93f5a656257e1e",
+      "ref": "3a4e4ca66b03914409016c8eee3fdfee24750359",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         "README.md",
