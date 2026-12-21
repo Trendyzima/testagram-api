@@ -1,12 +1,69 @@
+# TESTAGRAM-API — canonical contracts and compatibility authority
+
+## Purpose in the Testagram ecosystem
+
+The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines how all eight peer repositories exchange data with Main.
+
+**Boundary:** It hosts no product runtime and cannot independently change production behavior. Main implements the contracts; clients and workers consume them.
+
+
+## Testagram's current nine-repository architecture (owner-approved)\n\nCanonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VIDEO_DISCOVERY_CONTRACT_V1.md](docs/VIDEO_DISCOVERY_CONTRACT_V1.md).
+
+This current contract supersedes older README references to six, seven or eight repositories and any conflicting historical deployment topology.
+
+| Repository | Responsibility | Runtime boundary |
+|---|---|---|
+| blogger-and-GitHub- | Main webapp, sole production API, identity, authorization, D1 video catalogue, feeds, Blogger integration and releases | Sole product runtime |
+| testagram-flutter-client- | Android/mobile UX, device media selection, native playback and client state | Client only; consumes Main APIs |
+| testagram-api | Versioned API contracts, event schemas, OpenAPI, SDKs and compatibility rules | Contract authority; no runtime |
+| actions-rank | Cross-repository CI, bounded ingestion orchestration, resource-policy checks and offline ranking evaluation | GitHub Actions control plane |
+| federation | ActivityPub/WebFinger protocol primitives and serialization | Library; Main owns execution and identity |
+| cdn- | Media-origin compatibility, HTTP range, cache and playback conformance tests | Compatibility tooling; no canonical media store |
+| the-algorithm | Deterministic ranking logic, research and offline evaluation | No independent public ranking runtime |
+| communitynotes | Community context/notes methodology, scoring research and offline evaluation | Main owns notes and moderation state |
+| Testagram-backend- | Isolated temporary InstaBox video-discovery/validation worker and reusable ingestion logic | Optional bounded worker; not a second product backend |
+
+### Unified video ingestion and delivery
+
+The temporary InstaBox worker scans only public `blogspot.com` Atom feeds; custom-domain Blogger blogs remain supported through Main's normal synchronization path.
+
+1. Main is authoritative for member identity, Google/Blogger grants, connected blog IDs, ownership, public visibility, the durable D1 video catalogue, feed APIs and deployment.
+2. Actions Rank schedules or dispatches bounded jobs. The dedicated InstaBox worker in Testagram-backend- fetches Blogger post metadata and validates eligible video references; it does not own users, sessions, social records or the permanent catalogue.
+3. Worker results use a versioned Testagram API contract. Main independently revalidates the member/blog/post relationship, visibility, canonical source and idempotency before upserting metadata.
+4. Blogger remains the canonical binary host for public Blogger videos. D1 stores durable metadata and stable pagination keys, not video bytes. No temporary worker URL may enter a public feed.
+5. The webapp and Flutter consume Main's public video/feed APIs. CDN and Flutter tests verify byte-range playback, seeking, buffering and Blogger's native video.g player.
+6. Federation carries eligible public activity references without copying media. Ranking can reorder only Main-authorized candidate IDs. Community Notes adds separately attributed context and never silently edits source posts.
+7. When InstaBox is idle or unavailable, previously indexed feed entries remain available. New discovery waits for the next successful run. Playback still depends on the canonical Blogger source being reachable.
+
+### InstaBox resource and lifecycle policy
+
+- Run only a dedicated video-ingestion workload, not the retired general-purpose Go API/PostgreSQL/MinIO stack.
+- Wake only for real bounded jobs; no artificial keepalive probes or endless resume loops.
+- Enforce job deadlines, concurrency limits, download byte caps, CPU/memory limits, disk watermarks, per-job scratch directories, log rotation and cleanup on success, failure, timeout and restart.
+- Persist checkpoints and accepted metadata outside the worker before deleting scratch data. Never delete persistent databases, volumes or user media during cleanup.
+- Allow provider auto-pause after each bounded batch. The orchestration runs hourly so even the default 30-minute idle policy can suspend the machine between jobs; it never wakes an operator-stopped machine. Disposable-machine deletion is allowed only after proving no durable state is stored on that machine.
+- Keep secrets in approved GitHub Actions/Worker secret stores. Never put InstaBox credentials, Google grants or service tokens in client code, logs or committed files.
+- Existing authentication, member-owned Blogger ownership and canonical production domains remain unchanged.
+
+### Integration acceptance
+
+Prove duplicate-safe discovery; Main-side ownership and visibility enforcement; durable feed availability while InstaBox is stopped; stable pagination; transient-fetch recovery; cleanup after success and crash; resource-limit enforcement; Blogger-native playback and HTTP range behavior; and no authentication regression. A green repository build alone is not system acceptance.
+
+**This repository owns:** versioned public/internal API schemas, OpenAPI documents, ingestion job/result envelopes, event definitions, error semantics, cursor contracts, compatibility tests and SDK generation. It does not host an API gateway, database or worker runtime.
+
+**Video integration:** define worker-to-Main ingestion request/response, stable job/run identifiers, idempotency key, blog/post identity tuple, source and visibility evidence, metadata fields, bounded result sizes, retryable/permanent error classes and pagination contract. Never expose Google tokens, InstaBox secrets or private member data to public clients. Main remains the only production API implementation.
+
+---
+
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all nine Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, general-purpose VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all six Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
-## Authoritative nine-repository architecture
+## Historical six-repository baseline (superseded by the nine-repository architecture)
 
-The authoritative ownership map is [nine-repository-architecture.json](contracts/registry/eight-repository-architecture.json). The registry is the sole authoritative ownership source; its historical filename is retained for compatibility.
+The authoritative ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json).
 
 | Repository | Responsibility |
 |---|---|
@@ -16,11 +73,8 @@ The authoritative ownership map is [nine-repository-architecture.json](contracts
 | [Testagram API](https://github.com/Trendyzima/testagram-api) | Central source of truth for all public/internal API contracts, schemas, route inventory, SDKs, versioning and cross-repository compatibility; no runtime |
 | [Federation](https://github.com/Trendyzima/federation) | ActivityPub/WebFinger protocol library used through Main |
 | [CDN](https://github.com/Trendyzima/cdn-) | Compatibility/delivery tooling only; not a canonical public media store or separate video runtime |
-| [The Algorithm](https://github.com/Trendyzima/the-algorithm) | Ranking research and deterministic offline evaluation; no standalone production runtime; AGPL-3.0 review required before source reuse |
-| [Community Notes](https://github.com/Trendyzima/communitynotes) | Notes/rating/scoring research and offline evaluation; Main owns product records; Apache-2.0 and third-party artifact notices must be reviewed |
-| [Testagram Backend](https://github.com/Trendyzima/Testagram-backend-) | Ninth repository: legacy Go/PostgreSQL source and owner-reported current Instabox VPS workload; migrate required responsibilities before VPS retirement; not a target runtime |
 
-`Trendyzima/Testagram-backend-` is repository nine: the existing Go/PostgreSQL backend source and owner-reported current Instabox VPS workload. Inventory and migrate its required responsibilities into Main/approved managed services; it is not an approved target runtime. `Trendyzima/Testagram-data-centre-` remains supporting/legacy pending reconciliation. There is no general-purpose VPS backend, standalone Go API, Data Centre video service, HLS/DASH runtime or separate production gateway. The only VPS exception is an optional, disabled-by-default video-feed metadata ingestion worker sourced from repository nine; it has a four-hour maximum scratch TTL, hard quotas and no video binaries. Cloudflare Workers/Pages/D1 remain authoritative, and federation never depends on the VPS. GitHub Actions remains the build/deploy control plane.
+There is no always-on VPS runtime, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. An optional, temporary InstaBox machine may run only the bounded metadata-only Blogger video-discovery worker defined by the API contract; it is not a product runtime, database, public API or media host. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
 ## Main-owned authentication contract
 
@@ -57,8 +111,8 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/internal/openapi/ — private contract snapshots; historical Federation service snapshots are not active runtime APIs.
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
-- contracts/registry/eight-repository-architecture.json — authoritative nine-repository ownership and runtime invariants.
-- contracts/registry/eight-repository-media-authority.json — media storage authority.
+- contracts/registry/six-repository-architecture.json — authoritative six-repository ownership and media invariants.
+- contracts/registry/six-repository-media-authority.json — media storage authority.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
 - scripts/ — contract source checkout, schema and route validation.
@@ -73,18 +127,18 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, nine-repository ownership, immutable peer source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, six-repository ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
-The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:eight-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
+The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:six-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
 ## API governance boundary
 
-Every API surface across the nine repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, The Algorithm and Community Notes remain offline research/evaluation sources, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
+Every API surface across the six repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
 
 ## Production boundaries
 
 - Do not deploy this repository as an API server.
-- Do not configure a general-purpose VPS API, Docker-hosted product runtime, container registry deployment, InstaBox full-stack backend or standalone video backend. The narrowly scoped metadata-only video-ingestion worker is governed by the machine-readable architecture registry and Main's VPS ingestion contract.
+- Do not configure a VPS, Docker service, container registry, InstaBox machine or standalone video backend.
 - Do not change DNS or production origins from this repository.
 - Do not publish private internal schemas or service credentials in Flutter builds.
 - Production deployment is owned by Main's GitHub Actions workflows and Cloudflare environments.
