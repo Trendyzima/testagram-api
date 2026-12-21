@@ -1,6 +1,6 @@
 # TESTAGRAM-API — canonical contracts and compatibility authority
 
-## Testagram's current nine-repository architecture (owner-approved)
+## Testagram's current nine-repository architecture (owner-approved)\n\nCanonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VIDEO_DISCOVERY_CONTRACT_V1.md](docs/VIDEO_DISCOVERY_CONTRACT_V1.md).
 
 This current contract supersedes older README references to six, seven or eight repositories and any conflicting historical deployment topology.
 
