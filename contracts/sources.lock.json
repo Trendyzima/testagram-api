@@ -39,8 +39,15 @@
         "worker/migrations/20261219_social_post_views.sql",
         "wrangler.toml"
       ],
-      "candidateRef": null,
-      "candidateSourcePaths": []
+      "candidateRef": "f921c9cf9a95d816e8c95012e8d62e85d4ea3376",
+      "candidateSourcePaths": [
+        "worker/index.ts",
+        "tool/test-instabox-video-ingestion.mjs",
+        "docs/INSTABOX_VIDEO_WORKER_OPERATIONS.md",
+        ".github/workflows/testagram-ci.yml",
+        "worker/email-auth.ts",
+        "worker/migrations/20261220_email_password_auth.sql"
+      ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
