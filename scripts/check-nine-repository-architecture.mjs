@@ -8,7 +8,7 @@ const dartClient = readFileSync("packages/dart/lib/testagram_api.dart", "utf8");
 const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
-const apiGovernance = readJson("contracts/registry/api-governance.json");
+const apiGovernance = readJson("contracts/registry/api-governance.json");\nconst videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");
 
 assert.equal(architecture.architecture, "testagram-nine-repository-optional-instabox-video-worker");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
@@ -21,7 +21,7 @@ assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Tre
 assert.equal(apiGovernance.repositories.length, 9);
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
-assert.equal(architecture.runtime.vps_required, false);\nassert.equal(architecture.runtime.instabox_video_worker.enabled, true);\nassert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
+assert.equal(architecture.runtime.vps_required, false);\nassert.equal(architecture.runtime.instabox_video_worker.enabled, true);\nassert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);\nassert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);\nassert.equal(videoDiscoverySchema.properties.candidates.maxItems, 500);\nassert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");\nassert.equal(sources.repositories["video-worker"].ref.length, 40);
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
