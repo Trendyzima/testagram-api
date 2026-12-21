@@ -129,7 +129,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "a9428eedfc8027d64d4344f768f479beef42874d",
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "b66ea065ba80b3268cd95285cc057349c1d81e5c",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.email_password_auth.authority, "Main Worker and Cloudflare D1");
