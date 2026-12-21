@@ -106,29 +106,16 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "main": [
-    "Trendyzima/blogger-and-GitHub-",
-    "a3bf327e822defc3980034a9f188d3006818e6ed"
-  ],
-  "flutter-client": [
-    "Trendyzima/testagram-flutter-client-",
-    "28718ae82fb1b6f88c61718157358f0bf317eef3"
-  ],
-  "actions-rank": [
-    "Trendyzima/actions-rank",
-    "d6d9382e44f9b321ddbd7be4fd49caa1916301de"
-  ],
-  "federation": [
-    "Trendyzima/federation",
-    "b66ea065ba80b3268cd95285cc057349c1d81e5c"
-  ],
-  "cdn": [
-    "Trendyzima/cdn-",
-    "e87cdceea5aade36b9dcd9821977422a5d186923"
-  ]
+  "main": ["Trendyzima/blogger-and-GitHub-", "a3bf327e822defc3980034a9f188d3006818e6ed"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "28718ae82fb1b6f88c61718157358f0bf317eef3"],
+  "actions-rank": ["Trendyzima/actions-rank", "d6d9382e44f9b321ddbd7be4fd49caa1916301de"],
+  "federation": ["Trendyzima/federation", "b66ea065ba80b3268cd95285cc057349c1d81e5c"],
+  "cdn": ["Trendyzima/cdn-", "e87cdceea5aade36b9dcd9821977422a5d186923"],
+  "algorithm": ["Trendyzima/the-algorithm", "5db2a1c8bc901c52ef3d907d7ed2444593e1da25"],
+  "community-notes": ["Trendyzima/communitynotes", "2704b2d9c871a404017d989317b3cf011b6eb384"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
-  "Only the five approved peer repositories may be source-pinned; retired backend/data-centre/algorithm repositories are forbidden.");
+  "Exactly seven peer repositories are pinned; the two excluded legacy backend/data-centre repositories are forbidden.");
 for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
   assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
@@ -140,6 +127,10 @@ assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "a9428eedfc
 assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
+assert.equal(sources.repositories.algorithm.license, "AGPL-3.0");
+assert.equal(sources.repositories.algorithm.runtimeAllowed, false);
+assert.equal(sources.repositories["community-notes"].license, "Apache-2.0");
+assert.equal(sources.repositories["community-notes"].runtimeAllowed, false);
 assert.equal(architecture.runtime.email_password_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(architecture.runtime.email_password_auth.enabled_by_default, false);
 assert.equal(architecture.runtime.email_password_auth.consent, "18+ age confirmation and versioned Terms/Privacy acceptance");
