@@ -9,7 +9,8 @@ const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
-const videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");\nconst videoSourcesSchema = readJson("contracts/schemas/video-discovery-sources-v1.schema.json");
+const videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");
+const videoSourcesSchema = readJson("contracts/schemas/video-discovery-sources-v1.schema.json");
 
 assert.equal(architecture.architecture, "testagram-nine-repository-optional-instabox-video-worker");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
