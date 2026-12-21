@@ -22,7 +22,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:sdk
       - run: npm test
-      - run: npm run audit:six-repository
+      - run: npm run audit:eight-repository
 
   validate-dart:
     runs-on: ubuntu-latest
