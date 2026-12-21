@@ -17,8 +17,10 @@ paths:
       summary: Get bounded public Blogger feed sources for the temporary worker
       description: |
         Requires the same dedicated VIDEO_INGESTION_TOKEN bearer secret as
-        candidate submission. Main returns at most 20 public-feed URLs and blog
-        IDs for connected writable blogs with public Testagram profiles. It
+        candidate submission. Main returns at most 20 public blogspot.com Atom-feed URLs and blog IDs
+        for connected writable blogs with public Testagram profiles. Custom-domain
+        Blogger blogs remain covered by Main's existing sync path and are not sent
+        to this temporary worker. It
         returns no owner IDs, Google grants, OAuth tokens or private post content.
         The worker must treat all source URLs as untrusted and fetch metadata only.
       security:
