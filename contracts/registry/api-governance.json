@@ -32,7 +32,18 @@
       "social graph, posts, feeds, moderation and notifications",
       "federation eligibility, ActivityPub routes, persistence and delivery orchestration",
       "Main-owned email/password registration, verified-email activation and password recovery"
-    ]
+    ],
+    "optional_vps_ingestion": {
+      "enabled_by_default": false,
+      "owner": "Trendyzima/Testagram-backend-",
+      "purpose": "Blogger video-feed metadata discovery and injection only",
+      "control_plane": "Main Worker and D1",
+      "scratch_ttl_max_seconds": 14400,
+      "immediate_delete_after_main_ack": true,
+      "stores_video_binaries": false,
+      "hosts_federation": false,
+      "platform_dependency": false
+    }
   },
   "repositories": [
     {
@@ -158,9 +169,10 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced.",
+    "No Supabase, Xclone, general-purpose VPS backend, competing backend or second media binary store is introduced; the only VPS exception is the bounded metadata-only Blogger video-ingestion worker.",
     "Exactly nine repositories participate in the integrated programme; Testagram-backend- is the ninth migration source and Testagram-data-centre- remains supporting/legacy.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
-    "No VPS or persistent self-hosted production runner is permitted."
+    "No persistent self-hosted production runner or general-purpose VPS backend is permitted; the optional Blogger video metadata worker has a four-hour maximum scratch TTL, hard quotas and no binary storage.",
+    "Federation endpoints, signing keys, inbox/outbox, remote fetch and delivery remain on Main/Cloudflare and operate with the VPS offline."
   ]
 }
