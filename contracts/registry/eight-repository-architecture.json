@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "architecture": "testagram-nine-repository-no-vps",
+  "architecture": "testagram-nine-repository-blogger-cloudflare-bounded-vps-video-ingestion",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime-and-production-source-of-truth",
@@ -52,6 +52,33 @@
       "password_reset": "Hashed one-time 30-minute token; revoke all web/mobile sessions",
       "consent": "18+ age confirmation and versioned Terms/Privacy acceptance",
       "google_linking": "A verified Google identity with the same email links to the existing Main email/password member; no duplicate member"
+    },
+    "optional_vps_video_ingestion": {
+      "enabled_by_default": false,
+      "repository_source": "Trendyzima/Testagram-backend-",
+      "purpose": "Blogger video-feed metadata discovery, normalization and injection only",
+      "authority": "Main Worker and D1 retain identity, blog ownership, authorization, durable jobs, verification and canonical feed state",
+      "scratch_ttl_max_seconds": 14400,
+      "delete_after_main_ack": true,
+      "scratch_content": [
+        "bounded feed metadata manifests",
+        "job payloads",
+        "checksums",
+        "non-sensitive diagnostic state"
+      ],
+      "prohibited": [
+        "video binaries",
+        "playback proxy",
+        "transcoding",
+        "HLS/DASH",
+        "federation endpoints or delivery",
+        "OAuth tokens or cookies",
+        "general API runtime",
+        "local product database"
+      ],
+      "offline_behavior": "Main serves verified D1 feed metadata and defers new discovery when VPS is asleep or unavailable",
+      "hard_quotas_required": true,
+      "provider_free_tier_guaranteed": false
     }
   },
   "repositories": [
@@ -98,7 +125,7 @@
     {
       "id": "backend-migration-source",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "ninth integrated repository; legacy Go/PostgreSQL source and owner-reported current Instabox VPS workload; inventory and migrate required responsibilities; not an approved target runtime"
+      "role": "ninth integrated repository; source for an optional bounded VPS Blogger video-feed metadata ingestion worker; historical Go/PostgreSQL/Compose stack is not a competing product runtime"
     }
   ],
   "excludedRepositories": [
@@ -110,7 +137,7 @@
   ],
   "invariants": [
     "Main is the only production API/runtime, identity authority, authorization authority and D1 owner.",
-    "No VPS, persistent self-hosted runner, Docker-hosted production service, competing backend, second database or second identity authority.",
+    "No general-purpose VPS backend, persistent self-hosted runner, Docker-hosted product service, competing backend, second database or second identity authority; the only VPS exception is the disabled-by-default, bounded metadata-only Blogger video-ingestion lane.",
     "Do not modify working authentication/OIDC/session flows as part of this integration.",
     "Preserve member-owned Blogger blog IDs, post IDs, OAuth grants and publication ownership.",
     "Main retrieves and authorizes candidates before ranking; ranker output must be a bounded subset of submitted IDs; Main reapplies authorization after ranking.",
@@ -120,7 +147,9 @@
     "Public Blogger media bytes remain on the publishing member's Blogger blog; private/encrypted media must not use public Blogger storage.",
     "No private feed history, tokens, email, private posts or raw behavioral histories in CI/evaluation events.",
     "No fabricated engagement, consensus, ranking quality, provider success or production acceptance.",
-    "Testagram-backend- is repository nine and a temporary migration source; its owner-reported live Instabox deployment must be verified and migrated before VPS retirement."
+    "Testagram-backend- is repository nine and a temporary migration source; its owner-reported live Instabox deployment must be verified and migrated before VPS retirement.",
+    "The optional VPS video-ingestion lane has a maximum four-hour metadata scratch TTL, hard byte/inode quotas, immediate deletion after Main acknowledgment and must not store or deliver video binaries.",
+    "Federation endpoints, actor keys, inbox/outbox, remote fetch and delivery are Main/Cloudflare-only and must function with the VPS offline."
   ],
   "ci_policy": {
     "cross_repository_pins": "immutable commit SHA",
