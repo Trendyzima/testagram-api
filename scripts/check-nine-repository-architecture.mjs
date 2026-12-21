@@ -9,7 +9,7 @@ const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
-const videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");
+const videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");\nconst videoSourcesSchema = readJson("contracts/schemas/video-discovery-sources-v1.schema.json");
 
 assert.equal(architecture.architecture, "testagram-nine-repository-optional-instabox-video-worker");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
@@ -26,7 +26,7 @@ assert.equal(architecture.runtime.vps_required, false);
 assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
 assert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
 assert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);
-assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 20);
+assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 20);\nassert.equal(videoSourcesSchema.properties.sources.maxItems, 20);
 assert.equal(apiGovernance.api_surfaces.video_discovery.openapi_file, "contracts/internal/openapi/video-discovery-worker-v1.yaml");
 assert.ok(readFileSync("contracts/internal/openapi/video-discovery-worker-v1.yaml", "utf8").includes("/api/internal/video-discovery/candidates"));
 assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
