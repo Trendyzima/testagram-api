@@ -21,7 +21,7 @@ Never trust a worker-supplied owner ID, author name, media URL, visibility flag 
 
 ## Operational limits
 
-- At most 20 source feeds, 100 Atom entries per feed, 1.2 MB per feed and 12 MB total feed bytes.
+- At most 20 source feeds, 100 Atom entries per feed, 1.2 MB per feed and 24 MB total feed bytes.
 - At most 3 concurrent feed requests, 12-second request timeout, and one candidate hint per blog (at most 20 records).
 - Media bytes downloaded: exactly zero. This worker is metadata discovery, not a video mirror.
 - Candidate output is a hint. Existing Main-side scheduled Blogger sync remains authoritative and can recover if InstaBox is unavailable.
