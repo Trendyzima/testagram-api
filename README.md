@@ -1,12 +1,12 @@
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all six Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all eight Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
-## Authoritative six-repository architecture
+## Authoritative eight-repository architecture
 
-The authoritative ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json).
+The authoritative ownership map is [eight-repository-architecture.json](contracts/registry/eight-repository-architecture.json). The old six-repository filename is retained only as a compatibility pointer.
 
 | Repository | Responsibility |
 |---|---|
@@ -16,8 +16,10 @@ The authoritative ownership map is [six-repository-architecture.json](contracts/
 | [Testagram API](https://github.com/Trendyzima/testagram-api) | Central source of truth for all public/internal API contracts, schemas, route inventory, SDKs, versioning and cross-repository compatibility; no runtime |
 | [Federation](https://github.com/Trendyzima/federation) | ActivityPub/WebFinger protocol library used through Main |
 | [CDN](https://github.com/Trendyzima/cdn-) | Compatibility/delivery tooling only; not a canonical public media store or separate video runtime |
+| [The Algorithm](https://github.com/Trendyzima/the-algorithm) | Ranking research and deterministic offline evaluation; no standalone production runtime; AGPL-3.0 review required before source reuse |
+| [Community Notes](https://github.com/Trendyzima/communitynotes) | Notes/rating/scoring research and offline evaluation; Main owns product records; Apache-2.0 and third-party artifact notices must be reviewed |
 
-There is no VPS, InstaBox machine, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
+`Trendyzima/Testagram-backend-` and `Trendyzima/Testagram-data-centre-` are explicitly excluded and must not be production dependencies. There is no VPS, InstaBox machine, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
 ## Main-owned authentication contract
 
@@ -54,7 +56,7 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/internal/openapi/ — private contract snapshots; historical Federation service snapshots are not active runtime APIs.
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
-- contracts/registry/six-repository-architecture.json — authoritative six-repository ownership and media invariants.
+- contracts/registry/eight-repository-architecture.json — authoritative eight-repository ownership and runtime invariants.
 - contracts/registry/six-repository-media-authority.json — media storage authority.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
@@ -70,13 +72,13 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, six-repository ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, eight-repository ownership, seven immutable peer source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
-The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:six-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
+The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:eight-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
 ## API governance boundary
 
-Every API surface across the six repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
+Every API surface across the eight repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, The Algorithm and Community Notes remain offline research/evaluation sources, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
 
 ## Production boundaries
 
