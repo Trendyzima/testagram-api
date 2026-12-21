@@ -41,7 +41,7 @@
     "candidates_found": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 500
+      "maximum": 20
     },
     "feed_bytes_read": {
       "type": "integer",
@@ -58,7 +58,7 @@
     },
     "candidates": {
       "type": "array",
-      "maxItems": 500,
+      "maxItems": 20,
       "items": {
         "type": "object",
         "additionalProperties": false,
