@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-const architecture = readJson("contracts/registry/six-repository-architecture.json");
+const architecture = readJson("contracts/registry/eight-repository-architecture.json");
 const openapi = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
 const dartClient = readFileSync("packages/dart/lib/testagram_api.dart", "utf8");
 const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
@@ -31,7 +31,7 @@ assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzim
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
-assert.deepEqual(new Set(architecture.excludedRepositories), new Set(["Trendyzima/Testagram-backend-", "Trendyzima/Testagram-data-centre-"]));
+assert.deepEqual(new Set(architecture.excludedRepositories.map((item) => item.full_name)), new Set(["Trendyzima/Testagram-backend-", "Trendyzima/Testagram-data-centre-"]));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
