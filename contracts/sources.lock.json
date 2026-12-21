@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "fd0135b1b5de7f8d8f08497be269571423f9f65e",
+      "ref": "3e2e30f66bf1d14fdc97817ba7945780a46c6702",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -39,23 +39,12 @@
         "worker/migrations/20261219_social_post_views.sql",
         "wrangler.toml"
       ],
-      "candidateRef": "02084494618698a9c49d74d4246795e35d16ba2f",
-      "candidateSourcePaths": [
-        ".github/workflows/deploy-worker.yml",
-        "package.json",
-        "src/auth-panel.tsx",
-        "src/main.tsx",
-        "src/style.css",
-        "tool/test_email_auth_contract.mjs",
-        "worker/email-auth.ts",
-        "worker/migrations/20261220_email_password_auth.sql",
-        "worker/schema.sql",
-        "wrangler.toml"
-      ]
+      "candidateRef": null,
+      "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "f81140dcbbda22a6fc2d6b84f3f2a4b45124e947",
+      "ref": "ae07530e55b6057148e482a4053f81fa26f7e342",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -83,7 +72,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "e34527636b29563ac62b225fe70db9aa792176c4",
+      "ref": "012af05e966a2ee59a8307099f72a7e4e155e27f",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
