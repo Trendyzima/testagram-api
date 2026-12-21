@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "architecture": "testagram-eight-repository-no-vps",
+  "architecture": "testagram-nine-repository-no-vps",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime-and-production-source-of-truth",
@@ -94,17 +94,17 @@
       "id": "community-notes",
       "full_name": "Trendyzima/communitynotes",
       "role": "notes/rating/helpfulness/consensus research and offline evaluation; Main owns product records and authorization"
+    },
+    {
+      "id": "backend-migration-source",
+      "full_name": "Trendyzima/Testagram-backend-",
+      "role": "ninth integrated repository; legacy Go/PostgreSQL source and owner-reported current Instabox VPS workload; inventory and migrate required responsibilities; not an approved target runtime"
     }
   ],
   "excludedRepositories": [
     {
-      "full_name": "Trendyzima/Testagram-backend-",
-      "status": "excluded-from-the-eight-repository-product-architecture",
-      "production_dependency": false
-    },
-    {
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "status": "excluded-from-the-eight-repository-product-architecture",
+      "status": "supporting-legacy-pending-responsibility-reconciliation",
       "production_dependency": false
     }
   ],
@@ -119,7 +119,8 @@
     "Federation exports only eligible public content and never bypasses blocks, privacy, deletion or moderation.",
     "Public Blogger media bytes remain on the publishing member's Blogger blog; private/encrypted media must not use public Blogger storage.",
     "No private feed history, tokens, email, private posts or raw behavioral histories in CI/evaluation events.",
-    "No fabricated engagement, consensus, ranking quality, provider success or production acceptance."
+    "No fabricated engagement, consensus, ranking quality, provider success or production acceptance.",
+    "Testagram-backend- is repository nine and a temporary migration source; its owner-reported live Instabox deployment must be verified and migrated before VPS retirement."
   ],
   "ci_policy": {
     "cross_repository_pins": "immutable commit SHA",
