@@ -22,7 +22,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:sdk
       - run: npm test
-      - run: npm run audit:six-repository
+      - run: npm run audit:nine-repository
+      - name: Verify bounded video discovery schemas
+        run: python3 -m unittest discover -s tests -p 'video_discovery_schema_test.py' -v
 
   validate-dart:
     runs-on: ubuntu-latest
