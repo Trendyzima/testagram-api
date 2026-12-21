@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 3,
+  "architecture": "testagram-nine-repository-optional-instabox-video-worker",
+  "canonicalRegistry": "contracts/registry/nine-repository-architecture.json",
+  "deprecatedFilename": true,
+  "note": "Compatibility filename only. The authoritative roster contains nine repositories; consult the canonical nine-repository registry."
+}
