@@ -1,0 +1,196 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+const architecture = readJson("contracts/registry/eight-repository-architecture.json");
+const openapi = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
+const dartClient = readFileSync("packages/dart/lib/testagram_api.dart", "utf8");
+const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
+const routes = readJson("contracts/route-inventory/backend-public-routes.json");
+const sources = readJson("contracts/sources.lock.json");
+const apiGovernance = readJson("contracts/registry/api-governance.json");
+
+assert.equal(architecture.architecture, "testagram-eight-repository-no-vps");
+assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
+assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration-control-plane");
+assert.equal(apiGovernance.authority.does_not_host_runtime, true);
+assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
+assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
+assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
+assert.equal(apiGovernance.repositories.length, 8);
+assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
+assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
+assert.equal(architecture.runtime.vps_required, false);
+assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
+assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
+assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
+assert.equal(architecture.repositories.length, 8);
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-flutter-client-"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/actions-rank"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
+assert.deepEqual(new Set(architecture.excludedRepositories.map((item) => item.full_name)), new Set(["Trendyzima/Testagram-backend-", "Trendyzima/Testagram-data-centre-"]));
+assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
+assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
+assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
+assert.ok(!openapi.includes("https://api.testagram.site"), "obsolete API hostname must not be published");
+assert.ok(dartClient.includes("https://api.blueski.top") === false, "SDK origins must be supplied by the consuming app, not hardcoded");
+assert.ok(dartClient.includes("'/api/posts'") && dartClient.includes("'/api/public/posts'"));
+assert.ok(tsClient.includes('publishBloggerPost') && tsClient.includes('"/api/posts"'));
+assert.doesNotMatch(dartClient + tsClient, /\/api\/social\/posts|\/api\/feed\/home/,
+  "Shared SDKs must not expose retired Backend routes.");
+for (const path of [
+  "/api/auth/capabilities",
+  "/api/auth/signup",
+  "/api/auth/login",
+  "/api/auth/verify-email",
+  "/api/auth/resend-verification",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+]) {
+  assert.ok(openapi.includes("\n  " + path + ":\n"), "Main email/password route must be contracted: " + path);
+  assert.ok(routes.routes.some((item) => item.path === path && item.status === "contracted"),
+    "Main email/password route must be contracted in the source-audited inventory: " + path);
+}
+assert.ok(openapi.includes("Google OIDC"), "Google OIDC must remain an available Main authentication method.");
+assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
+assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
+if (sources.repositories.main.candidateRef) {
+  assert.equal(routes.candidateSourceRef, sources.repositories.main.candidateRef, "candidate route inventory must pin the immutable Main pull-request source");
+  assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/email-auth.ts"));
+  assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/migrations/20261220_email_password_auth.sql"));
+} else {
+  assert.equal(routes.candidateSourceRef, null, "no unmerged Main candidate may be recorded when none is active");
+  assert.deepEqual(sources.repositories.main.candidateSourcePaths, [], "candidate source paths must be empty when no candidate is active");
+}
+assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/mobile/auth/exchange" && item.status === "contracted"));
+assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/media/upload-session" && item.status === "contracted"));
+assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") || item.path.startsWith("/v1/feed/")),
+  "legacy CDN and feed service routes must not appear in the current route inventory");
+assert.ok(!routes.routes.some((item) => item.path.startsWith("/api/video/")), "retired video routes must not remain active");
+assert.ok(routes.routes.some((item) => item.method === "GET" && item.path === "/api/public/videos" && item.status === "contracted"));
+const nativeProfileRoutes = [
+  ["GET", "/api/posts"],
+  ["GET", "/api/post-interactions"],
+  ["GET", "/api/members"],
+  ["GET", "/api/profile/links"],
+  ["POST", "/api/profile/links"],
+  ["GET", "/api/members/posts"],
+  ["GET", "/api/members/activity"],
+  ["GET", "/api/follows"],
+  ["POST", "/api/follows"],
+  ["DELETE", "/api/follows"],
+  ["GET", "/api/follow-requests"],
+  ["POST", "/api/follow-requests"],
+  ["POST", "/api/blocks"],
+  ["DELETE", "/api/blocks"],
+  ["GET", "/api/followers"],
+  ["GET", "/api/following"],
+];
+for (const [method, path] of nativeProfileRoutes) {
+  assert.ok(routes.routes.some((item) => item.method === method && item.path === path && item.status === "contracted"),
+    method + " " + path + " must be source-audited and contracted");
+  assert.ok(openapi.includes("\n  " + path + ":\n"), method + " " + path + " must appear in OpenAPI");
+}
+for (const operation of [
+  "getCanonicalPost", "getCanonicalPostInteractions", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
+  "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
+  "followMember", "unfollowMember", "blockMember", "unblockMember",
+  "decideFollowRequest",
+]) {
+  assert.ok(dartClient.includes(operation), "Dart SDK missing native profile operation: " + operation);
+  assert.ok(tsClient.includes(operation), "TypeScript SDK missing native profile operation: " + operation);
+}
+assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
+assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
+const expectedPeerPins = {
+  "main": ["Trendyzima/blogger-and-GitHub-", "cdb53115ceef150292f0abfd12bdf5f4e8f5f4a1"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "809f849677dfd3ab1b12629a591a909512b714d7"],
+  "actions-rank": ["Trendyzima/actions-rank", "013225948b25602ad7c127c721a3fab800f4c866"],
+  "federation": ["Trendyzima/federation", "78aa8e312120c26616a75c9a242e739b4b8478b2"],
+  "cdn": ["Trendyzima/cdn-", "3debdd9d178692e77bd5ddc22330df8ea6d6b6b8"],
+  "algorithm": ["Trendyzima/the-algorithm", "ce26170a6475da53ba9f179171dfd29306b7af5b"],
+  "community-notes": ["Trendyzima/communitynotes", "f5eb2afa20a9d88a40a3cb21133dfa1b3f9ed42f"]
+};
+assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
+  "Exactly seven peer repositories are pinned; the two excluded legacy backend/data-centre repositories are forbidden.");
+for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
+  assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
+  assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
+  assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
+  assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
+}
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "a9428eedfc8027d64d4344f768f479beef42874d",
+  "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
+assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
+  "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
+assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
+assert.equal(sources.repositories.algorithm.license, "AGPL-3.0");
+assert.equal(sources.repositories.algorithm.runtimeAllowed, false);
+assert.equal(sources.repositories["community-notes"].license, "Apache-2.0");
+assert.equal(sources.repositories["community-notes"].runtimeAllowed, false);
+assert.equal(architecture.runtime.email_password_auth.authority, "Main Worker and Cloudflare D1");
+assert.equal(architecture.runtime.email_password_auth.enabled_by_default, false);
+assert.equal(architecture.runtime.email_password_auth.consent, "18+ age confirmation and versioned Terms/Privacy acceptance");
+assert.equal(architecture.runtime.mobile_auth.callback, "testagram://oauth/callback");
+for (const route of [
+  "/auth/google/mobile/start:",
+  "/api/mobile/auth/exchange:",
+  "/api/mobile/auth/refresh:",
+  "/api/mobile/auth/logout:",
+  "/api/mobile/auth/session:",
+  "/api/mobile/blogger/authorization/start:",
+]) assert.ok(openapi.includes(route), "Main mobile OAuth route is missing from OpenAPI: " + route);
+assert.ok(openapi.includes("testagramMobileBearer:"), "Opaque mobile bearer scheme is missing from OpenAPI.");
+assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response schema is missing from OpenAPI.");
+
+const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
+const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
+const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
+for (const path of openApiPaths) {
+  assert.ok(contractedRoutes.some((route) => route.path === path),
+    `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
+}
+assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, openApiPaths.length,
+  "Every published OpenAPI path must be backed by at least one contracted route inventory operation.");
+for (const path of [
+  "/api/profiles/link",
+  "/api/media/upload-status",
+  "/api/media",
+  "/api/public/topics",
+  "/api/members/suggested",
+  "/api/notifications",
+  "/api/notifications/read",
+  "/api/mobile/blogger/authorization/start",
+  "/api/feed/engagement",
+  "/api/reactions",
+  "/api/reposts",
+  "/api/comments",
+]) {
+  assert.ok(contractedRoutes.some((route) => route.path === path), "Flutter Main operation is not centrally contracted: " + path);
+  assert.ok(dartClient.includes("'" + path + "'"), "Dart SDK is missing " + path);
+  assert.ok(tsClient.includes('"' + path + '"'), "TypeScript SDK is missing " + path);
+}
+const endpointBlock = tsClient.slice(tsClient.indexOf("export const endpoints = {"));
+for (const match of endpointBlock.matchAll(/:\s*"([^"]+)"/g)) {
+  assert.ok(contractedRoutes.some((route) => route.path === match[1]), "TypeScript SDK exposes an uncontracted route: " + match[1]);
+}
+assert.ok(openApiPaths.length > 0, "central OpenAPI catalogue must not be empty");
+for (const route of contractedRoutes) {
+  const marker = `  ${route.path}:`;
+  const start = openapi.indexOf(marker);
+  assert.notEqual(start, -1, `Contracted route missing from central OpenAPI: ${route.method} ${route.path}`);
+  const next = openapi.indexOf("\n  /", start + marker.length);
+  const block = openapi.slice(start, next < 0 ? openapi.length : next);
+  assert.ok(block.includes(`\n    ${route.method.toLowerCase()}:`),
+    `Contracted HTTP method missing from OpenAPI: ${route.method} ${route.path}`);
+}
+
+assert.ok(registeredOnlyRoutes.length > 0,
+  "Unreviewed handlers must remain visible as registered-only rather than silently becoming client APIs.");
+assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
+assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
+
+console.log("Eight-repository API governance passed: API repo owns contracts, Main is the only runtime, both additional repositories are integrated without standalone runtimes, and OpenAPI matches the source-audited route inventory.");
