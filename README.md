@@ -1,6 +1,6 @@
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all nine Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all nine Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, general-purpose VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
@@ -20,7 +20,7 @@ The authoritative ownership map is [nine-repository-architecture.json](contracts
 | [Community Notes](https://github.com/Trendyzima/communitynotes) | Notes/rating/scoring research and offline evaluation; Main owns product records; Apache-2.0 and third-party artifact notices must be reviewed |
 | [Testagram Backend](https://github.com/Trendyzima/Testagram-backend-) | Ninth repository: legacy Go/PostgreSQL source and owner-reported current Instabox VPS workload; migrate required responsibilities before VPS retirement; not a target runtime |
 
-`Trendyzima/Testagram-backend-` is repository nine: the existing Go/PostgreSQL backend source and owner-reported current Instabox VPS workload. Inventory and migrate its required responsibilities into Main/approved managed services; it is not an approved target runtime. `Trendyzima/Testagram-data-centre-` remains supporting/legacy pending reconciliation. There is no VPS, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the target architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
+`Trendyzima/Testagram-backend-` is repository nine: the existing Go/PostgreSQL backend source and owner-reported current Instabox VPS workload. Inventory and migrate its required responsibilities into Main/approved managed services; it is not an approved target runtime. `Trendyzima/Testagram-data-centre-` remains supporting/legacy pending reconciliation. There is no general-purpose VPS backend, standalone Go API, Data Centre video service, HLS/DASH runtime or separate production gateway. The only VPS exception is an optional, disabled-by-default video-feed metadata ingestion worker sourced from repository nine; it has a four-hour maximum scratch TTL, hard quotas and no video binaries. Cloudflare Workers/Pages/D1 remain authoritative, and federation never depends on the VPS. GitHub Actions remains the build/deploy control plane.
 
 ## Main-owned authentication contract
 
@@ -73,18 +73,18 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, nine-repository ownership, seven immutable peer source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, nine-repository ownership, immutable peer source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
 The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:eight-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
 ## API governance boundary
 
-Every API surface across the eight repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, The Algorithm and Community Notes remain offline research/evaluation sources, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
+Every API surface across the nine repositories is catalogued here. Main implements the production routes; this repository defines their reviewed request/response and security contracts. Flutter consumes only contracted Main operations. Federation and CDN remain libraries/compatibility fixtures, The Algorithm and Community Notes remain offline research/evaluation sources, not independent API servers. A route marked `registered-only` is intentionally not yet a stable SDK/client operation.
 
 ## Production boundaries
 
 - Do not deploy this repository as an API server.
-- Do not configure a VPS, Docker service, container registry, InstaBox machine or standalone video backend.
+- Do not configure a general-purpose VPS API, Docker-hosted product runtime, container registry deployment, InstaBox full-stack backend or standalone video backend. The narrowly scoped metadata-only video-ingestion worker is governed by the machine-readable architecture registry and Main's VPS ingestion contract.
 - Do not change DNS or production origins from this repository.
 - Do not publish private internal schemas or service credentials in Flutter builds.
 - Production deployment is owned by Main's GitHub Actions workflows and Cloudflare environments.
