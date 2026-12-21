@@ -57,6 +57,11 @@ test("Blogger refresh contract accepts Main web-cookie and native bearer session
   assert.ok(operation.includes("empty or anomalous"));
   assert.ok(spec.includes("BloggerRefreshResponse:") && spec.includes("preservedExistingConnections"));
   assert.ok(spec.includes("BloggerRefreshErrorResponse:") && spec.includes("failureStage"));
+  const syncStart = spec.indexOf("  /api/blogs/sync-status:");
+  const syncEnd = spec.indexOf("  /api/post-interactions:", syncStart);
+  const syncOperation = spec.slice(syncStart, syncEnd);
+  assert.ok(syncOperation.includes("- testagramBearer: []"));
+  assert.ok(syncOperation.includes("- testagramWebSession: []"));
 });
 
 test("the shared Flutter media path does not depend on the retired video service or object-store upload routes", () => {
