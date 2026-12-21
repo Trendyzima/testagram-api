@@ -32,18 +32,7 @@
       "social graph, posts, feeds, moderation and notifications",
       "federation eligibility, ActivityPub routes, persistence and delivery orchestration",
       "Main-owned email/password registration, verified-email activation and password recovery"
-    ],
-    "optional_vps_ingestion": {
-      "enabled_by_default": false,
-      "owner": "Trendyzima/Testagram-backend-",
-      "purpose": "Blogger video-feed metadata discovery and injection only",
-      "control_plane": "Main Worker and D1",
-      "scratch_ttl_max_seconds": 14400,
-      "immediate_delete_after_main_ack": true,
-      "stores_video_binaries": false,
-      "hosts_federation": false,
-      "platform_dependency": false
-    }
+    ]
   },
   "repositories": [
     {
@@ -62,7 +51,7 @@
       "id": "api",
       "fullName": "Trendyzima/testagram-api",
       "role": "central-api-control-plane",
-      "apiDirection": "governs contracts for all eight repositories; no runtime"
+      "apiDirection": "governs contracts for all nine repositories; no runtime"
     },
     {
       "id": "ranking",
@@ -95,10 +84,10 @@
       "apiDirection": "notes/rating/scoring research; Main owns runtime records and authorization"
     },
     {
-      "id": "backend-migration-source",
+      "id": "video-worker",
       "fullName": "Trendyzima/Testagram-backend-",
-      "role": "migration-source",
-      "apiDirection": "ninth integrated repository; owner-reported Instabox VPS workload/source to be inventoried and migrated; not an approved target runtime"
+      "role": "optional-bounded-ingestion-worker",
+      "apiDirection": "temporary InstaBox public Blogger metadata scanner; submits untrusted candidates to Main for independent validation; no identity, feed database or public API authority"
     }
   ],
   "api_surfaces": {
@@ -142,6 +131,19 @@
       "contract_directory": "contracts/schemas/",
       "governance_owner": "Trendyzima/testagram-api",
       "producer_consumer_validation": "Trendyzima/actions-rank"
+    },
+    "video_discovery": {
+      "contract_file": "contracts/schemas/video-discovery-candidates-v1.schema.json",
+      "worker": "Trendyzima/Testagram-backend-",
+      "worker_runtime": "optional bounded InstaBox machine",
+      "runtime_owner": "Trendyzima/blogger-and-GitHub-",
+      "validation": "Main re-fetches each candidate with existing member-owned Blogger grant and checks blog ownership, post ID, public visibility and canonical video reference",
+      "media_bytes_downloaded_by_worker": 0,
+      "durability": "Main D1 metadata catalogue; Blogger remains canonical public video binary host",
+      "openapi_file": "contracts/internal/openapi/video-discovery-worker-v1.yaml",
+      "operation_id": "submitVideoDiscoveryCandidates",
+      "authentication": "dedicated VIDEO_INGESTION_TOKEN bearer secret; server-side only",
+      "maximum_blog_ids_per_request": 4
     }
   },
   "contract_lifecycle": {
@@ -169,10 +171,11 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "No Supabase, Xclone, general-purpose VPS backend, competing backend or second media binary store is introduced; the only VPS exception is the bounded metadata-only Blogger video-ingestion worker.",
-    "Exactly nine repositories participate in the integrated programme; Testagram-backend- is the ninth migration source and Testagram-data-centre- remains supporting/legacy.",
+    "No Supabase, Xclone, VPS, competing backend or second media binary store is introduced.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
-    "No persistent self-hosted production runner or general-purpose VPS backend is permitted; the optional Blogger video metadata worker has a four-hour maximum scratch TTL, hard quotas and no binary storage.",
-    "Federation endpoints, signing keys, inbox/outbox, remote fetch and delivery remain on Main/Cloudflare and operate with the VPS offline."
+    "Exactly nine repositories belong to the Testagram ecosystem; Testagram-data-centre- remains excluded.",
+    "An optional InstaBox worker is permitted only for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
+    "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
+    "The existing Main-side Blogger synchronization and D1 catalogue remain authoritative when InstaBox is idle, stopped or unavailable."
   ]
 }
