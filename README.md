@@ -1,12 +1,12 @@
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all eight Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all nine Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
-## Authoritative eight-repository architecture
+## Authoritative nine-repository architecture
 
-The authoritative ownership map is [eight-repository-architecture.json](contracts/registry/eight-repository-architecture.json). The eight-repository file is the sole authoritative registry.
+The authoritative ownership map is [nine-repository-architecture.json](contracts/registry/eight-repository-architecture.json). The registry is the sole authoritative ownership source; its historical filename is retained for compatibility.
 
 | Repository | Responsibility |
 |---|---|
@@ -19,7 +19,7 @@ The authoritative ownership map is [eight-repository-architecture.json](contract
 | [The Algorithm](https://github.com/Trendyzima/the-algorithm) | Ranking research and deterministic offline evaluation; no standalone production runtime; AGPL-3.0 review required before source reuse |
 | [Community Notes](https://github.com/Trendyzima/communitynotes) | Notes/rating/scoring research and offline evaluation; Main owns product records; Apache-2.0 and third-party artifact notices must be reviewed |
 
-`Trendyzima/Testagram-backend-` and `Trendyzima/Testagram-data-centre-` are explicitly excluded and must not be production dependencies. There is no VPS, InstaBox machine, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
+`Trendyzima/Testagram-backend-` is repository nine: the existing Go/PostgreSQL backend source and owner-reported current Instabox VPS workload. Inventory and migrate its required responsibilities into Main/approved managed services; it is not an approved target runtime. `Trendyzima/Testagram-data-centre-` remains supporting/legacy pending reconciliation. There is no VPS, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the target architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
 ## Main-owned authentication contract
 
@@ -56,7 +56,7 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/internal/openapi/ — private contract snapshots; historical Federation service snapshots are not active runtime APIs.
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
-- contracts/registry/eight-repository-architecture.json — authoritative eight-repository ownership and runtime invariants.
+- contracts/registry/eight-repository-architecture.json — authoritative nine-repository ownership and runtime invariants.
 - contracts/registry/eight-repository-media-authority.json — media storage authority.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
@@ -72,7 +72,7 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, eight-repository ownership, seven immutable peer source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, nine-repository ownership, seven immutable peer source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
 The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:eight-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
