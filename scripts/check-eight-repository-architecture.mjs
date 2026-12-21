@@ -10,18 +10,28 @@ const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
 
-assert.equal(architecture.architecture, "testagram-nine-repository-no-vps");
+assert.equal(architecture.architecture, "testagram-nine-repository-blogger-cloudflare-bounded-vps-video-ingestion");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
 assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration-control-plane");
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
 assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.runtime.optional_vps_ingestion.scratch_ttl_max_seconds, 14400);
+assert.equal(apiGovernance.runtime.optional_vps_ingestion.stores_video_binaries, false);
+assert.equal(apiGovernance.runtime.optional_vps_ingestion.hosts_federation, false);
+assert.ok(apiGovernance.non_negotiable_invariants.some((item) => item.includes("Federation endpoints, signing keys, inbox/outbox")));
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.repositories.length, 9);
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
+assert.equal(architecture.runtime.optional_vps_video_ingestion.enabled_by_default, false);
+assert.equal(architecture.runtime.optional_vps_video_ingestion.scratch_ttl_max_seconds, 14400);
+assert.equal(architecture.runtime.optional_vps_video_ingestion.delete_after_main_ack, true);
+assert.ok(architecture.runtime.optional_vps_video_ingestion.prohibited.includes("video binaries"));
+assert.ok(architecture.invariants.some((item) => item.includes("four-hour metadata scratch TTL")));
+assert.ok(architecture.invariants.some((item) => item.includes("Federation endpoints, actor keys, inbox/outbox")));
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
@@ -194,4 +204,4 @@ assert.ok(registeredOnlyRoutes.length > 0,
 assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
 assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
 
-console.log("Eight-repository API governance passed: API repo owns contracts, Main is the only runtime, both additional repositories are integrated without standalone runtimes, and OpenAPI matches the source-audited route inventory.");
+console.log("Nine-repository API governance passed: API repo owns contracts, Main is the only product runtime, the optional VPS lane is bounded to Blogger video metadata ingestion, federation remains Cloudflare-owned, and OpenAPI matches the source-audited route inventory.");
