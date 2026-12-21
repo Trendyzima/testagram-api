@@ -54,9 +54,14 @@ for (const path of [
 assert.ok(openapi.includes("Google OIDC"), "Google OIDC must remain an available Main authentication method.");
 assert.ok(openapi.includes("Google OIDC"), "Main Google OIDC mobile authentication must be documented");
 assert.equal(routes.sourceRef, sources.repositories.main.ref, "route inventory must pin the same accepted Main source as the source lock");
-assert.equal(routes.candidateSourceRef, sources.repositories.main.candidateRef, "candidate route inventory must pin the immutable Main pull-request source");
-assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/email-auth.ts"));
-assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/migrations/20261220_email_password_auth.sql"));
+if (sources.repositories.main.candidateRef) {
+  assert.equal(routes.candidateSourceRef, sources.repositories.main.candidateRef, "candidate route inventory must pin the immutable Main pull-request source");
+  assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/email-auth.ts"));
+  assert.ok(sources.repositories.main.candidateSourcePaths.includes("worker/migrations/20261220_email_password_auth.sql"));
+} else {
+  assert.equal(routes.candidateSourceRef, null, "no unmerged Main candidate may be recorded when none is active");
+  assert.deepEqual(sources.repositories.main.candidateSourcePaths, [], "candidate source paths must be empty when no candidate is active");
+}
 assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/mobile/auth/exchange" && item.status === "contracted"));
 assert.ok(routes.routes.some((item) => item.method === "POST" && item.path === "/api/media/upload-session" && item.status === "contracted"));
 assert.ok(!routes.routes.some((item) => item.path.startsWith("/internal/cdn/") || item.path.startsWith("/v1/feed/")),
@@ -100,15 +105,15 @@ assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follo
 const expectedPeerPins = {
   "main": [
     "Trendyzima/blogger-and-GitHub-",
-    "fd0135b1b5de7f8d8f08497be269571423f9f65e"
+    "3e2e30f66bf1d14fdc97817ba7945780a46c6702"
   ],
   "flutter-client": [
     "Trendyzima/testagram-flutter-client-",
-    "f81140dcbbda22a6fc2d6b84f3f2a4b45124e947"
+    "ae07530e55b6057148e482a4053f81fa26f7e342"
   ],
   "actions-rank": [
     "Trendyzima/actions-rank",
-    "e34527636b29563ac62b225fe70db9aa792176c4"
+    "012af05e966a2ee59a8307099f72a7e4e155e27f"
   ],
   "federation": [
     "Trendyzima/federation",
