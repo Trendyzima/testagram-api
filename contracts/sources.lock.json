@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "a3bf327e822defc3980034a9f188d3006818e6ed",
+      "ref": "cdb53115ceef150292f0abfd12bdf5f4e8f5f4a1",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -44,7 +44,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "28718ae82fb1b6f88c61718157358f0bf317eef3",
+      "ref": "809f849677dfd3ab1b12629a591a909512b714d7",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -72,7 +72,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "d6d9382e44f9b321ddbd7be4fd49caa1916301de",
+      "ref": "013225948b25602ad7c127c721a3fab800f4c866",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -88,7 +88,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "b66ea065ba80b3268cd95285cc057349c1d81e5c",
+      "ref": "78aa8e312120c26616a75c9a242e739b4b8478b2",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         "README.md",
@@ -101,7 +101,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "e87cdceea5aade36b9dcd9821977422a5d186923",
+      "ref": "3debdd9d178692e77bd5ddc22330df8ea6d6b6b8",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         "README.md",
@@ -114,7 +114,7 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "5db2a1c8bc901c52ef3d907d7ed2444593e1da25",
+      "ref": "2962719b5fe5d1b2033da65b1f5ee2752f901656",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "README.md",
@@ -129,7 +129,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "2704b2d9c871a404017d989317b3cf011b6eb384",
+      "ref": "f5eb2afa20a9d88a40a3cb21133dfa1b3f9ed42f",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         "README.md",
