@@ -124,7 +124,7 @@ const expectedPeerPins = {
   "cdn": ["Trendyzima/cdn-", "e87cdceea5aade36b9dcd9821977422a5d186923"],
   "algorithm": ["Trendyzima/the-algorithm", "5db2a1c8bc901c52ef3d907d7ed2444593e1da25"],
   "community-notes": ["Trendyzima/communitynotes", "2704b2d9c871a404017d989317b3cf011b6eb384"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "c4b0ff78e42092c9e8c5e01eae93f5a656257e1e"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "3a4e4ca66b03914409016c8eee3fdfee24750359"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Exactly eight peer repositories are pinned; only the legacy Data Centre repository is excluded.");
