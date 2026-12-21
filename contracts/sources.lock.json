@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram product architecture contains exactly eight repositories, recorded in contracts/registry/eight-repository-architecture.json. This lock pins the seven peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Algorithm and Community Notes are source/evaluation inputs only until their licensing and Worker compatibility reviews are accepted; neither may become a standalone runtime. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
+  "policy": "The approved Testagram product architecture contains nine integrated repositories, recorded in contracts/registry/eight-repository-architecture.json. This lock pins the seven peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Algorithm and Community Notes are source/evaluation inputs only until their licensing and Worker compatibility reviews are accepted; neither may become a standalone runtime. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
