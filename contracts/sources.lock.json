@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram architecture contains exactly six repositories, recorded in contracts/registry/six-repository-architecture.json. This lock pins the five peer repositories consumed by this API-contracts repository; the API-contracts repository itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA of its accepted mainline, never a floating branch. During an active Main pull request, candidateRef and candidateSourcePaths identify the immutable unmerged candidate used only by producer CI; they do not replace the accepted mainline pin. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
+  "policy": "The approved Testagram product architecture contains exactly eight repositories, recorded in contracts/registry/eight-repository-architecture.json. This lock pins the seven peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Algorithm and Community Notes are source/evaluation inputs only until their licensing and Worker compatibility reviews are accepted; neither may become a standalone runtime. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -111,6 +111,35 @@
         "cloudflare/DEPLOYMENT.md",
         "cloudflare/RELEASE.md"
       ]
+    },
+    "algorithm": {
+      "fullName": "Trendyzima/the-algorithm",
+      "ref": "5db2a1c8bc901c52ef3d907d7ed2444593e1da25",
+      "checkoutPath": "source-repos/algorithm",
+      "sourcePaths": [
+        "README.md",
+        "COPYING",
+        "testagram-feed/API-CONTRACT.md",
+        "testagram-feed/INTEGRATION.md"
+      ],
+      "integrationMode": "offline-research-and-deterministic-components-only",
+      "license": "AGPL-3.0",
+      "runtimeAllowed": false,
+      "note": "No source code may be copied into Main or deployed as a service until AGPL source-offer and network-copyleft obligations are reviewed and accepted."
+    },
+    "community-notes": {
+      "fullName": "Trendyzima/communitynotes",
+      "ref": "2704b2d9c871a404017d989317b3cf011b6eb384",
+      "checkoutPath": "source-repos/communitynotes",
+      "sourcePaths": [
+        "README.md",
+        "LICENSE",
+        "THIRD_PARTY_LICENSES"
+      ],
+      "integrationMode": "research-and-offline-evaluation-only",
+      "license": "Apache-2.0",
+      "runtimeAllowed": false,
+      "note": "Review THIRD_PARTY_LICENSES and model/data asset terms before reusing any implementation or artifacts."
     }
   },
   "snapshots": []
