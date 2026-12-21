@@ -74,7 +74,7 @@ The authoritative ownership map is [six-repository-architecture.json](contracts/
 | [Federation](https://github.com/Trendyzima/federation) | ActivityPub/WebFinger protocol library used through Main |
 | [CDN](https://github.com/Trendyzima/cdn-) | Compatibility/delivery tooling only; not a canonical public media store or separate video runtime |
 
-There is no VPS, InstaBox machine, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
+There is no always-on VPS runtime, standalone Go Backend, Data Centre video service, HLS/DASH video runtime or separate production gateway in the approved architecture. An optional, temporary InstaBox machine may run only the bounded metadata-only Blogger video-discovery worker defined by the API contract; it is not a product runtime, database, public API or media host. GitHub Actions is the build/deploy control plane; Cloudflare Workers and Pages host Main.
 
 ## Main-owned authentication contract
 
