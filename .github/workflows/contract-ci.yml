@@ -2,8 +2,9 @@ name: API contract CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'integration/**']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +23,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:sdk
       - run: npm test
-      - run: npm run audit:eight-repository
+      - run: npm run audit:nine-repository
+      - name: Verify bounded video discovery schemas
+        run: python3 -m unittest discover -s tests -p 'video_discovery_schema_test.py' -v
 
   validate-dart:
     runs-on: ubuntu-latest
