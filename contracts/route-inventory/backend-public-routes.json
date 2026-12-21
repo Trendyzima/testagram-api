@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "c76cde93dd044b52e988ec86273abf362b0d98b3",
+  "sourceRef": "d50459a4f09a047fb527fc973e3303b2d581bd8c",
   "sourceFile": "worker/index.ts",
   "note": "The accepted sourceRef pins the current merged Main mainline. candidateSourceRef is null when no unmerged Main pull request is being source-audited. Only operations also present in reviewed public OpenAPI are marked contracted.",
   "dynamicAuthActions": [],

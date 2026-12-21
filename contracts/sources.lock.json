@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram product architecture contains nine integrated repositories, recorded in contracts/registry/eight-repository-architecture.json. This lock pins the seven peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Algorithm and Community Notes are source/evaluation inputs only until their licensing and Worker compatibility reviews are accepted; neither may become a standalone runtime. Main alone owns production identity, authorization, runtime, publishing, feeds, media orchestration and deployment.",
+  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is an optional bounded InstaBox video-discovery worker only; it is not a general-purpose backend, identity authority, database, media store or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "c76cde93dd044b52e988ec86273abf362b0d98b3",
+      "ref": "d50459a4f09a047fb527fc973e3303b2d581bd8c",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -72,7 +72,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "013225948b25602ad7c127c721a3fab800f4c866",
+      "ref": "020666ed1c6cc5fa88257a45cb591a0c979e4bf3",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -84,11 +84,11 @@
         "tool/test_actions_rank_orchestration.py",
         "tool/verify_integration_contract.py"
       ],
-      "mainIntegratedRef": "a9428eedfc8027d64d4344f768f479beef42874d"
+      "mainIntegratedRef": "020666ed1c6cc5fa88257a45cb591a0c979e4bf3"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "78aa8e312120c26616a75c9a242e739b4b8478b2",
+      "ref": "cf3b0aa45e76e7feefd0678c0edbd3608bf6358a",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         "README.md",
@@ -101,7 +101,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "3debdd9d178692e77bd5ddc22330df8ea6d6b6b8",
+      "ref": "b9f52d75f03fc6e912cc427226a77c1b11064008",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         "README.md",
@@ -114,14 +114,13 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "ce26170a6475da53ba9f179171dfd29306b7af5b",
+      "ref": "6de24e01cb3d8aea7b3be90b0cc364d89c3c51ad",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "README.md",
         "COPYING",
         "testagram-feed/API-CONTRACT.md",
-        "testagram-feed/INTEGRATION.md",
-        ".github/workflows/testagram-feed-container.yml"
+        "testagram-feed/INTEGRATION.md"
       ],
       "integrationMode": "offline-research-and-deterministic-components-only",
       "license": "AGPL-3.0",
@@ -141,6 +140,30 @@
       "license": "Apache-2.0",
       "runtimeAllowed": false,
       "note": "Review THIRD_PARTY_LICENSES and model/data asset terms before reusing any implementation or artifacts."
+    },
+    "video-worker": {
+      "fullName": "Trendyzima/Testagram-backend-",
+      "ref": "31cf14628733d6d03d6a7b97ae88f9c12eac9653",
+      "checkoutPath": "source-repos/video-worker",
+      "sourcePaths": [
+        "README.md",
+        "video-ingestion/worker.py",
+        "video-ingestion/test_worker.py",
+        "video-ingestion/Dockerfile",
+        "video-ingestion/instabox-exec.py",
+        "video-ingestion/instabox-machine-lifecycle.py",
+        ".github/workflows/video-ingestion-worker-ci.yml",
+        ".github/workflows/workflow-syntax-validation.yml",
+        "archive/retired-vps/scripts/instabox-exec.py",
+        "archive/retired-vps/scripts/instabox-machine-lifecycle.py",
+        "video-ingestion/test_instabox_lifecycle.py"
+      ],
+      "integrationMode": "optional-bounded-public-blogger-metadata-discovery-only",
+      "runtimeAllowed": true,
+      "persistentStateAllowed": false,
+      "publicApiAllowed": false,
+      "mediaBytesDownloaded": false,
+      "note": "Main revalidates all candidates. Do not deploy the legacy all-in-one Go/PostgreSQL/MinIO stack."
     }
   },
   "snapshots": []
