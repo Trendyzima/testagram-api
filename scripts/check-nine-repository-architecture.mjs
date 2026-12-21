@@ -27,6 +27,8 @@ assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
 assert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
 assert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);
 assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 500);
+assert.equal(apiGovernance.api_surfaces.video_discovery.openapi_file, "contracts/internal/openapi/video-discovery-worker-v1.yaml");
+assert.ok(readFileSync("contracts/internal/openapi/video-discovery-worker-v1.yaml", "utf8").includes("/api/internal/video-discovery/candidates"));
 assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
 assert.equal(sources.repositories["video-worker"].ref.length, 40);
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
@@ -38,7 +40,7 @@ assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzim
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
-assert.deepEqual(new Set(architecture.excludedRepositories), new Set(["Trendyzima/Testagram-data-centre-"]));
+assert.deepEqual(new Set(architecture.excludedRepositories.map((item) => typeof item === "string" ? item : item.full_name)), new Set(["Trendyzima/Testagram-data-centre-"]));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
