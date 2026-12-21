@@ -879,6 +879,7 @@ paths:
       description: Reports owner-scoped connected-blog counts and the number of public Blogger posts indexed by Main. A blog is feed-ready only after its complete paginated public-post crawl finishes; fullCrawlBlogs and pendingBlogs remain non-zero while later pages are being indexed.
       security:
         - testagramBearer: []
+        - testagramWebSession: []
       responses:
         '200':
           description: First-page indexing readiness for the authenticated member's writable Blogger blogs.
