@@ -114,13 +114,14 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "2962719b5fe5d1b2033da65b1f5ee2752f901656",
+      "ref": "ce26170a6475da53ba9f179171dfd29306b7af5b",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         "README.md",
         "COPYING",
         "testagram-feed/API-CONTRACT.md",
-        "testagram-feed/INTEGRATION.md"
+        "testagram-feed/INTEGRATION.md",
+        ".github/workflows/testagram-feed-container.yml"
       ],
       "integrationMode": "offline-research-and-deterministic-components-only",
       "license": "AGPL-3.0",
