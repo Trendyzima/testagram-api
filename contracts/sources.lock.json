@@ -44,7 +44,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "ae07530e55b6057148e482a4053f81fa26f7e342",
+      "ref": "a62f104b82a8438b8790a4ea5a3ae2ab8c6beda3",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -72,7 +72,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "012af05e966a2ee59a8307099f72a7e4e155e27f",
+      "ref": "c96e713546b12be58518d0276b27d0b53156929d",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
