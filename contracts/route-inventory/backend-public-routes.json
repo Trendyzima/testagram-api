@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "fd0135b1b5de7f8d8f08497be269571423f9f65e",
+  "sourceRef": "3e2e30f66bf1d14fdc97817ba7945780a46c6702",
   "sourceFile": "worker/index.ts",
-  "note": "The accepted sourceRef pins the last merged Main mainline. candidateSourceRef identifies the immutable Main authentication pull-request source verified by producer CI. Authentication handlers are split between worker/index.ts (Google OIDC/session authority) and worker/email-auth.ts (Main-owned email/password lifecycle). Only operations also present in reviewed public OpenAPI are marked contracted.",
+  "note": "The accepted sourceRef pins the current merged Main mainline. candidateSourceRef is null when no unmerged Main pull request is being source-audited. Only operations also present in reviewed public OpenAPI are marked contracted.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -1151,5 +1151,5 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
   ],
-  "candidateSourceRef": "02084494618698a9c49d74d4246795e35d16ba2f"
+  "candidateSourceRef": null
 }
