@@ -40,7 +40,7 @@
             "type": "string",
             "format": "uri",
             "maxLength": 4096,
-            "pattern": "^https://"
+            "pattern": "^https://(?:[A-Za-z0-9-]+\\\\.)*blogspot\\\\.com/feeds/posts/default(?:\\\\?|$)"
           }
         }
       }
