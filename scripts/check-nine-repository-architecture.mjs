@@ -63,9 +63,7 @@ for (const path of [
   "/api/auth/forgot-password",
   "/api/auth/reset-password",
 ]) {
-  assert.ok(openapi.includes("
-  " + path + ":
-"), "Main email/password route must be contracted: " + path);
+  assert.ok(openapi.includes("  " + path + ":"), "Main email/password route must be contracted: " + path);
   assert.ok(routes.routes.some((item) => item.path === path && item.status === "contracted"),
     "Main email/password route must be contracted in the source-audited inventory: " + path);
 }
