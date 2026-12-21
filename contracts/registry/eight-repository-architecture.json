@@ -18,11 +18,41 @@
     "competing_api_runtime_allowed": false,
     "identity_and_auth_authority": "Main Worker and D1; preserve current Google OIDC/session behavior",
     "blogger_ownership": "Each member publishes through their own connected Blogger blog; preserve existing blog IDs, post IDs, grants and ownership",
-    "public_media_binary_authority": "Member-owned Blogger blog for Blogger-published public media",
+    "public_media_binary_authority": "Blogger",
     "ranking_execution": "Main Worker only; deterministic bounded logic; safe fallback",
     "community_notes_authority": "Main Worker and D1; separate note/rating/appeal records; never mutate source post",
     "automation": "GitHub Actions only; scheduled/manual workflows must be failure-tolerant and must not require a VPS or self-hosted runner",
-    "ai": "Google AI via approved server-side Main capability; no client-side secrets or private-feed export"
+    "ai": "Google AI via approved server-side Main capability; no client-side secrets or private-feed export",
+    "native_video_playback": {
+      "direct_blogger_files": "Testagram HTMLMediaElement / Flutter video_player with HTTP range support",
+      "opaque_blogger_video_tokens": "Blogger native video.g player",
+      "youtube_required": false,
+      "youtube_fallback": false,
+      "vimeo_fallback": false,
+      "hls_service_required": false
+    },
+    "mobile_auth": {
+      "authority": "Main Worker and Cloudflare D1",
+      "provider": "Google OIDC and optional Main-owned email/password; Flutter receives only Main-issued opaque session tokens and never Google provider tokens.",
+      "start_route": "GET /auth/google/mobile/start",
+      "callback": "testagram://oauth/callback",
+      "pkce": "S256",
+      "code_lifetime_seconds": 90,
+      "access_token_lifetime_seconds": 900,
+      "refresh_token_lifetime_seconds": 2592000,
+      "token_storage": "SHA-256 hashes only in D1; Flutter stores only refresh token in platform secure storage",
+      "refresh_reuse": "revoke entire mobile session"
+    },
+    "email_password_auth": {
+      "authority": "Main Worker and Cloudflare D1",
+      "enabled_by_default": false,
+      "email_delivery": "Resend transactional email via a Main Worker secret; enable only after sender-domain verification",
+      "password_hash": "PBKDF2-HMAC-SHA256 with per-account salt",
+      "verification": "Hashed one-time 24-hour link token or six-digit code",
+      "password_reset": "Hashed one-time 30-minute token; revoke all web/mobile sessions",
+      "consent": "18+ age confirmation and versioned Terms/Privacy acceptance",
+      "google_linking": "A verified Google identity with the same email links to the existing Main email/password member; no duplicate member"
+    }
   },
   "repositories": [
     {
