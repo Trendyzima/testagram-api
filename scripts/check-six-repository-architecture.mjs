@@ -10,7 +10,7 @@ const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
 
-assert.equal(architecture.architecture, "testagram-six-repository-no-vps");
+assert.equal(architecture.architecture, "testagram-eight-repository-no-vps");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
 assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration-control-plane");
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
@@ -18,17 +18,20 @@ assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-")
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
-assert.equal(apiGovernance.repositories.length, 6);
+assert.equal(apiGovernance.repositories.length, 8);
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
 assert.equal(architecture.runtime.public_media_binary_authority, "Blogger");
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
-assert.equal(architecture.repositories.length, 6);
+assert.equal(architecture.repositories.length, 8);
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-flutter-client-"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/actions-rank"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
+assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
+assert.deepEqual(new Set(architecture.excludedRepositories), new Set(["Trendyzima/Testagram-backend-", "Trendyzima/Testagram-data-centre-"]));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
@@ -199,4 +202,4 @@ assert.ok(registeredOnlyRoutes.length > 0,
 assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
 assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
 
-console.log("Six-repository API governance passed: API repo owns contracts, Main is the only runtime, and OpenAPI matches the source-audited route inventory.");
+console.log("Eight-repository API governance passed: API repo owns contracts, Main is the only runtime, both additional repositories are integrated without standalone runtimes, and OpenAPI matches the source-audited route inventory.");
