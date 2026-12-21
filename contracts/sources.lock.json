@@ -150,7 +150,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "d5484d089497bb9b3d92775ea1e5de2602f22c92",
+      "ref": "efd700866d7af69ad7488645b811eec79d54c684",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         "README.md",
@@ -162,7 +162,8 @@
         ".github/workflows/video-ingestion-worker-ci.yml",
         ".github/workflows/workflow-syntax-validation.yml",
         "archive/retired-vps/scripts/instabox-exec.py",
-        "archive/retired-vps/scripts/instabox-machine-lifecycle.py"
+        "archive/retired-vps/scripts/instabox-machine-lifecycle.py",
+        "video-ingestion/test_instabox_lifecycle.py"
       ],
       "integrationMode": "optional-bounded-public-blogger-metadata-discovery-only",
       "runtimeAllowed": true,
