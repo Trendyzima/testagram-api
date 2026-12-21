@@ -111,7 +111,7 @@ const expectedPeerPins = {
   "actions-rank": ["Trendyzima/actions-rank", "013225948b25602ad7c127c721a3fab800f4c866"],
   "federation": ["Trendyzima/federation", "78aa8e312120c26616a75c9a242e739b4b8478b2"],
   "cdn": ["Trendyzima/cdn-", "3debdd9d178692e77bd5ddc22330df8ea6d6b6b8"],
-  "algorithm": ["Trendyzima/the-algorithm", "2962719b5fe5d1b2033da65b1f5ee2752f901656"],
+  "algorithm": ["Trendyzima/the-algorithm", "ce26170a6475da53ba9f179171dfd29306b7af5b"],
   "community-notes": ["Trendyzima/communitynotes", "f5eb2afa20a9d88a40a3cb21133dfa1b3f9ed42f"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
