@@ -6,7 +6,7 @@ See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-rea
 
 ## Authoritative eight-repository architecture
 
-The authoritative ownership map is [eight-repository-architecture.json](contracts/registry/eight-repository-architecture.json). The old six-repository filename is retained only as a compatibility pointer.
+The authoritative ownership map is [eight-repository-architecture.json](contracts/registry/eight-repository-architecture.json). There is no alternate six-repository registry; the eight-repository file is authoritative.
 
 | Repository | Responsibility |
 |---|---|
