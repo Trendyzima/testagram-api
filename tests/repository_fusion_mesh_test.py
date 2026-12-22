@@ -84,7 +84,7 @@ class FusionMeshContractTests(unittest.TestCase):
         transport = GRAPH["transport"]["receiver_acknowledgments"]
         self.assertEqual(transport["required_receivers"], 9)
         self.assertIn("same event_id and event_digest", transport["acceptance"])
-        self.assertIn("only to the acknowledging repository", transport["permissions"])
+        self.assertIn("only its own repository-scoped acknowledgment", transport["permissions"])
         self.assertEqual(GRAPH["transport"]["pull_ledger"]["status"], "planned-not-implemented")
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
