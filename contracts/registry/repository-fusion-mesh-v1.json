@@ -163,7 +163,26 @@
       "fail"
     ],
     "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
-    "permissions": "least-privilege; read-only checkout by default; scoped dispatch authority only when explicitly configured"
+    "permissions": "least-privilege; read-only checkout by default; scoped dispatch authority only when explicitly configured",
+    "receiver_acknowledgments": {
+      "status": "contract-defined-transport-not-implemented",
+      "schema": "contracts/schemas/repository-acknowledgment-v1.schema.json",
+      "storage": "immutable event-specific acknowledgment record committed only to the acknowledging repository",
+      "required_receivers": 9,
+      "acceptance": "Actions Rank may report complete only when all nine registered repositories have accepted acknowledgments for the same event_id and event_digest",
+      "rejected_receipts": "recorded distinctly and never counted as accepted",
+      "idempotency": "same event_id and event_digest is an idempotent duplicate; same event_id with a different digest is a conflict",
+      "permissions": "each receiver may write only its own repository-scoped acknowledgment using its repository GITHUB_TOKEN; no cross-repository write token",
+      "security": "metadata-only; no credentials, OAuth grants, private user data, raw media, or production mutation authority"
+    },
+    "pull_ledger": {
+      "status": "planned-not-implemented",
+      "publisher": "Actions Rank writes immutable event records to its own repository using repository-scoped GITHUB_TOKEN",
+      "receivers": "all nine repositories poll the public immutable event ledger on a bounded schedule and validate events against pinned schemas",
+      "reconciliation": "Actions Rank reads each repository's public acknowledgment record and reconciles the exact event_id and event_digest",
+      "timing": "scheduled delivery is eventual, not real-time; GitHub schedule delays must be surfaced",
+      "retention": "event and acknowledgment retention must be bounded and documented before activation"
+    }
   },
   "invariants": [
     "Main is the only production API, identity, authorization, D1 and deployment authority.",

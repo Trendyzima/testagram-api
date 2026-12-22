@@ -6,6 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GRAPH = json.loads((ROOT / "contracts/registry/repository-fusion-mesh-v1.json").read_text())
 SCHEMA = json.loads((ROOT / "contracts/schemas/repository-event-v1.schema.json").read_text())
+ACK_SCHEMA = json.loads((ROOT / "contracts/schemas/repository-acknowledgment-v1.schema.json").read_text())
 
 EXPECTED = {
     "main": "Trendyzima/blogger-and-GitHub-",
@@ -64,6 +65,28 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertNotIn("token", SCHEMA["properties"])
         self.assertNotIn("secret", SCHEMA["properties"])
         self.assertNotIn("private_content", SCHEMA["properties"])
+
+
+    def test_acknowledgment_schema_binds_receipt_to_exact_event_and_repository(self):
+        self.assertEqual(ACK_SCHEMA["type"], "object")
+        self.assertFalse(ACK_SCHEMA["additionalProperties"])
+        required = set(ACK_SCHEMA["required"])
+        self.assertTrue({
+            "event_id", "event_digest", "node_id", "repository", "ack_status",
+            "received_at", "source_commit", "receiver_commit", "verifier_commit",
+            "correlation_id"
+        } <= required)
+        self.assertEqual(set(ACK_SCHEMA["properties"]["node_id"]["enum"]), set(EXPECTED))
+        self.assertEqual(set(ACK_SCHEMA["properties"]["repository"]["enum"]), set(EXPECTED.values()))
+        self.assertEqual(ACK_SCHEMA["properties"]["event_digest"]["pattern"], "^[a-f0-9]{64}$")
+        self.assertEqual(set(ACK_SCHEMA["properties"]["ack_status"]["enum"]), {"accepted", "rejected"})
+        self.assertIn("rejection_code", ACK_SCHEMA["properties"])
+        transport = GRAPH["transport"]["receiver_acknowledgments"]
+        self.assertEqual(transport["required_receivers"], 9)
+        self.assertIn("same event_id and event_digest", transport["acceptance"])
+        self.assertIn("only its own repository-scoped acknowledgment", transport["permissions"])
+        self.assertEqual(GRAPH["transport"]["pull_ledger"]["status"], "planned-not-implemented")
+        self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
     def test_media_and_research_boundaries_are_preserved(self):
         serialized = json.dumps(GRAPH).lower()

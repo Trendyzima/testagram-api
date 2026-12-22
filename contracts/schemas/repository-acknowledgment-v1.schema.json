@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://testagram-api.blueski.top/schemas/repository-acknowledgment-v1.json",
+  "title": "Testagram repository receiver acknowledgment",
+  "description": "A non-sensitive, repository-local receipt proving that one registered receiver validated one immutable fusion event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_digest",
+    "node_id",
+    "repository",
+    "ack_status",
+    "received_at",
+    "source_commit",
+    "receiver_commit",
+    "verifier_commit",
+    "correlation_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_digest": {
+      "type": "string",
+      "description": "Lowercase SHA-256 digest of the exact canonical event JSON bytes.",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "node_id": {
+      "type": "string",
+      "enum": [
+        "main",
+        "flutter",
+        "api-contracts",
+        "actions-rank",
+        "federation",
+        "cdn-compat",
+        "algorithm",
+        "community-notes",
+        "video-staging"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "enum": [
+        "Trendyzima/blogger-and-GitHub-",
+        "Trendyzima/testagram-flutter-client-",
+        "Trendyzima/testagram-api",
+        "Trendyzima/actions-rank",
+        "Trendyzima/federation",
+        "Trendyzima/cdn-",
+        "Trendyzima/the-algorithm",
+        "Trendyzima/communitynotes",
+        "Trendyzima/Testagram-backend-"
+      ]
+    },
+    "ack_status": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "rejected"
+      ]
+    },
+    "rejection_code": {
+      "type": "string",
+      "enum": [
+        "unknown_event_type",
+        "schema_mismatch",
+        "producer_not_registered",
+        "source_commit_invalid",
+        "event_expired",
+        "digest_mismatch",
+        "duplicate_conflict",
+        "repository_identity_mismatch"
+      ]
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "receiver_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "verifier_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ack_status": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "ack_status"
+        ]
+      },
+      "then": {
+        "required": [
+          "rejection_code"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "rejection_code"
+          ]
+        }
+      }
+    }
+  ]
+}
