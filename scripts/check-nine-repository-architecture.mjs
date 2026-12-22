@@ -120,14 +120,14 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "main": ["Trendyzima/blogger-and-GitHub-", "149b8e42b7472276f410832809eec28b91cb8297"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "ffe1e33113b1da6361b3202847801121d6386bda"],
-  "actions-rank": ["Trendyzima/actions-rank", "4ae4a62596d2c95aa753a0a0ecaa30dc27640ed8"],
-  "federation": ["Trendyzima/federation", "6dc667ff2a7f23f596fd18781f2e16571aaa83f8"],
-  "cdn": ["Trendyzima/cdn-", "19e843f33a63e9e00814fc228f92917714b17a22"],
-  "algorithm": ["Trendyzima/the-algorithm", "c9d4522fe3fa8988a1f7a86604ee6985d68b8caa"],
-  "community-notes": ["Trendyzima/communitynotes", "cf64a7b1a7d7e593408bb3767ea247622803b0be"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "51df810cc4c5c18804bee91b27445ce88b4d4829"]
+  "main": ["Trendyzima/blogger-and-GitHub-", "be5ca9d4b16d2f67bcf6263eeec9c45ec4c6f513"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "1a1a51900e67ee72f33a18c1e0982ef9aa43710e"],
+  "actions-rank": ["Trendyzima/actions-rank", "4162cc52b630eefb8b498a239f30050aeeab7928"],
+  "federation": ["Trendyzima/federation", "9353965eb390cacce2e6c7c290f6ea5a096a3a93"],
+  "cdn": ["Trendyzima/cdn-", "2fdffcad5fad13e7e4f687df708344c6922057b2"],
+  "algorithm": ["Trendyzima/the-algorithm", "4c5b9374482555aebcc167d705d0e41faefcdf42"],
+  "community-notes": ["Trendyzima/communitynotes", "554544263fd82d582f11f0598a04be8021acd103"],
+  "video-worker": ["Trendyzima/Testagram-backend-", "d459db56a32374d5672e4e5861bc3384226bef8e"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Exactly eight peer repositories are pinned; only the legacy Data Centre repository is excluded.");
@@ -141,6 +141,19 @@ assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "2a1a265e85
   "Main's Actions Rank integration must remain on the reviewed v91 integration pin until deliberately upgraded");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
+const videoWorker = sources.repositories["video-worker"];
+assert.equal(videoWorker.integrationMode, "bounded-temporary-blogger-video-feed-metadata-ingestion-and-injection-only");
+assert.equal(videoWorker.maxScratchTtlSeconds, 14400);
+assert.equal(videoWorker.deleteAfterMainAck, true);
+assert.equal(videoWorker.defaultSpoolMaxBytes, 10485760);
+assert.equal(videoWorker.defaultSpoolMaxFiles, 100);
+assert.equal(videoWorker.mediaBytesDownloaded, false);
+assert.equal(videoWorker.persistentStateAllowed, false);
+assert.equal(videoWorker.publicApiAllowed, false);
+assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main.go"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
+assert.ok(!videoWorker.sourcePaths.some((path) => path.startsWith("video-ingestion/")),
+  "retired Python video-worker paths must not remain in the source lock");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");
 assert.equal(sources.repositories.algorithm.license, "AGPL-3.0");
 assert.equal(sources.repositories.algorithm.runtimeAllowed, false);
@@ -209,4 +222,4 @@ assert.ok(registeredOnlyRoutes.length > 0,
 assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
 assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
 
-console.log("Nine-repository API governance passed: Main is the only product runtime, InstaBox is limited to optional bounded video metadata discovery, and OpenAPI matches the source-audited route inventory.");
+console.log("Nine-repository API governance passed: Main is the only product runtime, the VPS is a bounded four-hour Blogger video-feed metadata staging worker, and OpenAPI matches the source-audited route inventory.");
