@@ -1352,6 +1352,44 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
 
 
+  /api/messages:
+    get:
+      operationId: getMainMessageInbox
+      tags: [Messaging]
+      summary: Read metadata for the authenticated member's direct-message inbox
+      description: Returns at most 100 latest conversation summaries. Message bodies are never included. Conversations involving a blocked member are excluded. This endpoint requires a Testagram-native bearer session; Blogger authorization is not required.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Metadata-only inbox and aggregate unread count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageInboxResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/messages/thread:
+    get:
+      operationId: getMainMessageThreadMetadata
+      tags: [Messaging]
+      summary: Read metadata for one direct-message thread
+      description: Resolves the other participant using the required with query parameter, rejects self and blocked conversations, marks incoming messages and matching message notifications read, and returns at most 200 chronological message metadata records. The response deliberately excludes legacy message body content. New message sending remains unavailable until client-side encryption and verified device-key lifecycle are released.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: with
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Chronological metadata-only thread history.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageThreadResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/members:
     get:
       operationId: getMemberProfile
@@ -1875,6 +1913,48 @@ components:
       required: [read]
       properties:
         read: { type: boolean }
+    MessageInboxItem:
+      type: object
+      additionalProperties: false
+      required: [id, sender_id, recipient_id, created_at, user_id, display_name, avatar_url, unread_count]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128, description: Latest message identifier for the conversation; not a message-body capability. }
+        sender_id: { type: string, minLength: 1, maxLength: 128 }
+        recipient_id: { type: string, minLength: 1, maxLength: 128 }
+        created_at: { type: string, format: date-time }
+        user_id: { type: string, minLength: 1, maxLength: 128, description: Other conversation participant. }
+        display_name: { type: string, maxLength: 160 }
+        avatar_url: { type: [string, "null"], format: uri }
+        unread_count: { type: integer, minimum: 0 }
+    MessageInboxResponse:
+      type: object
+      additionalProperties: false
+      required: [conversations, unread]
+      properties:
+        conversations:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/MessageInboxItem' }
+        unread: { type: integer, minimum: 0 }
+    MessageThreadItem:
+      type: object
+      additionalProperties: false
+      required: [id, sender_id, recipient_id, created_at, read_at]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        sender_id: { type: string, minLength: 1, maxLength: 128 }
+        recipient_id: { type: string, minLength: 1, maxLength: 128 }
+        created_at: { type: string, format: date-time }
+        read_at: { type: [string, "null"], format: date-time }
+    MessageThreadResponse:
+      type: object
+      additionalProperties: false
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/MessageThreadItem' }
     TVChannelHealthItem:
       type: object
       additionalProperties: false
