@@ -58,6 +58,51 @@ tags:
 security:
   - testagramBearer: []
 paths:
+  /api/legal-documents/privacy:
+    get:
+      operationId: getPrivacyPolicyDocument
+      tags: [Public Content]
+      summary: Read the current Privacy Policy
+      description: Public, read-only, versioned legal content. No member session or Blogger grant is required. The client must sanitize the returned markup before rendering.
+      security: []
+      responses:
+        '200':
+          description: Current published policy document.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LegalDocumentResponse' }
+        '304': { description: The client's cached policy version is still current. }
+        '404': { description: No published policy document exists for this route. }
+  /api/legal-documents/terms:
+    get:
+      operationId: getTermsOfServiceDocument
+      tags: [Public Content]
+      summary: Read the current Terms of Service
+      description: Public, read-only, versioned legal content. No member session or Blogger grant is required. The client must sanitize the returned markup before rendering.
+      security: []
+      responses:
+        '200':
+          description: Current published policy document.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LegalDocumentResponse' }
+        '304': { description: The client's cached policy version is still current. }
+        '404': { description: No published policy document exists for this route. }
+  /api/legal-documents/blogger-media-policy:
+    get:
+      operationId: getBloggerMediaPolicyDocument
+      tags: [Public Content]
+      summary: Read the current Blogger Media & Content Policy
+      description: Public, read-only, versioned legal content. No member session or Blogger grant is required. The client must sanitize the returned markup before rendering.
+      security: []
+      responses:
+        '200':
+          description: Current published policy document.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LegalDocumentResponse' }
+        '304': { description: The client's cached policy version is still current. }
+        '404': { description: No published policy document exists for this route. }
   /api/auth/capabilities:
     get:
       operationId: getMainAuthenticationCapabilities
@@ -3686,6 +3731,16 @@ components:
           additionalProperties: false
         request_id: { type: string }
       additionalProperties: true
+    LegalDocumentResponse:
+      type: object
+      additionalProperties: false
+      required: [slug, title, effectiveDate, version, contentHtml]
+      properties:
+        slug: { type: string, enum: [privacy, terms, blogger-media-policy] }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        effectiveDate: { type: string, minLength: 1, maxLength: 80 }
+        version: { type: string, minLength: 1, maxLength: 32 }
+        contentHtml: { type: string, minLength: 1, description: Reviewed policy markup. Clients must sanitize it with a strict element and attribute allow-list before rendering. }
   responses:
     BadRequest:
       description: Invalid request.
