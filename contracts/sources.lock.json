@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories at their latest individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. mainIntegratedRef is intentionally separate: it records the older immutable Actions Rank/Federation package commit actually consumed by Main until a deliberate runtime dependency upgrade is reviewed. Testagram-backend- is an optional bounded InstaBox video-discovery worker only; it is not a general-purpose backend, identity authority, database, media store or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
+  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to bounded temporary Blogger video-feed metadata ingestion/injection and staging: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "149b8e42b7472276f410832809eec28b91cb8297",
+      "ref": "be5ca9d4b16d2f67bcf6263eeec9c45ec4c6f513",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -49,7 +49,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "ffe1e33113b1da6361b3202847801121d6386bda",
+      "ref": "f4f5fc4c2137b58a58d4990f7f8b928b0514bd9a",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -73,12 +73,19 @@
         "test/backend_api_test.dart",
         "test/blogger_reels_engagement_api_test.dart",
         "test/core/main_blogger_api_test.dart",
-        ".github/workflows/fusion-mesh-adapter.yml"
+        ".github/workflows/fusion-mesh-adapter.yml",
+        "lib/features/auth/auth_legal_documents.dart",
+        "lib/features/auth/auth_screen.dart",
+        "lib/features/settings/legal_document_screen.dart",
+        "lib/features/settings/settings_screen.dart",
+        "test/features/settings/legal_document_screen_test.dart",
+        "test/features/auth/auth_screen_test.dart",
+        "test/core/auth/main_mobile_email_auth_test.dart"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "4ae4a62596d2c95aa753a0a0ecaa30dc27640ed8",
+      "ref": "4162cc52b630eefb8b498a239f30050aeeab7928",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -105,7 +112,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "6dc667ff2a7f23f596fd18781f2e16571aaa83f8",
+      "ref": "9353965eb390cacce2e6c7c290f6ea5a096a3a93",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -119,7 +126,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "19e843f33a63e9e00814fc228f92917714b17a22",
+      "ref": "2fdffcad5fad13e7e4f687df708344c6922057b2",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -133,7 +140,7 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "c9d4522fe3fa8988a1f7a86604ee6985d68b8caa",
+      "ref": "4c5b9374482555aebcc167d705d0e41faefcdf42",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -151,7 +158,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "cf64a7b1a7d7e593408bb3767ea247622803b0be",
+      "ref": "554544263fd82d582f11f0598a04be8021acd103",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -169,31 +176,38 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "51df810cc4c5c18804bee91b27445ce88b4d4829",
+      "ref": "d459db56a32374d5672e4e5861bc3384226bef8e",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
         ".github/workflows/fusion-mesh-adapter.yml",
         ".github/workflows/media-production-forensic-monitor.yml",
-        ".github/workflows/video-ingestion-worker-ci.yml",
+        ".github/workflows/video-e2e-staging-acceptance.yml",
+        ".github/workflows/video-feed-ingest-image.yml",
         ".github/workflows/workflow-syntax-validation.yml",
         "README.md",
-        "video-ingestion/worker.py",
-        "video-ingestion/test_worker.py",
-        "video-ingestion/Dockerfile",
-        "video-ingestion/instabox-exec.py",
-        "video-ingestion/instabox-machine-lifecycle.py",
+        "docker-compose.yml",
+        "go.mod",
+        "go.sum",
+        "cmd/video-feed-ingest/README.md",
+        "cmd/video-feed-ingest/main.go",
+        "cmd/video-feed-ingest/main_test.go",
+        "cmd/video-feed-ingest/Dockerfile",
         "tests/test_media_forensic_monitor_contract.py",
+        "scripts/video-e2e-staging-acceptance.py",
         "archive/retired-vps/scripts/instabox-exec.py",
-        "archive/retired-vps/scripts/instabox-machine-lifecycle.py",
-        "video-ingestion/test_instabox_lifecycle.py"
+        "archive/retired-vps/scripts/instabox-machine-lifecycle.py"
       ],
-      "integrationMode": "optional-bounded-public-blogger-metadata-discovery-only",
+      "integrationMode": "bounded-temporary-blogger-video-feed-metadata-ingestion-and-injection-only",
       "runtimeAllowed": true,
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "Main revalidates all candidates. Do not deploy the legacy all-in-one Go/PostgreSQL/MinIO stack."
+      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The VPS keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API or durable media origin. Main revalidates every candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin.",
+      "maxScratchTtlSeconds": 14400,
+      "deleteAfterMainAck": true,
+      "defaultSpoolMaxBytes": 10485760,
+      "defaultSpoolMaxFiles": 100
     }
   },
   "snapshots": []
