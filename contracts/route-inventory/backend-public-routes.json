@@ -2,7 +2,7 @@
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
   "sourceRef": "d50459a4f09a047fb527fc973e3303b2d581bd8c",
   "sourceFile": "worker/index.ts",
-  "note": "The accepted sourceRef pins the current merged Main mainline. candidateSourceRef is null when no unmerged Main pull request is being source-audited. Only operations also present in reviewed public OpenAPI are marked contracted.",
+  "note": "sourceRef pins the current merged Main mainline. candidateSourceRef identifies the unmerged Main Worker candidate that implements the new legal-document routes. Only operations also present in reviewed public OpenAPI are marked contracted.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -149,18 +149,6 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
-      "method": "POST",
-      "path": "/api/comment-replies",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
-    },
-    {
-      "method": "POST",
-      "path": "/api/comment-reply-reactions",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
-    },
-    {
       "method": "GET",
       "path": "/api/comment-replies",
       "status": "contracted",
@@ -169,8 +157,20 @@
     {
       "method": "POST",
       "path": "/api/comment-replies",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "POST",
+      "path": "/api/comment-replies",
       "status": "contracted",
       "reason": "Creates a reply under exactly one root comment or immediate parent reply, validates member-owned Blogger media, and queues eligible federation delivery."
+    },
+    {
+      "method": "POST",
+      "path": "/api/comment-reply-reactions",
+      "status": "registered-only",
+      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
       "method": "DELETE",
@@ -467,6 +467,27 @@
       "path": "/api/follows",
       "status": "contracted",
       "reason": "Main creates an accepted follow or pending protected-profile request with block and self-follow checks."
+    },
+    {
+      "method": "GET",
+      "path": "/api/legal-documents/blogger-media-policy",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Returns the currently published, versioned public policy document from D1. Read-only and unauthenticated; browser clients must sanitize the returned policy markup before rendering."
+    },
+    {
+      "method": "GET",
+      "path": "/api/legal-documents/privacy",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Returns the currently published, versioned public policy document from D1. Read-only and unauthenticated; browser clients must sanitize the returned policy markup before rendering."
+    },
+    {
+      "method": "GET",
+      "path": "/api/legal-documents/terms",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Returns the currently published, versioned public policy document from D1. Read-only and unauthenticated; browser clients must sanitize the returned policy markup before rendering."
     },
     {
       "method": "GET",
@@ -1151,5 +1172,5 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": "0faeef6bcce8212a77478e2965b772eb2d09675b"
 }
