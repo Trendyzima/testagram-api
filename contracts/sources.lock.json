@@ -49,7 +49,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "1a1a51900e67ee72f33a18c1e0982ef9aa43710e",
+      "ref": "390f39db942788599c4269b43bee79394f313026",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -73,7 +73,14 @@
         "test/backend_api_test.dart",
         "test/blogger_reels_engagement_api_test.dart",
         "test/core/main_blogger_api_test.dart",
-        ".github/workflows/fusion-mesh-adapter.yml"
+        ".github/workflows/fusion-mesh-adapter.yml",
+        "lib/features/auth/auth_legal_documents.dart",
+        "lib/features/auth/auth_screen.dart",
+        "lib/features/settings/legal_document_screen.dart",
+        "lib/features/settings/settings_screen.dart",
+        "test/features/settings/legal_document_screen_test.dart",
+        "test/features/auth/auth_screen_test.dart",
+        "test/core/auth/main_mobile_email_auth_test.dart"
       ]
     },
     "actions-rank": {
