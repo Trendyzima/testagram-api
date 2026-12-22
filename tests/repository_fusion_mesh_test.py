@@ -85,8 +85,8 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(receipts["required_receivers"], 9)
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
-        self.assertEqual(receipts["status"], "implementation-merged-awaiting-final-receiver-rollout-and-controlled-test")
-        self.assertEqual(transport["pull_ledger"]["status"], "publisher-and-reusable-poller-merged; eight-of-nine receiver adapters merged; Flutter rollout pending")
+        self.assertEqual(receipts["status"], "implementation-merged-awaiting-controlled-nine-of-nine-test")
+        self.assertEqual(transport["pull_ledger"]["status"], "publisher-and-reusable-poller-merged; all nine receiver adapters merged; awaiting controlled end-to-end test")
         self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
