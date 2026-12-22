@@ -18,7 +18,7 @@ This current contract supersedes older README references to six, seven or eight 
 | blogger-and-GitHub- | Main webapp, sole production API, identity, authorization, D1 video catalogue, feeds, Blogger integration and releases | Sole product runtime |
 | testagram-flutter-client- | Android/mobile UX, device media selection, native playback and client state | Client only; consumes Main APIs |
 | testagram-api | Versioned API contracts, event schemas, OpenAPI, SDKs and compatibility rules | Contract authority; no runtime |
-| actions-rank | Cross-repository CI, bounded ingestion orchestration, resource-policy checks and offline ranking evaluation | GitHub Actions control plane |
+| actions-rank | Cross-repository CI, resource-policy checks and offline ranking evaluation; no production ingestion authority | GitHub Actions control plane |
 | federation | ActivityPub/WebFinger protocol primitives and serialization | Library; Main owns execution and identity |
 | cdn- | Media-origin compatibility, HTTP range, cache and playback conformance tests | Compatibility tooling; no canonical media store |
 | the-algorithm | Deterministic ranking logic, research and offline evaluation | No independent public ranking runtime |
@@ -30,7 +30,7 @@ This current contract supersedes older README references to six, seven or eight 
 The temporary InstaBox worker scans only public `blogspot.com` Atom feeds; custom-domain Blogger blogs remain supported through Main's normal synchronization path.
 
 1. Main is authoritative for member identity, Google/Blogger grants, connected blog IDs, ownership, public visibility, the durable D1 video catalogue, feed APIs and deployment.
-2. Actions Rank schedules or dispatches bounded jobs. The dedicated InstaBox worker in Testagram-backend- fetches Blogger post metadata and validates eligible video references; it does not own users, sessions, social records or the permanent catalogue.
+2. Main owns bounded job admission and schedules the optional worker for an explicitly connected member-owned blog. The worker in Testagram-backend- fetches only permitted Blogger feed metadata and returns untrusted candidates; Main independently revalidates ownership, visibility and canonical post state before promotion. Actions Rank performs cross-repository CI and offline ranking evaluation only; it does not schedule production ingestion or own user, session, social or catalogue state.
 3. Worker results use a versioned Testagram API contract. Main independently revalidates the member/blog/post relationship, visibility, canonical source and idempotency before upserting metadata.
 4. Blogger remains the canonical binary host for public Blogger videos. D1 stores durable metadata and stable pagination keys, not video bytes. No temporary worker URL may enter a public feed.
 5. The webapp and Flutter consume Main's public video/feed APIs. CDN and Flutter tests verify byte-range playback, seeking, buffering and Blogger's native video.g player.
