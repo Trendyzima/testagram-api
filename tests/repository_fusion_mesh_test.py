@@ -44,7 +44,7 @@ class FusionMeshContractTests(unittest.TestCase):
 
     def test_transport_is_safe_and_observable(self):
         transport = GRAPH["transport"]
-        self.assertIn("CI status and source-commit verification only", transport["notification_delivery"])
+        self.assertIn("metadata-only immutable ledger records polled by all nine repositories", transport["notification_delivery"])
         self.assertIn("no cross-repository runtime event dispatch", transport["notification_delivery"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
         self.assertIn("event_id is reserved", transport["idempotency_key"])
@@ -85,7 +85,7 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(transport["required_receivers"], 9)
         self.assertIn("same event_id and event_digest", transport["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", transport["permissions"])
-        self.assertEqual(GRAPH["transport"]["pull_ledger"]["status"], "planned-not-implemented")
+        self.assertEqual(transport["receiver_acknowledgments"]["status"], "implementation-merged-awaiting-controlled-nine-of-nine-test")\n        self.assertEqual(transport["pull_ledger"]["status"], "publisher-and-reusable-poller-merged; receiver rollout complete; awaiting controlled end-to-end test")\n        self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
     def test_media_and_research_boundaries_are_preserved(self):
