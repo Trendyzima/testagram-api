@@ -80,7 +80,10 @@
         "lib/features/settings/settings_screen.dart",
         "test/features/settings/legal_document_screen_test.dart",
         "test/features/auth/auth_screen_test.dart",
-        "test/core/auth/main_mobile_email_auth_test.dart"
+        "test/core/auth/main_mobile_email_auth_test.dart",
+        "lib/features/messaging/inbox_screen.dart",
+        "lib/features/messaging/direct_messages_screen.dart",
+        "test/features/messaging/direct_messages_and_calls_test.dart"
       ]
     },
     "actions-rank": {
