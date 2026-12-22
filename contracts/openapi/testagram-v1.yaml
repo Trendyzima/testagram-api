@@ -49,6 +49,8 @@ tags:
     description: Authenticated, privacy-filtered questions, answers and curated topic discovery.
   - name: Notifications
     description: Authenticated notification retrieval and read state.
+  - name: Messaging
+    description: Metadata-only direct-message inbox and thread reads. Sending stays disabled until verified client-side encryption and device-key lifecycle acceptance.
   - name: Threads
     description: The separate long-form Threads product surface.
   - name: Federation
