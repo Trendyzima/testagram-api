@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_id": "testagram.repository-fusion-mesh",
-  "status": "proposed",
+  "status": "ci-control-plane-active-runtime-event-transport-not-implemented",
   "hubs": [
     "main",
     "api-contracts",
@@ -152,11 +152,11 @@
     }
   ],
   "transport": {
-    "control_plane": "GitHub Actions",
-    "notification_delivery": "at-least-once",
-    "idempotency_key": "event_id",
+    "control_plane": "GitHub Actions reusable workflow calls plus scheduled read-only nine-node matrix sweep",
+    "notification_delivery": "CI status and source-commit verification only; no cross-repository runtime event dispatch",
+    "idempotency_key": "event_id is reserved by the event contract; runtime delivery is not active",
     "source_reference": "immutable-full-git-commit-sha",
-    "retry": "bounded-exponential-backoff-with-jitter",
+    "retry": "GitHub Actions workflow rerun; no custom queue or delivery retry worker",
     "failure_states": [
       "pending",
       "blocked",
@@ -173,6 +173,7 @@
     "Missing compatibility evidence is pending or blocked, never an implicit pass.",
     "Blogger remains the durable canonical origin for member-published public media.",
     "Video staging is temporary and bounded; it is not a permanent media origin or general backend.",
-    "Algorithm and Community Notes outputs are offline research/evaluation inputs; Main owns live product decisions and state."
+    "Algorithm and Community Notes outputs are offline research/evaluation inputs; Main owns live product decisions and state.",
+    "The repository fusion mesh is a CI control plane, not a production runtime event bus; runtime events require a separately reviewed Main-owned transport."
   ]
 }
