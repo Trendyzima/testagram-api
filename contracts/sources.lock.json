@@ -177,7 +177,6 @@
         ".github/workflows/media-production-forensic-monitor.yml",
         ".github/workflows/video-e2e-staging-acceptance.yml",
         ".github/workflows/video-feed-ingest-image.yml",
-        ".github/workflows/video-ingestion-worker-ci.yml",
         ".github/workflows/workflow-syntax-validation.yml",
         "README.md",
         "docker-compose.yml",
