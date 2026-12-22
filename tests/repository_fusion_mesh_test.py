@@ -44,14 +44,13 @@ class FusionMeshContractTests(unittest.TestCase):
 
     def test_transport_is_safe_and_observable(self):
         transport = GRAPH["transport"]
-        self.assertIn("CI status and source-commit verification only", transport["notification_delivery"])
-        self.assertIn("no cross-repository runtime event dispatch", transport["notification_delivery"])
+        self.assertIn("metadata-only immutable ledger records polled by all nine repositories", transport["notification_delivery"])
+        self.assertIn("no cross-repository runtime dispatch", transport["notification_delivery"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
-        self.assertIn("event_id is reserved", transport["idempotency_key"])
-        self.assertIn("runtime delivery is not active", transport["idempotency_key"])
+        self.assertIn("event_id plus SHA-256 canonical event digest", transport["idempotency_key"])
         self.assertIn("immutable", transport["source_reference"])
-        self.assertIn("least-privilege", transport["permissions"])
-        self.assertIn("no custom queue", transport["retry"])
+        self.assertIn("repository-scoped contents: write", transport["permissions"])
+        self.assertIn("scheduled receiver polling", transport["retry"])
         self.assertIn("pending", transport["failure_states"])
         self.assertIn("blocked", transport["failure_states"])
 
@@ -81,11 +80,14 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(ACK_SCHEMA["properties"]["event_digest"]["pattern"], "^[a-f0-9]{64}$")
         self.assertEqual(set(ACK_SCHEMA["properties"]["ack_status"]["enum"]), {"accepted", "rejected"})
         self.assertIn("rejection_code", ACK_SCHEMA["properties"])
-        transport = GRAPH["transport"]["receiver_acknowledgments"]
-        self.assertEqual(transport["required_receivers"], 9)
-        self.assertIn("same event_id and event_digest", transport["acceptance"])
-        self.assertIn("only its own repository-scoped acknowledgment", transport["permissions"])
-        self.assertEqual(GRAPH["transport"]["pull_ledger"]["status"], "planned-not-implemented")
+        transport = GRAPH["transport"]
+        receipts = transport["receiver_acknowledgments"]
+        self.assertEqual(receipts["required_receivers"], 9)
+        self.assertIn("same event_id and event_digest", receipts["acceptance"])
+        self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
+        self.assertEqual(receipts["status"], "implementation-merged-awaiting-controlled-nine-of-nine-test")
+        self.assertEqual(transport["pull_ledger"]["status"], "publisher-and-reusable-poller-merged; all nine receiver adapters merged; awaiting controlled end-to-end test")
+        self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
     def test_media_and_research_boundaries_are_preserved(self):
