@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://testagram-api.blueski.top/schemas/repository-event-v1.json",
+  "title": "Testagram cross-repository event",
+  "description": "Non-sensitive, versioned notification used to coordinate read-only compatibility work across the nine Testagram repositories.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "producer",
+    "source_commit",
+    "contract_version",
+    "occurred_at",
+    "correlation_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "contract.released",
+        "repository.changed",
+        "compatibility.requested",
+        "compatibility.completed",
+        "evaluation.requested",
+        "evaluation.completed"
+      ]
+    },
+    "producer": {
+      "type": "string",
+      "enum": [
+        "main",
+        "flutter",
+        "api-contracts",
+        "actions-rank",
+        "federation",
+        "cdn-compat",
+        "algorithm",
+        "community-notes",
+        "video-staging"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "contract_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "payload_ref": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  }
+}
