@@ -2,7 +2,7 @@
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
   "sourceRef": "fcc412c0499163296f63c099f0b5aa90ec862032",
   "sourceFile": "worker/index.ts",
-  "note": "sourceRef pins the merged Main mainline containing the versioned public legal document handlers. candidateSourceRef is null when no unmerged Main pull request is being source-audited. Only operations also present in reviewed public OpenAPI are marked contracted.",
+  "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -755,6 +755,13 @@
       "method": "GET",
       "path": "/api/members/suggested",
       "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Authenticated metadata-only inbox (without with) or thread read (with participant ID). Main enforces self/block checks, bounds inbox to 100 conversations and thread history to 200 metadata records, marks incoming messages and related notifications read, and never returns message bodies."
     },
     {
       "method": "POST",
