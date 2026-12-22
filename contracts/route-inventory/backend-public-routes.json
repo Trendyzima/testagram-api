@@ -2,7 +2,7 @@
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
   "sourceRef": "d50459a4f09a047fb527fc973e3303b2d581bd8c",
   "sourceFile": "worker/index.ts",
-  "note": "sourceRef pins the current merged Main mainline. candidateSourceRef identifies the unmerged Main Worker candidate that implements the new legal-document routes. Only operations also present in reviewed public OpenAPI are marked contracted.",
+  "note": "The accepted sourceRef pins the current merged Main mainline. candidateSourceRef is null unless an unmerged Main pull request is explicitly source-audited. Only operations also present in reviewed public OpenAPI are marked contracted.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -1172,5 +1172,5 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
   ],
-  "candidateSourceRef": "0faeef6bcce8212a77478e2965b772eb2d09675b"
+  "candidateSourceRef": null
 }
