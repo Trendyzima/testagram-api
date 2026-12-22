@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories consumed or evaluated by this API-contracts repository; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is an optional bounded InstaBox video-discovery worker only; it is not a general-purpose backend, identity authority, database, media store or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
+  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories at their latest individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. mainIntegratedRef is intentionally separate: it records the older immutable Actions Rank/Federation package commit actually consumed by Main until a deliberate runtime dependency upgrade is reviewed. Testagram-backend- is an optional bounded InstaBox video-discovery worker only; it is not a general-purpose backend, identity authority, database, media store or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "fcc412c0499163296f63c099f0b5aa90ec862032",
+      "ref": "149b8e42b7472276f410832809eec28b91cb8297",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -40,14 +40,16 @@
         "worker/migrations/20261219_social_post_views.sql",
         "worker/migrations/20261222_dynamic_legal_documents.sql",
         "worker/schema.sql",
-        "wrangler.toml"
+        "wrangler.toml",
+        "tool/test_direct_message_center.mjs",
+        "tool/test_private_message_media_security.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "809f849677dfd3ab1b12629a591a909512b714d7",
+      "ref": "cdb202a9fc60163ed1fd63efe092deed60c8ee5a",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -70,43 +72,57 @@
         "test/app_config_test.dart",
         "test/backend_api_test.dart",
         "test/blogger_reels_engagement_api_test.dart",
-        "test/core/main_blogger_api_test.dart"
+        "test/core/main_blogger_api_test.dart",
+        ".github/workflows/fusion-mesh-adapter.yml"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "2a1a265e8538375624b0383519c8602755ab3e17",
+      "ref": "4ae4a62596d2c95aa753a0a0ecaa30dc27640ed8",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
         ".github/workflows/integration-contract.yml",
-        ".github/workflows/six-repository-fusion.yml",
+        ".github/workflows/fusion-mesh-adapter.yml",
+        ".github/workflows/fusion-mesh.yml",
+        ".github/workflows/publish-fusion-event.yml",
+        ".github/workflows/reconcile-fusion-acks.yml",
+        ".github/workflows/reusable-fusion-check.yml",
         "INTEGRATION_CONTRACT.md",
         "integration-contract.json",
         "README.md",
-        "tool/test_actions_rank_orchestration.py",
+        "docs/FUSION_MESH_EVENT_TRANSPORT.md",
+        "tests/test_fusion_mesh_event.py",
+        "tests/test_fusion_mesh_node.py",
+        "tests/test_mesh_ledger.py",
+        "tests/verify_fusion_mesh_adapter.py",
+        "tool/build_fusion_mesh_event.py",
+        "tool/mesh_ledger.py",
+        "tool/verify_fusion_mesh_node.py",
         "tool/verify_integration_contract.py"
       ],
       "mainIntegratedRef": "2a1a265e8538375624b0383519c8602755ab3e17"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "cf3b0aa45e76e7feefd0678c0edbd3608bf6358a",
+      "ref": "6dc667ff2a7f23f596fd18781f2e16571aaa83f8",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
+        ".github/workflows/fusion-mesh-adapter.yml",
         "README.md",
         "package.json",
         "src/index.js",
         "src/index.d.ts",
-        "docs/SIX_REPOSITORY_INTEGRATION.md"
+        "docs/NINE_REPOSITORY_INTEGRATION.md"
       ],
       "mainIntegratedRef": "b9edb345fbe577519bee1c5f4380b424e7629375"
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "b9f52d75f03fc6e912cc427226a77c1b11064008",
+      "ref": "19e843f33a63e9e00814fc228f92917714b17a22",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
+        ".github/workflows/fusion-mesh-adapter.yml",
         "README.md",
         "docs/six-repository-runtime-integration-contract.md",
         "cloudflare/worker.js",
@@ -117,13 +133,16 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "6de24e01cb3d8aea7b3be90b0cc364d89c3c51ad",
+      "ref": "c9d4522fe3fa8988a1f7a86604ee6985d68b8caa",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
+        ".github/workflows/fusion-mesh-adapter.yml",
+        ".github/workflows/testagram-feed-ci.yml",
         "README.md",
         "COPYING",
         "testagram-feed/API-CONTRACT.md",
-        "testagram-feed/INTEGRATION.md"
+        "testagram-feed/INTEGRATION.md",
+        "tests/test_testagram_research_boundary.py"
       ],
       "integrationMode": "offline-research-and-deterministic-components-only",
       "license": "AGPL-3.0",
@@ -132,12 +151,16 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "f5eb2afa20a9d88a40a3cb21133dfa1b3f9ed42f",
+      "ref": "cf64a7b1a7d7e593408bb3767ea247622803b0be",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
+        ".github/workflows/fusion-mesh-adapter.yml",
+        ".github/workflows/main.yml",
+        ".github/workflows/testagram-integration-boundary.yml",
         "README.md",
         "LICENSE",
-        "THIRD_PARTY_LICENSES"
+        "THIRD_PARTY_LICENSES",
+        "tests/test_testagram_integration_boundary.py"
       ],
       "integrationMode": "research-and-offline-evaluation-only",
       "license": "Apache-2.0",
@@ -146,17 +169,21 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "31cf14628733d6d03d6a7b97ae88f9c12eac9653",
+      "ref": "51df810cc4c5c18804bee91b27445ce88b4d4829",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/fusion-mesh-adapter.yml",
+        ".github/workflows/media-production-forensic-monitor.yml",
+        ".github/workflows/video-ingestion-worker-ci.yml",
+        ".github/workflows/workflow-syntax-validation.yml",
         "README.md",
         "video-ingestion/worker.py",
         "video-ingestion/test_worker.py",
         "video-ingestion/Dockerfile",
         "video-ingestion/instabox-exec.py",
         "video-ingestion/instabox-machine-lifecycle.py",
-        ".github/workflows/video-ingestion-worker-ci.yml",
-        ".github/workflows/workflow-syntax-validation.yml",
+        "tests/test_media_forensic_monitor_contract.py",
         "archive/retired-vps/scripts/instabox-exec.py",
         "archive/retired-vps/scripts/instabox-machine-lifecycle.py",
         "video-ingestion/test_instabox_lifecycle.py"
