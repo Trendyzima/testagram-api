@@ -43,10 +43,13 @@ class FusionMeshContractTests(unittest.TestCase):
 
     def test_transport_is_safe_and_observable(self):
         transport = GRAPH["transport"]
-        self.assertEqual(transport["notification_delivery"], "at-least-once")
+        self.assertIn("CI status and source-commit verification only", transport["notification_delivery"])
+        self.assertIn("no cross-repository runtime event dispatch", transport["notification_delivery"])
+        self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
         self.assertEqual(transport["idempotency_key"], "event_id")
         self.assertIn("immutable", transport["source_reference"])
         self.assertIn("least-privilege", transport["permissions"])
+        self.assertIn("no custom queue", transport["retry"])
         self.assertIn("pending", transport["failure_states"])
         self.assertIn("blocked", transport["failure_states"])
 
