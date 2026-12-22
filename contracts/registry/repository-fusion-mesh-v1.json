@@ -152,22 +152,22 @@
     }
   ],
   "transport": {
-    "control_plane": "GitHub Actions reusable workflow calls plus scheduled read-only nine-node matrix sweep",
-    "notification_delivery": "CI status and source-commit verification only; no cross-repository runtime event dispatch",
-    "idempotency_key": "event_id is reserved by the event contract; runtime delivery is not active",
+    "control_plane": "Actions Rank immutable event ledger on testagram-mesh-events; nine scheduled receiver adapters; repository-local acknowledgment branches; read-only reconciliation",
+    "notification_delivery": "metadata-only immutable ledger records polled by all nine repositories; no cross-repository runtime dispatch",
+    "idempotency_key": "event_id plus SHA-256 canonical event digest; duplicate receipt is idempotent and conflicting digest is rejected",
     "source_reference": "immutable-full-git-commit-sha",
-    "retry": "GitHub Actions workflow rerun; no custom queue or delivery retry worker",
+    "retry": "scheduled receiver polling with eventual retry; GitHub Actions schedule delays are possible; no cross-repository dispatch retry worker",
     "failure_states": [
       "pending",
       "blocked",
       "fail"
     ],
     "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
-    "permissions": "least-privilege; read-only checkout by default; scoped dispatch authority only when explicitly configured",
+    "permissions": "receiver verification is contents: read; only the scheduled/manual poll job receives repository-scoped contents: write to commit its own acknowledgment; publisher writes only its own ledger branch; reconciler is read-only",
     "receiver_acknowledgments": {
-      "status": "contract-defined-transport-not-implemented",
+      "status": "implementation-merged-awaiting-controlled-nine-of-nine-test",
       "schema": "contracts/schemas/repository-acknowledgment-v1.schema.json",
-      "storage": "immutable event-specific acknowledgment record committed only to the acknowledging repository",
+      "storage": "independent event-specific receipt committed to each receiver's testagram-mesh-acknowledgments branch",
       "required_receivers": 9,
       "acceptance": "Actions Rank may report complete only when all nine registered repositories have accepted acknowledgments for the same event_id and event_digest",
       "rejected_receipts": "recorded distinctly and never counted as accepted",
@@ -176,12 +176,12 @@
       "security": "metadata-only; no credentials, OAuth grants, private user data, raw media, or production mutation authority"
     },
     "pull_ledger": {
-      "status": "planned-not-implemented",
-      "publisher": "Actions Rank writes immutable event records to its own repository using repository-scoped GITHUB_TOKEN",
-      "receivers": "all nine repositories poll the public immutable event ledger on a bounded schedule and validate events against pinned schemas",
-      "reconciliation": "Actions Rank reads each repository's public acknowledgment record and reconciles the exact event_id and event_digest",
+      "status": "publisher-and-reusable-poller-merged; receiver rollout complete; awaiting controlled end-to-end test",
+      "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
+      "receivers": "nine scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
+      "reconciliation": "Actions Rank scheduled read-only workflow checks nine independent repository branches for one matching event_id and event_digest",
       "timing": "scheduled delivery is eventual, not real-time; GitHub schedule delays must be surfaced",
-      "retention": "event and acknowledgment retention must be bounded and documented before activation"
+      "retention": "controlled-test ledger remains small; before general activation, define and test retention/archival that preserves immutable audit evidence and does not delete events before reconciliation"
     }
   },
   "invariants": [
