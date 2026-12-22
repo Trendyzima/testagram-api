@@ -165,7 +165,7 @@
     "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
     "permissions": "receiver verification is contents: read; only the scheduled/manual poll job receives repository-scoped contents: write to commit its own acknowledgment; publisher writes only its own ledger branch; reconciler is read-only",
     "receiver_acknowledgments": {
-      "status": "implementation-merged-awaiting-controlled-nine-of-nine-test",
+      "status": "implementation-merged-awaiting-final-receiver-rollout-and-controlled-test",
       "schema": "contracts/schemas/repository-acknowledgment-v1.schema.json",
       "storage": "independent event-specific receipt committed to each receiver's testagram-mesh-acknowledgments branch",
       "required_receivers": 9,
@@ -176,7 +176,7 @@
       "security": "metadata-only; no credentials, OAuth grants, private user data, raw media, or production mutation authority"
     },
     "pull_ledger": {
-      "status": "publisher-and-reusable-poller-merged; receiver rollout complete; awaiting controlled end-to-end test",
+      "status": "publisher-and-reusable-poller-merged; eight-of-nine receiver adapters merged; Flutter rollout pending",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
       "receivers": "nine scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
       "reconciliation": "Actions Rank scheduled read-only workflow checks nine independent repository branches for one matching event_id and event_digest",
