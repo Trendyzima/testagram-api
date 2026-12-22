@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "contract_id": "testagram.repository-fusion-mesh",
+  "status": "proposed",
+  "hubs": [
+    "main",
+    "api-contracts",
+    "actions-rank"
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "repository": "Trendyzima/blogger-and-GitHub-",
+      "role": "sole-product-runtime-and-production-state-authority"
+    },
+    {
+      "id": "flutter",
+      "repository": "Trendyzima/testagram-flutter-client-",
+      "role": "android-client-consuming-reviewed-main-apis"
+    },
+    {
+      "id": "api-contracts",
+      "repository": "Trendyzima/testagram-api",
+      "role": "canonical-api-event-schemas-and-compatibility-contracts"
+    },
+    {
+      "id": "actions-rank",
+      "repository": "Trendyzima/actions-rank",
+      "role": "github-actions-fanout-cross-repository-ci-and-offline-evaluation"
+    },
+    {
+      "id": "federation",
+      "repository": "Trendyzima/federation",
+      "role": "activitypub-webfinger-protocol-library-and-conformance"
+    },
+    {
+      "id": "cdn-compat",
+      "repository": "Trendyzima/cdn-",
+      "role": "blogger-origin-playback-range-and-cache-compatibility-fixtures"
+    },
+    {
+      "id": "algorithm",
+      "repository": "Trendyzima/the-algorithm",
+      "role": "ranking-research-and-offline-deterministic-evaluation"
+    },
+    {
+      "id": "community-notes",
+      "repository": "Trendyzima/communitynotes",
+      "role": "notes-and-scoring-research-offline-evaluation"
+    },
+    {
+      "id": "video-staging",
+      "repository": "Trendyzima/Testagram-backend-",
+      "role": "bounded-temporary-video-feed-ingestion-and-staging-only"
+    }
+  ],
+  "edges": [
+    {
+      "from": "main",
+      "to": "api-contracts",
+      "channel": "api-implementation-and-compatibility-evidence"
+    },
+    {
+      "from": "api-contracts",
+      "to": "main",
+      "channel": "versioned-api-and-event-contracts"
+    },
+    {
+      "from": "api-contracts",
+      "to": "flutter",
+      "channel": "generated-api-contracts"
+    },
+    {
+      "from": "flutter",
+      "to": "actions-rank",
+      "channel": "client-conformance-results"
+    },
+    {
+      "from": "api-contracts",
+      "to": "actions-rank",
+      "channel": "contract-release-notifications"
+    },
+    {
+      "from": "api-contracts",
+      "to": "federation",
+      "channel": "protocol-schema-compatibility"
+    },
+    {
+      "from": "api-contracts",
+      "to": "cdn-compat",
+      "channel": "media-contract-compatibility"
+    },
+    {
+      "from": "actions-rank",
+      "to": "main",
+      "channel": "cross-repository-release-gate-results"
+    },
+    {
+      "from": "actions-rank",
+      "to": "flutter",
+      "channel": "client-compatibility-results"
+    },
+    {
+      "from": "actions-rank",
+      "to": "federation",
+      "channel": "protocol-conformance-results"
+    },
+    {
+      "from": "actions-rank",
+      "to": "cdn-compat",
+      "channel": "media-compatibility-results"
+    },
+    {
+      "from": "algorithm",
+      "to": "actions-rank",
+      "channel": "offline-ranking-evaluation-inputs"
+    },
+    {
+      "from": "community-notes",
+      "to": "actions-rank",
+      "channel": "offline-notes-evaluation-inputs"
+    },
+    {
+      "from": "federation",
+      "to": "main",
+      "channel": "pinned-protocol-library-and-conformance"
+    },
+    {
+      "from": "cdn-compat",
+      "to": "main",
+      "channel": "blogger-playback-compatibility-results"
+    },
+    {
+      "from": "main",
+      "to": "video-staging",
+      "channel": "bounded-video-discovery-job-request"
+    },
+    {
+      "from": "video-staging",
+      "to": "main",
+      "channel": "untrusted-candidate-metadata-and-expiring-staging-reference"
+    },
+    {
+      "from": "actions-rank",
+      "to": "algorithm",
+      "channel": "evaluation-request-and-policy"
+    },
+    {
+      "from": "actions-rank",
+      "to": "community-notes",
+      "channel": "evaluation-request-and-policy"
+    }
+  ],
+  "transport": {
+    "control_plane": "GitHub Actions",
+    "notification_delivery": "at-least-once",
+    "idempotency_key": "event_id",
+    "source_reference": "immutable-full-git-commit-sha",
+    "retry": "bounded-exponential-backoff-with-jitter",
+    "failure_states": [
+      "pending",
+      "blocked",
+      "fail"
+    ],
+    "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
+    "permissions": "least-privilege; read-only checkout by default; scoped dispatch authority only when explicitly configured"
+  },
+  "invariants": [
+    "Main is the only production API, identity, authorization, D1 and deployment authority.",
+    "No cross-repository event can deploy production or write production D1.",
+    "Cross-repository dependencies are pinned to immutable commit SHAs.",
+    "Events are untrusted, allow-listed, schema-validated and idempotent.",
+    "Missing compatibility evidence is pending or blocked, never an implicit pass.",
+    "Blogger remains the durable canonical origin for member-published public media.",
+    "Video staging is temporary and bounded; it is not a permanent media origin or general backend.",
+    "Algorithm and Community Notes outputs are offline research/evaluation inputs; Main owns live product decisions and state."
+  ]
+}
