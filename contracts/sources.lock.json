@@ -111,7 +111,7 @@
         "tool/verify_fusion_mesh_node.py",
         "tool/verify_integration_contract.py"
       ],
-      "mainIntegratedRef": "2a1a265e8538375624b0383519c8602755ab3e17"
+      "mainIntegratedRef": "aef11966cda64a2eef63efc2e0377b72f5f9d729"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
