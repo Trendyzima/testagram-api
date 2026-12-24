@@ -122,7 +122,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "7f99db196885226408d0a51bdb907436b6f9fda2",
+      "ref": "371bf67b738aa17e4e3df8610da45ceb842d08df",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -136,7 +136,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "55ff64cf405e8fee70a70765b0d00307b2a9cd1d",
+      "ref": "9358fc6e16db87c3ddfd9b81db2eb1a2b58b6133",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -151,7 +151,7 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "5dc56b9f3b16583a5fbe31522d4973a2c467282f",
+      "ref": "de0d8b6b7aa5ff985fc141e6ad9cfb2a092a2cd0",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -170,7 +170,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "e3944296f71935c1b9c5a36d03a74cc31f942fc5",
+      "ref": "1691ccf876a4e3021503b32fad99002a188b49c9",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -189,7 +189,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "69e90c0a47e225f4c513f5fb720570858eaff9f2",
+      "ref": "eca7e0378b8b5c3fc226f3f381a350b4aaa15f9c",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
