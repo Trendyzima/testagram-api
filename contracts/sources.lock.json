@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to bounded temporary Blogger video-feed metadata ingestion/injection and staging: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
+  "policy": "The approved Testagram ecosystem contains exactly nine repositories, recorded in contracts/registry/nine-repository-architecture.json. This lock pins eight peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to bounded temporary Blogger video-feed metadata ingestion/injection and staging: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment. The federation mainIntegratedRef records the exact protocol package commit consumed by Main and must match Main's package/CI pin and the Actions Rank contract; it is intentionally distinct from the latest Federation mainline ref when that mainline contains only adapter or documentation changes.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -135,7 +135,7 @@
         "INTEGRATION_CONTRACT.md",
         "TESTAGRAM_INTEGRATION.md"
       ],
-      "mainIntegratedRef": "c7b13a454272bcb1dec79013122beb34bc7f1ec8"
+      "mainIntegratedRef": "b9edb345fbe577519bee1c5f4380b424e7629375"
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
