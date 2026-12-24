@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://testagram-api.blueski.top/schemas/repository-acknowledgment-v1.json",
   "title": "Testagram repository receiver acknowledgment",
-  "description": "A non-sensitive, repository-local receipt proving that one registered receiver validated one immutable fusion event.",
+  "description": "A non-sensitive, repository-local receipt proving that one registered integration receiver validated one immutable fusion event.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -43,7 +43,8 @@
         "cdn-compat",
         "algorithm",
         "community-notes",
-        "video-staging"
+        "video-staging",
+        "data-centre"
       ]
     },
     "repository": {
@@ -57,7 +58,8 @@
         "Trendyzima/cdn-",
         "Trendyzima/the-algorithm",
         "Trendyzima/communitynotes",
-        "Trendyzima/Testagram-backend-"
+        "Trendyzima/Testagram-backend-",
+        "Trendyzima/Testagram-data-centre-"
       ]
     },
     "ack_status": {
