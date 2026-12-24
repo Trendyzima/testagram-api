@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "192c0ab830682d92cc48b21cb55ec1e09cda2a4d",
+      "ref": "daf98ec56d62a6e76cd2a26e245501c044a401a3",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
