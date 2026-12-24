@@ -18,13 +18,14 @@ EXPECTED = {
     "algorithm": "Trendyzima/the-algorithm",
     "community-notes": "Trendyzima/communitynotes",
     "video-staging": "Trendyzima/Testagram-backend-",
+    "data-centre": "Trendyzima/Testagram-data-centre-",
 }
 
 class FusionMeshContractTests(unittest.TestCase):
-    def test_exact_nine_repository_nodes(self):
+    def test_exact_ten_integration_nodes(self):
         nodes = {node["id"]: node["repository"] for node in GRAPH["nodes"]}
         self.assertEqual(nodes, EXPECTED)
-        self.assertEqual(len(GRAPH["nodes"]), 9)
+        self.assertEqual(len(GRAPH["nodes"]), 10)
 
     def test_every_node_is_connected(self):
         edges = GRAPH["edges"]
@@ -44,7 +45,7 @@ class FusionMeshContractTests(unittest.TestCase):
 
     def test_transport_is_safe_and_observable(self):
         transport = GRAPH["transport"]
-        self.assertIn("metadata-only immutable ledger records polled by all nine repositories", transport["notification_delivery"])
+        self.assertIn("metadata-only immutable ledger records polled by all ten repositories", transport["notification_delivery"])
         self.assertIn("no cross-repository runtime dispatch", transport["notification_delivery"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
         self.assertIn("event_id plus SHA-256 canonical event digest", transport["idempotency_key"])
@@ -82,12 +83,12 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertIn("rejection_code", ACK_SCHEMA["properties"])
         transport = GRAPH["transport"]
         receipts = transport["receiver_acknowledgments"]
-        self.assertEqual(receipts["required_receivers"], 9)
+        self.assertEqual(receipts["required_receivers"], 10)
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
-        self.assertEqual(receipts["status"], "controlled-test-nine-of-nine-accepted-receipts-observed")
-        self.assertIn("automatically reconciled complete", transport["pull_ledger"]["status"])
-        self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
+        self.assertIn("10-node-rollout-pending", receipts["status"])
+        self.assertIn("ten-receiver rollout pending", transport["pull_ledger"]["status"])
+        self.assertIn("ten independent repository branches", transport["pull_ledger"]["reconciliation"])
         evidence = receipts["evidence"]
         self.assertEqual(evidence["event_id"], "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57")
         self.assertEqual(evidence["event_digest"], "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6")
