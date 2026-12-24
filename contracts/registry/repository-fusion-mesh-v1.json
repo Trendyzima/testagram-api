@@ -5,7 +5,8 @@
   "hubs": [
     "main",
     "api-contracts",
-    "actions-rank"
+    "actions-rank",
+    "data-centre"
   ],
   "nodes": [
     {
@@ -52,6 +53,11 @@
       "id": "video-staging",
       "repository": "Trendyzima/Testagram-backend-",
       "role": "bounded-temporary-video-feed-ingestion-and-staging-only"
+    },
+    {
+      "id": "data-centre",
+      "repository": "Trendyzima/Testagram-data-centre-",
+      "role": "supporting-infrastructure-source-and-read-only-boundary-conformance"
     }
   ],
   "edges": [
@@ -149,11 +155,21 @@
       "from": "actions-rank",
       "to": "community-notes",
       "channel": "evaluation-request-and-policy"
+    },
+    {
+      "from": "actions-rank",
+      "to": "data-centre",
+      "channel": "infrastructure-boundary-policy-and-contract-validation"
+    },
+    {
+      "from": "data-centre",
+      "to": "actions-rank",
+      "channel": "infrastructure-source-inventory-and-conformance-evidence"
     }
   ],
   "transport": {
-    "control_plane": "Actions Rank immutable event ledger on testagram-mesh-events; nine scheduled receiver adapters; repository-local acknowledgment branches; read-only reconciliation",
-    "notification_delivery": "metadata-only immutable ledger records polled by all nine repositories; no cross-repository runtime dispatch",
+    "control_plane": "Actions Rank immutable event ledger on testagram-mesh-events; ten scheduled receiver adapters; repository-local acknowledgment branches; read-only reconciliation",
+    "notification_delivery": "metadata-only immutable ledger records polled by all ten repositories; no cross-repository runtime dispatch",
     "idempotency_key": "event_id plus SHA-256 canonical event digest; duplicate receipt is idempotent and conflicting digest is rejected",
     "source_reference": "immutable-full-git-commit-sha",
     "retry": "scheduled receiver polling with eventual retry; GitHub Actions schedule delays are possible; no cross-repository dispatch retry worker",
@@ -165,11 +181,11 @@
     "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
     "permissions": "receiver verification is contents: read; only the scheduled/manual poll job receives repository-scoped contents: write to commit its own acknowledgment; publisher writes only its own ledger branch; reconciler is read-only",
     "receiver_acknowledgments": {
-      "status": "controlled-test-nine-of-nine-accepted-receipts-observed",
+      "status": "10-node-rollout-pending; historical nine-of-nine controlled test remains valid only for the previous topology",
       "schema": "contracts/schemas/repository-acknowledgment-v1.schema.json",
       "storage": "independent event-specific receipt committed to each receiver's testagram-mesh-acknowledgments branch",
-      "required_receivers": 9,
-      "acceptance": "Actions Rank may report complete only when all nine registered repositories have accepted acknowledgments for the same event_id and event_digest",
+      "required_receivers": 10,
+      "acceptance": "Actions Rank may report complete only when all ten registered repositories have accepted acknowledgments for the same event_id and event_digest.",
       "rejected_receipts": "recorded distinctly and never counted as accepted",
       "idempotency": "same event_id and event_digest is an idempotent duplicate; same event_id with a different digest is a conflict",
       "permissions": "each receiver may write only its own repository-scoped acknowledgment using its repository GITHUB_TOKEN; no cross-repository write token",
@@ -182,14 +198,14 @@
         "accepted_receipts_observed": 9,
         "required_receipts": 9,
         "receipt_branch": "testagram-mesh-acknowledgments",
-        "note": "Nine distinct repository-local receipt files were fetched and independently matched to the same event ID, digest, correlation ID and accepted status. This is controlled-test evidence, not production event-transport activation."
+        "note": "Historical evidence proves nine of nine core repositories accepted the controlled test event before Data Centre was added. It does not prove ten-of-ten acceptance; the new Data Centre receiver must acknowledge a fresh event before the expanded mesh can be reported complete. This remains CI-only evidence and is not production event-transport activation."
       }
     },
     "pull_ledger": {
-      "status": "controlled test automatically reconciled complete with nine accepted receipts; retention/archival acceptance remains a prerequisite for production activation",
+      "status": "historical nine-receiver controlled test complete; ten-receiver rollout pending; retention/archival acceptance remains a pre-activation requirement",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
-      "receivers": "nine scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
-      "reconciliation": "Actions Rank scheduled read-only workflow checks nine independent repository branches for one matching event_id and event_digest",
+      "receivers": "ten scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
+      "reconciliation": "Actions Rank scheduled read-only workflow checks ten independent repository branches for one matching event_id and event_digest",
       "timing": "scheduled delivery is eventual, not real-time; GitHub schedule delays must be surfaced",
       "retention": "controlled-test ledger remains small; before general activation, define and test retention/archival that preserves immutable audit evidence and does not delete events before reconciliation",
       "controlled_test": {
@@ -209,7 +225,8 @@
           "conflicts": 0,
           "pending_events": 0,
           "unverified_events": 0
-        }
+        },
+        "note": "Historical nine-of-nine evidence only; not evidence of the expanded ten-node mesh."
       }
     }
   },
@@ -222,6 +239,8 @@
     "Blogger remains the durable canonical origin for member-published public media.",
     "Video staging is temporary and bounded; it is not a permanent media origin or general backend.",
     "Algorithm and Community Notes outputs are offline research/evaluation inputs; Main owns live product decisions and state.",
-    "The repository fusion mesh is a CI control plane, not a production runtime event bus; runtime events require a separately reviewed Main-owned transport."
+    "The repository fusion mesh is a CI control plane, not a production runtime event bus; runtime events require a separately reviewed Main-owned transport.",
+    "Data Centre is the tenth supporting integration node, not a product runtime, identity authority, database, durable media origin, or public API.",
+    "Data Centre source is consumed only through reviewed immutable pins and read-only CI checks; compatible runtime behavior must be implemented by Main under the approved Cloudflare/Blogger architecture."
   ]
 }
