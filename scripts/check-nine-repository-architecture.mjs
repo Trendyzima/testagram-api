@@ -121,10 +121,10 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "main": ["Trendyzima/blogger-and-GitHub-", "f093e68944db11a78966366529617c26e6bd1c06"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "1a9121a0e5906e982382e67f10478b4da18a2541"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "25ab686166cfbe190eca3c952746051f7fd0af6b"],
   "actions-rank": ["Trendyzima/actions-rank", "f91ecc2d23ff12afa66236a1b797011f8635d006"],
   "federation": ["Trendyzima/federation", "7f99db196885226408d0a51bdb907436b6f9fda2"],
-  "cdn": ["Trendyzima/cdn-", "370d00c494157b9a55d77db34e47b30be2d668dd"],
+  "cdn": ["Trendyzima/cdn-", "c34025ead4d9f3937cb5be739b928f3d66697262"],
   "algorithm": ["Trendyzima/the-algorithm", "18efc91fa1cdf24721e497c7cb8932f9efe156e7"],
   "community-notes": ["Trendyzima/communitynotes", "43e562a84307879f4e00941df59ce0c0ffbb0d76"],
   "video-worker": ["Trendyzima/Testagram-backend-", "8021af4850f47278d2f34f51c84555e54438d137"]
