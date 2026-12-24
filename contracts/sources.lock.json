@@ -94,7 +94,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "0ea2dbe0bcd87fa60d08cd55d2d316522e4c5f07",
+      "ref": "96cd4239b74a545caf7ebb9c1ddf9cbb50e7a100",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -118,7 +118,7 @@
         "tool/verify_integration_contract.py",
         ".github/workflows/nine-repository-fusion.yml"
       ],
-      "mainIntegratedRef": "aef11966cda64a2eef63efc2e0377b72f5f9d729"
+      "mainIntegratedRef": "96cd4239b74a545caf7ebb9c1ddf9cbb50e7a100"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
