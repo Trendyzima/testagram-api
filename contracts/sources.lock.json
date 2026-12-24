@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "aab9deb8d397a1fa8aa189bb2dc0d6851ef39375",
+      "ref": "f2b87d1615cd5cd170beff4e3ee695bd64ecf0d3",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -47,19 +47,12 @@
         "tool/test_vps_video_ingestion.mjs",
         "tests/deploy_worker_schema_probe_test.py",
         "tool/test_deploy_search_smoke_contract.mjs",
-        ".github/workflows/fusion-mesh-adapter.yml"
-      ],
-      "candidateRef": "22cc002f7ce2b2768486398ba023ebbd8eebffdb",
-      "candidateSourcePaths": [
-        "worker/email-auth.ts",
-        "worker/migrations/20261220_email_password_auth.sql",
-        "worker/index.ts",
-        "worker/schema.sql",
+        ".github/workflows/fusion-mesh-adapter.yml",
         "worker/migrations/20261224_answer_citations.sql",
-        "src/main.tsx",
-        "src/style.css",
         "tool/test_question_answer_discovery.mjs"
-      ]
+      ],
+      "candidateRef": null,
+      "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
