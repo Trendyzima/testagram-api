@@ -47,6 +47,31 @@ for (const route of contracted) {
       route.method + " " + route.path,
   );
 }
+const messageSendGate = inventory.routes.find(
+  (route) => route.method === "POST" && route.path === "/api/messages",
+);
+assert.ok(messageSendGate, "The message-send gate must remain explicit in the route inventory.");
+assert.equal(
+  messageSendGate.status,
+  "registered-only",
+  "Message sending must not become a public API before client-side E2EE is ready.",
+);
+assert.ok(
+  messageSendGate.reason.includes("E2EE_NOT_READY") &&
+    worker.includes("E2EE_NOT_READY"),
+  "Main must fail closed with E2EE_NOT_READY until verified device keys and client-side encryption are implemented.",
+);
+const messagesPathStart = openapi.indexOf("  /api/messages:");
+assert.notEqual(messagesPathStart, -1, "The metadata-only GET messages route must remain contracted.");
+const nextMessagesPath = openapi.indexOf("\n  /", messagesPathStart + 1);
+const messagesPathBlock = openapi.slice(
+  messagesPathStart,
+  nextMessagesPath === -1 ? openapi.length : nextMessagesPath,
+);
+assert.ok(
+  !/^\s+post:/m.test(messagesPathBlock),
+  "POST /api/messages must not be published in OpenAPI while E2EE_NOT_READY is active.",
+);
 assert.ok(
   worker.includes("function platformBloggerBlogId") ||
     worker.includes("platformBloggerBlogId("),
