@@ -765,6 +765,13 @@
     },
     {
       "method": "POST",
+      "path": "/api/messages",
+      "status": "registered-only",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main deliberately returns HTTP 503 with E2EE_NOT_READY. New-message sending remains disabled until verified device keys and client-side end-to-end encryption are implemented; do not expose this operation through OpenAPI or SDKs."
+    },
+    {
+      "method": "POST",
       "path": "/api/mobile/auth/exchange",
       "status": "contracted"
     },
