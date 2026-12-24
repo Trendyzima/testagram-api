@@ -181,7 +181,7 @@
     "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
     "permissions": "receiver verification is contents: read; only the scheduled/manual poll job receives repository-scoped contents: write to commit its own acknowledgment; publisher writes only its own ledger branch; reconciler is read-only",
     "receiver_acknowledgments": {
-      "status": "10-node-rollout-pending; historical nine-of-nine controlled test remains valid only for the previous topology",
+      "status": "10-node-controlled-reconciliation-complete; production runtime event transport remains disabled",
       "schema": "contracts/schemas/repository-acknowledgment-v1.schema.json",
       "storage": "independent event-specific receipt committed to each receiver's testagram-mesh-acknowledgments branch",
       "required_receivers": 10,
@@ -195,14 +195,31 @@
         "event_digest": "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6",
         "correlation_id": "mesh-rollout-20261223-controlled-01",
         "source_commit": "3cdcbffe6a049ef1ecac5516897b6c0b48865db9",
-        "accepted_receipts_observed": 9,
-        "required_receipts": 9,
+        "accepted_receipts_observed": 10,
+        "required_receipts": 10,
         "receipt_branch": "testagram-mesh-acknowledgments",
-        "note": "Historical evidence proves nine of nine core repositories accepted the controlled test event before Data Centre was added. It does not prove ten-of-ten acceptance; the new Data Centre receiver must acknowledge a fresh event before the expanded mesh can be reported complete. This remains CI-only evidence and is not production event-transport activation."
-      }
+        "note": "The controlled event was reconciled with ten of ten accepted receipts, zero missing nodes and zero conflicts in Actions Rank read-only reconciliation run 51633000014. This is CI-only evidence and is not production event-transport activation."
+      },
+      "additional_controlled_events": [
+        {
+          "event_id": "5e4670a3-09e3-4425-af24-438b44161a51",
+          "event_digest": "d069f78590479d6169234e0f612d1ef46a7b0bb5866e798532990fe802f7f968",
+          "correlation_id": "actions-rank:mesh-rollout:20261224:10",
+          "source_commit": "69b3bba62a9e592246751a18d8211f662352f4e3",
+          "accepted_receipts_observed": 10,
+          "required_receipts": 10,
+          "receipt_branch": "testagram-mesh-acknowledgments",
+          "reconciliation_workflow_run_id": 51633000014,
+          "reconciliation_workflow_run_commit": "3235e265cda795c9bb3b2fb4a2fe53540cbef290",
+          "status": "complete",
+          "missing_nodes": 0,
+          "conflicts": 0,
+          "repository_fetch_failures": []
+        }
+      ]
     },
     "pull_ledger": {
-      "status": "historical nine-receiver controlled test complete; ten-receiver rollout pending; retention/archival acceptance remains a pre-activation requirement",
+      "status": "Two ten-receiver controlled tests reconciled complete; retention/archival acceptance remains a pre-activation requirement",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
       "receivers": "ten scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
       "reconciliation": "Actions Rank scheduled read-only workflow checks ten independent repository branches for one matching event_id and event_digest",
@@ -212,21 +229,44 @@
         "event_id": "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57",
         "event_digest": "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6",
         "correlation_id": "mesh-rollout-20261223-controlled-01",
-        "accepted_receipts_observed": 9,
-        "required_receipts": 9,
+        "accepted_receipts_observed": 10,
+        "required_receipts": 10,
         "reconciliation_workflow_run_verified": true,
-        "reconciliation_workflow_run_id": 51481898288,
-        "reconciliation_workflow_run_commit": "f91ecc2d23ff12afa66280a361d741e2db5ecacb",
+        "reconciliation_workflow_run_id": 51633000014,
+        "reconciliation_workflow_run_commit": "3235e265cda795c9bb3b2fb4a2fe53540cbef290",
         "reconciliation_result": {
-          "events_checked": 1,
+          "events_checked": 2,
           "status": "complete",
-          "accepted_receipts": 9,
+          "accepted_receipts": 20,
           "missing_nodes": 0,
           "conflicts": 0,
           "pending_events": 0,
-          "unverified_events": 0
+          "unverified_events": 0,
+          "repository_fetch_failures": [],
+          "event_results": [
+            {
+              "event_id": "5e4670a3-09e3-4425-af24-438b44161a51",
+              "event_digest": "d069f78590479d6169234e0f612d1ef46a7b0bb5866e798532990fe802f7f968",
+              "accepted_receipts": 10,
+              "expected_receivers": 10,
+              "status": "complete",
+              "missing_nodes": [],
+              "conflicts": [],
+              "repository_fetch_failures": []
+            },
+            {
+              "event_id": "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57",
+              "event_digest": "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6",
+              "accepted_receipts": 10,
+              "expected_receivers": 10,
+              "status": "complete",
+              "missing_nodes": [],
+              "conflicts": [],
+              "repository_fetch_failures": []
+            }
+          ]
         },
-        "note": "Historical nine-of-nine evidence only; not evidence of the expanded ten-node mesh."
+        "note": "The latest read-only reconciliation run verified two controlled events with ten of ten accepted receipts each. This demonstrates ten-node CI/control-plane receipt reconciliation only; production event transport remains unimplemented and retention/archival acceptance is still required before activation."
       }
     }
   },

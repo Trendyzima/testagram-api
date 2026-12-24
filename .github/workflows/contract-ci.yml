@@ -26,7 +26,7 @@ jobs:
       - run: npm run audit:nine-repository
       - name: Verify bounded video discovery schemas
         run: python3 -m unittest discover -s tests -p 'vps_video_ingest_schema_test.py' -v
-      - name: Verify nine-repository fusion mesh and event schema
+      - name: Verify ten-node fusion mesh and event schema
         run: python3 -m unittest discover -s tests -p 'repository_fusion_mesh_test.py' -v
 
   validate-dart:
