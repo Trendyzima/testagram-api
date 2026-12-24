@@ -16,6 +16,8 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertEqual(JOB_SCHEMA["required"], ["job_id", "blog_id"])
         self.assertEqual(JOB_SCHEMA["properties"]["blog_id"]["pattern"], "^[0-9]+$")
         self.assertEqual(JOB_SCHEMA["properties"]["job_id"]["maxLength"], 96)
+        self.assertNotIn("format", JOB_SCHEMA["properties"]["last_modified"])
+        self.assertIn("HTTP-date", JOB_SCHEMA["properties"]["last_modified"]["description"])
         self.assertNotIn("owner_id", JOB_SCHEMA["properties"])
         self.assertNotIn("access_token", JOB_SCHEMA["properties"])
         self.assertNotIn("feed_url", JOB_SCHEMA["properties"])
@@ -23,6 +25,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
     def test_manifest_is_bounded_and_contains_metadata_only_candidates(self):
         self.assertFalse(MANIFEST_SCHEMA["additionalProperties"])
         self.assertEqual(MANIFEST_SCHEMA["properties"]["candidates"]["maxItems"], 20)
+        self.assertNotIn("format", MANIFEST_SCHEMA["properties"]["last_modified"])
         candidate = MANIFEST_SCHEMA["properties"]["candidates"]["items"]
         self.assertFalse(candidate["additionalProperties"])
         self.assertEqual(candidate["properties"]["has_video"]["const"], True)
