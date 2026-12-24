@@ -153,6 +153,6 @@ components:
       name: X-Testagram-Signature
   schemas:
     VideoIngestJob:
-      $ref: ../schemas/vps-video-ingest-job-v1.schema.json
+      $ref: ../../schemas/vps-video-ingest-job-v1.schema.json
     VideoIngestManifest:
-      $ref: ../schemas/vps-video-ingest-manifest-v1.schema.json
+      $ref: ../../schemas/vps-video-ingest-manifest-v1.schema.json
