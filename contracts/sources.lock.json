@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "4406cb29af82f98dd3c87088e347745548bbe808",
+      "ref": "9ab823b107915c4c10ca65bc2422715c95cd025f",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -135,7 +135,7 @@
         "INTEGRATION_CONTRACT.md",
         "TESTAGRAM_INTEGRATION.md"
       ],
-      "mainIntegratedRef": "b9edb345fbe577519bee1c5f4380b424e7629375"
+      "mainIntegratedRef": "c7b13a454272bcb1dec79013122beb34bc7f1ec8"
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",

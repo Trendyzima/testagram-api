@@ -130,7 +130,7 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "main": ["Trendyzima/blogger-and-GitHub-", "4406cb29af82f98dd3c87088e347745548bbe808"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "9ab823b107915c4c10ca65bc2422715c95cd025f"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "eeb2ad0ede150e9ebe32a24fe8ae6724d6ccee5b"],
   "actions-rank": ["Trendyzima/actions-rank", "ec88275ddc1f72cbb33c030253977c2047f97068"],
   "federation": ["Trendyzima/federation", "c7b13a454272bcb1dec79013122beb34bc7f1ec8"],
@@ -149,7 +149,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "ec88275ddc1f72cbb33c030253977c2047f97068",
   "Main's Actions Rank integration must match the reviewed v99 immutable CI pin");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "c7b13a454272bcb1dec79013122beb34bc7f1ec8",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
 assert.equal(videoWorker.integrationMode, "bounded-temporary-blogger-video-feed-metadata-ingestion-and-injection-only");
