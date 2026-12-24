@@ -103,7 +103,7 @@
   "excludedRepositories": [
     {
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "status": "excluded-from-nine-repository-product-architecture",
+      "status": "excluded-from-nine-core-product-runtime-but-included-as-tenth-supporting-integration-node",
       "production_dependency": false
     }
   ],
@@ -133,5 +133,25 @@
       "no competing runtime checks",
       "security/privacy regression tests"
     ]
-  }
+  },
+  "supportingIntegrationRepositories": [
+    {
+      "id": "data-centre",
+      "full_name": "Trendyzima/Testagram-data-centre-",
+      "role": "tenth supporting integration repository: historical infrastructure source inventory, read-only boundary conformance, and reviewed reusable contracts",
+      "runtime_boundary": "no production runtime, public API, identity/session authority, independent database, permanent media origin, HLS/FFmpeg service, node agent, or federation runtime",
+      "integrated_into": [
+        "main",
+        "flutter",
+        "api-contracts",
+        "actions-rank",
+        "federation",
+        "cdn-compat",
+        "algorithm",
+        "community-notes",
+        "video-worker"
+      ],
+      "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; API contracts publish only approved contracts; Main alone implements approved runtime behavior."
+    }
+  ]
 }
