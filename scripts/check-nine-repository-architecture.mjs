@@ -132,7 +132,7 @@ assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follo
 const expectedPeerPins = {
   "main": ["Trendyzima/blogger-and-GitHub-", "3ebb9d6ef2c60575c63ae4659298eea6ed0efbd5"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "eeb2ad0ede150e9ebe32a24fe8ae6724d6ccee5b"],
-  "actions-rank": ["Trendyzima/actions-rank", "5260623af0871ba1f3452540efcbd20c9fb42cd4"],
+  "actions-rank": ["Trendyzima/actions-rank", "e522ac9bde2716106f5bc747788d976c6bae5c46"],
   "federation": ["Trendyzima/federation", "c7b13a454272bcb1dec79013122beb34bc7f1ec8"],
   "cdn": ["Trendyzima/cdn-", "9358fc6e16db87c3ddfd9b81db2eb1a2b58b6133"],
   "algorithm": ["Trendyzima/the-algorithm", "de0d8b6b7aa5ff985fc141e6ad9cfb2a092a2cd0"],
@@ -147,8 +147,8 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "5260623af0871ba1f3452540efcbd20c9fb42cd4",
-  "Main's Actions Rank integration must match the reviewed v99 immutable CI pin");
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "e522ac9bde2716106f5bc747788d976c6bae5c46",
+  "Main's Actions Rank integration must match the reviewed v101 immutable CI pin");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
