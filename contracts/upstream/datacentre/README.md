@@ -17,7 +17,7 @@ Those capabilities belong to the historical standalone Data Centre architecture.
 - **Temporary VPS lane** is limited to the isolated metadata-only Blogger Atom-feed worker in `Trendyzima/Testagram-backend-`. It fetches only a fixed public Blogger feed for a Main-supplied connected blog ID, returns untrusted candidate metadata, stores only a bounded temporary manifest, has a maximum four-hour TTL, and deletes after Main's durable acknowledgment. It does not download, transcode, store, proxy or serve video bytes.
 - **Data Centre** is the tenth supporting integration repository for historical source inventory and read-only CI boundary checks. It is not a runtime, database, storage provider, identity authority or public API.
 
-The approved server-to-server contract is [VPS Blogger video-feed ingestion v1](../../VPS_VIDEO_INGEST_CONTRACT_V1.md), with its matching OpenAPI and closed JSON schemas under `contracts/internal/openapi/` and `contracts/schemas/`. That contract is intentionally distinct from the two archived upstream specifications in this directory.
+The approved server-to-server contract is [VPS Blogger video-feed ingestion v1](../../../docs/VPS_VIDEO_INGEST_CONTRACT_V1.md), with its matching OpenAPI and closed JSON schemas under `contracts/internal/openapi/` and `contracts/schemas/`. That contract is intentionally distinct from the two archived upstream specifications in this directory.
 
 ## Integration rule
 
