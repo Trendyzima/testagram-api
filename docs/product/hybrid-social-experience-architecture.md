@@ -2,7 +2,7 @@
 
 **Status:** Product architecture proposal and cross-organ contract direction  
 **Date:** 2026-11-22  
-**Scope:** Seven-organ Testagram platform  
+**Scope:** Nine-repository Testagram platform  
 **Authority:** This document defines product capabilities and ownership boundaries. It does not claim that an unimplemented capability is shipped or authorize production changes.
 
 ## 1. Product definition
@@ -22,13 +22,13 @@ The reference platforms are inspiration for capability classes only. Testagram m
 ## 2. Product principles
 
 1. **One account and identity authority.** Backend owns local accounts, sessions, profiles, roles, blocks, mutes, follows and authorization.
-2. **One canonical content model with typed experiences.** Questions, answers, short posts, long-form posts, replies, quote-posts, polls and media posts share common identity, visibility, moderation and lifecycle primitives while retaining type-specific validated fields.
+2. **One canonical content model with typed experiences.** Questions, answers, short posts, long-form posts, replies, quote-posts, polls, stories, events and media posts share common identity, visibility, moderation and lifecycle primitives while retaining type-specific validated fields.
 3. **User choice over algorithmic control.** Users can choose Following, Latest, Topics, Questions, Communities, Media and personalized feeds where enabled. Chronological access must remain available.
 4. **Knowledge must outlive the timeline.** Questions and answers need topic indexing, durable URLs, answer revisions, accepted-answer history, attribution and useful search/discovery.
 5. **Conversation must be composable.** Replies, quote-posts and multi-post threads must preserve parentage, context, ordering and visibility checks.
 6. **Federation is an adapter, not an authority leak.** Remote protocols never override local account state, local blocks, post visibility, deletion policy or moderation decisions.
 7. **Safety is cross-cutting.** Rate limits, spam controls, reports, appeals, labels, blocks, mutes and moderator audit apply consistently to every content type and entry point.
-8. **Media is private by default when requested.** Upload authorization and ownership remain Backend decisions; Data Centre owns durability and processing; CDN serves authorized bytes only.
+8. **Media ownership is explicit.** Each member's Blogger blog remains canonical for their published media. Main authorizes and verifies ownership; CDN provides approved delivery compatibility. The VPS is restricted to temporary video ingestion/staging with TTL cleanup, not durable storage.
 9. **No fake completeness.** A UI control is enabled only when its owning service, API contract, authorization, persistence, observability and tests exist.
 10. **Portable, explicit user control.** Provide export/deletion workflows and clear federation boundaries; explain which actions can and cannot be recalled from remote servers.
 
@@ -39,93 +39,72 @@ The reference platforms are inspiration for capability classes only. Testagram m
 | Questions and answers | Quora-style knowledge exchange | Ask, answer, edit history, accept answer, follow topics, sort answers, report and search | Backend |
 | Short public posts | X-style public conversation | Compose, reply, repost, quote-post, like, bookmark, poll and link preview | Backend |
 | Threaded posts | Threads-style connected narratives | Compose a sequence, preserve order, reply context, conversation controls and thread view | Backend + Flutter |
-| Federated social | Mastodon-style interoperability | Remote actors, WebFinger, ActivityPub inbox/outbox, signatures, delivery retries and remote interaction projections | Federated Content + Backend |
-| Protocol portability | Bluesky-style protocol interoperability | AT Protocol identity/record/relay integration as a separate protocol adapter; explicit mapping and unsupported-feature behavior | Federated Content |
+| Federated social | Mastodon-style interoperability | Remote actors, WebFinger, ActivityPub inbox/outbox, signatures, delivery retries and remote interaction projections | Main + federation |
+| Protocol portability | Bluesky-style protocol interoperability | AT Protocol identity/record/relay integration as a separate protocol adapter; explicit mapping and unsupported-feature behavior | federation |
 | Custom discovery | User-directed feeds | Following/Latest, topic and community feeds, saved feed preferences and explainable ranked feeds | Backend + Algorithm |
 | Moderation and trust | Safer participation | Blocks, mutes, reports, labels, rate limits, appeals, moderator actions and audit trails | Backend |
-| Rich media | Photos, video and audio | Upload intent, processing, thumbnails, HLS/DASH, private grants, expiry, deletion and replication | Backend + Data Centre + CDN |
-| Search and trends | Find knowledge and live conversation | Search posts/questions/answers/topics/people; trend aggregation with spam and privacy controls | Backend; Algorithm for ranking |
-| Notifications | Keep up with activity | In-app/device delivery, preferences, deduplication, read state and abuse controls | Backend + Data Centre |
+| Rich media | Photos, video and audio | Blogger-owned media, upload ownership checks, safe playback, byte ranges, private grants, expiry and deletion | Main + CDN; temporary VPS staging only where approved |
+| Search and trends | Find knowledge and live conversation | Search posts/questions/answers/topics/people; trend aggregation with spam and privacy controls | Main; the-algorithm for ranking; actions-rank for evaluation |
+| Notifications | Keep up with activity | In-app/device delivery, preferences, deduplication, read state and abuse controls | Main + Flutter |\n| Communities, pages, stories and commerce | Facebook-style participation and local exchange | Groups, member-owned pages, events, ephemeral stories, live sessions, marketplace and buyer/seller safety | Main + Flutter + CDN |\n| Context notes | Add sourced context to disputed claims | Contributor notes, source attribution, diverse-perspective scoring, appeals and human review | Main + communitynotes + actions-rank |
 
 The table is a target capability map, not an implementation-completion statement. Each capability must be promoted through source-audited contracts and acceptance gates.
 
-## 4. Seven-organ responsibility map
+## 4. Nine-repository responsibility map
 
-### 4.1 Flutter Client — experience and interaction
+### 4.1 Main production runtime — blogger-and-GitHub-
 
-Owns:
-- Unified navigation and composer with post-type selection.
-- Question and answer reading/writing experiences.
-- Short-post, quote-post, reply and thread composition.
-- Feed selection, user-controlled sorting and ranking explanations.
-- Topic/community pages, profiles, search, notifications and moderation UX.
-- Accessible interaction states, drafts and local presentation state.
+Owns Cloudflare Pages/Workers, D1, canonical Testagram identity, sessions, profiles, relationships, authorization, canonical posts/threads/questions/answers/communities/pages/stories/events/marketplace/messaging/notifications/moderation, Blogger ownership verification and per-member publishing, feed orchestration, bounded candidate authorization, pagination, durable outbox, idempotency, audit, deletion/export and release gates.
 
-Must not own:
-- Canonical post/answer records, identity authority, permission decisions, feed ranking policy, federation delivery, private service credentials or direct database/storage access.
+Must not add a central Blogger publisher, second production runtime, permanent VPS media origin or protocol/ranking authorities that bypass Main.
 
-### 4.2 Backend — canonical product authority
+### 4.2 Flutter client — testagram-flutter-client-
 
-Owns:
-- Accounts, sessions, profiles, relationships and privacy settings.
-- Canonical content records and typed content semantics.
-- Questions, answers, accepted answers, revisions, topics and community membership.
-- Posts, replies, quote-posts, reposts, polls, bookmarks and reactions.
-- Visibility, blocks, mutes, reports, moderation, rate limits and authorization.
-- Feed orchestration, candidate authorization, pagination and final record hydration.
-- Search indexing contracts, notifications orchestration and media ownership.
-- Idempotency, audit events, deletion/tombstone policy and export requests.
+Owns mobile navigation, screens, composer flows, feed/workspace presentation, knowledge reading/writing, groups/pages, stories, live controls, marketplace journeys, federation settings, accessibility and local presentation state.
 
-Backend must authorize every read and write. It must never trust a client-provided ranking result, federation projection, media URL or remote actor claim as authorization.
+Must call Main's versioned API. It does not own canonical records, permissions, ranking decisions, private service credentials or direct database/protocol access.
 
-### 4.3 The Algorithm — ranking only
+### 4.3 API control plane — testagram-api
 
-Owns:
-- Candidate ordering for enabled personalized, topic, discovery and recommendation feeds.
-- Explainable ranking reason codes and deterministic ranking profiles.
-- Diversity, freshness and repetition controls within Backend-supplied bounds.
-- Offline evaluation and ranking quality measurement where approved.
+Owns versioned OpenAPI, schemas, SDKs, event contracts, route maturity, compatibility checks, cross-repository dependency pins and capability traceability. It is not a runtime gateway or product database.
 
-Must not:
-- Fetch or invent canonical records, authorize visibility, decide blocks, change follow state, paginate the public API or make the final decision that a user may see content.
+### 4.4 Ranking evaluation and integration — actions-rank
 
-Backend constructs bounded eligible candidate IDs, calls the ranker, rejects unknown/duplicate/out-of-set IDs, rechecks visibility and hydrates canonical records. A safe chronological fallback must work when ranking is unavailable.
+Owns immutable source pins, feature-wiring checks, synthetic ranking/quality/fairness/diversity evaluations and cross-repository CI orchestration. It is not a live feed API and must not access production member data or credentials.
 
-### 4.4 Federated Content — protocol interoperability
+### 4.5 Protocol interoperability — federation
 
-Owns:
-- ActivityPub actors, WebFinger, keys, signed ingress, inbox/outbox and durable remote delivery.
-- Remote actor and object projections, retry/dead-letter handling and protocol-specific safety validation.
-- A future separate AT Protocol adapter for Bluesky-compatible interoperability, if explicitly implemented and accepted.
+Owns ActivityPub/WebFinger primitives, signing/validation, conformance fixtures, bounded delivery and remote protocol safety. A Bluesky-compatible AT Protocol adapter must be a distinct protocol implementation with its own identity, OAuth, repository/record and moderation semantics. Main retains local identity, visibility and moderation authority.
 
-Backend remains authoritative for local accounts, local follows, local blocks, local visibility, local content and moderation. Protocol-specific records must not be flattened into a false assumption that ActivityPub and AT Protocol have identical identity, repository, record, deletion or moderation semantics.
+### 4.6 Media delivery compatibility — cdn-
 
-### 4.5 Data Centre — media and operational durability
+Owns Blogger-origin compatibility fixtures, approved byte delivery, range/cache behavior, safe media URL validation, purge/expiry and media smoke tests. CDN cannot grant access or become the canonical media owner. Blogger remains each member's publishing origin.
 
-Owns:
-- Object storage, video/audio processing, thumbnails, transcoding and media lifecycle workers.
-- Replication, checksums, backup, restore, capacity and node operations.
-- Private service APIs, operational notifications and infrastructure health.
+### 4.7 Ranking algorithms — the-algorithm
 
-Backend issues upload intents and decides ownership, visibility, retention and deletion. Data Centre executes storage/processing instructions and reports verifiable outcomes. No client receives storage credentials.
+Owns only approved/adapted candidate scoring and ordering for feed, creator/topic and media discovery, with deterministic bounded output and explainable reason codes. Main supplies eligible candidate IDs and rechecks every returned ID. No bulk upstream code import without provenance/licence/security review. This repository cannot own canonical records, visibility, blocks, pagination or user data.
 
-### 4.6 CDN — byte delivery
+### 4.8 Collaborative context-note evaluation — communitynotes
 
-Owns:
-- Approved public/private media byte delivery, caching, range requests and HLS/DASH transport.
-- Viewer assertion enforcement and edge cache isolation.
-- Purge/expiry mechanics under narrowly scoped Backend authorization.
+Owns adapted note-quality/reputation scoring research, contributor-diversity evaluation and context-note model tests. Main owns note submission, source attribution, display, lifecycle, moderation and appeals. A score is advisory, not a truth oracle or automatic account/content enforcement decision; retain human review and bias evaluation.
 
-CDN does not decide whether a person may view an object. Private delivery must be object-bound, short-lived and origin-authoritative. Revoked or deleted mutable media must not remain available through stale shared caches.
+### 4.9 Legacy capability migration and temporary video staging — Testagram-backend-
 
-### 4.7 API Control Plane — contracts and integration governance
+Provides forensic source evidence, migration contracts/tests and the narrowly authorized temporary video-feed ingestion/staging role while required capabilities move to Cloudflare. It is not a competing production backend. No new general-purpose product runtime or permanent media origin. Temporary video bytes require strict quotas, TTL cleanup, reclamation, health reporting and graceful failure.
 
-Owns:
-- Public and private OpenAPI contracts, schemas, event definitions and SDKs.
-- Immutable source pins, route inventory, contract compatibility and cross-organ CI.
-- Product capability traceability and locked acceptance evidence.
+### Cross-repository feature ownership
 
-It is not a runtime gateway, product database, identity authority or social-service runtime.
+| Feature family | Primary implementation | Required integration |
+|---|---|---|
+| X-style posts, workspace, drafts, scheduling, analytics | Main | Flutter, API, actions-rank |
+| Quora knowledge, citations, expert context, spaces, duplicate merge | Main | Flutter, API, communitynotes where evidence scoring applies, actions-rank |
+| Bluesky-style feeds, labels and transparency | Main | Flutter, API, actions-rank |
+| AT Protocol interoperability | federation | Main, API, Flutter, actions-rank |
+| Mastodon timelines, tags, content warnings and remote controls | Main | federation, Flutter, API, actions-rank |
+| Facebook groups, pages, stories, events, live and marketplace | Main | Flutter, API, CDN, actions-rank |
+| Ranking and recommendation | the-algorithm | Main, API, actions-rank, Flutter |
+| Media byte delivery and safe video playback | CDN | Main, Flutter, API; temporary backend staging only where approved |
+| Context notes and contributor scoring | communitynotes | Main, API, Flutter, actions-rank |
+| Legacy capability migration | Main | Testagram-backend-, API, CDN, Flutter |
 
 ## 5. Canonical content and relationship model
 
