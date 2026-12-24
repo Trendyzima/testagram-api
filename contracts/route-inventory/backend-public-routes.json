@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "aab9deb8d397a1fa8aa189bb2dc0d6851ef39375",
+  "sourceRef": "b971c2113c2ed6a356571d61a4f0edfc333a504c",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -40,6 +40,24 @@
       "path": "/api/answers/accept",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/answers/citations",
+      "status": "contracted",
+      "reason": "Main permits only the answer author to remove a citation after rechecking answer visibility and private-community membership."
+    },
+    {
+      "method": "GET",
+      "path": "/api/answers/citations",
+      "status": "contracted",
+      "reason": "Main returns citations only for visible answers after bidirectional block and private-community membership checks; anonymous access is limited to public answers."
+    },
+    {
+      "method": "POST",
+      "path": "/api/answers/citations",
+      "status": "contracted",
+      "reason": "Main permits only the answer author to attach a public HTTPS source, checks private-community membership, rejects embedded credentials and private/local hosts, and never fetches the supplied URL."
     },
     {
       "method": "GET",

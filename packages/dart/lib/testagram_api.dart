@@ -484,6 +484,55 @@ class TestagramApiClient {
         },
       );
 
+  Future<Map<String, dynamic>> listAnswerCitations(List<String> answerIds) {
+    final ids = answerIds.map((id) => id.trim())
+        .where((id) => id.isNotEmpty && id.length <= 128)
+        .toSet().take(100).toList();
+    if (ids.isEmpty) {
+      throw ArgumentError.value(answerIds, 'answerIds', 'At least one valid answer ID is required.');
+    }
+    return get('/api/answers/citations', query: {'answerIds': ids.join(',')});
+  }
+
+  Future<Map<String, dynamic>> createAnswerCitation({
+    required String answerId,
+    required String url,
+    String title = '',
+    String sourceName = '',
+    String excerpt = '',
+  }) {
+    final parsed = Uri.tryParse(url.trim());
+    final host = parsed?.host.toLowerCase() ?? '';
+    if (answerId.trim().isEmpty || answerId.length > 128 ||
+        parsed == null || parsed.scheme != 'https' || host.isEmpty ||
+        !host.contains('.') || parsed.userInfo.isNotEmpty ||
+        host == 'localhost' || host.endsWith('.local') || host.endsWith('.internal') ||
+        title.length > 180 || sourceName.length > 120 || excerpt.length > 600) {
+      throw ArgumentError('A valid answer ID, public HTTPS source URL and bounded citation metadata are required.');
+    }
+    return post('/api/answers/citations', body: {
+      'answerId': answerId.trim(),
+      'url': parsed.removeFragment().toString(),
+      'title': title.trim(),
+      'sourceName': sourceName.trim(),
+      'excerpt': excerpt.trim(),
+    });
+  }
+
+  Future<Map<String, dynamic>> deleteAnswerCitation({
+    required String answerId,
+    required String citationId,
+  }) {
+    if (answerId.trim().isEmpty || answerId.length > 128 ||
+        citationId.trim().isEmpty || citationId.length > 128) {
+      throw ArgumentError('Valid answer and citation IDs are required.');
+    }
+    return request('DELETE', '/api/answers/citations', body: {
+      'answerId': answerId.trim(),
+      'citationId': citationId.trim(),
+    });
+  }
+
   Future<Map<String, dynamic>> recordQualifiedPostViews(List<String> postKeys) {
     final keys = postKeys.map((key) => key.trim())
         .where((key) => key.isNotEmpty && key.length <= 2048)

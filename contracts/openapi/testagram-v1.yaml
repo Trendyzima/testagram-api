@@ -975,6 +975,75 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/answers/citations:
+    get:
+      operationId: listAnswerCitations
+      tags: [Knowledge]
+      summary: List cited sources attached to visible answers
+      description: Main applies answer visibility, bidirectional blocks and private-community membership before returning citation metadata. Anonymous reads are allowed for public answers. URLs are metadata only; clients must open them as untrusted external sources.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+        - {}
+      parameters:
+        - in: query
+          name: answerIds
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 13000 }
+          description: Comma-separated answer IDs, deduplicated and bounded to 100 by Main.
+      responses:
+        '200':
+          description: Privacy-filtered citations grouped by answer ID.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnswerCitationsByAnswerResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    post:
+      operationId: createAnswerCitation
+      tags: [Knowledge]
+      summary: Attach an HTTPS source to an answer owned by the caller
+      description: Only the answer author may add citations. Main requires a visible answer and community membership where applicable, rejects embedded credentials and non-HTTPS/private hostnames, and never fetches the supplied URL.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAnswerCitationRequest' }
+      responses:
+        '201':
+          description: Citation metadata created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [citation]
+                properties:
+                  citation: { $ref: '#/components/schemas/AnswerCitation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: The same normalized source URL is already attached to this answer. }
+    delete:
+      operationId: deleteAnswerCitation
+      tags: [Knowledge]
+      summary: Remove a citation from an answer owned by the caller
+      description: Only the answer author may remove citations. Main rechecks answer visibility and private-community membership.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeleteAnswerCitationRequest' }
+      responses:
+        '200': { description: Citation removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/posts:
     get:
       operationId: getCanonicalPost
@@ -2471,6 +2540,46 @@ components:
         avatar_key: { type: [string, 'null'] }
         added_at: { type: string, format: date-time }
         is_self: { type: boolean }
+    AnswerCitation:
+      type: object
+      additionalProperties: false
+      required: [id, answer_id, url, title, source_name, excerpt, created_at, submitted_by]
+      properties:
+        id: { type: string, maxLength: 128 }
+        answer_id: { type: string, maxLength: 128 }
+        url: { type: string, format: uri, pattern: '^https://', maxLength: 2048 }
+        title: { type: string, maxLength: 180 }
+        source_name: { type: string, maxLength: 120 }
+        excerpt: { type: string, maxLength: 600 }
+        created_at: { type: string, format: date-time }
+        submitted_by: { type: string, maxLength: 128 }
+    AnswerCitationsByAnswerResponse:
+      type: object
+      required: [citationsByAnswer]
+      properties:
+        citationsByAnswer:
+          type: object
+          additionalProperties:
+            type: array
+            maxItems: 500
+            items: { $ref: '#/components/schemas/AnswerCitation' }
+    CreateAnswerCitationRequest:
+      type: object
+      additionalProperties: false
+      required: [answerId, url]
+      properties:
+        answerId: { type: string, minLength: 1, maxLength: 128 }
+        url: { type: string, format: uri, pattern: '^https://', minLength: 8, maxLength: 2048 }
+        title: { type: string, maxLength: 180 }
+        sourceName: { type: string, maxLength: 120 }
+        excerpt: { type: string, maxLength: 600 }
+    DeleteAnswerCitationRequest:
+      type: object
+      additionalProperties: false
+      required: [answerId, citationId]
+      properties:
+        answerId: { type: string, minLength: 1, maxLength: 128 }
+        citationId: { type: string, minLength: 1, maxLength: 128 }
     KnowledgeTopic:
       type: object
       required: [id, slug, name, description, followers_count, questions_count, is_following]
