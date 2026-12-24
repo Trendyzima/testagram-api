@@ -138,7 +138,7 @@
     {
       "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth supporting integration repository: historical infrastructure source inventory, read-only boundary conformance, and reviewed reusable contracts",
+      "role": "tenth supporting integration repository: data-lifecycle, migration, retention, deletion, recovery, privacy and resource-boundary conformance fixtures; historical infrastructure source inventory and reviewed reusable contracts",
       "runtime_boundary": "no production runtime, public API, identity/session authority, independent database, permanent media origin, HLS/FFmpeg service, node agent, or federation runtime",
       "integrated_into": [
         "main",
@@ -151,7 +151,7 @@
         "community-notes",
         "video-worker"
       ],
-      "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; API contracts publish only approved contracts; Main alone implements approved runtime behavior."
+      "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; Data Centre supplies offline conformance fixtures and historical source evidence; API contracts publish only approved contracts; Main alone implements approved runtime behavior."
     }
   ]
 }
