@@ -9,7 +9,7 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 
 ## Testagram's current nine-repository architecture (owner-approved)
 
-Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VIDEO_DISCOVERY_CONTRACT_V1.md](docs/VIDEO_DISCOVERY_CONTRACT_V1.md).
+Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
 
 This current contract supersedes older README references to six, seven or eight repositories and any conflicting historical deployment topology.
 
@@ -23,37 +23,34 @@ This current contract supersedes older README references to six, seven or eight 
 | cdn- | Media-origin compatibility, HTTP range, cache and playback conformance tests | Compatibility tooling; no canonical media store |
 | the-algorithm | Deterministic ranking logic, research and offline evaluation | No independent public ranking runtime |
 | communitynotes | Community context/notes methodology, scoring research and offline evaluation | Main owns notes and moderation state |
-| Testagram-backend- | Isolated temporary InstaBox video-discovery/validation worker and reusable ingestion logic | Optional bounded worker; not a second product backend |
+| Testagram-backend- | Isolated private Blogger video-feed metadata worker; legacy Go/PostgreSQL backend is migration source only | Optional bounded VPS worker; not a second product backend |
 
 ### Unified video ingestion and delivery
 
-The temporary InstaBox worker scans only public `blogspot.com` Atom feeds; custom-domain Blogger blogs remain supported through Main's normal synchronization path.
+The optional worker in repository nine is a private HTTP service that fetches the fixed public Blogger Atom feed for a numeric blog ID. Main dispatches signed jobs; the worker does not call Main's old `/api/internal/video-discovery/*` routes.
 
-1. Main is authoritative for member identity, Google/Blogger grants, connected blog IDs, ownership, public visibility, the durable D1 video catalogue, feed APIs and deployment.
-2. Main owns bounded job admission and schedules the optional worker for an explicitly connected member-owned blog. The worker in Testagram-backend- fetches only permitted Blogger feed metadata and returns untrusted candidates; Main independently revalidates ownership, visibility and canonical post state before promotion. Actions Rank performs cross-repository CI and offline ranking evaluation only; it does not schedule production ingestion or own user, session, social or catalogue state.
-3. Worker results use a versioned Testagram API contract. Main independently revalidates the member/blog/post relationship, visibility, canonical source and idempotency before upserting metadata.
-4. Blogger remains the canonical binary host for public Blogger videos. D1 stores durable metadata and stable pagination keys, not video bytes. No temporary worker URL may enter a public feed.
-5. The webapp and Flutter consume Main's public video/feed APIs. CDN and Flutter tests verify byte-range playback, seeking, buffering and Blogger's native video.g player.
-6. Federation carries eligible public activity references without copying media. Ranking can reorder only Main-authorized candidate IDs. Community Notes adds separately attributed context and never silently edits source posts.
-7. When InstaBox is idle or unavailable, previously indexed feed entries remain available. New discovery waits for the next successful run. Playback still depends on the canonical Blogger source being reachable.
+1. Main is authoritative for member identity, Google/Blogger grants, connected blog IDs, ownership, public visibility, D1 candidate admission, the durable video catalogue, feed APIs and deployment.
+2. Main dispatches at most one job per scheduled invocation, with a six-jobs-per-hour global budget and a 30-minute per-blog cooldown. The worker fetches only `https://www.blogger.com/feeds/{blog_id}/posts/default`, rejects redirects, and returns at most 20 untrusted post-metadata candidates.
+3. Main receives the manifest over Cloudflare Access plus HMAC-SHA256 authentication, independently verifies connected-blog ownership and visibility, re-fetches the exact Blogger post through the member-owned grant, and validates its LIVE/public state and native video markup.
+4. Main writes accepted metadata into its bounded D1 candidate queue and acknowledges the exact worker job with authenticated `DELETE /v1/jobs/{job_id}` only after durable queueing. Worker scratch manifests expire within four hours and are deleted earlier after acknowledgment.
+5. The worker downloads zero video bytes, stores no OAuth credentials, has no PostgreSQL or product database, and cannot serve public APIs or playback. Blogger remains the member-owned canonical binary host; D1 stores verified metadata and pagination state only.
+6. The webapp and Flutter consume Main's public video/feed APIs. CDN and Flutter tests verify byte-range playback, seeking, buffering and Blogger's native video.g player.
+7. Federation carries eligible public activity references without copying media. Ranking can reorder only Main-authorized candidate IDs. Community Notes adds separately attributed context and never silently edits source posts.
+8. If the worker is stopped or unavailable, previously indexed feed entries remain available; Main's own scheduled Blogger synchronization continues independently. New optional-worker discovery is deferred without blocking feed reads or playback.
 
-### InstaBox resource and lifecycle policy
+### VPS worker resource and lifecycle policy
 
-- Run only a dedicated video-ingestion workload, not the retired general-purpose Go API/PostgreSQL/MinIO stack.
-- Wake only for real bounded jobs; no artificial keepalive probes or endless resume loops.
-- Enforce job deadlines, concurrency limits, download byte caps, CPU/memory limits, disk watermarks, per-job scratch directories, log rotation and cleanup on success, failure, timeout and restart.
-- Persist checkpoints and accepted metadata outside the worker before deleting scratch data. Never delete persistent databases, volumes or user media during cleanup.
-- Allow provider auto-pause after each bounded batch. The orchestration runs hourly so even the default 30-minute idle policy can suspend the machine between jobs; it never wakes an operator-stopped machine. Disposable-machine deletion is allowed only after proving no durable state is stored on that machine.
-- Keep secrets in approved GitHub Actions/Worker secret stores. Never put InstaBox credentials, Google grants or service tokens in client code, logs or committed files.
-- Existing authentication, member-owned Blogger ownership and canonical production domains remain unchanged.
+- The only permitted VPS workload is `cmd/video-feed-ingest` in repository nine. Do not deploy the retired general-purpose Go API, PostgreSQL, MinIO, identity/session, notification or federation services.
+- Main limits dispatch to six jobs per hour globally and a 30-minute per-blog cooldown. The worker limits itself to 12 feed fetches per hour, one concurrent fetch and a 15-minute per-blog cooldown.
+- Bound request bodies to 16 KiB, Blogger feed responses to 2 MiB, manifests to 256 KiB, candidates to 20, spool to 10 MiB/100 files and retention to four hours maximum.
+- Use a private Cloudflare Access/Tunnel origin, HMAC-signed requests, nonce replay protection, loopback-only host ingress, non-root container, read-only root, dropped capabilities, CPU/RAM/PID limits and quota-controlled scratch storage.
+- Main's D1 candidate queue is the acknowledgment boundary. If capacity is exhausted, Main must not delete the unqueued worker manifest. The worker removes acknowledged manifests immediately and cleans expired scratch data every 15 minutes.
+- Keep HMAC and Cloudflare Access credentials in approved server-side secret stores. Never put secrets, Google grants or user credentials in client code, image layers, logs or committed files.
+- The worker is optional. Do not use keepalive traffic or an always-on general-purpose backend; if the worker is unavailable, Main continues serving verified D1 data and defers new optional ingestion.
 
 ### Integration acceptance
 
-Prove duplicate-safe discovery; Main-side ownership and visibility enforcement; durable feed availability while InstaBox is stopped; stable pagination; transient-fetch recovery; cleanup after success and crash; resource-limit enforcement; Blogger-native playback and HTTP range behavior; and no authentication regression. A green repository build alone is not system acceptance.
-
-**This repository owns:** versioned public/internal API schemas, OpenAPI documents, ingestion job/result envelopes, event definitions, error semantics, cursor contracts, compatibility tests and SDK generation. It does not host an API gateway, database or worker runtime.
-
-**Video integration:** define worker-to-Main ingestion request/response, stable job/run identifiers, idempotency key, blog/post identity tuple, source and visibility evidence, metadata fields, bounded result sizes, retryable/permanent error classes and pagination contract. Never expose Google tokens, InstaBox secrets or private member data to public clients. Main remains the only production API implementation.
+Prove HMAC and Access authentication, nonce replay rejection, fixed-origin Blogger fetch and redirect rejection, request/feed/manifest bounds, rate limits, spool quota and expiry, exact D1 acknowledgment deletion, Main-side ownership/privacy/post revalidation, fallback while the VPS is stopped, and Blogger-native playback. A green repository build alone is not system acceptance.
 
 ---
 

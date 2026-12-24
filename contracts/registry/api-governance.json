@@ -87,7 +87,7 @@
       "id": "video-worker",
       "fullName": "Trendyzima/Testagram-backend-",
       "role": "optional-bounded-ingestion-worker",
-      "apiDirection": "temporary InstaBox public Blogger metadata scanner; submits untrusted candidates to Main for independent validation; no identity, feed database or public API authority"
+      "apiDirection": "private metadata-only Blogger feed worker; Main dispatches signed jobs, receives manifests, independently verifies candidates and acknowledges durable D1 queueing; no identity, feed database or public API authority"
     }
   ],
   "api_surfaces": {
@@ -101,12 +101,12 @@
     },
     "internal_service_apis": {
       "contract_directory": "contracts/internal/openapi/",
-      "runtime_owner": "Main Worker",
+      "runtime_owner": "Main Worker for Main-owned internal routes; Trendyzima/Testagram-backend- only for the isolated vps-video-ingest-v1 worker API",
       "consumers": [
         "Main Worker",
         "approved protocol adapters"
       ],
-      "description": "Private service contracts are only active where a real Main-owned producer/consumer exists. Retired standalone Federation HTTP service snapshots are explicitly historical and must never be deployed or called."
+      "description": "Private service contracts are active only where a real producer/consumer exists. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional repository-nine worker behind Cloudflare Access and is called only by Main. Retired standalone Federation HTTP service snapshots are historical and must never be deployed or called."
     },
     "activitypub_protocol": {
       "contract_file": "contracts/protocols/activitypub-main-worker-v1.yaml",
@@ -132,18 +132,21 @@
       "governance_owner": "Trendyzima/testagram-api",
       "producer_consumer_validation": "Trendyzima/actions-rank"
     },
-    "video_discovery": {
-      "contract_file": "contracts/schemas/video-discovery-candidates-v1.schema.json",
+    "vps_video_ingestion": {
+      "contract_file": "contracts/internal/openapi/vps-video-ingest-v1.yaml",
       "worker": "Trendyzima/Testagram-backend-",
-      "worker_runtime": "optional bounded InstaBox machine",
-      "runtime_owner": "Trendyzima/blogger-and-GitHub-",
-      "validation": "Main re-fetches each candidate with existing member-owned Blogger grant and checks blog ownership, post ID, public visibility and canonical video reference",
+      "worker_runtime": "optional bounded temporary VPS metadata-only Blogger feed worker",
+      "runtime_owner": "Main Worker owns dispatch, member ownership, authorization, D1 candidate queue and final verification; repository nine runs only the isolated worker",
+      "direction": "Main calls the private worker with POST /v1/jobs, then DELETE /v1/jobs/{job_id} only after durable D1 candidate-queue acknowledgment",
+      "authentication": "Cloudflare Access service-token headers plus HMAC-SHA256 method/path/timestamp/nonce/body-digest signature; five-minute timestamp skew and nonce replay protection",
+      "validation": "Main re-fetches each exact Blogger post using the existing member-owned grant and rechecks connected-blog ownership, writable role, public visibility and canonical post identity",
+      "max_candidates_per_manifest": 20,
+      "max_manifest_ttl_seconds": 14400,
+      "max_spool_bytes": 10485760,
+      "max_spool_files": 100,
       "media_bytes_downloaded_by_worker": 0,
-      "durability": "Main D1 metadata catalogue; Blogger remains canonical public video binary host",
-      "openapi_file": "contracts/internal/openapi/video-discovery-worker-v1.yaml",
-      "operation_id": "submitVideoDiscoveryCandidates",
-      "authentication": "dedicated VIDEO_INGESTION_TOKEN bearer secret; server-side only",
-      "maximum_blog_ids_per_request": 4
+      "durable_state": "Main D1 owns the bounded candidate queue and verified public video catalogue; Blogger remains the member-owned durable media binary origin",
+      "acknowledgment": "Main deletes the exact temporary worker manifest after all accepted candidate metadata is durably queued in D1"
     }
   },
   "contract_lifecycle": {

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ingest.blueski.top/schemas/vps-video-ingest-job-v1.schema.json",
+  "title": "Testagram VPS Blogger video-feed ingestion job v1",
+  "description": "Main-to-worker signed metadata-only request. The worker fetches only the fixed public Blogger Atom feed for the supplied numeric blog ID; no arbitrary URLs, OAuth grants, owner IDs or media bytes are accepted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "job_id",
+    "blog_id"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "blog_id": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 30,
+      "pattern": "^[0-9]+$"
+    },
+    "etag": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[^\\r\\n]*$"
+    },
+    "last_modified": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Optional HTTP Last-Modified validator in RFC 7231 HTTP-date form; bounded and CR/LF-free."
+    }
+  }
+}

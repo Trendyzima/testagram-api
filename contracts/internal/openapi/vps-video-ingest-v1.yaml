@@ -1,0 +1,158 @@
+openapi: 3.1.0
+info:
+  title: Testagram VPS Video-Feed Ingestion API
+  version: 1.0.0
+  description: |
+    Private server-to-server API for the optional, bounded Blogger video-feed
+    metadata worker in repository nine. Main is the only caller and remains
+    authoritative for identity, Blogger ownership, candidate verification,
+    durable D1 state, public feeds and media playback. The worker fetches only
+    the fixed public Blogger Atom feed for a numeric blog ID. It never receives
+    Google/Blogger credentials, downloads video bytes, serves playback or
+    stores durable product data.
+servers:
+  - url: https://ingest.blueski.top
+    description: Private Cloudflare Access-protected VPS worker origin; not a public product API
+paths:
+  /healthz:
+    get:
+      operationId: getVideoIngestHealth
+      summary: Check worker liveness
+      description: Minimal liveness response. Network ingress remains restricted by Cloudflare Access.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+      responses:
+        "200":
+          description: Worker is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok]
+                properties:
+                  ok:
+                    const: true
+        "405":
+          description: Method not allowed
+  /v1/jobs:
+    post:
+      operationId: createOrReadVideoIngestJob
+      summary: Fetch a bounded public Blogger Atom feed and return a temporary metadata manifest
+      description: |
+        Main submits a numeric Blogger blog ID and a stable job ID. The worker
+        fetches only https://www.blogger.com/feeds/{blog_id}/posts/default using
+        conditional ETag/Last-Modified validators. Redirects are rejected.
+        Requests are limited to 16 KiB; the worker allows at most 12 feed fetches
+        per hour and one concurrent fetch, with a 15-minute per-blog cooldown.
+        A response contains at most 20 metadata candidates and expires within
+        four hours. The worker downloads zero video bytes and does not receive
+        OAuth tokens or owner identity. Repeated job IDs return the same cached
+        manifest. Main must independently verify every candidate against its
+        connected_blogs and blogger_post_owners records and re-fetch the exact
+        Blogger post through the member-owned grant.
+        
+        Authentication requires both Cloudflare Access service-token headers
+        and HMAC-SHA256 request authentication. The HMAC canonical string is
+        METHOD, escaped path, Unix timestamp, nonce and SHA-256 body digest,
+        separated by newline characters. Timestamp skew and nonce replay are
+        limited to five minutes.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoIngestJob"
+      responses:
+        "200":
+          description: Cached or newly generated temporary manifest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoIngestManifest"
+        "400":
+          description: Invalid job, blog ID, validators or JSON body
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "413":
+          description: Request body exceeds 16 KiB
+        "415":
+          description: Content-Type must be application/json
+        "429":
+          description: Per-hour, per-blog or concurrency limit reached
+        "502":
+          description: Blogger Atom feed temporarily unavailable
+        "503":
+          description: Temporary spool unavailable
+        "507":
+          description: Bounded metadata spool quota reached
+  /v1/jobs/{job_id}:
+    delete:
+      operationId: acknowledgeVideoIngestJob
+      summary: Delete a temporary manifest after Main durably queues its candidates
+      description: |
+        Main calls this only after all accepted candidate metadata has been
+        written to its bounded D1 queue. Successful acknowledgment immediately
+        deletes the exact manifest. The four-hour TTL remains the crash-safe
+        upper bound. The request body must be empty and uses the same HMAC and
+        Cloudflare Access authentication as job creation.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 96
+            pattern: "^[A-Za-z0-9_-]+$"
+      responses:
+        "204":
+          description: Manifest deleted or already absent
+        "400":
+          description: Invalid job ID or non-empty request body
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "405":
+          description: Method not allowed
+        "503":
+          description: Temporary spool deletion failed
+components:
+  securitySchemes:
+    CloudflareAccessClientId:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Id
+    CloudflareAccessClientSecret:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Secret
+    TestagramHmacTimestamp:
+      type: apiKey
+      in: header
+      name: X-Testagram-Timestamp
+    TestagramHmacNonce:
+      type: apiKey
+      in: header
+      name: X-Testagram-Nonce
+    TestagramHmacSignature:
+      type: apiKey
+      in: header
+      name: X-Testagram-Signature
+  schemas:
+    VideoIngestJob:
+      $ref: ../../schemas/vps-video-ingest-job-v1.schema.json
+    VideoIngestManifest:
+      $ref: ../../schemas/vps-video-ingest-manifest-v1.schema.json

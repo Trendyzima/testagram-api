@@ -42,7 +42,9 @@
         "worker/schema.sql",
         "wrangler.toml",
         "tool/test_direct_message_center.mjs",
-        "tool/test_private_message_media_security.mjs"
+        "tool/test_private_message_media_security.mjs",
+        "worker/video-ingest-vps.ts",
+        "tool/test_vps_video_ingestion.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
@@ -88,7 +90,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "f91ecc2d23ff12afa66236a1b797011f8635d006",
+      "ref": "0ca8d0f4301cc6af3c1977ec78f584c373464c74",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",

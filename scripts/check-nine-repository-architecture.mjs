@@ -9,8 +9,9 @@ const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
 const routes = readJson("contracts/route-inventory/backend-public-routes.json");
 const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
-const videoDiscoverySchema = readJson("contracts/schemas/video-discovery-candidates-v1.schema.json");
-const videoSourcesSchema = readJson("contracts/schemas/video-discovery-sources-v1.schema.json");
+const videoIngestJobSchema = readJson("contracts/schemas/vps-video-ingest-job-v1.schema.json");
+const videoIngestManifestSchema = readJson("contracts/schemas/vps-video-ingest-manifest-v1.schema.json");
+const videoIngestOpenApi = readFileSync("contracts/internal/openapi/vps-video-ingest-v1.yaml", "utf8");
 
 assert.equal(architecture.architecture, "testagram-nine-repository-optional-instabox-video-worker");
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
@@ -26,13 +27,22 @@ assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
 assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
 assert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
-assert.equal(videoDiscoverySchema.properties.media_bytes_downloaded.const, 0);
-assert.equal(videoDiscoverySchema.properties.candidates.maxItems, 20);
-assert.equal(videoSourcesSchema.properties.sources.maxItems, 20);
-assert.match(videoSourcesSchema.properties.sources.items.properties.feed_url.pattern, /blogspot/);
-assert.ok(videoSourcesSchema.properties.sources.items.properties.feed_url.pattern.includes("feeds/posts/default"));
-assert.equal(apiGovernance.api_surfaces.video_discovery.openapi_file, "contracts/internal/openapi/video-discovery-worker-v1.yaml");
-assert.ok(readFileSync("contracts/internal/openapi/video-discovery-worker-v1.yaml", "utf8").includes("/api/internal/video-discovery/candidates"));
+assert.equal(videoIngestJobSchema.additionalProperties, false);
+assert.equal(videoIngestJobSchema.properties.blog_id.pattern, "^[0-9]+$");
+assert.equal(videoIngestManifestSchema.properties.candidates.maxItems, 20);
+assert.equal(videoIngestManifestSchema.properties.candidates.items.properties.has_video.const, true);
+assert.equal(videoIngestManifestSchema.properties.candidates.items.properties.content_hash.pattern, "^[A-Fa-f0-9]{64}$");
+assert.equal(apiGovernance.api_surfaces.vps_video_ingestion.contract_file, "contracts/internal/openapi/vps-video-ingest-v1.yaml");
+assert.ok(videoIngestOpenApi.includes("  /v1/jobs:"));
+assert.ok(videoIngestOpenApi.includes("  /v1/jobs/{job_id}:"));
+for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce", "X-Testagram-Signature"]) {
+  assert.ok(videoIngestOpenApi.includes(header), "VPS ingestion contract missing authentication header: " + header);
+}
+assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
+assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
+assert.ok(sources.repositories.main.sourcePaths.includes("tool/test_vps_video_ingestion.mjs"));
+assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main.go"));
+assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
 assert.equal(sources.repositories["video-worker"].fullName, "Trendyzima/Testagram-backend-");
 assert.equal(sources.repositories["video-worker"].ref.length, 40);
 assert.match(architecture.runtime.public_media_binary_authority, /Blogger/);
@@ -122,7 +132,7 @@ assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follo
 const expectedPeerPins = {
   "main": ["Trendyzima/blogger-and-GitHub-", "f093e68944db11a78966366529617c26e6bd1c06"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "25ab686166cfbe190eca3c952746051f7fd0af6b"],
-  "actions-rank": ["Trendyzima/actions-rank", "f91ecc2d23ff12afa66236a1b797011f8635d006"],
+  "actions-rank": ["Trendyzima/actions-rank", "0ca8d0f4301cc6af3c1977ec78f584c373464c74"],
   "federation": ["Trendyzima/federation", "7f99db196885226408d0a51bdb907436b6f9fda2"],
   "cdn": ["Trendyzima/cdn-", "c34025ead4d9f3937cb5be739b928f3d66697262"],
   "algorithm": ["Trendyzima/the-algorithm", "18efc91fa1cdf24721e497c7cb8932f9efe156e7"],
