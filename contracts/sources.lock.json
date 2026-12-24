@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "c0554f2a61402600f6bf2974a7ea5e1414ea2566",
+      "ref": "a970a68b752d9ff8736fc0e6d7d5a40067460807",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -95,7 +95,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "d5effa8082dba49f77afe3bbfe18f75f13568a52",
+      "ref": "ec88275ddc1f72cbb33c030253977c2047f97068",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -119,7 +119,7 @@
         "tool/verify_integration_contract.py",
         ".github/workflows/nine-repository-fusion.yml"
       ],
-      "mainIntegratedRef": "bd65029ac0e343068fac0a5b6786e00c1581778b"
+      "mainIntegratedRef": "ec88275ddc1f72cbb33c030253977c2047f97068"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
