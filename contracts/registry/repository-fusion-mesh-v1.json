@@ -186,7 +186,7 @@
       }
     },
     "pull_ledger": {
-      "status": "controlled-test-published; nine matching accepted receipts observed; automated reconciliation and retention acceptance remain prerequisites for activation",
+      "status": "controlled test automatically reconciled complete with nine accepted receipts; retention/archival acceptance remains a prerequisite for production activation",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
       "receivers": "nine scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
       "reconciliation": "Actions Rank scheduled read-only workflow checks nine independent repository branches for one matching event_id and event_digest",
@@ -198,7 +198,18 @@
         "correlation_id": "mesh-rollout-20261223-controlled-01",
         "accepted_receipts_observed": 9,
         "required_receipts": 9,
-        "reconciliation_workflow_run_verified": false
+        "reconciliation_workflow_run_verified": true,
+        "reconciliation_workflow_run_id": 51481898288,
+        "reconciliation_workflow_run_commit": "f91ecc2d23ff12afa66280a361d741e2db5ecacb",
+        "reconciliation_result": {
+          "events_checked": 1,
+          "status": "complete",
+          "accepted_receipts": 9,
+          "missing_nodes": 0,
+          "conflicts": 0,
+          "pending_events": 0,
+          "unverified_events": 0
+        }
       }
     }
   },

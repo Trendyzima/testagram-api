@@ -86,7 +86,7 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
         self.assertEqual(receipts["status"], "controlled-test-nine-of-nine-accepted-receipts-observed")
-        self.assertEqual(transport["pull_ledger"]["status"], "controlled-test-published; nine matching accepted receipts observed; automated reconciliation and retention acceptance remain prerequisites for activation")
+        self.assertIn("automatically reconciled complete", transport["pull_ledger"]["status"])
         self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
         evidence = receipts["evidence"]
         self.assertEqual(evidence["event_id"], "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57")
@@ -96,8 +96,18 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertIn("not production event-transport activation", evidence["note"])
         controlled = transport["pull_ledger"]["controlled_test"]
         self.assertEqual(controlled["accepted_receipts_observed"], 9)
-        self.assertFalse(controlled["reconciliation_workflow_run_verified"])
-        self.assertIn("automated reconciliation", transport["pull_ledger"]["status"])
+        self.assertTrue(controlled["reconciliation_workflow_run_verified"])
+        self.assertEqual(controlled["reconciliation_workflow_run_id"], 51481898288)
+        self.assertEqual(controlled["reconciliation_workflow_run_commit"], "f91ecc2d23ff12afa66280a361d741e2db5ecacb")
+        reconciliation = controlled["reconciliation_result"]
+        self.assertEqual(reconciliation["status"], "complete")
+        self.assertEqual(reconciliation["events_checked"], 1)
+        self.assertEqual(reconciliation["accepted_receipts"], 9)
+        self.assertEqual(reconciliation["missing_nodes"], 0)
+        self.assertEqual(reconciliation["conflicts"], 0)
+        self.assertEqual(reconciliation["pending_events"], 0)
+        self.assertEqual(reconciliation["unverified_events"], 0)
+        self.assertIn("retention/archival acceptance", transport["pull_ledger"]["status"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
     def test_media_and_research_boundaries_are_preserved(self):
