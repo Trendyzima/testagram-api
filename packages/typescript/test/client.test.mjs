@@ -321,3 +321,64 @@ test("rejects invalid member profile pagination and handles before fetch", async
   assert.throws(() => client.getMemberConnections("member-1", "followers", 30, 10001), /connections/);
   assert.throws(() => client.updateMemberProfile({ username: "bad handle" }), /username/);
 });
+
+
+test("lists, creates and deletes answer citations through the canonical Main route", async () => {
+  const requests = [];
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async (url, init) => {
+      requests.push({ url: String(url), init });
+      return new Response("{}", { status: 200 });
+    },
+  });
+  await client.listAnswerCitations(["answer-1", "answer-1", "answer-2"]);
+  await client.createAnswerCitation({
+    answerId: "answer-1",
+    url: "https://example.org/research",
+    title: "Research",
+    sourceName: "Example Institute",
+  });
+  await client.deleteAnswerCitation({ answerId: "answer-1", citationId: "citation-1" });
+  assert.deepEqual(requests.map(({ url, init }) => [new URL(url).pathname, init.method]), [
+    ["/api/answers/citations", "GET"],
+    ["/api/answers/citations", "POST"],
+    ["/api/answers/citations", "DELETE"],
+  ]);
+  assert.equal(new URL(requests[0].url).searchParams.get("answerIds"), "answer-1,answer-2");
+  assert.deepEqual(JSON.parse(String(requests[1].init.body)), {
+    answerId: "answer-1",
+    url: "https://example.org/research",
+    title: "Research",
+    sourceName: "Example Institute",
+    excerpt: "",
+  });
+  assert.deepEqual(JSON.parse(String(requests[2].init.body)), {
+    answerId: "answer-1",
+    citationId: "citation-1",
+  });
+  assert.ok(requests.every(({ init }) =>
+    new Headers(init.headers).get("authorization") === "Bearer main-access-token"));
+});
+
+test("rejects invalid citation IDs and unsafe source URLs before network access", () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async () => { throw new Error("fetch must not run"); },
+  });
+  assert.throws(() => client.listAnswerCitations([]), /answer ID/);
+  assert.throws(() => client.createAnswerCitation({
+    answerId: "answer-1",
+    url: "http://example.org/source",
+  }), /public HTTPS/);
+  assert.throws(() => client.createAnswerCitation({
+    answerId: "answer-1",
+    url: "https://user:secret@example.org/source",
+  }), /public HTTPS/);
+  assert.throws(() => client.deleteAnswerCitation({
+    answerId: "",
+    citationId: "citation-1",
+  }), /IDs/);
+});
