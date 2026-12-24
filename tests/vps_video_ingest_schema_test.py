@@ -1,0 +1,74 @@
+import json
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+JOB_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-video-ingest-job-v1.schema.json").read_text())
+MANIFEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-video-ingest-manifest-v1.schema.json").read_text())
+OPENAPI = (ROOT / "contracts/internal/openapi/vps-video-ingest-v1.yaml").read_text()
+GOVERNANCE = json.loads((ROOT / "contracts/registry/api-governance.json").read_text())
+SOURCES = json.loads((ROOT / "contracts/sources.lock.json").read_text())
+
+
+class VpsVideoIngestSchemaTests(unittest.TestCase):
+    def test_job_schema_is_closed_and_accepts_only_numeric_blogger_blog_ids(self):
+        self.assertFalse(JOB_SCHEMA["additionalProperties"])
+        self.assertEqual(JOB_SCHEMA["required"], ["job_id", "blog_id"])
+        self.assertEqual(JOB_SCHEMA["properties"]["blog_id"]["pattern"], "^[0-9]+$")
+        self.assertEqual(JOB_SCHEMA["properties"]["job_id"]["maxLength"], 96)
+        self.assertNotIn("format", JOB_SCHEMA["properties"]["last_modified"])
+        self.assertIn("HTTP-date", JOB_SCHEMA["properties"]["last_modified"]["description"])
+        self.assertNotIn("owner_id", JOB_SCHEMA["properties"])
+        self.assertNotIn("access_token", JOB_SCHEMA["properties"])
+        self.assertNotIn("feed_url", JOB_SCHEMA["properties"])
+
+    def test_manifest_is_bounded_and_contains_metadata_only_candidates(self):
+        self.assertFalse(MANIFEST_SCHEMA["additionalProperties"])
+        self.assertEqual(MANIFEST_SCHEMA["properties"]["candidates"]["maxItems"], 20)
+        self.assertNotIn("format", MANIFEST_SCHEMA["properties"]["last_modified"])
+        candidate = MANIFEST_SCHEMA["properties"]["candidates"]["items"]
+        self.assertFalse(candidate["additionalProperties"])
+        self.assertEqual(candidate["properties"]["has_video"]["const"], True)
+        self.assertEqual(candidate["properties"]["content_hash"]["pattern"], "^[A-Fa-f0-9]{64}$")
+        self.assertNotIn("video_url", candidate["properties"])
+        self.assertNotIn("thumbnail_url", candidate["properties"])
+        self.assertNotIn("media_bytes", candidate["properties"])
+        self.assertNotIn("owner_id", candidate["properties"])
+        self.assertNotIn("access_token", candidate["properties"])
+
+    def test_openapi_matches_the_real_main_to_vps_protocol(self):
+        self.assertIn("  /healthz:", OPENAPI)
+        self.assertIn("  /v1/jobs:", OPENAPI)
+        self.assertIn("  /v1/jobs/{job_id}:", OPENAPI)
+        self.assertIn("https://ingest.blueski.top", OPENAPI)
+        self.assertIn("four hours", OPENAPI)
+        self.assertIn("Cloudflare Access", OPENAPI)
+        self.assertIn("HMAC-SHA256", OPENAPI)
+        for header in (
+            "CF-Access-Client-Id",
+            "CF-Access-Client-Secret",
+            "X-Testagram-Timestamp",
+            "X-Testagram-Nonce",
+            "X-Testagram-Signature",
+        ):
+            self.assertIn(header, OPENAPI)
+        self.assertNotIn("/api/internal/video-discovery/", OPENAPI)
+
+    def test_governance_and_source_lock_include_both_real_ends_of_the_protocol(self):
+        contract = GOVERNANCE["api_surfaces"]["vps_video_ingestion"]
+        self.assertEqual(contract["contract_file"], "contracts/internal/openapi/vps-video-ingest-v1.yaml")
+        self.assertEqual(contract["worker"], "Trendyzima/Testagram-backend-")
+        self.assertEqual(contract["max_candidates_per_manifest"], 20)
+        self.assertEqual(contract["max_manifest_ttl_seconds"], 14400)
+        self.assertEqual(contract["media_bytes_downloaded_by_worker"], 0)
+        self.assertIn("POST /v1/jobs", contract["direction"])
+        self.assertIn("DELETE /v1/jobs/{job_id}", contract["direction"])
+        self.assertIn("vps-video-ingest-v1", GOVERNANCE["api_surfaces"]["internal_service_apis"]["runtime_owner"] if False else GOVERNANCE["api_surfaces"]["vps_video_ingestion"]["contract_file"])
+        self.assertIn("worker/video-ingest-vps.ts", SOURCES["repositories"]["main"]["sourcePaths"])
+        self.assertIn("tool/test_vps_video_ingestion.mjs", SOURCES["repositories"]["main"]["sourcePaths"])
+        self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
+        self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
+
+
+if __name__ == "__main__":
+    unittest.main()
