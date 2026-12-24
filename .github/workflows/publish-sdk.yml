@@ -37,8 +37,15 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@trendyzima"
       - run: npm install --ignore-scripts
-      - name: Checkout Backend source for route audit
-        run: git clone --depth 1 https://github.com/Trendyzima/Testagram-backend-.git ../Testagram-backend-
+      - name: Checkout immutable Backend source-lock revision for route audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../Testagram-backend-
+          git -C ../Testagram-backend- init
+          git -C ../Testagram-backend- remote add origin https://github.com/Trendyzima/Testagram-backend-.git
+          git -C ../Testagram-backend- fetch --depth=1 --no-tags origin eca7e0378b8b5c3fc226f3f381a350b4aaa15f9c
+          git -C ../Testagram-backend- checkout --detach FETCH_HEAD
       - run: npm run check
       - name: Publish TypeScript client to GitHub Packages
         working-directory: packages/typescript
