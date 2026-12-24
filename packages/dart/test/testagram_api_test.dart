@@ -499,9 +499,6 @@ void main() {
     client.close();
   });
 
-}
-
-
   test('lists, creates and deletes answer citations through Main', () async {
     final requests = <http.Request>[];
     final client = TestagramApiClient(
@@ -566,3 +563,4 @@ void main() {
     ), throwsArgumentError);
     client.close();
   });
+}
