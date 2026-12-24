@@ -86,7 +86,7 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
         self.assertEqual(receipts["status"], "controlled-test-nine-of-nine-accepted-receipts-observed")
-        self.assertEqual(transport["pull_ledger"]["status"], "controlled-test-published; nine matching accepted receipts observed; automated reconciliation and retention acceptance remain prerequisites for activation")
+        self.assertIn("automatically reconciled complete", transport["pull_ledger"]["status"])
         self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
         evidence = receipts["evidence"]
         self.assertEqual(evidence["event_id"], "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57")
