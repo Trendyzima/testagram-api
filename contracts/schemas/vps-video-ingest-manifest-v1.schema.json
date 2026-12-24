@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ingest.blueski.top/schemas/vps-video-ingest-manifest-v1.schema.json",
+  "title": "Testagram VPS Blogger video-feed ingestion manifest v1",
+  "description": "Untrusted metadata-only Blogger feed candidates returned to Main. Main must verify every candidate against its own connected-blog ownership and re-fetch the exact Blogger post using the member-owned grant. The manifest is temporary scratch data with a maximum four-hour lifetime.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "job_id",
+    "blog_id",
+    "created_at",
+    "expires_at",
+    "candidates"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "blog_id": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 30,
+      "pattern": "^[0-9]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "etag": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[^\\r\\n]*$"
+    },
+    "last_modified": {
+      "type": "string",
+      "maxLength": 128,
+      "format": "date-time"
+    },
+    "candidates": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "post_id",
+          "post_url",
+          "title",
+          "author",
+          "has_video",
+          "content_hash"
+        ],
+        "properties": {
+          "post_id": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 30,
+            "pattern": "^[0-9]+$"
+          },
+          "post_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "pattern": "^https://"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "published": {
+            "type": "string",
+            "maxLength": 64,
+            "format": "date-time"
+          },
+          "updated": {
+            "type": "string",
+            "maxLength": 64,
+            "format": "date-time"
+          },
+          "has_video": {
+            "const": true
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
