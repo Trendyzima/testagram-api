@@ -42,7 +42,9 @@
         "worker/schema.sql",
         "wrangler.toml",
         "tool/test_direct_message_center.mjs",
-        "tool/test_private_message_media_security.mjs"
+        "tool/test_private_message_media_security.mjs",
+        "worker/video-ingest-vps.ts",
+        "tool/test_vps_video_ingestion.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
