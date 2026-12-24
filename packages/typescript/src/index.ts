@@ -94,6 +94,49 @@ export class TestagramApiClient {
     });
   }
 
+  listAnswerCitations<T = unknown>(answerIds: string[]): Promise<T> {
+    const ids = [...new Set(answerIds.map((id) => id.trim()).filter((id) => id.length > 0 && id.length <= 128))].slice(0, 100);
+    if (ids.length === 0) throw new Error("At least one valid answer ID is required");
+    return this.get(`/api/answers/citations?answerIds=${encodeURIComponent(ids.join(","))}`, true);
+  }
+
+  createAnswerCitation<T = unknown>(input: {
+    answerId: string;
+    url: string;
+    title?: string;
+    sourceName?: string;
+    excerpt?: string;
+  }): Promise<T> {
+    const url = new URL(input.url);
+    if (!input.answerId.trim() || input.answerId.length > 128 ||
+        url.protocol !== "https:" || url.username || url.password ||
+        !url.hostname.includes(".") || url.hostname === "localhost" ||
+        url.hostname.endsWith(".local") || url.hostname.endsWith(".internal")) {
+      throw new Error("A valid answer ID and public HTTPS source URL are required");
+    }
+    return this.post<T>("/api/answers/citations", {
+      answerId: input.answerId.trim(),
+      url: url.href,
+      title: (input.title ?? "").slice(0, 180),
+      sourceName: (input.sourceName ?? "").slice(0, 120),
+      excerpt: (input.excerpt ?? "").slice(0, 600),
+    });
+  }
+
+  deleteAnswerCitation<T = unknown>(input: {
+    answerId: string;
+    citationId: string;
+  }): Promise<T> {
+    if (!input.answerId.trim() || input.answerId.length > 128 ||
+        !input.citationId.trim() || input.citationId.length > 128) {
+      throw new Error("Valid answer and citation IDs are required");
+    }
+    return this.delete<T>("/api/answers/citations", {
+      answerId: input.answerId.trim(),
+      citationId: input.citationId.trim(),
+    });
+  }
+
   startMobileBloggerAuthorization(input: {
     state: string;
     codeVerifier: string;
