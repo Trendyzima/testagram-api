@@ -70,6 +70,13 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
 
+    def test_datacentre_upstream_specs_are_historical_reference_only(self):
+        boundary = (ROOT / "contracts/upstream/datacentre/README.md").read_text()
+        self.assertIn("NOT PRODUCTION API CONTRACTS", boundary)
+        self.assertIn("not a runtime, database, storage provider, identity authority or public API", boundary)
+        self.assertIn("maximum four-hour TTL", boundary)
+        self.assertIn("does not download, transcode, store, proxy or serve video bytes", boundary)
+
 
 if __name__ == "__main__":
     unittest.main()
