@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "192c0ab830682d92cc48b21cb55ec1e09cda2a4d",
+      "ref": "6c2fbd3e535fb4b5fb32ee861b131015c04efc6b",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -46,14 +46,15 @@
         "worker/video-ingest-vps.ts",
         "tool/test_vps_video_ingestion.mjs",
         "tests/deploy_worker_schema_probe_test.py",
-        "tool/test_deploy_search_smoke_contract.mjs"
+        "tool/test_deploy_search_smoke_contract.mjs",
+        ".github/workflows/fusion-mesh-adapter.yml"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "8476e6e5170743e65928317946bebdece01fc92c",
+      "ref": "4fbb1134245b06f32b3c198ffa1bec2d86627068",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -94,7 +95,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "96cd4239b74a545caf7ebb9c1ddf9cbb50e7a100",
+      "ref": "bd65029ac0e343068fac0a5b6786e00c1581778b",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -118,11 +119,11 @@
         "tool/verify_integration_contract.py",
         ".github/workflows/nine-repository-fusion.yml"
       ],
-      "mainIntegratedRef": "96cd4239b74a545caf7ebb9c1ddf9cbb50e7a100"
+      "mainIntegratedRef": "bd65029ac0e343068fac0a5b6786e00c1581778b"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "7f99db196885226408d0a51bdb907436b6f9fda2",
+      "ref": "9244c147d76d43953c04afaaeda7b23edc46ca79",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -136,7 +137,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "55ff64cf405e8fee70a70765b0d00307b2a9cd1d",
+      "ref": "a0b8ccd3ffee8bd2eb19aca5955f9361f821d893",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -151,7 +152,7 @@
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "5dc56b9f3b16583a5fbe31522d4973a2c467282f",
+      "ref": "aae5d15fe15f2492eafd825d65778ee1dea45d02",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -170,7 +171,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "e3944296f71935c1b9c5a36d03a74cc31f942fc5",
+      "ref": "0b21de2aa6bc88923a8bc7a8ec60193218dc4794",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -189,7 +190,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "69e90c0a47e225f4c513f5fb720570858eaff9f2",
+      "ref": "469519ac09e03b77cba826bf949b0c00bf02de92",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
