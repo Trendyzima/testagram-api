@@ -198,7 +198,7 @@
         "accepted_receipts_observed": 9,
         "required_receipts": 9,
         "receipt_branch": "testagram-mesh-acknowledgments",
-        "note": "Historical evidence proves nine of nine core repositories accepted the controlled test event before Data Centre was added. It does not prove ten-of-ten acceptance; the new Data Centre receiver must acknowledge a fresh event before the expanded mesh can be reported complete."
+        "note": "Historical evidence proves nine of nine core repositories accepted the controlled test event before Data Centre was added. It does not prove ten-of-ten acceptance; the new Data Centre receiver must acknowledge a fresh event before the expanded mesh can be reported complete. This remains CI-only evidence and is not production event-transport activation."
       }
     },
     "pull_ledger": {
