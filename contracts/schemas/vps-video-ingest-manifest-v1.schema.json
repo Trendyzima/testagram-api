@@ -41,7 +41,7 @@
     "last_modified": {
       "type": "string",
       "maxLength": 128,
-      "format": "date-time"
+      "description": "Optional HTTP Last-Modified validator in RFC 7231 HTTP-date form; bounded and CR/LF-free."
     },
     "candidates": {
       "type": "array",
