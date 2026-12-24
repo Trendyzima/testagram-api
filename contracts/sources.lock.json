@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "b971c2113c2ed6a356571d61a4f0edfc333a504c",
+      "ref": "3ebb9d6ef2c60575c63ae4659298eea6ed0efbd5",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -50,7 +50,9 @@
         ".github/workflows/fusion-mesh-adapter.yml",
         "worker/migrations/20261224_answer_citations.sql",
         "tool/test_question_answer_discovery.mjs",
-        "tool/test_answer_citations.mjs"
+        "tool/test_answer_citations.mjs",
+        "tests/social_discovery_personalized_feeds_test.py",
+        "tool/test_unified_search_routing.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []

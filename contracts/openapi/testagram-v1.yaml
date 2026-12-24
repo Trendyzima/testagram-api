@@ -1044,6 +1044,223 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/questions:
+    get:
+      operationId: listMainKnowledgeQuestions
+      tags: [Knowledge]
+      summary: Discover public knowledge questions
+      description: Main applies public visibility, private-community membership, bidirectional block and personalized filter checks. Personalized filters require authentication. Cursors are opaque and must be reused only with the same sort/filter selection.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+        - {}
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 120 }
+        - in: query
+          name: questionId
+          schema: { type: string, maxLength: 128 }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [popular, newest, unanswered, votes], default: popular }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: cursor
+          schema: { type: string, maxLength: 512 }
+        - in: query
+          name: mine
+          schema: { type: boolean, default: false }
+        - in: query
+          name: following
+          schema: { type: boolean, default: false }
+        - in: query
+          name: topicsFollowing
+          schema: { type: boolean, default: false }
+        - in: query
+          name: topic
+          schema: { type: string, maxLength: 48 }
+      responses:
+        '200':
+          description: Public and authorized questions, with stable keyset pagination.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MainQuestionListResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createMainKnowledgeQuestion
+      tags: [Knowledge]
+      summary: Publish a public knowledge question
+      description: Main creates the question under the authenticated member. Standalone followers-only and private question visibility are not supported by this route; use a private community for restricted discussions.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MainQuestionCreateRequest' }
+      responses:
+        '201':
+          description: Question created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [question, created]
+                properties:
+                  question: { $ref: '#/components/schemas/MainQuestion' }
+                  created: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/answers:
+    get:
+      operationId: listMainKnowledgeAnswers
+      tags: [Knowledge]
+      summary: List visible answers for a question
+      description: Main filters hidden answers, bidirectional blocks and private-community membership. A valid questionId is required.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+        - {}
+      parameters:
+        - in: query
+          name: questionId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Visible answers ordered by score and creation time.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MainAnswerListResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createMainKnowledgeAnswer
+      tags: [Knowledge]
+      summary: Submit an answer to a public or authorized community question
+      description: Main enforces answer length, question state, blocks, private-community membership and contributor permissions for community-hosted questions.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MainAnswerCreateRequest' }
+      responses:
+        '201':
+          description: Answer created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, created]
+                properties:
+                  answer: { $ref: '#/components/schemas/MainAnswer' }
+                  created: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/answers/accept:
+    post:
+      operationId: acceptMainKnowledgeAnswer
+      tags: [Knowledge]
+      summary: Accept an answer to a question
+      description: Only the question author may accept an answer. Main rechecks question visibility and private-community membership.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AcceptMainAnswerRequest' }
+      responses:
+        '200':
+          description: Answer accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, answerId]
+                properties:
+                  accepted: { type: boolean, const: true }
+                  answerId: { type: string, maxLength: 128 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/topics:
+    get:
+      operationId: listMainKnowledgeTopics
+      tags: [Knowledge]
+      summary: Discover topics from public questions, Blogger posts and eligible federated posts
+      description: Main returns up to 100 ranked topic labels, including the authenticated member's followed topics. An empty q returns the ranked directory; one-character q returns no results.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+        - {}
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: Ranked topic labels and member follow state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MainTopicListResponse' }
+  /api/topics/follow:
+    get:
+      operationId: listMainFollowedTopics
+      tags: [Knowledge]
+      summary: List the authenticated member's followed topics
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200':
+          description: Followed topic keys and names.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MainFollowedTopicsResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: followMainKnowledgeTopic
+      tags: [Knowledge]
+      summary: Follow a topic
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FollowMainTopicRequest' }
+      responses:
+        '200': { description: Topic followed. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      operationId: unfollowMainKnowledgeTopic
+      tags: [Knowledge]
+      summary: Unfollow a topic
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FollowMainTopicRequest' }
+      responses:
+        '200': { description: Topic unfollowed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/posts:
     get:
       operationId: getCanonicalPost
@@ -2540,6 +2757,111 @@ components:
         avatar_key: { type: [string, 'null'] }
         added_at: { type: string, format: date-time }
         is_self: { type: boolean }
+    MainQuestion:
+      type: object
+      required: [id, title, body, topics, created_at, user_id, display_name, answers]
+      properties:
+        id: { type: string, maxLength: 128 }
+        title: { type: string, minLength: 12, maxLength: 240 }
+        body: { type: string, maxLength: 5000 }
+        topics: { type: string, maxLength: 400 }
+        created_at: { type: string }
+        user_id: { type: string, maxLength: 128 }
+        username: { type: string, maxLength: 64 }
+        display_name: { type: string, maxLength: 120 }
+        avatar_url: { type: [string, 'null'], format: uri }
+        answers: { type: integer, minimum: 0 }
+        upvotes: { type: integer, minimum: 0 }
+        voted: { type: integer, enum: [0, 1] }
+    MainQuestionListResponse:
+      type: object
+      required: [questions, hasMore, nextCursor, sort]
+      properties:
+        questions:
+          type: array
+          items: { $ref: '#/components/schemas/MainQuestion' }
+        hasMore: { type: boolean }
+        nextCursor: { type: [string, 'null'] }
+        sort: { type: string, enum: [popular, newest, unanswered, votes] }
+    MainQuestionCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title: { type: string, minLength: 12, maxLength: 240 }
+        body: { type: string, maxLength: 5000 }
+        topics: { type: string, maxLength: 400 }
+    MainAnswer:
+      type: object
+      required: [id, body, created_at, display_name, score, accepted, featured]
+      properties:
+        id: { type: string, maxLength: 128 }
+        body: { type: string, minLength: 20, maxLength: 12000 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: [string, 'null'] }
+        user_id: { type: string, maxLength: 128 }
+        username: { type: string, maxLength: 64 }
+        display_name: { type: string, maxLength: 120 }
+        avatar_url: { type: [string, 'null'], format: uri }
+        score: { type: integer }
+        my_vote: { type: [integer, 'null'], enum: [-1, 0, 1, null] }
+        accepted: { type: integer, enum: [0, 1] }
+        featured: { type: integer, enum: [0, 1] }
+    MainAnswerListResponse:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items: { $ref: '#/components/schemas/MainAnswer' }
+    MainAnswerCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [questionId, body]
+      properties:
+        questionId: { type: string, minLength: 1, maxLength: 128 }
+        body: { type: string, minLength: 20, maxLength: 12000 }
+    AcceptMainAnswerRequest:
+      type: object
+      additionalProperties: false
+      required: [answerId]
+      properties:
+        answerId: { type: string, minLength: 1, maxLength: 128 }
+    MainTopic:
+      type: object
+      required: [name, key, count, following]
+      properties:
+        name: { type: string, maxLength: 48 }
+        key: { type: string, maxLength: 64 }
+        count: { type: integer, minimum: 0 }
+        following: { type: boolean }
+    MainTopicListResponse:
+      type: object
+      required: [topics]
+      properties:
+        topics:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/MainTopic' }
+    MainFollowedTopic:
+      type: object
+      required: [topic_key, topic_name]
+      properties:
+        topic_key: { type: string, maxLength: 64 }
+        topic_name: { type: string, maxLength: 40 }
+    MainFollowedTopicsResponse:
+      type: object
+      required: [topics]
+      properties:
+        topics:
+          type: array
+          items: { $ref: '#/components/schemas/MainFollowedTopic' }
+    FollowMainTopicRequest:
+      type: object
+      additionalProperties: false
+      required: [topic]
+      properties:
+        topic: { type: string, minLength: 2, maxLength: 40 }
     AnswerCitation:
       type: object
       additionalProperties: false
