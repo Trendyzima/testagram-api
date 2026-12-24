@@ -165,7 +165,7 @@
     "payload_policy": "metadata-only; no secrets, private user data, credentials, or raw behavioral histories",
     "permissions": "receiver verification is contents: read; only the scheduled/manual poll job receives repository-scoped contents: write to commit its own acknowledgment; publisher writes only its own ledger branch; reconciler is read-only",
     "receiver_acknowledgments": {
-      "status": "implementation-merged-awaiting-controlled-nine-of-nine-test",
+      "status": "controlled-test-nine-of-nine-accepted-receipts-observed",
       "schema": "contracts/schemas/repository-acknowledgment-v1.schema.json",
       "storage": "independent event-specific receipt committed to each receiver's testagram-mesh-acknowledgments branch",
       "required_receivers": 9,
@@ -173,15 +173,33 @@
       "rejected_receipts": "recorded distinctly and never counted as accepted",
       "idempotency": "same event_id and event_digest is an idempotent duplicate; same event_id with a different digest is a conflict",
       "permissions": "each receiver may write only its own repository-scoped acknowledgment using its repository GITHUB_TOKEN; no cross-repository write token",
-      "security": "metadata-only; no credentials, OAuth grants, private user data, raw media, or production mutation authority"
+      "security": "metadata-only; no credentials, OAuth grants, private user data, raw media, or production mutation authority",
+      "evidence": {
+        "event_id": "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57",
+        "event_digest": "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6",
+        "correlation_id": "mesh-rollout-20261223-controlled-01",
+        "source_commit": "3cdcbffe6a049ef1ecac5516897b6c0b48865db9",
+        "accepted_receipts_observed": 9,
+        "required_receipts": 9,
+        "receipt_branch": "testagram-mesh-acknowledgments",
+        "note": "Nine distinct repository-local receipt files were fetched and independently matched to the same event ID, digest, correlation ID and accepted status. This is controlled-test evidence, not production event-transport activation."
+      }
     },
     "pull_ledger": {
-      "status": "publisher-and-reusable-poller-merged; all nine receiver adapters merged; awaiting controlled end-to-end test",
+      "status": "controlled-test-published; nine matching accepted receipts observed; automated reconciliation and retention acceptance remain prerequisites for activation",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
       "receivers": "nine scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
       "reconciliation": "Actions Rank scheduled read-only workflow checks nine independent repository branches for one matching event_id and event_digest",
       "timing": "scheduled delivery is eventual, not real-time; GitHub schedule delays must be surfaced",
-      "retention": "controlled-test ledger remains small; before general activation, define and test retention/archival that preserves immutable audit evidence and does not delete events before reconciliation"
+      "retention": "controlled-test ledger remains small; before general activation, define and test retention/archival that preserves immutable audit evidence and does not delete events before reconciliation",
+      "controlled_test": {
+        "event_id": "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57",
+        "event_digest": "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6",
+        "correlation_id": "mesh-rollout-20261223-controlled-01",
+        "accepted_receipts_observed": 9,
+        "required_receipts": 9,
+        "reconciliation_workflow_run_verified": false
+      }
     }
   },
   "invariants": [
