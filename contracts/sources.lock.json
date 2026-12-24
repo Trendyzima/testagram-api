@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "6c2fbd3e535fb4b5fb32ee861b131015c04efc6b",
+      "ref": "fa904f37a3a442b7998b3faccc3fece97973d659",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -95,7 +95,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "bd65029ac0e343068fac0a5b6786e00c1581778b",
+      "ref": "4cafef6831a4d447d619112524ac5ca7f4b69e44",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
