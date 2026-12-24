@@ -51,6 +51,8 @@
       ],
       "candidateRef": "22cc002f7ce2b2768486398ba023ebbd8eebffdb",
       "candidateSourcePaths": [
+        "worker/email-auth.ts",
+        "worker/migrations/20261220_email_password_auth.sql",
         "worker/index.ts",
         "worker/schema.sql",
         "worker/migrations/20261224_answer_citations.sql",
