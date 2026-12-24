@@ -32,7 +32,7 @@ assert.equal(videoIngestJobSchema.properties.blog_id.pattern, "^[0-9]+$");
 assert.equal(videoIngestManifestSchema.properties.candidates.maxItems, 20);
 assert.equal(videoIngestManifestSchema.properties.candidates.items.properties.has_video.const, true);
 assert.equal(videoIngestManifestSchema.properties.candidates.items.properties.content_hash.pattern, "^[A-Fa-f0-9]{64}$");
-assert.equal(apiGovernance.api_surfaces.vps_video_ingestion.openapi_file, "contracts/internal/openapi/vps-video-ingest-v1.yaml");
+assert.equal(apiGovernance.api_surfaces.vps_video_ingestion.contract_file, "contracts/internal/openapi/vps-video-ingest-v1.yaml");
 assert.ok(videoIngestOpenApi.includes("  /v1/jobs:"));
 assert.ok(videoIngestOpenApi.includes("  /v1/jobs/{job_id}:"));
 for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce", "X-Testagram-Signature"]) {
