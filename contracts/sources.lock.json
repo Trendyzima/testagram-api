@@ -123,7 +123,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "371bf67b738aa17e4e3df8610da45ceb842d08df",
+      "ref": "9530302f51dd17240fe090958e42c9302b6674e4",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -131,7 +131,8 @@
         "package.json",
         "src/index.js",
         "src/index.d.ts",
-        "docs/NINE_REPOSITORY_INTEGRATION.md"
+        "docs/NINE_REPOSITORY_INTEGRATION.md",
+        "INTEGRATION_CONTRACT.md"
       ],
       "mainIntegratedRef": "b9edb345fbe577519bee1c5f4380b424e7629375"
     },
