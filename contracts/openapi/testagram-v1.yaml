@@ -2765,7 +2765,7 @@ components:
         title: { type: string, minLength: 12, maxLength: 240 }
         body: { type: string, maxLength: 5000 }
         topics: { type: string, maxLength: 400 }
-        created_at: { type: string, format: date-time }
+        created_at: { type: string }
         user_id: { type: string, maxLength: 128 }
         username: { type: string, maxLength: 64 }
         display_name: { type: string, maxLength: 120 }
@@ -2798,7 +2798,7 @@ components:
         id: { type: string, maxLength: 128 }
         body: { type: string, minLength: 20, maxLength: 12000 }
         created_at: { type: string, format: date-time }
-        updated_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: [string, 'null'] }
         user_id: { type: string, maxLength: 128 }
         username: { type: string, maxLength: 64 }
         display_name: { type: string, maxLength: 120 }
