@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "f093e68944db11a78966366529617c26e6bd1c06",
+      "ref": "192c0ab830682d92cc48b21cb55ec1e09cda2a4d",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -44,14 +44,16 @@
         "tool/test_direct_message_center.mjs",
         "tool/test_private_message_media_security.mjs",
         "worker/video-ingest-vps.ts",
-        "tool/test_vps_video_ingestion.mjs"
+        "tool/test_vps_video_ingestion.mjs",
+        "tests/deploy_worker_schema_probe_test.py",
+        "tool/test_deploy_search_smoke_contract.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "25ab686166cfbe190eca3c952746051f7fd0af6b",
+      "ref": "8476e6e5170743e65928317946bebdece01fc92c",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -85,12 +87,14 @@
         "test/core/auth/main_mobile_email_auth_test.dart",
         "lib/features/messaging/inbox_screen.dart",
         "lib/features/messaging/direct_messages_screen.dart",
-        "test/features/messaging/direct_messages_and_calls_test.dart"
+        "test/features/messaging/direct_messages_and_calls_test.dart",
+        ".github/workflows/web-container-release.yml",
+        "docs/migration-progress.md"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "bfdae1de2f5ce4dda6859cea8376f70421b335f4",
+      "ref": "96cd4239b74a545caf7ebb9c1ddf9cbb50e7a100",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -111,9 +115,10 @@
         "tool/build_fusion_mesh_event.py",
         "tool/mesh_ledger.py",
         "tool/verify_fusion_mesh_node.py",
-        "tool/verify_integration_contract.py"
+        "tool/verify_integration_contract.py",
+        ".github/workflows/nine-repository-fusion.yml"
       ],
-      "mainIntegratedRef": "aef11966cda64a2eef63efc2e0377b72f5f9d729"
+      "mainIntegratedRef": "96cd4239b74a545caf7ebb9c1ddf9cbb50e7a100"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
@@ -131,7 +136,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "c34025ead4d9f3937cb5be739b928f3d66697262",
+      "ref": "55ff64cf405e8fee70a70765b0d00307b2a9cd1d",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -140,12 +145,13 @@
         "cloudflare/worker.js",
         "cloudflare/worker.test.js",
         "cloudflare/DEPLOYMENT.md",
-        "cloudflare/RELEASE.md"
+        "cloudflare/RELEASE.md",
+        "docs/media-authorization.md"
       ]
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "18efc91fa1cdf24721e497c7cb8932f9efe156e7",
+      "ref": "5dc56b9f3b16583a5fbe31522d4973a2c467282f",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -154,7 +160,8 @@
         "COPYING",
         "testagram-feed/API-CONTRACT.md",
         "testagram-feed/INTEGRATION.md",
-        "tests/test_testagram_research_boundary.py"
+        "tests/test_testagram_research_boundary.py",
+        "TESTAGRAM_INTEGRATION.md"
       ],
       "integrationMode": "offline-research-and-deterministic-components-only",
       "license": "AGPL-3.0",
@@ -163,7 +170,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "43e562a84307879f4e00941df59ce0c0ffbb0d76",
+      "ref": "e3944296f71935c1b9c5a36d03a74cc31f942fc5",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -172,7 +179,8 @@
         "README.md",
         "LICENSE",
         "THIRD_PARTY_LICENSES",
-        "tests/test_testagram_integration_boundary.py"
+        "tests/test_testagram_integration_boundary.py",
+        "TESTAGRAM_INTEGRATION.md"
       ],
       "integrationMode": "research-and-offline-evaluation-only",
       "license": "Apache-2.0",
@@ -181,7 +189,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "8021af4850f47278d2f34f51c84555e54438d137",
+      "ref": "69e90c0a47e225f4c513f5fb720570858eaff9f2",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
