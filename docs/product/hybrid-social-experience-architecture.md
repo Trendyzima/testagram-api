@@ -38,10 +38,10 @@ The reference platforms are inspiration for capability classes only. Testagram m
 |---|---|---|---|
 | Questions and answers | Quora-style knowledge exchange | Ask, answer, edit history, accept answer, follow topics, sort answers, report and search | Backend |
 | Short public posts | X-style public conversation | Compose, reply, repost, quote-post, like, bookmark, poll and link preview | Backend |
-| Threaded posts | Threads-style connected narratives | Compose a sequence, preserve order, reply context, conversation controls and thread view | Backend + Flutter |
+| Threaded posts | Threads-style connected narratives | Compose a sequence, preserve order, reply context, conversation controls and thread view | Main + Flutter |
 | Federated social | Mastodon-style interoperability | Remote actors, WebFinger, ActivityPub inbox/outbox, signatures, delivery retries and remote interaction projections | Main + federation |
 | Protocol portability | Bluesky-style protocol interoperability | AT Protocol identity/record/relay integration as a separate protocol adapter; explicit mapping and unsupported-feature behavior | federation |
-| Custom discovery | User-directed feeds | Following/Latest, topic and community feeds, saved feed preferences and explainable ranked feeds | Backend + Algorithm |
+| Custom discovery | User-directed feeds | Following/Latest, topic and community feeds, saved feed preferences and explainable ranked feeds | Main + the-algorithm |
 | Moderation and trust | Safer participation | Blocks, mutes, reports, labels, rate limits, appeals, moderator actions and audit trails | Backend |
 | Rich media | Photos, video and audio | Blogger-owned media, upload ownership checks, safe playback, byte ranges, private grants, expiry and deletion | Main + CDN; temporary VPS staging only where approved |
 | Search and trends | Find knowledge and live conversation | Search posts/questions/answers/topics/people; trend aggregation with spam and privacy controls | Main; the-algorithm for ranking; actions-rank for evaluation |
@@ -193,7 +193,7 @@ A capability is not complete because a screen or endpoint exists. Each increment
 5. Flutter UX, loading/empty/error/offline states and client tests.
 6. Algorithm integration only where ranking is required, with bounded candidates and fallback.
 7. Federation adapter changes only where remote interoperability is required.
-8. Data Centre/CDN changes only where media or delivery semantics require them.
+8. CDN changes only where Blogger-origin media delivery semantics require them; the legacy VPS is limited to temporary video staging.
 9. Cross-organ contract CI, end-to-end tests, telemetry and operational runbooks.
 10. Independent review and explicit staged acceptance before production enablement.
 
@@ -227,7 +227,7 @@ These are sequencing recommendations, not a claim that the underlying organs are
 
 ## 11. Current known gaps and non-claims
 
-The existing seven-organ architecture provides a sound ownership split, but the following are not to be treated as completed merely because they appear in this product target:
+The nine-repository architecture provides explicit ownership boundaries, but the following are not to be treated as completed merely because they appear in this product target:
 
 - Full Q&A lifecycle and answer-quality/discovery workflows.
 - Complete short-post, quote-post, thread, poll and community capability parity.
