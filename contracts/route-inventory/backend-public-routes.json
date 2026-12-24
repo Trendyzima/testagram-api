@@ -42,6 +42,24 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
+      "method": "DELETE",
+      "path": "/api/answers/citations",
+      "status": "contracted",
+      "reason": "Main permits only the answer author to remove a citation after rechecking answer visibility and private-community membership."
+    },
+    {
+      "method": "GET",
+      "path": "/api/answers/citations",
+      "status": "contracted",
+      "reason": "Main returns citations only for visible answers after bidirectional block and private-community membership checks; anonymous access is limited to public answers."
+    },
+    {
+      "method": "POST",
+      "path": "/api/answers/citations",
+      "status": "contracted",
+      "reason": "Main permits only the answer author to attach a public HTTPS source, checks private-community membership, rejects embedded credentials and private/local hosts, and never fetches the supplied URL."
+    },
+    {
       "method": "GET",
       "path": "/api/answers/comments",
       "status": "registered-only",
@@ -1186,5 +1204,5 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": "22cc002f7ce2b2768486398ba023ebbd8eebffdb"
 }
