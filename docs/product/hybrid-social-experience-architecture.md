@@ -45,7 +45,9 @@ The reference platforms are inspiration for capability classes only. Testagram m
 | Moderation and trust | Safer participation | Blocks, mutes, reports, labels, rate limits, appeals, moderator actions and audit trails | Backend |
 | Rich media | Photos, video and audio | Blogger-owned media, upload ownership checks, safe playback, byte ranges, private grants, expiry and deletion | Main + CDN; temporary VPS staging only where approved |
 | Search and trends | Find knowledge and live conversation | Search posts/questions/answers/topics/people; trend aggregation with spam and privacy controls | Main; the-algorithm for ranking; actions-rank for evaluation |
-| Notifications | Keep up with activity | In-app/device delivery, preferences, deduplication, read state and abuse controls | Main + Flutter |\n| Communities, pages, stories and commerce | Facebook-style participation and local exchange | Groups, member-owned pages, events, ephemeral stories, live sessions, marketplace and buyer/seller safety | Main + Flutter + CDN |\n| Context notes | Add sourced context to disputed claims | Contributor notes, source attribution, diverse-perspective scoring, appeals and human review | Main + communitynotes + actions-rank |
+| Notifications | Keep up with activity | In-app/device delivery, preferences, deduplication, read state and abuse controls | Main + Flutter |
+| Communities, pages, stories and commerce | Facebook-style participation and local exchange | Groups, member-owned pages, events, ephemeral stories, live sessions, marketplace and buyer/seller safety | Main + Flutter + CDN |
+| Context notes | Add sourced context to disputed claims | Contributor notes, source attribution, diverse-perspective scoring, appeals and human review | Main + communitynotes + actions-rank |
 
 The table is a target capability map, not an implementation-completion statement. Each capability must be promoted through source-audited contracts and acceptance gates.
 
