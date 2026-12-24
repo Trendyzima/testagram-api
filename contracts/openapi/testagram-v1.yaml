@@ -872,7 +872,7 @@ paths:
       operationId: createCommentReply
       tags: [Social]
       summary: Add a reply to a root comment or an immediate reply
-      description: Creates a recursively nested reply under the specified parent while preserving the canonical root comment. Main validates the full ancestor chain, blocks, audience policy and ownership of up to four Blogger-hosted media assets, then queues eligible ActivityPub delivery.
+      description: Creates a recursively nested reply under the specified parent while preserving the canonical root comment. Main enforces a maximum depth of eight levels, validates the full ancestor chain, blocks, audience policy and ownership of up to four Blogger-hosted media assets, then queues eligible ActivityPub delivery.
       security:
         - testagramBearer: []
       requestBody:
@@ -886,7 +886,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreateCommentReplyResponse' }
-        '400': { description: 'Invalid parent, reply body, media list or general-audience content.' }
+        '400': { description: 'Invalid parent, reply body, media list, general-audience content or maximum reply depth exceeded (REPLY_DEPTH_LIMIT).' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: 'Conversation unavailable or one or more media assets are not owned by the caller.' }
         '404': { description: 'Parent reply or root conversation was not found.' }
