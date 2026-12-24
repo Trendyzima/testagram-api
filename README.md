@@ -2,16 +2,16 @@
 
 ## Purpose in the Testagram ecosystem
 
-The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines the reviewed API boundary shared by all nine integrated repositories, with Main as the sole runtime.
+The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines the reviewed API boundary for nine core repositories plus the tenth supporting Data Centre integration node, with Main as the sole runtime.
 
 **Boundary:** It hosts no product runtime and cannot independently change production behavior. Main implements the contracts; clients and workers consume them.
 
 
-## Testagram's current nine-repository architecture (owner-approved)
+## Testagram's nine-core plus one-supporting-repository architecture (owner-approved)
 
 Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
 
-This current contract supersedes older README references to six, seven or eight repositories and any conflicting historical deployment topology.
+The nine-repository source lock describes the nine core product/integration repositories. The ten-node fusion registry additionally includes Data Centre as a supporting conformance node. This current scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
 
 | Repository | Responsibility | Runtime boundary |
 |---|---|---|
@@ -56,11 +56,11 @@ Prove HMAC and Access authentication, nonce replay rejection, fixed-origin Blogg
 
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all nine Testagram repositories. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for all ten Testagram integration nodes (nine core plus one supporting Data Centre repository). It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
-## Historical six-repository baseline (superseded by the nine-repository architecture)
+## Historical six-repository baseline (superseded by the nine-core plus one-supporting architecture)
 
 The archived six-repository ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json); it is retained for historical audit only and is not the current roster.
 
