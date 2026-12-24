@@ -512,7 +512,7 @@ class TestagramApiClient {
     }
     return post('/api/answers/citations', body: {
       'answerId': answerId.trim(),
-      'url': parsed.replace(fragment: '').toString(),
+      'url': parsed.removeFragment().toString(),
       'title': title.trim(),
       'sourceName': sourceName.trim(),
       'excerpt': excerpt.trim(),
