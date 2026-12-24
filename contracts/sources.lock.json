@@ -49,8 +49,15 @@
         "tool/test_deploy_search_smoke_contract.mjs",
         ".github/workflows/fusion-mesh-adapter.yml"
       ],
-      "candidateRef": null,
-      "candidateSourcePaths": []
+      "candidateRef": "22cc002f7ce2b2768486398ba023ebbd8eebffdb",
+      "candidateSourcePaths": [
+        "worker/index.ts",
+        "worker/schema.sql",
+        "worker/migrations/20261224_answer_citations.sql",
+        "src/main.tsx",
+        "src/style.css",
+        "tool/test_question_answer_discovery.mjs"
+      ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
