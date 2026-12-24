@@ -49,7 +49,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "1a9121a0e5906e982382e67f10478b4da18a2541",
+      "ref": "25ab686166cfbe190eca3c952746051f7fd0af6b",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -129,7 +129,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "370d00c494157b9a55d77db34e47b30be2d668dd",
+      "ref": "c34025ead4d9f3937cb5be739b928f3d66697262",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
