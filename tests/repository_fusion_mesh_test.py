@@ -85,9 +85,19 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(receipts["required_receivers"], 9)
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
-        self.assertEqual(receipts["status"], "implementation-merged-awaiting-controlled-nine-of-nine-test")
-        self.assertEqual(transport["pull_ledger"]["status"], "publisher-and-reusable-poller-merged; all nine receiver adapters merged; awaiting controlled end-to-end test")
+        self.assertEqual(receipts["status"], "controlled-test-nine-of-nine-accepted-receipts-observed")
+        self.assertEqual(transport["pull_ledger"]["status"], "controlled-test-published; nine matching accepted receipts observed; automated reconciliation and retention acceptance remain prerequisites for activation")
         self.assertIn("nine independent repository branches", transport["pull_ledger"]["reconciliation"])
+        evidence = receipts["evidence"]
+        self.assertEqual(evidence["event_id"], "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57")
+        self.assertEqual(evidence["event_digest"], "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6")
+        self.assertEqual(evidence["accepted_receipts_observed"], 9)
+        self.assertEqual(evidence["required_receipts"], 9)
+        self.assertIn("not production event-transport activation", evidence["note"])
+        controlled = transport["pull_ledger"]["controlled_test"]
+        self.assertEqual(controlled["accepted_receipts_observed"], 9)
+        self.assertFalse(controlled["reconciliation_workflow_run_verified"])
+        self.assertIn("automated reconciliation", transport["pull_ledger"]["status"])
         self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
 
     def test_media_and_research_boundaries_are_preserved(self):
