@@ -818,7 +818,7 @@ paths:
       operationId: listCommentReplies
       tags: [Social]
       summary: Read one level of a recursively nested post conversation
-      description: Returns bounded chronological replies for exactly one root comment or immediate parent reply. The Main Worker enforces conversation visibility, block relationships and parent/root integrity. Cursor pagination is stable by created_at and id.
+      description: Returns bounded chronological replies for exactly one root comment or immediate parent reply. The Main Worker enforces visibility, block relationships, parent/root integrity and a maximum recursive depth of eight levels. Forward keyset pagination uses the afterCreatedAt/afterId tuple (created_at,id). Legacy beforeCreatedAt/beforeId names remain accepted as deprecated aliases but retain forward-after semantics.
       security:
         - testagramBearer: []
         - {}
@@ -838,20 +838,34 @@ paths:
           required: false
           schema: { type: integer, minimum: 1, maximum: 50, default: 30 }
         - in: query
-          name: beforeCreatedAt
+          name: afterCreatedAt
           required: false
           schema: { type: string, maxLength: 64 }
+          description: Forward cursor timestamp; supply together with afterId.
+        - in: query
+          name: afterId
+          required: false
+          schema: { type: string, maxLength: 128 }
+          description: Forward cursor stable ID tie-break; supply together with afterCreatedAt.
+        - in: query
+          name: beforeCreatedAt
+          required: false
+          deprecated: true
+          schema: { type: string, maxLength: 64 }
+          description: Deprecated compatibility alias for afterCreatedAt; still continues forward.
         - in: query
           name: beforeId
           required: false
+          deprecated: true
           schema: { type: string, maxLength: 128 }
+          description: Deprecated compatibility alias for afterId; still continues forward.
       responses:
         '200':
           description: One bounded level of replies with media, reaction aggregates and an optional next cursor.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CommentRepliesResponse' }
-        '400': { description: 'Exactly one valid parent is required.' }
+        '400': { description: 'Exactly one valid parent and a complete cursor pair are required.' }
         '403': { description: 'Conversation is unavailable under current block or visibility rules.' }
         '404': { description: 'Parent reply or root conversation was not found.' }
     post:
