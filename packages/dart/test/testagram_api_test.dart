@@ -500,3 +500,69 @@ void main() {
   });
 
 }
+
+
+  test('lists, creates and deletes answer citations through Main', () async {
+    final requests = <http.Request>[];
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{}', 200);
+      }),
+    );
+    await client.listAnswerCitations(['answer-1', 'answer-1', 'answer-2']);
+    await client.createAnswerCitation(
+      answerId: 'answer-1',
+      url: 'https://example.org/research',
+      title: 'Research',
+      sourceName: 'Example Institute',
+    );
+    await client.deleteAnswerCitation(
+      answerId: 'answer-1',
+      citationId: 'citation-1',
+    );
+    expect(requests.map((request) => [request.method, request.url.path]), [
+      ['GET', '/api/answers/citations'],
+      ['POST', '/api/answers/citations'],
+      ['DELETE', '/api/answers/citations'],
+    ]);
+    expect(requests.first.url.queryParameters['answerIds'], 'answer-1,answer-2');
+    expect(jsonDecode(requests[1].body), {
+      'answerId': 'answer-1',
+      'url': 'https://example.org/research',
+      'title': 'Research',
+      'sourceName': 'Example Institute',
+      'excerpt': '',
+    });
+    expect(jsonDecode(requests[2].body), {
+      'answerId': 'answer-1',
+      'citationId': 'citation-1',
+    });
+    expect(requests.every((request) =>
+        request.headers['authorization'] == 'Bearer main-access-token'), isTrue);
+    client.close();
+  });
+
+  test('rejects unsafe citation URLs and invalid citation identifiers', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((_) async => http.Response('{}', 200)),
+    );
+    expect(() => client.listAnswerCitations([]), throwsArgumentError);
+    expect(() => client.createAnswerCitation(
+      answerId: 'answer-1',
+      url: 'http://example.org/source',
+    ), throwsArgumentError);
+    expect(() => client.createAnswerCitation(
+      answerId: 'answer-1',
+      url: 'https://user:secret@example.org/source',
+    ), throwsArgumentError);
+    expect(() => client.deleteAnswerCitation(
+      answerId: '',
+      citationId: 'citation-1',
+    ), throwsArgumentError);
+    client.close();
+  });
