@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/schemas/atproto-feed-generator-v1.schema.json",
+  "title": "AT Protocol feed generator discovery",
+  "description": "Normalized discovery view. serviceEndpoint must be resolved from the feed generator DID document; it is not a field of the app.bsky.feed.generator record itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "uri",
+    "did",
+    "serviceEndpoint",
+    "displayName"
+  ],
+  "properties": {
+    "uri": {
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^at://[^/?#]+/app\\.bsky\\.feed\\.generator/[A-Za-z0-9._~:-]+$"
+    },
+    "did": {
+      "type": "string",
+      "pattern": "^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$"
+    },
+    "serviceEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 2048
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "avatar": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "acceptsInteractions": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
