@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://testagram-api.blueski.top/schemas/repository-event-v1.json",
   "title": "Testagram cross-repository event",
-  "description": "Non-sensitive, versioned notification used to coordinate read-only compatibility work across the nine Testagram repositories.",
+  "description": "Non-sensitive, versioned notification used to coordinate read-only compatibility work across the ten Testagram integration repositories.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -46,7 +46,8 @@
         "cdn-compat",
         "algorithm",
         "community-notes",
-        "video-staging"
+        "video-staging",
+        "data-centre"
       ]
     },
     "source_commit": {
