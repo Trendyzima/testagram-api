@@ -2793,7 +2793,7 @@ components:
         topics: { type: string, maxLength: 400 }
     MainAnswer:
       type: object
-      required: [id, body, created_at, user_id, display_name, username, avatar_url, score, accepted, featured]
+      required: [id, body, created_at, display_name, score, accepted, featured]
       properties:
         id: { type: string, maxLength: 128 }
         body: { type: string, minLength: 20, maxLength: 12000 }
