@@ -87,7 +87,7 @@
       "id": "video-worker",
       "fullName": "Trendyzima/Testagram-backend-",
       "role": "optional-bounded-ingestion-worker",
-      "apiDirection": "temporary InstaBox public Blogger metadata scanner; submits untrusted candidates to Main for independent validation; no identity, feed database or public API authority"
+      "apiDirection": "private metadata-only Blogger feed worker; Main dispatches signed jobs, receives manifests, independently verifies candidates and acknowledges durable D1 queueing; no identity, feed database or public API authority"
     }
   ],
   "api_surfaces": {
@@ -101,7 +101,7 @@
     },
     "internal_service_apis": {
       "contract_directory": "contracts/internal/openapi/",
-      "runtime_owner": "Main Worker",
+      "runtime_owner": "Main Worker for Main-owned internal routes; Trendyzima/Testagram-backend- only for the isolated vps-video-ingest-v1 worker API",
       "consumers": [
         "Main Worker",
         "approved protocol adapters"
