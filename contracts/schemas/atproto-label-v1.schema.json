@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/schemas/atproto-label-v1.schema.json",
+  "title": "AT Protocol moderation label envelope",
+  "description": "Shape contract only. Consumers must verify signatures, issuer identity, expiry and negation ordering before applying policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ver",
+    "src",
+    "uri",
+    "val",
+    "cts"
+  ],
+  "properties": {
+    "ver": {
+      "const": 1
+    },
+    "src": {
+      "type": "string",
+      "pattern": "^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$"
+    },
+    "uri": {
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^(?:did:[a-z0-9]+:[A-Za-z0-9._:%-]+|at://[^/?#]+/[A-Za-z0-9.]+/[A-Za-z0-9._~:-]+)$"
+    },
+    "cid": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "val": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^!?[a-z-]+$"
+    },
+    "neg": {
+      "type": "boolean"
+    },
+    "cts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "exp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
