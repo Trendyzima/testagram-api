@@ -11,7 +11,7 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 
 Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
 
-The nine-repository source lock describes the nine core product/integration repositories. The ten-node fusion registry additionally includes Data Centre as a supporting conformance node. This current scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
+The nine-repository source lock describes the nine core product/integration repositories. The ten-node fusion registry additionally includes `Trendyzima/Testagram-data-centre-` as a supporting conformance node. Data Centre participates in CI, migration and lifecycle verification but is not a production runtime dependency. This current scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
 
 | Repository | Responsibility | Runtime boundary |
 |---|---|---|
