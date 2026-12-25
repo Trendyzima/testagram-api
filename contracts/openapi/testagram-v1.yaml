@@ -1461,7 +1461,7 @@ paths:
           description: Verified Blogger playback URL and player mode; never a YouTube fallback.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+              schema: { $ref: '#/components/schemas/BloggerVideoPlayback' }
         '404': { description: No verified Blogger video was found for the post. }
 
   /api/profiles/link:
@@ -2089,18 +2089,19 @@ components:
         federationActorUpdateQueued: { type: integer, minimum: 0 }
     BloggerMediaAsset:
       type: object
-      required: [id, blog_id, media_url, filename, mime_type, bytes, alt_text, created_at]
+      required: [id, blog_id, media_url, filename, mime_type, bytes, alt_text, storage_provider]
       properties:
         id: { type: string }
         blog_id: { type: string }
         media_url: { type: string, format: uri }
         filename: { type: string }
         mime_type: { type: string }
-        bytes: { type: integer, minimum: 0 }
+        bytes: { type: [integer, "null"], minimum: 0, maximum: 2147483648 }
         alt_text: { type: string }
-        width: { type: [integer, "null"], minimum: 0 }
-        height: { type: [integer, "null"], minimum: 0 }
+        width: { type: [integer, "null"], minimum: 1 }
+        height: { type: [integer, "null"], minimum: 1 }
         duration_seconds: { type: [number, "null"], minimum: 0 }
+        storage_provider: { const: blogger, description: 'Blogger is the binary origin; D1 stores metadata only.' }
         created_at: { type: string, minLength: 1, maxLength: 64 }
     OwnedBloggerMediaResponse:
       type: object
@@ -2110,6 +2111,21 @@ components:
           type: array
           maxItems: 200
           items: { $ref: '#/components/schemas/BloggerMediaAsset' }
+    BloggerVideoPlayback:
+      type: object
+      additionalProperties: false
+      required: [provider, resolved, videoUrl, playerMode, mimeType, rangeVerified]
+      properties:
+        provider: { const: blogger }
+        resolved: { const: true }
+        videoUrl:
+          type: string
+          format: uri
+          maxLength: 2048
+          pattern: '^https://(?:(?:[A-Za-z0-9-]+\\.)*(?:blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/|www\\.blogger\\.com/video\\.g\\?token=)'
+        playerMode: { enum: [native, blogger_native] }
+        mimeType: { enum: [video/mp4, video/webm, video/ogg, video/x-blogger-embed] }
+        rangeVerified: { type: boolean }
     BloggerUploadStatusResponse:
       type: object
       required: [uploadStatus]
