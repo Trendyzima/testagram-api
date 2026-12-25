@@ -136,7 +136,7 @@ for (const operation of [
 }
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
-const expectedPeerPins = {\n  "data-centre": ["Trendyzima/Testagram-data-centre-", "d793fd4e083aed50e02a386d7a826daf2f1c7c1c"],
+const expectedPeerPins = {\n  "data-centre": ["Trendyzima/Testagram-data-centre-", "dd310a0ff778ce5453a4ad505103c351c2217cb0"],
   "main": ["Trendyzima/blogger-and-GitHub-", "72bd2ef2045009f4e7199a7f6fbf12d791da1268"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "2da2a3ebfce3f29822a7ad6f20f0446e988ba082"],
   "actions-rank": ["Trendyzima/actions-rank", "c05ded8c5cc415d01cb7899d263e9eb4b99ee5ca"],
@@ -147,8 +147,8 @@ const expectedPeerPins = {\n  "data-centre": ["Trendyzima/Testagram-data-centre-
   "video-worker": ["Trendyzima/Testagram-backend-", "730145715c966a55e64b0633325fa3268a311053"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
-  "Exactly eight peer repositories are pinned; only the legacy Data Centre repository is excluded.");
-for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
+  "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
+assert.equal(sources.repositories["data-centre"].runtimeAllowed, false);\nassert.equal(sources.repositories["data-centre"].productionDependencyAllowed, false);\nassert.equal(sources.repositories["data-centre"].mediaBytesStoredForProduct, false);\nfor (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
   assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
