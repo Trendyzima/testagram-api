@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://api.testagram.site/schemas/blogger-media-upload-status-v1.json",
+  "$id": "https://api.blueski.top/schemas/blogger-media-upload-status-v1.json",
   "title": "Main Worker Blogger Media Upload Status v1",
   "type": "object",
   "additionalProperties": false,
@@ -53,5 +53,6 @@
         }
       ]
     }
-  }
+  },
+  "description": "Upload status and verified Blogger media metadata. Blogger owns media bytes; Cloudflare D1 stores only owner-scoped metadata and references."
 }
