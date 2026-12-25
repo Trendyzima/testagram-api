@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 3,
-  "architecture": "testagram-nine-repository-optional-instabox-video-worker",
+  "schemaVersion": 4,
+  "architecture": "testagram-ten-node-blogger-cloudflare-metadata-architecture",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime-and-production-source-of-truth",
@@ -51,6 +51,56 @@
       "authority": "Main Worker and Cloudflare D1",
       "enabled_by_default": false,
       "consent": "18+ age confirmation and versioned Terms/Privacy acceptance"
+    },
+    "cloudflare": {
+      "worker": "blueski-api",
+      "apiDomain": "api.blueski.top",
+      "webDomains": [
+        "blueski.top",
+        "www.blueski.top"
+      ],
+      "pagesRepository": "Trendyzima/blogger-and-GitHub-",
+      "d1Database": "flixnet-social",
+      "d1Resolution": "resolve by exact database name in the intended account; fail closed unless exactly one result; never create a replacement database",
+      "durableMediaStorage": "none",
+      "mediaBinaryProxy": false,
+      "mediaByteCache": false,
+      "metadataCache": "public feed/API metadata only with explicit visibility and short TTL",
+      "productionRuntimeAuthority": "Trendyzima/blogger-and-GitHub-"
+    },
+    "mediaStorage": {
+      "binaryProvider": "blogger",
+      "binaryOwnership": "each member's own connected Blogger blog",
+      "metadataProvider": "cloudflare-d1",
+      "metadataDatabase": "flixnet-social",
+      "d1Stores": [
+        "owner_id",
+        "blog_id",
+        "blogger_post_id",
+        "verified_media_url",
+        "mime_type",
+        "byte_count",
+        "dimensions",
+        "duration",
+        "content_hash",
+        "visibility",
+        "lifecycle_state",
+        "verification_timestamps"
+      ],
+      "d1StoresBinary": false,
+      "workerRelaysMediaBytes": false,
+      "workerRedirectsVerifiedBloggerReferences": true,
+      "imageUpload": "member-owned Mail2Blogger route with exact draft reconciliation and media verification",
+      "videoUpload": "member-owned Blogger native editor followed by exact post/player reconciliation",
+      "privateMediaAllowed": false,
+      "prohibitedOrigins": [
+        "Cloudflare R2",
+        "Backblaze B2",
+        "MinIO",
+        "YouTube",
+        "VPS"
+      ],
+      "cachePolicy": "public metadata/feed responses only; never media bytes, private records, OAuth credentials or tokenized Blogger player URLs"
     }
   },
   "repositories": [
@@ -115,13 +165,17 @@
     "Ranking failure or timeout must degrade to safe Main-owned chronological/relevance fallback and never block login or publishing.",
     "Community Notes are separate contextual records with attribution, rating history, appeals and audit trail; they never silently edit original posts.",
     "Federation exports only eligible public content and never bypasses blocks, privacy, deletion or moderation.",
-    "Public Blogger media bytes remain on the publishing member's Blogger blog; private/encrypted media must not use public Blogger storage.",
     "No private feed history, tokens, email, private posts or raw behavioral histories in CI/evaluation events.",
     "No fabricated engagement, consensus, ranking quality, provider success or production acceptance.",
     "An optional InstaBox machine may run only the bounded video-discovery worker; no always-on VPS, general-purpose backend, second database, public media origin or self-hosted CI runner is permitted.",
     "InstaBox is an accelerator only: Main's existing Blogger synchronization, D1 catalogue and public feed remain authoritative and available when the worker is stopped.",
     "The video worker downloads zero video bytes and may submit only untrusted public metadata candidates; Main re-fetches and verifies ownership, post identity, visibility and canonical media references.",
-    "Worker cleanup may delete only its exact temporary job directory and disposable container; persistent databases, volumes, checkpoints and user media must never be broadly pruned."
+    "Worker cleanup may delete only its exact temporary job directory and disposable container; persistent databases, volumes, checkpoints and user media must never be broadly pruned.",
+    "Every Testagram-authored public media binary is stored by the publishing member in that member's own connected Blogger blog; no shared Blogger account is substituted.",
+    "Cloudflare D1 stores only metadata, ownership, verification, lifecycle and canonical Blogger references; it never stores image or video bytes.",
+    "The Main Worker validates and redirects verified Blogger media references; it never relays, transforms, or caches media bytes.",
+    "Cloudflare Cache API may cache only explicitly public metadata/feed responses; never private records, media bytes, OAuth credentials, or tokenized Blogger player URLs.",
+    "Main deployment binds to the existing flixnet-social D1 database by exact account-scoped name and verified UUID; it must never create a replacement database."
   ],
   "ci_policy": {
     "cross_repository_pins": "immutable commit SHA",
