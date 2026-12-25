@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://api.testagram.site/schemas/blogger-media-asset-v1.json",
+  "$id": "https://api.blueski.top/schemas/blogger-media-asset-v1.json",
   "title": "Main Worker Blogger Media Asset v1",
-  "description": "Exact client-facing media_assets row returned by Main Worker GET /api/media, upload-status media, and draft-sync registeredImages/registeredVideos. Ownership is enforced server-side and is deliberately not client-supplied.",
+  "description": "Exact client-facing Blogger media_assets reference returned by Main Worker GET /api/media, upload-status media, and draft-sync registeredImages/registeredVideos. Blogger stores the binary; Cloudflare D1 stores ownership, verification and lifecycle metadata only. Ownership is enforced server-side and is deliberately not client-supplied.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,8 @@
     "filename",
     "mime_type",
     "bytes",
-    "alt_text"
+    "alt_text",
+    "storage_provider"
   ],
   "properties": {
     "id": {
@@ -82,6 +83,10 @@
     "created_at": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}"
+    },
+    "storage_provider": {
+      "const": "blogger",
+      "description": "Canonical binary storage provider. Media bytes remain on the member-owned Blogger origin; Cloudflare stores this reference and its metadata only."
     }
   }
 }
