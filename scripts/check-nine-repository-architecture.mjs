@@ -28,7 +28,8 @@ assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-")
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
-assert.equal(apiGovernance.repositories.length, 10);\nassert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-"));
+assert.equal(apiGovernance.repositories.length, 10);
+assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-"));
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
@@ -62,7 +63,8 @@ assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzim
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
-assert.deepEqual(architecture.excludedRepositories, []);\nassert.ok(architecture.repositories.some((item) => item.id === "data-centre" && item.full_name === "Trendyzima/Testagram-data-centre-"));
+assert.deepEqual(architecture.excludedRepositories, []);
+assert.ok(architecture.repositories.some((item) => item.id === "data-centre" && item.full_name === "Trendyzima/Testagram-data-centre-"));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
