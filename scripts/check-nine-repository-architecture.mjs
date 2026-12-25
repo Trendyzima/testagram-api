@@ -13,7 +13,14 @@ const videoIngestJobSchema = readJson("contracts/schemas/vps-video-ingest-job-v1
 const videoIngestManifestSchema = readJson("contracts/schemas/vps-video-ingest-manifest-v1.schema.json");
 const videoIngestOpenApi = readFileSync("contracts/internal/openapi/vps-video-ingest-v1.yaml", "utf8");
 
-assert.equal(architecture.architecture, "testagram-nine-repository-optional-instabox-video-worker");
+assert.equal(architecture.architecture, "testagram-ten-node-blogger-cloudflare-metadata-architecture");
+assert.equal(architecture.runtime.cloudflare.worker, "blueski-api");
+assert.equal(architecture.runtime.cloudflare.d1Database, "flixnet-social");
+assert.equal(architecture.runtime.mediaStorage.binaryProvider, "blogger");
+assert.equal(architecture.runtime.mediaStorage.metadataProvider, "cloudflare-d1");
+assert.equal(architecture.runtime.mediaStorage.d1StoresBinary, false);
+assert.equal(architecture.runtime.mediaStorage.workerRelaysMediaBytes, false);
+assert.equal(architecture.runtime.mediaStorage.privateMediaAllowed, false);
 assert.equal(apiGovernance.authority.repository, "Trendyzima/testagram-api");
 assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration-control-plane");
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
