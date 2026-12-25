@@ -28,7 +28,7 @@ assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-")
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
-assert.equal(apiGovernance.repositories.length, 9);
+assert.equal(apiGovernance.repositories.length, 10);\nassert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-"));
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
@@ -56,13 +56,13 @@ assert.match(architecture.runtime.public_media_binary_authority, /Blogger/);
 assert.match(architecture.runtime.blogger_ownership, /Each member publishes through their own connected Blogger blog/);
 assert.equal(architecture.runtime.native_video_playback.youtube_required, false);
 assert.equal(architecture.runtime.native_video_playback.youtube_fallback, false);
-assert.equal(architecture.repositories.length, 9);
+assert.equal(architecture.repositories.length, 10);
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-flutter-client-"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/actions-rank"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/testagram-api"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
-assert.deepEqual(new Set(architecture.excludedRepositories.map((item) => typeof item === "string" ? item : item.full_name)), new Set(["Trendyzima/Testagram-data-centre-"]));
+assert.deepEqual(architecture.excludedRepositories, []);\nassert.ok(architecture.repositories.some((item) => item.id === "data-centre" && item.full_name === "Trendyzima/Testagram-data-centre-"));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
@@ -136,7 +136,7 @@ for (const operation of [
 }
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
-const expectedPeerPins = {
+const expectedPeerPins = {\n  "data-centre": ["Trendyzima/Testagram-data-centre-", "d793fd4e083aed50e02a386d7a826daf2f1c7c1c"],
   "main": ["Trendyzima/blogger-and-GitHub-", "72bd2ef2045009f4e7199a7f6fbf12d791da1268"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "2da2a3ebfce3f29822a7ad6f20f0446e988ba082"],
   "actions-rank": ["Trendyzima/actions-rank", "c05ded8c5cc415d01cb7899d263e9eb4b99ee5ca"],
