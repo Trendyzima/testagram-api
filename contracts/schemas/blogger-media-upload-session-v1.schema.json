@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://api.testagram.site/schemas/blogger-media-upload-session-v1.json",
+  "$id": "https://api.blueski.top/schemas/blogger-media-upload-session-v1.json",
   "title": "Main Worker Blogger Media Draft Session v1",
   "type": "object",
   "additionalProperties": false,
