@@ -1,4 +1,4 @@
-name: API contract CI
+name: API contract CI — ten repository architecture
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:sdk
       - run: npm test
-      - run: npm run audit:nine-repository
+      - run: npm run audit:ten-repository
       - name: Verify bounded video discovery schemas
         run: python3 -m unittest discover -s tests -p 'vps_video_ingest_schema_test.py' -v
       - name: Verify ten-node fusion mesh and event schema
