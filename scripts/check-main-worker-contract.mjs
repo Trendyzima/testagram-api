@@ -81,6 +81,25 @@ assert.ok(
   !worker.includes("/api/social/posts") && !worker.includes("/api/feed/home"),
   "The candidate Main Worker must not restore retired competing Backend API paths.",
 );
+const mediaRouteStart = worker.indexOf('if(p.startsWith("/media/")');
+const mediaRouteEnd = worker.indexOf('if(p==="/api/upload"', mediaRouteStart);
+assert.ok(mediaRouteStart >= 0 && mediaRouteEnd > mediaRouteStart, "Main must expose its verified Blogger media reference route.");
+const mediaRoute = worker.slice(mediaRouteStart, mediaRouteEnd);
+for (const token of ["storage_provider", "parseBloggerMediaUrl(asset.media_url)", "parseBloggerNativeVideoEmbedUrl(asset.media_url)", "status:302", "location:target.href"]) {
+  assert.ok(mediaRoute.includes(token), "Blogger media route is missing direct-origin behavior: " + token);
+}
+for (const forbidden of ["await fetch(", "upstream.body", "proxyBloggerVideo"]) {
+  assert.ok(!mediaRoute.includes(forbidden), "Cloudflare must not relay Blogger media bytes: " + forbidden);
+}
+const mediaSchema = readFileSync(resolve(dirname(workerPath), "schema.sql"), "utf8");
+const mediaTableStart = mediaSchema.indexOf("CREATE TABLE IF NOT EXISTS media_assets(");
+const mediaTableEnd = mediaSchema.indexOf(");", mediaTableStart);
+const mediaTable = mediaSchema.slice(mediaTableStart, mediaTableEnd);
+assert.ok(mediaTable.includes("storage_provider TEXT NOT NULL DEFAULT 'blogger' CHECK(storage_provider='blogger')"), "D1 media catalogue must constrain binary origin to Blogger.");
+assert.ok(!/CREATE TABLE IF NOT EXISTS\\s+media_(?:blobs|objects|binary)/i.test(mediaSchema), "D1 must not create a media-binary storage table.");
+const wrangler = readFileSync(resolve(dirname(workerPath), "../wrangler.toml"), "utf8");
+assert.ok(!/^\\s*\\[\\[r2_buckets\\]\\]/m.test(wrangler), "Main Worker must not bind R2 for creator media.");
+assert.ok(!/^\\s*\\[\\[buckets\\]\\]/m.test(wrangler), "Main Worker must not bind an object store for creator media.");
 const activityPub = readFileSync(
   "contracts/protocols/activitypub-main-worker-v1.yaml",
   "utf8",
