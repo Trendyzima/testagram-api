@@ -148,15 +148,14 @@
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
       "role": "isolated optional InstaBox video-discovery worker; historical Go/PostgreSQL source retained for audit, no general-purpose backend runtime"
-    }
-  ],
-  "excludedRepositories": [
+    },
     {
+      "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "status": "excluded-from-nine-core-product-runtime-but-included-as-tenth-supporting-integration-node",
-      "production_dependency": false
+      "role": "tenth integrated supporting repository: historical source inventory and offline data-lifecycle, migration, retention, deletion, recovery, privacy and resource-boundary conformance; no production runtime or media storage"
     }
   ],
+  "excludedRepositories": [],
   "invariants": [
     "Main is the only production API/runtime, identity authority, authorization authority and D1 owner.",
     "Do not modify working authentication/OIDC/session flows as part of this integration.",
