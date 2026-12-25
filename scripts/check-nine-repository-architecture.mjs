@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-const architecture = readJson("contracts/registry/nine-repository-architecture.json");
+const architecture = readJson("contracts/registry/ten-repository-architecture.json");
 const openapi = readFileSync("contracts/openapi/testagram-v1.yaml", "utf8");
 const dartClient = readFileSync("packages/dart/lib/testagram_api.dart", "utf8");
 const tsClient = readFileSync("packages/typescript/src/index.ts", "utf8");
