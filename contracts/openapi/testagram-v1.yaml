@@ -2122,7 +2122,7 @@ components:
           type: string
           format: uri
           maxLength: 2048
-          pattern: '^https://(?:(?:[A-Za-z0-9-]+\\.)*(?:blogger\\.googleusercontent\\.com|bp\\.blogspot\\.com)/|www\\.blogger\\.com/video\\.g\\?token=)'
+          pattern: '^https://(?:(?:[A-Za-z0-9-]+\.)*(?:blogger\.googleusercontent\.com|bp\.blogspot\.com)/|www\.blogger\.com/video\.g\?token=)'
         playerMode: { enum: [native, blogger_native] }
         mimeType: { enum: [video/mp4, video/webm, video/ogg, video/x-blogger-embed] }
         rangeVerified: { type: boolean }
