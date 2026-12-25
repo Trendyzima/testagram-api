@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram product source set contains exactly nine core repositories, recorded in contracts/registry/nine-repository-architecture.json. Trendyzima/Testagram-data-centre- is a tenth supporting integration node in repository-fusion-mesh-v1.json and is intentionally excluded from the production source lock and runtime dependency graph. This lock pins eight peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to bounded temporary Blogger video-feed metadata ingestion/injection and staging: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment. The federation mainIntegratedRef records the exact protocol package commit consumed by Main and must match Main's package/CI pin and the Actions Rank contract; it is intentionally distinct from the latest Federation mainline ref when that mainline contains only adapter or documentation changes.",
+  "policy": "The approved Testagram product source set contains ten integrated repositories (nine product-source repositories plus one supporting conformance repository), recorded in contracts/registry/nine-repository-architecture.json. Trendyzima/Testagram-data-centre- is a tenth supporting integration node in repository-fusion-mesh-v1.json and is included as a pinned, non-runtime conformance source; excluded only from product runtime and deployment dependency graphs. This lock pins nine peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to bounded temporary Blogger video-feed metadata ingestion/injection and staging: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment. The federation mainIntegratedRef records the exact protocol package commit consumed by Main and must match Main's package/CI pin and the Actions Rank contract; it is intentionally distinct from the latest Federation mainline ref when that mainline contains only adapter or documentation changes.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -230,6 +230,24 @@
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
       "defaultSpoolMaxFiles": 100
+    },
+    "data-centre": {
+      "fullName": "Trendyzima/Testagram-data-centre-",
+      "ref": "d793fd4e083aed50e02a386d7a826daf2f1c7c1c",
+      "checkoutPath": "source-repos/data-centre",
+      "sourcePaths": [
+        "docs/fresh-platform-storage-contract.md",
+        "docs/DATA_CENTRE_INTEGRATION.md",
+        "scripts/validate-testagram-platform-contracts.sh",
+        "backend/services/media/migrations/test_media_lifecycle.sql",
+        "backend/services/video/media_cleanup_test.go"
+      ],
+      "integrationMode": "offline-historical-conformance-and-source-inventory-only",
+      "runtimeAllowed": false,
+      "productionDependencyAllowed": false,
+      "mediaBytesStoredForProduct": false,
+      "publicApiAllowed": false,
+      "note": "Pinned as the tenth integrated repository for historical source inventory and offline lifecycle/privacy/resource-boundary conformance. Historical B2/R2/MinIO and independent runtime designs are archive-only and are not active Testagram media storage. Blogger stores creator media binaries; Main Cloudflare D1 stores metadata and verified references."
     }
   },
   "snapshots": []
