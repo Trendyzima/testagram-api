@@ -148,7 +148,10 @@ const expectedPeerPins = {\n  "data-centre": ["Trendyzima/Testagram-data-centre-
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
-assert.equal(sources.repositories["data-centre"].runtimeAllowed, false);\nassert.equal(sources.repositories["data-centre"].productionDependencyAllowed, false);\nassert.equal(sources.repositories["data-centre"].mediaBytesStoredForProduct, false);\nfor (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
+assert.equal(sources.repositories["data-centre"].runtimeAllowed, false);
+assert.equal(sources.repositories["data-centre"].productionDependencyAllowed, false);
+assert.equal(sources.repositories["data-centre"].mediaBytesStoredForProduct, false);
+for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
   assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
