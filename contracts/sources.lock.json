@@ -233,21 +233,20 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "d793fd4e083aed50e02a386d7a826daf2f1c7c1c",
+      "ref": "dd310a0ff778ce5453a4ad505103c351c2217cb0",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
+        "docs/BLOGGER_CLOUDFLARE_MEDIA_BOUNDARY.md",
         "docs/fresh-platform-storage-contract.md",
-        "docs/DATA_CENTRE_INTEGRATION.md",
-        "scripts/validate-testagram-platform-contracts.sh",
-        "backend/services/media/migrations/test_media_lifecycle.sql",
-        "backend/services/video/media_cleanup_test.go"
+        "scripts/validate-blogger-cloudflare-media-boundary.sh",
+        ".github/workflows/fusion-mesh-adapter.yml"
       ],
       "integrationMode": "offline-historical-conformance-and-source-inventory-only",
       "runtimeAllowed": false,
       "productionDependencyAllowed": false,
       "mediaBytesStoredForProduct": false,
       "publicApiAllowed": false,
-      "note": "Pinned as the tenth integrated repository for historical source inventory and offline lifecycle/privacy/resource-boundary conformance. Historical B2/R2/MinIO and independent runtime designs are archive-only and are not active Testagram media storage. Blogger stores creator media binaries; Main Cloudflare D1 stores metadata and verified references."
+      "note": "Pinned as the tenth integrated supporting repository. Current role is offline historical source inventory and Blogger/Cloudflare metadata-boundary conformance only; historical B2/R2/MinIO and independent runtime designs are not active Testagram media storage."
     }
   },
   "snapshots": []
