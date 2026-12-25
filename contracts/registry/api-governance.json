@@ -88,6 +88,12 @@
       "fullName": "Trendyzima/Testagram-backend-",
       "role": "optional-bounded-ingestion-worker",
       "apiDirection": "private metadata-only Blogger feed worker; Main dispatches signed jobs, receives manifests, independently verifies candidates and acknowledges durable D1 queueing; no identity, feed database or public API authority"
+    },
+    {
+      "id": "data-centre",
+      "fullName": "Trendyzima/Testagram-data-centre-",
+      "role": "supporting-conformance",
+      "apiDirection": "historical infrastructure source inventory and offline lifecycle/privacy/resource-boundary fixtures; no production API, identity, database or media-origin authority"
     }
   ],
   "api_surfaces": {
