@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "architecture": "testagram-ten-node-blogger-cloudflare-metadata-architecture",
+  "architecture": "blueski-new-platform-ten-organ-blogger-cloudflare-architecture",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime-and-production-source-of-truth",
@@ -147,12 +147,12 @@
     {
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "isolated optional InstaBox video-discovery worker; historical Go/PostgreSQL source retained for audit, no general-purpose backend runtime"
+      "role": "isolated optional bounded video-feed metadata discovery and staging worker; no general-purpose backend runtime, identity or durable data authority"
     },
     {
       "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth integrated supporting repository: historical source inventory and offline data-lifecycle, migration, retention, deletion, recovery, privacy and resource-boundary conformance; no production runtime or media storage"
+      "role": "tenth platform organ: data lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance for the new platform; no production runtime or media storage"
     }
   ],
   "excludedRepositories": [],
@@ -191,7 +191,7 @@
     {
       "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth supporting integration repository: data-lifecycle, migration, retention, deletion, recovery, privacy and resource-boundary conformance fixtures; historical infrastructure source inventory and reviewed reusable contracts",
+      "role": "tenth supporting platform organ: data-lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance fixtures for the new platform",
       "runtime_boundary": "no production runtime, public API, identity/session authority, independent database, permanent media origin, HLS/FFmpeg service, node agent, or federation runtime",
       "integrated_into": [
         "main",
@@ -204,7 +204,7 @@
         "community-notes",
         "video-worker"
       ],
-      "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; Data Centre supplies offline conformance fixtures and historical source evidence; API contracts publish only approved contracts; Main alone implements approved runtime behavior."
+      "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; Data Centre supplies offline conformance fixtures for the new platform; API contracts publish only approved contracts; Main implements approved runtime behavior."
     }
   ]
 }
