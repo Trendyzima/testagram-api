@@ -93,7 +93,7 @@
       "id": "data-centre",
       "fullName": "Trendyzima/Testagram-data-centre-",
       "role": "supporting-conformance",
-      "apiDirection": "historical infrastructure source inventory and offline lifecycle/privacy/resource-boundary fixtures; no production API, identity, database or media-origin authority"
+      "apiDirection": "new-platform data-lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance; no production API, identity, database or media-origin authority"
     }
   ],
   "api_surfaces": {
@@ -112,7 +112,7 @@
         "Main Worker",
         "approved protocol adapters"
       ],
-      "description": "Private service contracts are active only where a real producer/consumer exists. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional repository-nine worker behind Cloudflare Access and is called only by Main. Retired standalone Federation HTTP service snapshots are historical and must never be deployed or called."
+      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional bounded repository-nine worker behind Cloudflare Access and is called only by Main. Federation protocol primitives are consumed as a library; no separate Federation runtime is part of the new platform."
     },
     "activitypub_protocol": {
       "contract_file": "contracts/protocols/activitypub-main-worker-v1.yaml",

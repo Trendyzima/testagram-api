@@ -12,8 +12,11 @@ const apiGovernance = readJson("contracts/registry/api-governance.json");
 const videoIngestJobSchema = readJson("contracts/schemas/vps-video-ingest-job-v1.schema.json");
 const videoIngestManifestSchema = readJson("contracts/schemas/vps-video-ingest-manifest-v1.schema.json");
 const videoIngestOpenApi = readFileSync("contracts/internal/openapi/vps-video-ingest-v1.yaml", "utf8");
+const newPlatformBlueprint = readFileSync("docs/NEW_PLATFORM_ARCHITECTURE.md", "utf8");
+assert.match(newPlatformBlueprint, /greenfield platform/i, "The canonical architecture must describe a new greenfield platform.");
+assert.ok(newPlatformBlueprint.includes("Do not migrate, import") && newPlatformBlueprint.includes("cut over legacy platform data or services"), "The canonical architecture must prohibit legacy migration and cutover work.");
 
-assert.equal(architecture.architecture, "testagram-ten-node-blogger-cloudflare-metadata-architecture");
+assert.equal(architecture.architecture, "blueski-new-platform-ten-organ-blogger-cloudflare-architecture");
 assert.equal(architecture.runtime.cloudflare.worker, "blueski-api");
 assert.equal(architecture.runtime.cloudflare.d1Database, "flixnet-social");
 assert.equal(architecture.runtime.mediaStorage.binaryProvider, "blogger");

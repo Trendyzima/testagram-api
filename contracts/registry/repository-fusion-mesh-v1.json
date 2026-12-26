@@ -57,7 +57,7 @@
     {
       "id": "data-centre",
       "repository": "Trendyzima/Testagram-data-centre-",
-      "role": "data-lifecycle-migration-retention-deletion-recovery-privacy-and-resource-boundary-conformance"
+      "role": "new-platform data-lifecycle-retention-deletion-recovery-privacy-and-resource-boundary-conformance"
     }
   ],
   "edges": [
