@@ -26,6 +26,25 @@ assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
 assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.repositories.length, 10, "API governance must register all ten integrated repositories.");
+const routeOperationKeys = routes.routes.map((route) => route.method + " " + route.path);
+assert.equal(new Set(routeOperationKeys).size, routeOperationKeys.length, "The route inventory must contain exactly one maturity record per HTTP method and path.");
+const publicOperationKeys = [];
+const openapiLines = openapi.split(/\r?\n/);
+for (let index = 0; index < openapiLines.length; index += 1) {
+  const pathMatch = openapiLines[index].match(/^  (\/[^:]+):$/);
+  if (!pathMatch) continue;
+  let end = index + 1;
+  while (end < openapiLines.length && !/^  \//.test(openapiLines[end])) end += 1;
+  for (const line of openapiLines.slice(index + 1, end)) {
+    const methodMatch = line.match(/^    (get|post|put|patch|delete|options|head|trace):$/);
+    if (methodMatch) publicOperationKeys.push(methodMatch[1].toUpperCase() + " " + pathMatch[1]);
+  }
+}
+const contractedOperationKeys = routes.routes.filter((route) => route.status === "contracted").map((route) => route.method + " " + route.path).sort();
+assert.deepEqual(contractedOperationKeys, publicOperationKeys.sort(), "Public OpenAPI operations and contracted route inventory must match exactly by HTTP method and path.");
+assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-" && item.role === "supporting-conformance"), "The tenth Data Centre repository must remain registered as supporting conformance.");
+assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.repositories.length, 10);
