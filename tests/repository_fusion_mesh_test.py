@@ -62,6 +62,7 @@ class FusionMeshContractTests(unittest.TestCase):
         required = set(SCHEMA["required"])
         self.assertTrue({"event_id", "producer", "source_commit", "contract_version", "correlation_id"} <= required)
         self.assertEqual(SCHEMA["properties"]["source_commit"]["pattern"], "^[a-f0-9]{40}$")
+        self.assertEqual(SCHEMA["properties"]["occurred_at"]["maxLength"], 64)
         self.assertNotIn("token", SCHEMA["properties"])
         self.assertNotIn("secret", SCHEMA["properties"])
         self.assertNotIn("private_content", SCHEMA["properties"])
