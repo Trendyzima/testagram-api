@@ -72,7 +72,9 @@
     },
     "payload_ref": {
       "type": "string",
-      "maxLength": 2048
+      "maxLength": 188,
+      "pattern": "^blueski:[A-Za-z0-9._:-]{1,180}$",
+      "description": "Optional opaque Blueski metadata reference only; never a URL, media locator, binary payload or secret."
     }
   }
 }
