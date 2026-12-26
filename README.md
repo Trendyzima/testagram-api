@@ -11,7 +11,7 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 
 Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
 
-The nine-repository source lock describes the nine core product/integration repositories. The ten-node fusion registry additionally includes `Trendyzima/Testagram-data-centre-` as a supporting conformance node. Data Centre participates in CI, migration and lifecycle verification but is not a production runtime dependency. This current scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
+The source lock distinguishes the nine product-source repositories from the tenth supporting conformance organ; the ten-node fusion registry is the complete integration inventory. Data Centre participates in CI and lifecycle conformance verification only; it is not a product runtime or data-plane dependency. This greenfield scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
 
 | Repository | Responsibility | Runtime boundary |
 |---|---|---|
@@ -23,7 +23,7 @@ The nine-repository source lock describes the nine core product/integration repo
 | cdn- | Media-origin compatibility, HTTP range, cache and playback conformance tests | Compatibility tooling; no canonical media store |
 | the-algorithm | Deterministic ranking logic, research and offline evaluation | No independent public ranking runtime |
 | communitynotes | Community context/notes methodology, scoring research and offline evaluation | Main owns notes and moderation state |
-| Testagram-backend- | Isolated private Blogger video-feed metadata worker; legacy Go/PostgreSQL backend is migration source only | Optional bounded VPS worker; not a second product backend |
+| Testagram-backend- | Optional bounded Blogger video-feed metadata staging worker; archived standalone Go/PostgreSQL services are not part of the new platform | Optional bounded VPS worker; not a second product backend |
 
 ### Unified video ingestion and delivery
 
@@ -102,7 +102,7 @@ There is no always-on VPS runtime, standalone Go Backend, Data Centre video serv
 - Federation distributes activities and public references; it does not copy media bytes.
 - Private attachments are a separate encrypted/recipient-authorized path. Do not enable them until encryption and access-control acceptance is verified.
 
-The active OpenAPI and route inventory intentionally omit the retired /api/video/* creator/HLS service routes. Historical upstream schemas and the old services registry are retained only for migration audit; they are not deployment instructions or production service discovery.
+The active OpenAPI and route inventory intentionally omit the retired /api/video/* creator/HLS service routes. Historical upstream schemas and the old services registry are retained only as source-audit records; they are not deployment instructions or production service discovery.
 
 ## Repository layout
 
@@ -110,7 +110,7 @@ The active OpenAPI and route inventory intentionally omit the retired /api/video
 - contracts/internal/openapi/ — private contract snapshots; historical Federation service snapshots are not active runtime APIs.
 - contracts/protocols/ — active protocol APIs served by Main, including ActivityPub/WebFinger.
 - contracts/route-inventory/ — source-audited route inventory for Main.
-- contracts/registry/nine-repository-architecture.json — authoritative nine-repository ownership and runtime invariants.
+- contracts/registry/ten-repository-architecture.json — canonical ten-organ ownership and runtime invariants.
 - contracts/registry/six-repository-media-authority.json — historical media-authority snapshot; the nine-repository registry and current Blogger ownership contract take precedence.
 - contracts/sources.lock.json — immutable source pins for cross-repository validation.
 - packages/typescript/ and packages/dart/ — generated/typed client foundations.
@@ -126,9 +126,9 @@ npm ci
 npm run check
 ```
 
-The check validates OpenAPI, SDK types, tests, nine-repository ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
+The check validates OpenAPI, SDK types, tests, ten-organ ownership, source pins and route-contract parity. `verify:main-worker` is the producer-side gate and requires a checkout of the candidate Main Worker source. Dart SDK validation runs in the dedicated CI job.
 
-The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:nine-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
+The source checkout is pinned by immutable commit SHA. Producer CI must check out this repository at that exact revision and run `npm run audit:ten-repository` plus `TESTAGRAM_MAIN_WORKER_SOURCE=../worker/index.ts npm run verify:main-worker`. This validates that the candidate Main Worker implements every contracted route. Never replace immutable pins with a floating branch name.
 
 ## API governance boundary
 
