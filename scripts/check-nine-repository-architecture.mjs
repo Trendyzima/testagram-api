@@ -30,12 +30,12 @@ assert.equal(apiGovernance.repositories.length, 10, "API governance must registe
 const routeOperationKeys = routes.routes.map((route) => route.method + " " + route.path);
 assert.equal(new Set(routeOperationKeys).size, routeOperationKeys.length, "The route inventory must contain exactly one maturity record per HTTP method and path.");
 const publicOperationKeys = [];
-const openapiLines = openapi.split(/\\r?\\n/);
+const openapiLines = openapi.split(/\r?\n/);
 for (let index = 0; index < openapiLines.length; index += 1) {
-  const pathMatch = openapiLines[index].match(/^  (\\/[^:]+):$/);
+  const pathMatch = openapiLines[index].match(/^  (\/[^:]+):$/);
   if (!pathMatch) continue;
   let end = index + 1;
-  while (end < openapiLines.length && !/^  \\//.test(openapiLines[end])) end += 1;
+  while (end < openapiLines.length && !/^  \//.test(openapiLines[end])) end += 1;
   for (const line of openapiLines.slice(index + 1, end)) {
     const methodMatch = line.match(/^    (get|post|put|patch|delete|options|head|trace):$/);
     if (methodMatch) publicOperationKeys.push(methodMatch[1].toUpperCase() + " " + pathMatch[1]);
