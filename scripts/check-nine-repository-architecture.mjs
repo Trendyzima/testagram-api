@@ -162,14 +162,14 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "data-centre": ["Trendyzima/Testagram-data-centre-", "1c5181d6ffb8ef87b35a1f2b3329a0b937bdd610"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "72bd2ef2045009f4e7199a7f6fbf12d791da1268"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "2da2a3ebfce3f29822a7ad6f20f0446e988ba082"],
-  "actions-rank": ["Trendyzima/actions-rank", "c05ded8c5cc415d01cb7899d263e9eb4b99ee5ca"],
-  "federation": ["Trendyzima/federation", "057a234676fafa18af15a3126d348905fe96d201"],
-  "cdn": ["Trendyzima/cdn-", "51027c252c2179e06b1941f18e6a67657b97081a"],
-  "algorithm": ["Trendyzima/the-algorithm", "2c6c70047e688722870b7817667c5327a401375d"],
-  "community-notes": ["Trendyzima/communitynotes", "a9457d68c04904a5d61765dc3535d35dd4f71a26"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "730145715c966a55e64b0633325fa3268a311053"]
+  "main": ["Trendyzima/blogger-and-GitHub-", "e1d8b5e609f026d85c509ea8dfe3e23ddb11c24f"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "006b648de96b1b7163d6dc99a9f69a7cc1413300"],
+  "actions-rank": ["Trendyzima/actions-rank", "20de7d32aac6a4b74dd9136b3968c3af0b760b39"],
+  "federation": ["Trendyzima/federation", "d912bd4d70747909e608abb4bb1e1b48d6cdda38"],
+  "cdn": ["Trendyzima/cdn-", "43fdeac0616ba964addc34bcf8b66dc0e4bc4cd7"],
+  "algorithm": ["Trendyzima/the-algorithm", "9f5ab28376c5a166b6f2048d992a8dc1a6f8bb45"],
+  "community-notes": ["Trendyzima/communitynotes", "89362ffc3767328223f465e9bc0cce0aefb3b4b3"],
+  "video-worker": ["Trendyzima/Testagram-backend-", "168449682be9100c87d256b4ecbbca13b634854e"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
@@ -182,9 +182,9 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "c05ded8c5cc415d01cb7899d263e9eb4b99ee5ca",
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "20de7d32aac6a4b74dd9136b3968c3af0b760b39",
   "Main's Actions Rank integration must match the reviewed v101 immutable CI pin");
-assert.equal(sources.repositories.federation.mainIntegratedRef, "b9edb345fbe577519bee1c5f4380b424e7629375",
+assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
 assert.equal(videoWorker.integrationMode, "bounded-temporary-blogger-video-feed-metadata-ingestion-and-injection-only");
