@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "72bd2ef2045009f4e7199a7f6fbf12d791da1268",
+  "sourceRef": "e1d8b5e609f026d85c509ea8dfe3e23ddb11c24f",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -1204,10 +1204,22 @@
       "reason": "Compatibility redirect only; no media bytes are relayed and this is not a client upload/playback API."
     },
     {
+      "method": "HEAD",
+      "path": "/media/{assetId}",
+      "status": "registered-only",
+      "reason": "HEAD follows the same Blogger-origin compatibility redirect as GET; no media bytes are relayed and this is not a client upload/playback API."
+    },
+    {
       "method": "GET",
       "path": "/media/proxy",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "HEAD",
+      "path": "/media/proxy",
+      "status": "registered-only",
+      "reason": "HEAD is supported by the bounded Blogger video proxy for metadata/range capability checks; it remains outside the reviewed public OpenAPI and Flutter SDK surface."
     }
   ],
   "candidateSourceRef": null
