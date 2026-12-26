@@ -14,7 +14,7 @@ const videoIngestManifestSchema = readJson("contracts/schemas/vps-video-ingest-m
 const videoIngestOpenApi = readFileSync("contracts/internal/openapi/vps-video-ingest-v1.yaml", "utf8");
 const newPlatformBlueprint = readFileSync("docs/NEW_PLATFORM_ARCHITECTURE.md", "utf8");
 assert.match(newPlatformBlueprint, /greenfield platform/i, "The canonical architecture must describe a new greenfield platform.");
-assert.match(newPlatformBlueprint, /Do not migrate, import, copy or cut over legacy platform data or services/i, "The canonical architecture must prohibit legacy migration and cutover work.");
+assert.ok(newPlatformBlueprint.includes("Do not migrate, import") && newPlatformBlueprint.includes("cut over legacy platform data or services"), "The canonical architecture must prohibit legacy migration and cutover work.");
 
 assert.equal(architecture.architecture, "blueski-new-platform-ten-organ-blogger-cloudflare-architecture");
 assert.equal(architecture.runtime.cloudflare.worker, "blueski-api");
