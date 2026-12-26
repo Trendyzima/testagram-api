@@ -11,7 +11,7 @@
       "TypeScript and Dart client transport foundations and endpoint helpers",
       "API versioning, deprecation and compatibility policy",
       "immutable source pins and cross-repository API compatibility gates",
-      "nine-repository architecture registry and explicit exclusion policy"
+      "ten-repository architecture registry and explicit exclusion policy"
     ],
     "does_not_host_runtime": true,
     "does_not_own_identity_or_data": true
@@ -51,7 +51,7 @@
       "id": "api",
       "fullName": "Trendyzima/testagram-api",
       "role": "central-api-control-plane",
-      "apiDirection": "governs contracts for all nine repositories; no runtime"
+      "apiDirection": "governs contracts and integration boundaries for all ten repositories; no runtime"
     },
     {
       "id": "ranking",
@@ -182,7 +182,7 @@
     "Actions Rank and CDN never host product API endpoints.",
     "No Supabase, Xclone, general-purpose VPS backend, competing API runtime or second media binary store is introduced; the only permitted VPS role is the optional bounded InstaBox video-metadata worker.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
-    "Exactly nine repositories belong to the Testagram ecosystem; Testagram-data-centre- remains excluded.",
+    "Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository.",
     "An optional InstaBox worker is permitted only for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
     "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
     "The existing Main-side Blogger synchronization and D1 catalogue remain authoritative when InstaBox is idle, stopped or unavailable."
