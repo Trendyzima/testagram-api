@@ -60,7 +60,7 @@
         "www.blueski.top"
       ],
       "pagesRepository": "Trendyzima/blogger-and-GitHub-",
-      "d1Database": "flixnet-social",
+      "d1Database": "blueski-core",
       "d1Resolution": "resolve by exact database name in the intended account; fail closed unless exactly one result; never create a replacement database",
       "durableMediaStorage": "none",
       "mediaBinaryProxy": false,
@@ -72,7 +72,7 @@
       "binaryProvider": "blogger",
       "binaryOwnership": "each member's own connected Blogger blog",
       "metadataProvider": "cloudflare-d1",
-      "metadataDatabase": "flixnet-social",
+      "metadataDatabase": "blueski-core",
       "d1Stores": [
         "owner_id",
         "blog_id",
