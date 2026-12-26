@@ -26,6 +26,9 @@ assert.equal(apiGovernance.authority.role, "central-api-contract-and-integration
 assert.equal(apiGovernance.authority.does_not_host_runtime, true);
 assert.equal(apiGovernance.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.runtime.origin, "https://api.blueski.top");
+assert.equal(apiGovernance.repositories.length, 10, "API governance must register all ten integrated repositories.");
+assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-" && item.role === "supporting-conformance"), "The tenth Data Centre repository must remain registered as supporting conformance.");
+assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.repositories.length, 10);
