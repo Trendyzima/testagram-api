@@ -142,7 +142,7 @@
       "contract_file": "contracts/internal/openapi/vps-video-ingest-v1.yaml",
       "worker": "Trendyzima/Testagram-backend-",
       "worker_runtime": "optional bounded temporary VPS metadata-only Blogger feed worker",
-      "runtime_owner": "Main Worker owns dispatch, member ownership, authorization, D1 candidate queue and final verification; repository nine runs only the isolated worker",
+      "runtime_owner": "Main Worker owns dispatch, member ownership, authorization, D1 candidate queue and final verification; the video-staging organ runs only the isolated worker",
       "direction": "Main calls the private worker with POST /v1/jobs, then DELETE /v1/jobs/{job_id} only after durable D1 candidate-queue acknowledgment",
       "authentication": "Cloudflare Access service-token headers plus HMAC-SHA256 method/path/timestamp/nonce/body-digest signature; five-minute timestamp skew and nonce replay protection",
       "validation": "Main re-fetches each exact Blogger post using the existing member-owned grant and rechecks connected-blog ownership, writable role, public visibility and canonical post identity",
@@ -180,11 +180,11 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "No Supabase, Xclone, general-purpose VPS backend, competing API runtime or second media binary store is introduced; the only permitted VPS role is the optional bounded InstaBox video-metadata worker.",
+    "No Supabase, Xclone, general-purpose VPS backend, competing API runtime or second media binary store is introduced; the only permitted VPS role is the optional bounded video-metadata staging worker.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository.",
-    "An optional InstaBox worker is permitted only for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
+    "An optional provider-agnostic VPS worker is permitted only for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
     "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
-    "The existing Main-side Blogger synchronization and D1 catalogue remain authoritative when InstaBox is idle, stopped or unavailable."
+    "Main's own Blogger synchronization and D1 catalogue remain authoritative when the optional VPS worker is idle, stopped or unavailable."
   ]
 }

@@ -16,8 +16,8 @@
     ],
     "vps_required": false,
     "competing_api_runtime_allowed": false,
-    "identity_and_auth_authority": "Main Worker and D1; preserve current Google OIDC/session behavior",
-    "blogger_ownership": "Each member publishes through their own connected Blogger blog; preserve existing blog IDs, post IDs, grants and ownership",
+    "identity_and_auth_authority": "Main Worker and D1 own the new platform identity, OAuth/OIDC/session lifecycle and authorization; implement and verify against current contracts without importing legacy sessions.",
+    "blogger_ownership": "Each member publishes through their own connected Blogger blog; blog/post IDs and OAuth grants are owner-scoped, with no shared central account or cross-member ownership.",
     "public_media_binary_authority": "Member-owned Blogger blog for Blogger-published public media",
     "ranking_execution": "Main Worker only; deterministic bounded logic; safe fallback",
     "community_notes_authority": "Main Worker and D1; separate note/rating/appeal records; never mutate source post",
@@ -27,7 +27,7 @@
       "enabled": true,
       "repository": "Trendyzima/Testagram-backend-",
       "role": "optional-bounded-video-discovery-worker",
-      "machine": "InstaBox",
+      "machine": "optional provider-agnostic VPS; no provider-specific dependency",
       "scope": "public Blogger Atom feed metadata discovery and candidate validation only",
       "persistent_state": false,
       "downloads_video_bytes": false,
@@ -36,7 +36,7 @@
       "owns_public_api": false,
       "wake_policy": "bounded scheduled or operator-authorized jobs only; no keepalive traffic",
       "cleanup_policy": "per-job scratch cleanup, CPU/memory/disk/time limits, container --rm; never prune persistent volumes",
-      "fallback": "Main's existing scheduled Blogger sync remains authoritative and continues when InstaBox is unavailable"
+      "fallback": "Main's own scheduled Blogger synchronization remains authoritative and continues when the optional VPS worker is unavailable"
     },
     "native_video_playback": {
       "youtube_required": false,
@@ -60,7 +60,7 @@
         "www.blueski.top"
       ],
       "pagesRepository": "Trendyzima/blogger-and-GitHub-",
-      "d1Database": "flixnet-social",
+      "d1Database": "blueski-core",
       "d1Resolution": "resolve by exact database name in the intended account; fail closed unless exactly one result; never create a replacement database",
       "durableMediaStorage": "none",
       "mediaBinaryProxy": false,
@@ -72,7 +72,7 @@
       "binaryProvider": "blogger",
       "binaryOwnership": "each member's own connected Blogger blog",
       "metadataProvider": "cloudflare-d1",
-      "metadataDatabase": "flixnet-social",
+      "metadataDatabase": "blueski-core",
       "d1Stores": [
         "owner_id",
         "blog_id",
@@ -147,27 +147,27 @@
     {
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "isolated optional bounded video-feed metadata discovery and staging worker; no general-purpose backend runtime, identity or durable data authority"
+      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker; no general-purpose backend, identity, database or media authority"
     },
     {
       "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth platform organ: data lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance for the new platform; no production runtime or media storage"
+      "role": "tenth integrated supporting conformance organ: data lifecycle, retention, expiry, deletion, recovery, privacy and resource-boundary checks; no production runtime or media storage"
     }
   ],
   "excludedRepositories": [],
   "invariants": [
     "Main is the only production API/runtime, identity authority, authorization authority and D1 owner.",
-    "Do not modify working authentication/OIDC/session flows as part of this integration.",
-    "Preserve member-owned Blogger blog IDs, post IDs, OAuth grants and publication ownership.",
+    "Build and verify Main-owned authentication/OIDC/session flows as new platform features; do not import legacy sessions or credentials.",
+    "Each member connects and publishes through their own Blogger blog; blog/post IDs and OAuth grants remain owner-scoped and are never shared across members.",
     "Main retrieves and authorizes candidates before ranking; ranker output must be a bounded subset of submitted IDs; Main reapplies authorization after ranking.",
     "Ranking failure or timeout must degrade to safe Main-owned chronological/relevance fallback and never block login or publishing.",
     "Community Notes are separate contextual records with attribution, rating history, appeals and audit trail; they never silently edit original posts.",
     "Federation exports only eligible public content and never bypasses blocks, privacy, deletion or moderation.",
     "No private feed history, tokens, email, private posts or raw behavioral histories in CI/evaluation events.",
     "No fabricated engagement, consensus, ranking quality, provider success or production acceptance.",
-    "An optional InstaBox machine may run only the bounded video-discovery worker; no always-on VPS, general-purpose backend, second database, public media origin or self-hosted CI runner is permitted.",
-    "InstaBox is an accelerator only: Main's existing Blogger synchronization, D1 catalogue and public feed remain authoritative and available when the worker is stopped.",
+    "An optional VPS may run only the bounded video-discovery worker; no always-on general-purpose backend, second database, public media origin or self-hosted CI runner is permitted.",
+    "The optional VPS is an accelerator only: Main's own Blogger synchronization, D1 catalogue and public feed remain authoritative and available when the worker is stopped.",
     "The video worker downloads zero video bytes and may submit only untrusted public metadata candidates; Main re-fetches and verifies ownership, post identity, visibility and canonical media references.",
     "Worker cleanup may delete only its exact temporary job directory and disposable container; persistent databases, volumes, checkpoints and user media must never be broadly pruned.",
     "Every Testagram-authored public media binary is stored by the publishing member in that member's own connected Blogger blog; no shared Blogger account is substituted.",

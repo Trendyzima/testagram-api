@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "policy": "The approved Testagram product source set contains ten integrated repositories (nine product-source repositories plus one supporting conformance repository), recorded in contracts/registry/nine-repository-architecture.json. Trendyzima/Testagram-data-centre- is a tenth supporting integration node in repository-fusion-mesh-v1.json and is included as a pinned, non-runtime conformance source; excluded only from product runtime and deployment dependency graphs. This lock pins nine peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to bounded temporary Blogger video-feed metadata ingestion/injection and staging: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns production identity, authorization, runtime, publishing, feeds, media catalogue and deployment. The federation mainIntegratedRef records the exact protocol package commit consumed by Main and must match Main's package/CI pin and the Actions Rank contract; it is intentionally distinct from the latest Federation mainline ref when that mainline contains only adapter or documentation changes.",
+  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to the optional bounded Blogger video-feed metadata ingestion/staging worker: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment. The federation mainIntegratedRef records the exact protocol package commit consumed by Main and must match Main's package/CI pin and the Actions Rank contract; it may intentionally differ from Federation's current mainline when that mainline contains only documentation or adapter changes.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "72bd2ef2045009f4e7199a7f6fbf12d791da1268",
+      "ref": "e1d8b5e609f026d85c509ea8dfe3e23ddb11c24f",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -59,7 +59,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "2da2a3ebfce3f29822a7ad6f20f0446e988ba082",
+      "ref": "006b648de96b1b7163d6dc99a9f69a7cc1413300",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -94,13 +94,12 @@
         "lib/features/messaging/inbox_screen.dart",
         "lib/features/messaging/direct_messages_screen.dart",
         "test/features/messaging/direct_messages_and_calls_test.dart",
-        ".github/workflows/web-container-release.yml",
-        "docs/migration-progress.md"
+        ".github/workflows/web-container-release.yml"
       ]
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "c05ded8c5cc415d01cb7899d263e9eb4b99ee5ca",
+      "ref": "20de7d32aac6a4b74dd9136b3968c3af0b760b39",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -125,11 +124,11 @@
         ".github/workflows/nine-repository-fusion.yml",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "c05ded8c5cc415d01cb7899d263e9eb4b99ee5ca"
+      "mainIntegratedRef": "8015d4af04001efc93e66c8a902962974beecc46"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "057a234676fafa18af15a3126d348905fe96d201",
+      "ref": "d912bd4d70747909e608abb4bb1e1b48d6cdda38",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -141,26 +140,26 @@
         "INTEGRATION_CONTRACT.md",
         "TESTAGRAM_INTEGRATION.md"
       ],
-      "mainIntegratedRef": "b9edb345fbe577519bee1c5f4380b424e7629375"
+      "mainIntegratedRef": "2029e9f90b5f6f3f39cececf1650f2f8622a1786"
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "51027c252c2179e06b1941f18e6a67657b97081a",
+      "ref": "43fdeac0616ba964addc34bcf8b66dc0e4bc4cd7",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
         "README.md",
-        "docs/six-repository-runtime-integration-contract.md",
         "cloudflare/worker.js",
         "cloudflare/worker.test.js",
         "cloudflare/DEPLOYMENT.md",
         "cloudflare/RELEASE.md",
-        "docs/media-authorization.md"
+        "docs/media-authorization.md",
+        "docs/NINE_REPOSITORY_MEDIA_LIFECYCLE.md"
       ]
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "2c6c70047e688722870b7817667c5327a401375d",
+      "ref": "9f5ab28376c5a166b6f2048d992a8dc1a6f8bb45",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -179,7 +178,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "a9457d68c04904a5d61765dc3535d35dd4f71a26",
+      "ref": "89362ffc3767328223f465e9bc0cce0aefb3b4b3",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -198,7 +197,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "730145715c966a55e64b0633325fa3268a311053",
+      "ref": "168449682be9100c87d256b4ecbbca13b634854e",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -233,7 +232,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "dd310a0ff778ce5453a4ad505103c351c2217cb0",
+      "ref": "1c5181d6ffb8ef87b35a1f2b3329a0b937bdd610",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         "docs/BLOGGER_CLOUDFLARE_MEDIA_BOUNDARY.md",
