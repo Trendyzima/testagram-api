@@ -168,11 +168,11 @@
     }
   ],
   "transport": {
-    "control_plane": "Actions Rank immutable event ledger on testagram-mesh-events; ten scheduled receiver adapters; repository-local acknowledgment branches; read-only reconciliation",
-    "notification_delivery": "metadata-only immutable ledger records polled by all ten repositories; no cross-repository runtime dispatch",
+    "control_plane": "Main-hosted GitHub Actions reusable workflow (.github/workflows/blueski-event-orchestrator.yml), invoked by read-only push/workflow_dispatch callers in the registered repositories; Actions Rank provides the pinned event verifier and offline evaluation; authenticated repository_dispatch remains available for approved low-volume external control-plane events.",
+    "notification_delivery": "Legacy fallback: metadata-only immutable ledger records polled by all ten repositories. Primary repository-change notification: small metadata-only push envelopes fan out once to a ten-node read-only compatibility matrix; no per-member runtime event dispatch and no cross-repository runtime dispatch.",
     "idempotency_key": "event_id plus SHA-256 canonical event digest; duplicate receipt is idempotent and conflicting digest is rejected",
     "source_reference": "immutable-full-git-commit-sha",
-    "retry": "scheduled receiver polling with eventual retry; GitHub Actions schedule delays are possible; no cross-repository dispatch retry worker",
+    "retry": "GitHub Actions run retry plus per-repository concurrency cancellation for superseded push checks; scheduled receiver polling remains the eventual pull-ledger reconciliation and recovery path.",
     "failure_states": [
       "pending",
       "blocked",
@@ -219,9 +219,9 @@
       ]
     },
     "pull_ledger": {
-      "status": "Two ten-receiver controlled tests reconciled complete; retention/archival acceptance remains a pre-activation requirement",
+      "status": "Two ten-receiver controlled tests reconciled complete. Legacy scheduled pull-ledger remains a recovery and reconciliation path; Main-hosted push-triggered reusable workflow provides faster repository-change compatibility checks. retention/archival acceptance remains a pre-activation requirement for the ledger. This is still CI-only, not production runtime event transport.",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
-      "receivers": "ten scheduled adapters poll the public ledger every 15 minutes; each uses a separate contents: write poll job to append only its own receipt",
+      "receivers": "Ten scheduled adapters retain their 15-minute immutable-ledger reconciliation path; repository push hooks invoke the Main-hosted reusable workflow for immediate read-only ten-node compatibility verification.",
       "reconciliation": "Actions Rank scheduled read-only workflow checks ten independent repository branches for one matching event_id and event_digest",
       "timing": "scheduled delivery is eventual, not real-time; GitHub schedule delays must be surfaced",
       "retention": "controlled-test ledger remains small; before general activation, define and test retention/archival that preserves immutable audit evidence and does not delete events before reconciliation",
