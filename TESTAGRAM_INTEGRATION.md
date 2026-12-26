@@ -1,34 +1,33 @@
-# Testagram ten-node integration contract
+# Blueski new-platform integration contract
 
-This repository is the canonical API and event-contract control plane, not a deployed API gateway.
+This repository owns canonical API contracts and cross-repository compatibility policy. It does not host a gateway, product runtime, database, identity provider or media origin.
 
-## Canonical architecture: nine core repositories plus one supporting integration repository
+The platform is a **greenfield build across ten integrated repositories**. The canonical ownership model and runtime connections are defined in [NEW_PLATFORM_ARCHITECTURE.md](docs/NEW_PLATFORM_ARCHITECTURE.md).
 
-The product has nine core repositories and one supporting Data Centre repository. The integration mesh therefore has exactly ten registered nodes. The Data Centre participates in source inventory, migration, retention, deletion, recovery, privacy and resource-boundary conformance; it is not a tenth product runtime or independent data plane.
+## Ten integrated organs
 
-| Node | Repository | Authority and boundary |
-|---|---|---|
-| Main | `Trendyzima/blogger-and-GitHub-` | Sole production webapp/runtime, Cloudflare Worker/Pages/D1, identity, authorization, APIs, publishing, feeds, moderation and deployment |
-| Flutter | `Trendyzima/testagram-flutter-client-` | Android/native client; consumes reviewed Main APIs |
-| API | `Trendyzima/testagram-api` | OpenAPI, JSON schemas, SDKs, route/event registry, versioning and compatibility contracts; no runtime |
-| Actions Rank | `Trendyzima/actions-rank` | GitHub Actions orchestration, cross-repository CI and offline deterministic evaluation; no production runtime |
-| Federation | `Trendyzima/federation` | ActivityPub/WebFinger protocol primitives and conformance; Main owns production endpoints and state |
-| CDN compatibility | `Trendyzima/cdn-` | Blogger-origin range/cache/playback compatibility fixtures; no permanent media origin or proxy |
-| Algorithm | `Trendyzima/the-algorithm` | Ranking research and deterministic offline evaluation; no standalone production service |
-| Community Notes | `Trendyzima/communitynotes` | Notes/scoring research and offline evaluation; Main owns product records, permissions and moderation |
-| Video staging | `Trendyzima/Testagram-backend-` | Optional bounded Blogger video-feed metadata ingestion/staging only; no general backend |
-| Data Centre | `Trendyzima/Testagram-data-centre-` | Supporting lifecycle/migration/retention/deletion/recovery/privacy/resource-boundary conformance; no production runtime |
+1. `Trendyzima/blogger-and-GitHub-` — sole production webapp, Worker/API, D1 and product-state authority.
+2. `Trendyzima/testagram-flutter-client-` — native Android client consuming reviewed Main APIs.
+3. `Trendyzima/testagram-api` — OpenAPI, schemas, SDKs, event envelopes and compatibility contracts.
+4. `Trendyzima/actions-rank` — GitHub Actions orchestration, immutable pins and offline evaluation.
+5. `Trendyzima/federation` — ActivityPub/WebFinger protocol primitives and conformance.
+6. `Trendyzima/cdn-` — Blogger-origin media compatibility and playback/range/cache fixtures.
+7. `Trendyzima/the-algorithm` — deterministic ranking research and offline evaluation.
+8. `Trendyzima/communitynotes` — contextual-note methodology and scoring evaluation.
+9. `Trendyzima/Testagram-backend-` — optional bounded metadata-only video-feed discovery/staging worker.
+10. `Trendyzima/Testagram-data-centre-` — new-platform lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance fixtures.
 
-The nine-core product source lock intentionally excludes Data Centre from production runtime dependencies. The ten-node fusion registry includes all ten repositories for CI verification and acknowledgment. These are different scopes, not conflicting inventories.
+## Contract rules
 
-## API ownership rules
+- Main is the only production API/runtime, identity, authorization and D1 authority.
+- Web and Flutter use the same reviewed Main API origin and typed public contracts.
+- Blogger stores each member's own authored public media binaries; Cloudflare D1 stores metadata and verified references only.
+- Auxiliary organs do not become independently deployed product services or accept direct client traffic.
+- Every public operation must define request/response schemas, authentication, authorization, visibility, ownership, errors and consumer tests.
+- Cross-repository pins use immutable full commit SHAs.
+- The CI fusion ledger is metadata-only coordination and compatibility evidence, not a production event bus.
+- No legacy migration, data import, data transfer, cutover or compatibility migration is part of this new-platform build.
 
-All public and internal product routes are implemented by Main's existing Cloudflare Worker and catalogued here. This repository must not introduce a gateway, API server, database, identity provider or media origin. Every client-consumable operation requires request/response schemas, auth and visibility semantics, error contract, ownership rules, and producer/consumer tests.
+## Contract lifecycle
 
-Ranking and notes are bounded Main-owned APIs/data contracts. Ranking cannot authorize or retrieve data. Notes cannot alter original content. Federated operations remain Main-authorized and privacy-filtered. Media references preserve member ownership and Blogger canonical IDs.
-
-## Cross-repository dependency policy
-
-Cross-repository dependencies must be pinned to immutable full commit SHAs. A pin identifies the exact contract snapshot intentionally consumed; a newer API main commit must not be substituted merely because it exists. Pin advancement requires a source diff, compatibility tests, consumer workflow updates and a green ten-node mesh run. Branch names and floating tags are not release pins. Breaking changes require coordinated producer/consumer updates and compatibility tests.
-
-The nine-core source lock and the ten-node fusion registry must remain separately named and tested. Do not reclassify the supporting Data Centre node as a production runtime or omit it from ten-node CI.
+`registered-only` routes are not stable client APIs. Promote an operation only after its Main handler, schema, security semantics, error behavior, tests and web/Flutter consumers agree. See the canonical blueprint for the end-to-end ownership and acceptance model.
