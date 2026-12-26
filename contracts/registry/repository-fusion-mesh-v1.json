@@ -219,7 +219,7 @@
       ]
     },
     "pull_ledger": {
-      "status": "Two ten-receiver controlled tests reconciled complete. Legacy scheduled pull-ledger remains a recovery and reconciliation path; Main-hosted push-triggered reusable workflow provides faster repository-change compatibility checks. Retention/archival acceptance remains a pre-activation requirement for the ledger. This is still CI-only, not production runtime event transport.",
+      "status": "Two ten-receiver controlled tests reconciled complete. Legacy scheduled pull-ledger remains a recovery and reconciliation path; Main-hosted push-triggered reusable workflow provides faster repository-change compatibility checks. retention/archival acceptance remains a pre-activation requirement for the ledger. This is still CI-only, not production runtime event transport.",
       "publisher": "Actions Rank workflow_dispatch appends a unique immutable event file to its isolated testagram-mesh-events branch using repository-scoped GITHUB_TOKEN; no manual App credentials",
       "receivers": "Ten scheduled adapters retain their 15-minute immutable-ledger reconciliation path; repository push hooks invoke the Main-hosted reusable workflow for immediate read-only ten-node compatibility verification.",
       "reconciliation": "Actions Rank scheduled read-only workflow checks ten independent repository branches for one matching event_id and event_digest",
