@@ -65,6 +65,12 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertNotIn("token", SCHEMA["properties"])
         self.assertNotIn("secret", SCHEMA["properties"])
         self.assertNotIn("private_content", SCHEMA["properties"])
+        payload_ref = SCHEMA["properties"]["payload_ref"]
+        self.assertEqual(payload_ref["pattern"], "^blueski:[A-Za-z0-9._:-]{1,180}$")
+        self.assertRegex("blueski:asset:abc123", payload_ref["pattern"])
+        self.assertIsNone(re.fullmatch(payload_ref["pattern"], "https://blogger.googleusercontent.com/media/file.jpg"))
+        self.assertIn("never a URL", payload_ref["description"])
+
 
 
     def test_acknowledgment_schema_binds_receipt_to_exact_event_and_repository(self):
