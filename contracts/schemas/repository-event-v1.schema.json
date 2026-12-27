@@ -32,7 +32,8 @@
         "compatibility.requested",
         "compatibility.completed",
         "evaluation.requested",
-        "evaluation.completed"
+        "evaluation.completed",
+        "webhook.received"
       ]
     },
     "producer": {
