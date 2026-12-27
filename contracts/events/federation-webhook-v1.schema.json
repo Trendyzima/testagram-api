@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/contracts/events/federation-webhook-v1.schema.json",
+  "title": "Blueski Federation Webhook Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "producer", "type", "created_at", "data"],
+  "properties": {
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^evt_[a-f0-9]{32}$" },
+    "producer": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "federation.activity.accepted",
+        "federation.delivery.delivered",
+        "federation.delivery.retrying",
+        "federation.delivery.dead",
+        "federation.actor.updated",
+        "federation.relationship.changed",
+        "federation.object.published",
+        "federation.object.deleted"
+      ]
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "data": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 9,
+      "additionalProperties": false,
+      "properties": {
+        "activity_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "actor_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "object_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "delivery_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "recipient_count": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "status": { "type": "string", "maxLength": 128 },
+        "reason_code": { "type": "string", "maxLength": 128 },
+        "trace_id": { "type": "string", "maxLength": 128 },
+        "remote_domain_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}
