@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/contracts/events/platform-service-webhook-v1.schema.json",
+  "title": "Blueski Platform Service Webhook Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "producer",
+    "type",
+    "created_at",
+    "correlation_id",
+    "data"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^evt_[a-f0-9]{32}$"
+    },
+    "producer": {
+      "type": "string",
+      "enum": [
+        "main",
+        "flutter",
+        "api-contracts",
+        "actions-rank",
+        "federation",
+        "cdn-compat",
+        "algorithm",
+        "communitynotes",
+        "video-ingest",
+        "data-centre"
+      ]
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "identity.profile.updated",
+        "identity.relationship.changed",
+        "blogger.post.published",
+        "blogger.post.deleted",
+        "media.video.indexed",
+        "media.origin.verified",
+        "federation.activity.accepted",
+        "federation.delivery.updated",
+        "cdn.compatibility.verified",
+        "feed.ranking.completed",
+        "community.note.published",
+        "notification.delivery.updated",
+        "commerce.order.updated",
+        "search.index.updated",
+        "automation.job.completed",
+        "lifecycle.retention.completed",
+        "client.sync.completed"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9._:-]+$"
+    },
+    "data": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 14,
+      "additionalProperties": false,
+      "properties": {
+        "resource_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._:-]+$"
+        },
+        "resource_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        },
+        "owner_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._:-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "accepted",
+            "queued",
+            "processing",
+            "published",
+            "verified",
+            "delivered",
+            "completed",
+            "deleted",
+            "rejected",
+            "failed",
+            "dead_letter"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-z0-9._-]{1,128}$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        },
+        "trace_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._:-]{1,128}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "public",
+            "unlisted",
+            "private",
+            "unknown"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "instance_domain_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "media_kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document"
+          ]
+        }
+      }
+    }
+  }
+}
