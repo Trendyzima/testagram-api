@@ -245,8 +245,8 @@
       "federation",
       "cdn-compat",
       "algorithm",
-      "communitynotes",
-      "video-ingest",
+      "community-notes",
+      "video-worker",
       "data-centre"
     ],
     "authentication": "consumer-isolated HKDF-SHA-256 derived HMAC-SHA-256 over timestamp.event-id.exact-raw-body",
