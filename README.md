@@ -142,3 +142,9 @@ Every API surface across all nine repositories is catalogued here. Main implemen
 - Do not publish private internal schemas or service credentials in Flutter builds.
 - Production deployment is owned by Main's GitHub Actions workflows and Cloudflare environments.
 - A green contract test does not prove live Blogger upload, media playback, OAuth, private-media encryption or production cutover. Those require account-backed acceptance against the real provider and deployed Main Worker.
+
+## Federation event contract
+
+The canonical internal webhook event schema is [federation-webhook-v1.schema.json](contracts/events/federation-webhook-v1.schema.json). It is used only between approved Blueski components. Mastodon and other Fediverse servers continue to receive standard signed ActivityPub activities. See [the federation protocol repository](https://github.com/Trendyzima/federation) for the HMAC verification primitives and operational contract.
+
+Cloudflare is a supporting edge provider in the target federation architecture, not the durable event authority or mandatory live processing runtime. The current Main Worker/D1 deployment remains transitional until an independent origin and durable store pass direct-origin verification. GitHub Actions is the repository control plane, never the live ActivityPub server.
