@@ -7,6 +7,14 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 **Boundary:** It hosts no product runtime and cannot independently change production behavior. Main implements the contracts; clients and workers consume them.
 
 
+## Webhook event contracts
+
+- [Federation webhook v1](contracts/events/federation-webhook-v1.schema.json) covers ActivityPub lifecycle notifications.
+- [Platform service webhook v1](contracts/events/platform-service-webhook-v1.schema.json) covers the ten integrated service organs through one strict, metadata-only event envelope.
+- [Delivery and security contract](docs/PLATFORM_SERVICE_WEBHOOK_CONTRACT_V1.md) defines per-consumer signing keys, durable outbox semantics, acknowledgements, retries, replay protection and privacy boundaries.
+
+These internal event contracts do not replace standard ActivityPub delivery or the separate GitHub repository webhook control plane. Production endpoint activation remains separately gated.
+
 ## Testagram's nine-core plus one-supporting-repository architecture (owner-approved)
 
 Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
