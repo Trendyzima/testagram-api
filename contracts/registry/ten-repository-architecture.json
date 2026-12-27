@@ -224,7 +224,7 @@
   "federationEventContract": {
     "schema": "contracts/events/federation-webhook-v1.schema.json",
     "protocolLibrary": "Trendyzima/federation",
-    "protocolLibraryPullRequest": "https://github.com/Trendyzima/federation/pull/82",
+    "protocolLibraryPullRequest": "https://github.com/Trendyzima/federation/pull/85",
     "version": 1,
     "authentication": "consumer-isolated HKDF-SHA-256 derived HMAC-SHA-256 over timestamp.event-id.raw-body",
     "bodyLimitBytes": 16384,
@@ -232,5 +232,29 @@
     "delivery": "durable outbox first; idempotent consumers; bounded retries and dead-letter handling",
     "dataPolicy": "opaque public references and bounded metadata only; no post bodies, private history, member credentials or media bytes",
     "activityPubCompatibility": "standard ActivityPub HTTP delivery remains unchanged; internal webhook envelopes are not sent to remote Fediverse servers"
+  },
+  "platformServiceEventContract": {
+    "schema": "contracts/events/platform-service-webhook-v1.schema.json",
+    "documentation": "docs/PLATFORM_SERVICE_WEBHOOK_CONTRACT_V1.md",
+    "version": 1,
+    "producers": [
+      "main",
+      "flutter",
+      "api-contracts",
+      "actions-rank",
+      "federation",
+      "cdn-compat",
+      "algorithm",
+      "communitynotes",
+      "video-ingest",
+      "data-centre"
+    ],
+    "authentication": "consumer-isolated HKDF-SHA-256 derived HMAC-SHA-256 over timestamp.event-id.exact-raw-body",
+    "bodyLimitBytes": 16384,
+    "timestampToleranceSeconds": 300,
+    "delivery": "durable outbox before acknowledgement; stable event IDs; idempotent consumers; bounded retries and dead-letter handling",
+    "dataPolicy": "opaque references and bounded metadata only; no post bodies, private history, credentials, payment secrets or media bytes",
+    "runtimeAuthority": "Main owns product authorization and event admission; individual organs own their adapter and consumer health",
+    "activationPolicy": "no production endpoint registration, duplication or secret replacement without explicit authorization"
   }
 }
