@@ -4,11 +4,26 @@
   "title": "Blueski Federation Webhook Event v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "id", "producer", "type", "created_at", "data"],
+  "required": [
+    "version",
+    "id",
+    "producer",
+    "type",
+    "created_at",
+    "data"
+  ],
   "properties": {
-    "version": { "const": 1 },
-    "id": { "type": "string", "pattern": "^evt_[a-f0-9]{32}$" },
-    "producer": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^evt_[a-f0-9]{32}$"
+    },
+    "producer": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
     "type": {
       "type": "string",
       "enum": [
@@ -22,22 +37,70 @@
         "federation.object.deleted"
       ]
     },
-    "created_at": { "type": "string", "format": "date-time" },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "data": {
       "type": "object",
       "minProperties": 1,
       "maxProperties": 9,
       "additionalProperties": false,
       "properties": {
-        "activity_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
-        "actor_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
-        "object_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
-        "delivery_id": { "type": "string", "minLength": 1, "maxLength": 2048 },
-        "recipient_count": { "type": "integer", "minimum": 0, "maximum": 1000000 },
-        "status": { "type": "string", "maxLength": 128 },
-        "reason_code": { "type": "string", "maxLength": 128 },
-        "trace_id": { "type": "string", "maxLength": 128 },
-        "remote_domain_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        "activity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "format": "uri"
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "format": "uri"
+        },
+        "object_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "format": "uri"
+        },
+        "delivery_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "recipient_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 128,
+          "enum": [
+            "accepted",
+            "pending",
+            "delivered",
+            "retrying",
+            "dead",
+            "rejected"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-z0-9._-]{1,128}$"
+        },
+        "trace_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._:-]{1,128}$"
+        },
+        "remote_domain_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
       }
     }
   }
