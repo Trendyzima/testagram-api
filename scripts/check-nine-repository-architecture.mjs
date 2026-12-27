@@ -16,7 +16,7 @@ const newPlatformBlueprint = readFileSync("docs/NEW_PLATFORM_ARCHITECTURE.md", "
 assert.match(newPlatformBlueprint, /greenfield platform/i, "The canonical architecture must describe a new greenfield platform.");
 assert.ok(newPlatformBlueprint.includes("Do not migrate, import") && newPlatformBlueprint.includes("cut over legacy platform data or services"), "The canonical architecture must prohibit legacy migration and cutover work.");
 
-assert.equal(architecture.architecture, "blueski-new-platform-ten-organ-blogger-cloudflare-architecture");
+assert.equal(architecture.architecture, "blueski-new-platform-ten-organ-provider-neutral-federation-architecture");
 assert.equal(architecture.runtime.cloudflare.worker, "blueski-api");
 assert.equal(architecture.runtime.cloudflare.d1Database, "blueski-core");
 assert.equal(architecture.runtime.mediaStorage.binaryProvider, "blogger");

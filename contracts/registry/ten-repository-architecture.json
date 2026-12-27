@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 4,
-  "architecture": "blueski-new-platform-ten-organ-blogger-cloudflare-architecture",
+  "schemaVersion": 5,
+  "architecture": "blueski-new-platform-ten-organ-provider-neutral-federation-architecture",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
     "role": "sole-product-runtime-and-production-source-of-truth",
@@ -66,7 +66,8 @@
       "mediaBinaryProxy": false,
       "mediaByteCache": false,
       "metadataCache": "public feed/API metadata only with explicit visibility and short TTL",
-      "productionRuntimeAuthority": "Trendyzima/blogger-and-GitHub-"
+      "productionRuntimeAuthority": "Trendyzima/blogger-and-GitHub-",
+      "targetRole": "supporting-only edge services; current Worker/D1 deployment is transitional and remains a live dependency until the provider-neutral origin and durable store are deployed."
     },
     "mediaStorage": {
       "binaryProvider": "blogger",
@@ -101,6 +102,15 @@
         "VPS"
       ],
       "cachePolicy": "public metadata/feed responses only; never media bytes, private records, OAuth credentials or tokenized Blogger player URLs"
+    },
+    "federationHosting": {
+      "current": "Main production API and federation handlers run on Cloudflare Workers; federation metadata and delivery state use Cloudflare D1.",
+      "target": "Blueski-owned provider-neutral federation core on an independently hosted primary origin with an independent durable storage adapter.",
+      "cloudflareTargetRole": "supporting edge services only: DNS, optional WAF/admission controls, short-lived public metadata cache and optional wake-up acceleration.",
+      "githubTargetRole": "repository webhooks, CI, immutable source pins, contract validation, releases and low-volume batched operations; never the live inbox or per-recipient delivery runtime.",
+      "status": "target-not-yet-achieved",
+      "migrationConstraint": "Do not claim Cloudflare is supporting-only until direct-origin ActivityPub ingress, delivery, durable outbox and idempotency work with Cloudflare Worker/D1 dependencies disabled.",
+      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging and is not a general-purpose federation origin."
     }
   },
   "repositories": [
@@ -174,7 +184,11 @@
     "Cloudflare D1 stores only metadata, ownership, verification, lifecycle and canonical Blogger references; it never stores image or video bytes.",
     "The Main Worker validates and redirects verified Blogger media references; it never relays, transforms, or caches media bytes.",
     "Cloudflare Cache API may cache only explicitly public metadata/feed responses; never private records, media bytes, OAuth credentials, or tokenized Blogger player URLs.",
-    "Main deployment binds to the existing flixnet-social D1 database by exact account-scoped name and verified UUID; it must never create a replacement database."
+    "Main deployment binds to the existing flixnet-social D1 database by exact account-scoped name and verified UUID; it must never create a replacement database.",
+    "The target federation core is provider-neutral; Cloudflare DNS/WAF/cache/optional wake-up acceleration must not be required for durable event state or live ActivityPub processing.",
+    "GitHub webhooks and Actions are a low-volume repository control plane; never run one workflow per member action, ActivityPub recipient, inbox request, like, follow or view.",
+    "Blueski internal webhook events are HMAC-authenticated, versioned, metadata-only and durably deduplicated; they do not replace standard signed ActivityPub delivery.",
+    "Cloudflare remains a current production dependency until an independent origin and durable storage adapter are deployed and tested with Cloudflare edge/runtime services disabled."
   ],
   "ci_policy": {
     "cross_repository_pins": "immutable commit SHA",
@@ -206,5 +220,17 @@
       ],
       "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; Data Centre supplies offline conformance fixtures for the new platform; API contracts publish only approved contracts; Main implements approved runtime behavior."
     }
-  ]
+  ],
+  "federationEventContract": {
+    "schema": "contracts/events/federation-webhook-v1.schema.json",
+    "protocolLibrary": "Trendyzima/federation",
+    "protocolLibraryPullRequest": "https://github.com/Trendyzima/federation/pull/82",
+    "version": 1,
+    "authentication": "consumer-isolated HKDF-SHA-256 derived HMAC-SHA-256 over timestamp.event-id.raw-body",
+    "bodyLimitBytes": 16384,
+    "timestampToleranceSeconds": 300,
+    "delivery": "durable outbox first; idempotent consumers; bounded retries and dead-letter handling",
+    "dataPolicy": "opaque public references and bounded metadata only; no post bodies, private history, member credentials or media bytes",
+    "activityPubCompatibility": "standard ActivityPub HTTP delivery remains unchanged; internal webhook envelopes are not sent to remote Fediverse servers"
+  }
 }
