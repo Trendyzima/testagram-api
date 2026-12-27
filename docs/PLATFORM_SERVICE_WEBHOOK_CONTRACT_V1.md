@@ -22,7 +22,7 @@ Schema: `contracts/events/platform-service-webhook-v1.schema.json`.
 - Commerce: order/payment lifecycle state references only; never payment credentials or raw callback secrets.
 - Video ingestion and Data Centre: bounded ingestion, retention and conformance lifecycle metadata.
 
-The producer field uses the stable node IDs in the ten-repository registry. The event type is domain-owned and must be added to this schema before any producer emits it.
+The producer field uses the exact stable node IDs in the ten-repository registry: `main`, `flutter`, `api-contracts`, `actions-rank`, `federation`, `cdn-compat`, `algorithm`, `community-notes`, `video-worker` and `data-centre`. The event type is domain-owned and must be added to this schema before any producer emits it.
 
 ## Signing and delivery
 

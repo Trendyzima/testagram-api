@@ -18,7 +18,7 @@ test("platform webhook v1 has strict versioned envelope and bounded metadata", (
 test("every integrated service organ has an explicit producer identity", () => {
   const producers = schema.properties.producer.enum;
   assert.equal(producers.length, 10);
-  assert.deepEqual(new Set(producers), new Set(["main","flutter","api-contracts","actions-rank","federation","cdn-compat","algorithm","communitynotes","video-ingest","data-centre"]));
+  assert.deepEqual(new Set(producers), new Set(["main","flutter","api-contracts","actions-rank","federation","cdn-compat","algorithm","community-notes","video-worker","data-centre"]));
   assert.deepEqual(registry.platformServiceEventContract.producers, producers);
 });
 

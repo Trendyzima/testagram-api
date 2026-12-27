@@ -31,8 +31,8 @@
         "federation",
         "cdn-compat",
         "algorithm",
-        "communitynotes",
-        "video-ingest",
+        "community-notes",
+        "video-worker",
         "data-centre"
       ]
     },
