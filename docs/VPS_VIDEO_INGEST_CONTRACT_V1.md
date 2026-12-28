@@ -23,7 +23,7 @@ Origin: `https://ingest.blueski.top`, restricted by Cloudflare Access. It is not
 | Method and path | Caller | Purpose |
 |---|---|---|
 | `GET /healthz` | Protected operations/health check | Liveness: `{\"ok\":true,\"role\":\"metadata-ingest\"}` |
-| `GET /readyz` | Main before job dispatch | Readiness and bounded spool capacity; returns `200` only when the spool can accept work, otherwise `503` |
+| `GET /readyz` | Main before job dispatch | Readiness and bounded spool capacity; a readable full spool remains ready because the next admission evicts the oldest manifest first; returns `503` only when the spool cannot be inspected safely |
 | `POST /v1/jobs` | Main only | Fetch one fixed Blogger Atom feed and return a temporary metadata manifest |
 | `DELETE /v1/jobs/{job_id}` | Main only | Delete the exact manifest after durable D1 acknowledgment |
 
@@ -81,7 +81,7 @@ Main calls `DELETE /v1/jobs/{job_id}` only after every accepted candidate has be
 
 The worker fetches only the fixed HTTPS Blogger feed origin and rejects redirects. It downloads zero video bytes. It does not proxy playback, transcode, generate HLS/DASH, write to D1 or connect to PostgreSQL.
 
-The spool is a dedicated directory on the VPS persistent `/data` volume, but its contents are temporary scratch metadata only. Blogger remains the durable store for posts and video bytes; Main's D1 remains the durable application index. The spool has restrictive permissions, atomic manifest writes, byte/file quotas and cleanup at startup, before admission and every 15 minutes. Expired manifests and acknowledged manifests are deleted immediately. If a new manifest would exceed the byte or file ceiling, the worker evicts the oldest unexpired manifest first (FIFO), continuing oldest-to-newest until the new manifest fits. An evicted, not-yet-acknowledged candidate can be rediscovered from Blogger; no Blogger post, media object, D1 record, account, or unrelated VPS directory is deleted. The four-hour TTL is the crash-safe upper bound, not a target retention period.
+The spool is a dedicated directory on the VPS persistent `/data` volume, but its contents are temporary scratch metadata only. `/readyz` must remain `200` while this spool is readable even when at its byte/file ceiling; otherwise Main would stop dispatching and FIFO eviction could never run. It returns `503` only when safe spool inspection fails. Blogger remains the durable store for posts and video bytes; Main's D1 remains the durable application index. The spool has restrictive permissions, atomic manifest writes, byte/file quotas and cleanup at startup, before admission and every 15 minutes. Expired manifests and acknowledged manifests are deleted immediately. If a new manifest would exceed the byte or file ceiling, the worker evicts the oldest unexpired manifest first (FIFO), continuing oldest-to-newest until the new manifest fits. An evicted, not-yet-acknowledged candidate can be rediscovered from Blogger; no Blogger post, media object, D1 record, account, or unrelated VPS directory is deleted. The four-hour TTL is the crash-safe upper bound, not a target retention period.
 
 ## Failure and fallback behavior
 
