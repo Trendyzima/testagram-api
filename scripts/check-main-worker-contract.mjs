@@ -41,8 +41,11 @@ for (const route of contracted) {
   const emailAuthRoute = route.path.startsWith("/api/auth/") &&
     (emailAuthWorker.includes('case "' + route.path + '":') ||
       (route.method === "GET" && emailAuthWorker.includes('path === "' + route.path + '"')));
+  const federationRoute = route.path.startsWith("/api/federation/") &&
+    federationWorker.includes('path === "' + route.path + '"') &&
+    federationWorker.includes('request.method === "' + route.method + '"');
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
