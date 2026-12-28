@@ -153,6 +153,36 @@
       "media_bytes_downloaded_by_worker": 0,
       "durable_state": "Main D1 owns the bounded candidate queue and verified public video catalogue; Blogger remains the member-owned durable media binary origin",
       "acknowledgment": "Main deletes the exact temporary worker manifest after all accepted candidate metadata is durably queued in D1"
+    },
+    "optional_federation_relay": {
+      "contract_files": [
+        "contracts/schemas/federation-relay-job-v1.schema.json",
+        "contracts/schemas/federation-relay-ack-v1.schema.json",
+        "docs/OPTIONAL_FEDERATION_RELAY_CONTRACT_V1.md"
+      ],
+      "runtime_owner": "Main Worker and D1 remain authoritative; Trendyzima/Testagram-backend- may run only the isolated optional outbound relay executor",
+      "status": "contract-only; no production relay endpoint or VPS deployment is claimed",
+      "direction": "Main offers metadata-only signed jobs; relay fetches one-use execution envelope from Main, sends standard ActivityPub POST, then returns signed durable acknowledgment",
+      "limits": {
+        "max_ttl_seconds": 900,
+        "max_attempts": 5,
+        "max_records": 256,
+        "max_spool_bytes": 67108864
+      },
+      "durable_state": "Main D1 only",
+      "relay_persistence": "temporary metadata-only ledger; delete after Main durable acknowledgment; TTL and FIFO cleanup",
+      "failover": "Main direct ActivityPub dispatcher remains enabled; relay unavailable or definitive rejection falls back to direct delivery; ambiguous acceptance is reconciled under the same D1 lease",
+      "forbidden_data": [
+        "ActivityPub request body",
+        "remote inbox URL",
+        "actor private key",
+        "actor registry",
+        "follower graph",
+        "member data",
+        "credentials",
+        "Blogger content",
+        "media bytes"
+      ]
     }
   },
   "contract_lifecycle": {
