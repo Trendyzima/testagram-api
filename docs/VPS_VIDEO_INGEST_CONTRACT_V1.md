@@ -22,13 +22,14 @@ Origin: `https://ingest.blueski.top`, restricted by Cloudflare Access. It is not
 
 | Method and path | Caller | Purpose |
 |---|---|---|
-| `GET /healthz` | Protected operations/health check | Minimal liveness response |
+| `GET /healthz` | Protected operations/health check | Liveness: `{\"ok\":true,\"role\":\"metadata-ingest\"}` |
+| `GET /readyz` | Main before job dispatch | Readiness and bounded spool capacity; returns `200` only when the spool can accept work, otherwise `503` |
 | `POST /v1/jobs` | Main only | Fetch one fixed Blogger Atom feed and return a temporary metadata manifest |
 | `DELETE /v1/jobs/{job_id}` | Main only | Delete the exact manifest after durable D1 acknowledgment |
 
 ### Authentication
 
-Every job creation and acknowledgment request requires both Cloudflare Access service-token headers and HMAC-SHA256 request authentication:
+Health and readiness checks require Cloudflare Access service-token headers. Every job creation and acknowledgment request additionally requires HMAC-SHA256 request authentication:
 
 - `CF-Access-Client-Id`
 - `CF-Access-Client-Secret`
@@ -36,7 +37,7 @@ Every job creation and acknowledgment request requires both Cloudflare Access se
 - `X-Testagram-Nonce`
 - `X-Testagram-Signature`
 
-The HMAC canonical value is the uppercase method, escaped URL path, Unix timestamp, nonce and SHA-256 digest of the exact request body, joined with newline characters. Timestamp skew is limited to five minutes; a nonce cannot be replayed during that window. The shared HMAC key and Cloudflare Access credentials remain server-side and are never sent to Flutter, web clients, Blogger or Actions Rank.
+The HMAC canonical value is the uppercase method, escaped URL path, Unix timestamp, nonce and SHA-256 digest of the exact request body, joined with newline characters. Timestamp skew is limited to five minutes; a nonce cannot be replayed during that window. The shared HMAC key and Cloudflare Access credentials remain server-side and are never sent to Flutter, web clients, Blogger or Actions Rank. Main calls `/readyz` with Access headers only; it signs `POST /v1/jobs` and `DELETE /v1/jobs/{job_id}` using the HMAC headers.
 
 ### Job request
 
