@@ -38,6 +38,11 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
 
     def test_openapi_matches_the_real_main_to_vps_protocol(self):
         self.assertIn("  /healthz:", OPENAPI)
+        self.assertIn("  /readyz:", OPENAPI)
+        self.assertIn("operationId: getVideoIngestReadiness", OPENAPI)
+        self.assertIn("spool_max_bytes", OPENAPI)
+        self.assertIn("spool_max_files", OPENAPI)
+        self.assertIn("const: metadata-ingest", OPENAPI)
         self.assertIn("  /v1/jobs:", OPENAPI)
         self.assertIn("  /v1/jobs/{job_id}:", OPENAPI)
         self.assertIn("https://ingest.blueski.top", OPENAPI)
