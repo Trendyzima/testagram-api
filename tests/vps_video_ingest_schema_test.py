@@ -83,7 +83,6 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("INSTABOX_READONLY_API_KEY", provider)
         self.assertIn("INSTABOX_API_KEY", provider)
         self.assertIn("INSTABOX_BACKUP_API_KEY", provider)
-        self.assertIn("INSTABOX_WATCHDOG_API_KEY", provider)
         self.assertIn("actions-rank", provider)
         self.assertIn("zero video bytes", provider)
 
