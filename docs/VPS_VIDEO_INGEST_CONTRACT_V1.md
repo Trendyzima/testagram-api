@@ -81,13 +81,13 @@ Main calls `DELETE /v1/jobs/{job_id}` only after every accepted candidate has be
 
 The worker fetches only the fixed HTTPS Blogger feed origin and rejects redirects. It downloads zero video bytes. It does not proxy playback, transcode, generate HLS/DASH, write to D1 or connect to PostgreSQL.
 
-The spool is a dedicated directory with restrictive permissions, atomic manifest writes, byte/file quotas and cleanup at startup, before admission and every 15 minutes. Expired manifests and acknowledged manifests are deleted. The four-hour TTL is the crash-safe upper bound, not a target retention period.
+The spool is a dedicated directory on the VPS persistent `/data` volume, but its contents are temporary scratch metadata only. Blogger remains the durable store for posts and video bytes; Main's D1 remains the durable application index. The spool has restrictive permissions, atomic manifest writes, byte/file quotas and cleanup at startup, before admission and every 15 minutes. Expired manifests and acknowledged manifests are deleted immediately. If a new manifest would exceed the byte or file ceiling, the worker evicts the oldest unexpired manifest first (FIFO), continuing oldest-to-newest until the new manifest fits. An evicted, not-yet-acknowledged candidate can be rediscovered from Blogger; no Blogger post, media object, D1 record, account, or unrelated VPS directory is deleted. The four-hour TTL is the crash-safe upper bound, not a target retention period.
 
 ## Failure and fallback behavior
 
 - If the worker is unconfigured, stopped, paused, rate-limited or unreachable, Main defers new discovery and continues serving already verified D1 feed entries.
 - A temporary feed error never deletes a previously verified public post.
-- If D1 queue capacity is exhausted, Main leaves the manifest unacknowledged and retries later; it never discards unqueued candidates merely to free worker storage.
+- If D1 queue capacity is exhausted, Main leaves the manifest unacknowledged and retries later. If the temporary VPS spool must evict that oldest manifest under storage pressure, Main can rediscover the candidate from Blogger; it never deletes D1 records, Blogger posts or media to free worker storage.
 - Main's existing scheduled Blogger synchronization remains authoritative and independent of the optional worker.
 - Public video playback always resolves to the member-owned Blogger origin. Worker URLs and temporary spool paths never enter public feeds.
 
@@ -97,7 +97,7 @@ Only the isolated `cmd/video-feed-ingest` worker may run on the optional VPS. Th
 
 The worker should run behind Cloudflare Access/Tunnel with loopback-only host ingress, a non-root UID, read-only container root, no Linux capabilities, bounded CPU/RAM/PIDs/logs and a quota-controlled scratch directory. Build immutable images on GitHub-hosted runners and deploy by digest. Never put HMAC keys or Access service credentials in source control, image layers, client builds or logs.
 
-No broad Docker volume pruning, database cleanup or removal of historical user data is part of this worker's lifecycle. The VPS is an optional ingestion/staging component only; it is not a permanent media origin or a competing Testagram backend.
+No broad Docker volume pruning, database cleanup, root-filesystem cleanup, or removal of historical user data is part of this worker's lifecycle. Only files inside the dedicated worker spool are eligible for expiry, acknowledgment deletion, or oldest-first FIFO eviction. The VPS is an optional ingestion/staging component only; it is not a permanent media origin or a competing Testagram backend.
 
 ## Acceptance
 
