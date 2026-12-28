@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOB = json.loads((ROOT / "contracts/schemas/federation-relay-job-v1.schema.json").read_text())
 ACK = json.loads((ROOT / "contracts/schemas/federation-relay-ack-v1.schema.json").read_text())
+OPENAPI = (ROOT / "contracts/internal/openapi/federation-relay-v1.yaml").read_text()
 
 
 class FederationRelayContractTests(unittest.TestCase):
@@ -23,6 +24,15 @@ class FederationRelayContractTests(unittest.TestCase):
         self.assertEqual(rule["if"]["properties"]["outcome"]["const"], "delivered")
         self.assertEqual(rule["then"]["properties"]["http_status"]["minimum"], 200)
         self.assertEqual(rule["then"]["properties"]["http_status"]["maximum"], 299)
+
+    def test_openapi_exposes_only_private_offer_execution_and_ack_routes(self):
+        for route in ("/v1/relay/jobs:", "/v1/relay/jobs/{job_id}/execution:", "/v1/relay/jobs/{job_id}/ack:"):
+            self.assertIn(route, OPENAPI)
+        self.assertIn("HMAC", OPENAPI)
+        self.assertIn("memory-only", OPENAPI)
+        self.assertIn("Main must deliver directly", OPENAPI)
+        self.assertNotIn("private_key:", OPENAPI)
+        self.assertNotIn("actor_registry:", OPENAPI)
 
     def test_runtime_ttl_and_retry_bounds_are_explicit_in_schema_and_docs(self):
         self.assertEqual(JOB["properties"]["attempt"]["maximum"], 4)
