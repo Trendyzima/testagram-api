@@ -2356,8 +2356,14 @@ components:
       required: [enabled, acceptFollowRequests, mediaStorage, metadataStorage]
       properties:
         enabled: { type: boolean }
-        actorUrl: { type: string, format: uri, nullable: true }
-        webfingerHandle: { type: string, nullable: true }
+        actorUrl:
+          anyOf:
+            - { type: string, format: uri }
+            - { type: 'null' }
+        webfingerHandle:
+          anyOf:
+            - { type: string }
+            - { type: 'null' }
         acceptFollowRequests: { type: boolean }
         mediaStorage: { type: string, enum: [blogger] }
         metadataStorage: { type: string, enum: [cloudflare-d1] }
@@ -2406,7 +2412,10 @@ components:
         limit: { type: integer, minimum: 1, maximum: 100 }
         offset: { type: integer, minimum: 0, maximum: 50000 }
         hasMore: { type: boolean }
-        nextOffset: { type: integer, nullable: true, minimum: 0, maximum: 50000 }
+        nextOffset:
+          anyOf:
+            - { type: integer, minimum: 0, maximum: 50000 }
+            - { type: 'null' }
     MainMobileSessionTokens:
       type: object
       additionalProperties: false
