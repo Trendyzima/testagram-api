@@ -2019,6 +2019,7 @@ paths:
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
         '500': { $ref: '#/components/responses/FederationServerError' }
+        '500': { $ref: '#/components/responses/FederationServerError' }
   /api/federation/discovery:
     get:
       operationId: listFederatedDiscoveryPosts
@@ -2073,6 +2074,7 @@ paths:
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '403': { $ref: '#/components/responses/FederationForbidden' }
         '409': { $ref: '#/components/responses/FederationConflict' }
+        '500': { $ref: '#/components/responses/FederationServerError' }
     delete:
       operationId: unfollowFederatedActor
       tags: [Federation]
@@ -2273,6 +2275,7 @@ paths:
         '200': { description: Interaction queued., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
         '400': { $ref: '#/components/responses/FederationBadRequest' }
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '404': { $ref: '#/components/responses/FederationNotFound' }
         '409': { $ref: '#/components/responses/FederationConflict' }
     delete:
       operationId: deleteFederationInteraction
