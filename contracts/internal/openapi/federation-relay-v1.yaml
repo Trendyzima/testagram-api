@@ -14,7 +14,7 @@ servers:
   - url: https://ingest.blueski.top
     description: Existing private Cloudflare Access-protected Instabox worker origin; no new DNS host
 paths:
-  /healthz:
+  /v1/relay/healthz:
     get:
       operationId: getFederationRelayHealth
       summary: Check relay availability
