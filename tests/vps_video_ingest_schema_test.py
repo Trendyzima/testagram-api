@@ -38,6 +38,11 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
 
     def test_openapi_matches_the_real_main_to_vps_protocol(self):
         self.assertIn("  /healthz:", OPENAPI)
+        self.assertIn("  /readyz:", OPENAPI)
+        self.assertIn("operationId: getVideoIngestReadiness", OPENAPI)
+        self.assertIn("spool_max_bytes", OPENAPI)
+        self.assertIn("spool_max_files", OPENAPI)
+        self.assertIn("const: metadata-ingest", OPENAPI)
         self.assertIn("  /v1/jobs:", OPENAPI)
         self.assertIn("  /v1/jobs/{job_id}:", OPENAPI)
         self.assertIn("https://ingest.blueski.top", OPENAPI)
@@ -69,6 +74,19 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("tool/test_vps_video_ingestion.mjs", SOURCES["repositories"]["main"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
+
+    def test_instabox_provider_api_contract_keeps_credentials_and_roles_separate(self):
+        provider = (ROOT / "docs/INSTABOX_MACHINE_API_CONTRACT.md").read_text()
+        self.assertIn("GET /v1/machines/{machine_name}", provider)
+        self.assertIn("POST /v1/machines/{machine_id}/exec", provider)
+        self.assertIn("INSTABOX_READONLY_API_KEY", provider)
+        self.assertIn("INSTABOX_API_KEY", provider)
+        self.assertIn("machines:read", provider)
+        self.assertIn("machines:write", provider)
+        self.assertIn("127.0.0.1:8788", provider)
+        self.assertIn("port 3000", provider)
+        self.assertIn("actions-rank", provider)
+        self.assertIn("zero video bytes", provider)
 
     def test_datacentre_upstream_specs_are_historical_reference_only(self):
         boundary = (ROOT / "contracts/upstream/datacentre/README.md").read_text()
