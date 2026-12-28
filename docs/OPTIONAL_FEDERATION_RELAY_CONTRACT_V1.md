@@ -2,7 +2,7 @@
 
 Main Worker and D1 remain authoritative for every actor, key, inbox/outbox, activity body, recipient URL, and delivery state. Instabox is only an optional outbound executor. It is not a Mastodon instance and is never required for Mastodon federation.
 
-The relay job schema is metadata-only. It contains opaque job and delivery identifiers, canonical activity ID, idempotency key, timestamps and bounded attempt number. It must not contain the remote inbox URL, ActivityPub body, private key, actor/member data, credentials, Blogger data or media.
+The relay job schema is metadata-only. It contains opaque job and delivery identifiers, canonical activity ID, idempotency key, the 256-bit Main D1 fencing token, timestamps and bounded attempt number. The same fencing token must be returned in the execution envelope and acknowledgment; Main rejects stale tokens. It must not contain the remote inbox URL, ActivityPub body, private key, actor/member data, credentials, Blogger data or media.
 
 ## Limits
 - TTL is at most **15 minutes**.
