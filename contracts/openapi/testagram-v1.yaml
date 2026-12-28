@@ -1963,11 +1963,11 @@ paths:
           schema: { type: string, minLength: 3, maxLength: 253 }
       responses:
         '200': { description: Curated instance metadata., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '403': { $ref: '#/components/responses/FederationForbidden' }
         '422': { $ref: '#/components/responses/FederationUnprocessable' }
-        '429': { $ref: '#/components/responses/RateLimited' }
+        '429': { $ref: '#/components/responses/FederationRateLimited' }
   /api/federation/resolve:
     get:
       operationId: resolveFederatedActorHandle
@@ -1983,9 +1983,9 @@ paths:
           schema: { type: string, minLength: 3, maxLength: 354 }
       responses:
         '200': { description: Resolved actor and profile URLs., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '429': { $ref: '#/components/responses/RateLimited' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '404': { $ref: '#/components/responses/FederationNotFound' }
+        '429': { $ref: '#/components/responses/FederationRateLimited' }
   /api/federation/settings:
     get:
       operationId: getFederationSettings
@@ -1995,7 +1995,7 @@ paths:
         - testagramBearer: []
       responses:
         '200': { description: Current federation state and public actor identifiers., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
     post:
       operationId: updateFederationSettings
       tags: [Federation]
@@ -2015,9 +2015,10 @@ paths:
                 acceptFollowRequests: { type: boolean }
       responses:
         '200': { description: Updated federation settings., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
+        '500': { $ref: '#/components/responses/FederationServerError' }
   /api/federation/discovery:
     get:
       operationId: listFederatedDiscoveryPosts
@@ -2035,8 +2036,8 @@ paths:
           schema: { type: integer, minimum: 0, maximum: 50000, default: 0 }
       responses:
         '200': { description: Filtered remote posts and pagination state., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '429': { $ref: '#/components/responses/RateLimited' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '429': { $ref: '#/components/responses/FederationRateLimited' }
   /api/federation/keys/rotate:
     post:
       operationId: rotateFederationSigningKey
@@ -2046,9 +2047,9 @@ paths:
         - testagramBearer: []
       responses:
         '200': { description: New key activated with a bounded previous-key overlap., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
-        '429': { $ref: '#/components/responses/RateLimited' }
+        '429': { $ref: '#/components/responses/FederationRateLimited' }
   /api/federation/follow:
     post:
       operationId: followFederatedActor
@@ -2068,9 +2069,9 @@ paths:
                 actorUrl: { type: string, format: uri, maxLength: 2048 }
       responses:
         '202': { description: Follow activity queued; remote acceptance is asynchronous., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '403': { $ref: '#/components/responses/FederationForbidden' }
         '409': { $ref: '#/components/responses/FederationConflict' }
     delete:
       operationId: unfollowFederatedActor
@@ -2090,8 +2091,8 @@ paths:
                 actorUrl: { type: string, format: uri, maxLength: 2048 }
       responses:
         '200': { description: Follow removed or already absent. }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
   /api/federation/publish:
     post:
@@ -2112,8 +2113,8 @@ paths:
                 postKey: { type: string, minLength: 1, maxLength: 2048, format: uri }
       responses:
         '201': { description: Local ActivityPub publication created., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
   /api/federation/follow-requests:
     get:
@@ -2124,7 +2125,7 @@ paths:
         - testagramBearer: []
       responses:
         '200': { description: Pending inbound follow requests., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
   /api/federation/follow-requests/respond:
     post:
       operationId: decideFederationFollowRequest
@@ -2145,9 +2146,9 @@ paths:
                 decision: { type: string, enum: [accept, reject] }
       responses:
         '200': { description: Decision queued and request state updated., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '404': { $ref: '#/components/responses/FederationNotFound' }
         '409': { $ref: '#/components/responses/FederationConflict' }
   /api/federation/published:
     get:
@@ -2158,7 +2159,7 @@ paths:
         - testagramBearer: []
       responses:
         '200': { description: Published post references., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
   /api/federation/unpublish:
     post:
       operationId: unpublishFederatedPost
@@ -2178,8 +2179,10 @@ paths:
                 postKey: { type: string, minLength: 1, maxLength: 2048, format: uri }
       responses:
         '200': { description: Federation publication removed or already absent., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '404': { $ref: '#/components/responses/FederationNotFound' }
+        '409': { $ref: '#/components/responses/FederationConflict' }
   /api/federation/block:
     post:
       operationId: blockFederatedActor
@@ -2199,8 +2202,8 @@ paths:
                 actorUrl: { type: string, format: uri, maxLength: 2048 }
       responses:
         '200': { description: Remote actor blocked and pending follow state removed. }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
     delete:
       operationId: unblockFederatedActor
@@ -2220,8 +2223,8 @@ paths:
                 actorUrl: { type: string, format: uri, maxLength: 2048 }
       responses:
         '200': { description: Remote actor unblocked. }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
   /api/federation/replies:
     post:
       operationId: replyToFederatedPost
@@ -2243,11 +2246,11 @@ paths:
                 content: { type: string, minLength: 1, maxLength: 5000 }
       responses:
         '202': { description: Reply queued for federation delivery., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
+        '404': { $ref: '#/components/responses/FederationNotFound' }
         '409': { $ref: '#/components/responses/FederationConflict' }
-        '429': { $ref: '#/components/responses/RateLimited' }
+        '429': { $ref: '#/components/responses/FederationRateLimited' }
   /api/federation/interactions:
     post:
       operationId: createFederationInteraction
@@ -2268,8 +2271,8 @@ paths:
                 type: { type: string, enum: [Like, Announce] }
       responses:
         '200': { description: Interaction queued., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
     delete:
       operationId: deleteFederationInteraction
@@ -2290,8 +2293,8 @@ paths:
                 type: { type: string, enum: [Like, Announce] }
       responses:
         '200': { description: Interaction undone or already absent., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/FederationBadRequest' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
   /api/federation/feed:
     get:
@@ -2309,7 +2312,7 @@ paths:
           schema: { type: string, format: uri, maxLength: 2048 }
       responses:
         '200': { description: Accepted-follow remote feed and boosts., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/FederationUnauthorized' }
 
 components:
   securitySchemes:
@@ -2338,6 +2341,13 @@ components:
     FederationJson:
       type: object
       additionalProperties: true
+    FederationError:
+      type: object
+      additionalProperties: true
+      required: [error]
+      properties:
+        error: { type: string }
+        requestId: { type: string }
     MainMobileSessionTokens:
       type: object
       additionalProperties: false
@@ -4677,13 +4687,46 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+    FederationBadRequest:
+      description: Federation request body or parameters are invalid.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/FederationError' }
+    FederationUnauthorized:
+      description: A valid Testagram session is required.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/FederationError' }
+    FederationForbidden:
+      description: The remote actor or operation is blocked for this member.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/FederationError' }
+    FederationNotFound:
+      description: Remote object or member-owned publication is unavailable or not visible.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/FederationError' }
+    FederationRateLimited:
+      description: Federation request rate limit exceeded.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/FederationError' }
     FederationConflict:
       description: Federation is disabled or the current profile or remote object is not eligible for this operation.
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ApiError' }
+          schema: { $ref: '#/components/schemas/FederationError' }
     FederationUnprocessable:
       description: Remote instance discovery could not complete.
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ApiError' }
+          schema: { $ref: '#/components/schemas/FederationError' }
+    FederationServerError:
+      description: Federation settings could not be updated.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/FederationError' }
