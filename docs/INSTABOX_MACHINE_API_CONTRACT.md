@@ -52,7 +52,7 @@ This is distinct from the provider machine API:
 - Expected origin: `https://ingest.blueski.top`, protected by Cloudflare Access. No DNS or public port change is included in this inspection.
 - Main calls `GET /readyz`, `POST /v1/jobs`, and `DELETE /v1/jobs/{job_id}` after D1 durably accepts metadata.
 - Job creation and acknowledgment require Cloudflare Access plus HMAC-SHA256; readiness requires Cloudflare Access.
-- The worker fetches only the fixed public Blogger Atom feed, returns at most 20 metadata candidates, retains manifests for at most four hours, and downloads no video bytes.
+- The worker fetches only the fixed public Blogger Atom feed, returns at most 20 metadata candidates, retains manifests for at most four hours, and downloads zero video bytes.
 - Main revalidates member/blog ownership, exact post identity, visibility and Blogger-native video markup before D1 promotion. D1 remains durable; VPS spool is disposable scratch.
 
 See [VPS Video Ingest Contract v1](VPS_VIDEO_INGEST_CONTRACT_V1.md) and [the OpenAPI contract](../contracts/internal/openapi/vps-video-ingest-v1.yaml).
