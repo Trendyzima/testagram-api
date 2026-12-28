@@ -28,22 +28,14 @@ Never copy credential values between repositories, expose them to pull-request c
 
 ## Supported provider requests used by the integration
 
-### 1. Read machine inventory
+### 1. Read machine details by its unique name
 
-`GET /v1/machines?limit=100`
-
-- Header: `X-API-Key: $INSTABOX_READONLY_API_KEY`
-- Resolve the exact configured machine name.
-- Fail on zero or multiple matches.
-- Do not wake, resume, start or otherwise change a machine during inventory.
-
-### 2. Read machine details
-
-`GET /v1/machines/{machine_id}`
+`GET /v1/machines/{machine_name}` (the current provider API accepts a unique machine name in the `{id}` path parameter)
 
 - Header: `X-API-Key: $INSTABOX_READONLY_API_KEY`
-- Read `state`, `desiredState`, `operationId`, and runtime readiness metadata.
-- For read-only inspection, proceed only when `state=running`; never override an operator pause or provider lifecycle state.
+- Require the returned `name` to equal the configured name `lucky-tiger-0935`; validate the returned provider ID against `m_` plus 26 lowercase base32 characters.
+- Read `state`, `desiredState`, `operationId`, `spec`, `storage`, `autoSuspendAfterSeconds`, `maxRunMinutes`, and runtime readiness metadata.
+- For read-only inspection, proceed only when `state=running`; never wake, resume, start or otherwise change a machine during inspection.
 
 ### 3. Execute a bounded, reviewed diagnostic
 
