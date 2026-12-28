@@ -28,6 +28,8 @@ class FederationRelayContractTests(unittest.TestCase):
     def test_openapi_exposes_only_private_offer_execution_and_ack_routes(self):
         for route in ("/v1/relay/jobs:", "/v1/relay/jobs/{job_id}/execution:", "/v1/relay/jobs/{job_id}/ack:"):
             self.assertIn(route, OPENAPI)
+        self.assertIn("https://ingest.blueski.top", OPENAPI)
+        self.assertIn("https://api.blueski.top", OPENAPI)
         self.assertIn("HMAC", OPENAPI)
         self.assertIn("memory-only", OPENAPI)
         self.assertIn("Main must deliver directly", OPENAPI)
