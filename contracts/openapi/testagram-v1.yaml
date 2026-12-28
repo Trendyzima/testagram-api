@@ -1994,7 +1994,7 @@ paths:
       security:
         - testagramBearer: []
       responses:
-        '200': { description: Current federation state and public actor identifiers., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
+        '200': { description: Current federation state and public actor identifiers., content: { application/json: { schema: { $ref: '#/components/schemas/FederationSettingsResponse' } } } }
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
     post:
       operationId: updateFederationSettings
@@ -2014,7 +2014,7 @@ paths:
                 enabled: { type: boolean }
                 acceptFollowRequests: { type: boolean }
       responses:
-        '200': { description: Updated federation settings., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
+        '200': { description: Updated federation settings., content: { application/json: { schema: { $ref: '#/components/schemas/FederationSettingsResponse' } } } }
         '400': { $ref: '#/components/responses/FederationBadRequest' }
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
@@ -2035,7 +2035,7 @@ paths:
           name: offset
           schema: { type: integer, minimum: 0, maximum: 50000, default: 0 }
       responses:
-        '200': { description: Filtered remote posts and pagination state., content: { application/json: { schema: { $ref: '#/components/schemas/FederationJson' } } } }
+        '200': { description: Filtered remote posts and pagination state., content: { application/json: { schema: { $ref: '#/components/schemas/FederationDiscoveryResponse' } } } }
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '429': { $ref: '#/components/responses/FederationRateLimited' }
   /api/federation/keys/rotate:
@@ -2350,6 +2350,72 @@ components:
       properties:
         error: { type: string }
         requestId: { type: string }
+    FederationSettingsResponse:
+      type: object
+      additionalProperties: true
+      required: [enabled, acceptFollowRequests, mediaStorage, metadataStorage]
+      properties:
+        enabled: { type: boolean }
+        actorUrl:
+          anyOf:
+            - { type: string, format: uri }
+            - { type: 'null' }
+        webfingerHandle:
+          anyOf:
+            - { type: string }
+            - { type: 'null' }
+        acceptFollowRequests: { type: boolean }
+        mediaStorage: { type: string, enum: [blogger] }
+        metadataStorage: { type: string, enum: [cloudflare-d1] }
+    FederationDiscoveryPost:
+      type: object
+      additionalProperties: true
+      required: [id, title, published, source, actorUrl, author, handle, url]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 2048 }
+        title: { type: string, minLength: 1, maxLength: 5000 }
+        labels:
+          type: array
+          maxItems: 12
+          items: { type: string, maxLength: 64 }
+        published: { type: string, format: date-time }
+        personalized: { type: boolean }
+        source: { type: string, enum: [federation] }
+        actorUrl: { type: string, format: uri, maxLength: 2048 }
+        avatarUrl: { type: string, maxLength: 2048, description: Empty when the remote actor has no validated avatar URL. }
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            properties:
+              storage: { type: string, enum: [remote-reference] }
+              importRequired: { type: boolean, enum: [false] }
+        objectId: { type: string, format: uri, maxLength: 2048 }
+        likes: { type: integer, minimum: 0 }
+        replies: { type: integer, minimum: 0 }
+        reposts: { type: integer, minimum: 0 }
+        liked: { type: boolean }
+        boosted: { type: boolean }
+        author: { type: string, maxLength: 200 }
+        handle: { type: string, maxLength: 400 }
+        url: { type: string, format: uri, maxLength: 2048 }
+    FederationDiscoveryResponse:
+      type: object
+      additionalProperties: true
+      required: [posts, count, limit, offset, hasMore, nextOffset]
+      properties:
+        posts:
+          type: array
+          items: { $ref: '#/components/schemas/FederationDiscoveryPost' }
+        count: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1, maximum: 100 }
+        offset: { type: integer, minimum: 0, maximum: 50000 }
+        hasMore: { type: boolean }
+        nextOffset:
+          anyOf:
+            - { type: integer, minimum: 0, maximum: 50000 }
+            - { type: 'null' }
     MainMobileSessionTokens:
       type: object
       additionalProperties: false
