@@ -158,11 +158,12 @@
       "contract_files": [
         "contracts/schemas/federation-relay-job-v1.schema.json",
         "contracts/schemas/federation-relay-ack-v1.schema.json",
-        "docs/OPTIONAL_FEDERATION_RELAY_CONTRACT_V1.md"
+        "docs/OPTIONAL_FEDERATION_RELAY_CONTRACT_V1.md",
+        "contracts/internal/openapi/federation-relay-v1.yaml"
       ],
-      "runtime_owner": "Main Worker and D1 remain authoritative; Trendyzima/Testagram-backend- may run only the isolated optional outbound relay executor",
-      "status": "contract-only; no production relay endpoint or VPS deployment is claimed",
-      "direction": "Main offers metadata-only signed jobs; relay fetches one-use execution envelope from Main, sends standard ActivityPub POST, then returns signed durable acknowledgment",
+      "runtime_owner": "Main Worker/D1 owns all durable state and signs each delivery; Trendyzima/Testagram-backend- may run only the isolated optional outbound relay executor",
+      "status": "contract-only; Main endpoints and VPS relay process are not yet implemented or deployed",
+      "direction": "Main POSTs metadata-only job; relay GETs one-use execution envelope; relay POSTs signed acknowledgment; Main durably acknowledges before relay deletes temporary spool",
       "limits": {
         "max_ttl_seconds": 900,
         "max_attempts": 5,
