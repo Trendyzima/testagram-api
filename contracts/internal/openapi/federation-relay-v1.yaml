@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: Blueski Optional ActivityPub Egress Relay API
+  version: 1.0.0
+  description: |
+    Private Main-to-Instabox outbound delivery adapter. Main Worker and D1
+    remain authoritative for actor identity, signing keys, durable delivery
+    state and remote inbox authorization. Instabox is only a disposable
+    outbound executor, not a Mastodon instance or federation database.
+    Relay jobs are metadata-only. The one-delivery execution envelope is
+    returned just-in-time and exists only in relay memory; it must never be
+    written to spool, logs, traces or crash dumps.
+servers:
+  - url: https://relay.blueski.top
+    description: Private Access-protected optional VPS relay; no public client API
+paths:
+  /healthz:
+    get:
+      operationId: getFederationRelayHealth
+      summary: Check relay availability
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      responses:
+        "200":
+          description: Relay is ready to accept bounded metadata jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, capacity]
+                properties:
+                  ok: { const: true }
+                  capacity:
+                    type: object
+                    additionalProperties: false
+                    required: [records_available, bytes_available]
+                    properties:
+                      records_available: { type: integer, minimum: 0, maximum: 256 }
+                      bytes_available: { type: integer, minimum: 0, maximum: 67108864 }
+        "503":
+          description: Relay is sleeping, draining, unhealthy or unable to enforce cleanup quotas
+  /v1/relay/jobs:
+    post:
+      operationId: offerFederationRelayJob
+      summary: Offer one metadata-only ActivityPub delivery job
+      description: |
+        Main offers a signed v1 job after claiming the matching durable D1
+        delivery row and fencing lease. The receiver verifies Cloudflare
+        Access, HMAC over the exact raw body, timestamp, nonce, schema, TTL,
+        quotas and atomic idempotency claim. Acceptance is not remote delivery
+        success. The relay stores metadata only and never accepts inbox URLs,
+        ActivityPub bodies, private keys or media.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FederationRelayJob"
+      responses:
+        "202":
+          description: Job durably claimed in the bounded temporary ledger; remote delivery is pending
+        "200":
+          description: Idempotent duplicate offer; existing job state returned
+        "400":
+          description: Invalid schema, TTL or request
+        "401":
+          description: Invalid Access or HMAC authentication, timestamp or nonce
+        "409":
+          description: Idempotency key is already bound to a different job
+        "413":
+          description: Request body too large
+        "429":
+          description: Relay record or byte quota reached; Main must deliver directly
+        "503":
+          description: Relay unavailable; Main must deliver directly
+  /v1/relay/jobs/{job_id}/execution:
+    get:
+      operationId: getFederationRelayExecutionEnvelope
+      summary: Retrieve one authorized, pre-signed ActivityPub request just in time
+      description: |
+        The relay retrieves the execution envelope only after claiming the
+        metadata job. Main validates the active D1 lease, job ID, delivery ID,
+        attempt and expiry before returning the exact authorized destination,
+        ActivityPub body and Main-generated HTTP signature headers. The
+        private signing key is never returned. The response is memory-only at
+        the relay and must not be persisted or logged. Redirects are forbidden.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$" }
+      responses:
+        "200":
+          description: One authorized outbound request; transient response only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FederationRelayExecutionEnvelope"
+        "404":
+          description: Unknown or expired job
+        "409":
+          description: Lease is stale, fenced or already consumed
+        "401":
+          description: Invalid Access or HMAC authentication
+        "503":
+          description: Main cannot authorize the current lease; do not deliver
+  /v1/relay/jobs/{job_id}/ack:
+    post:
+      operationId: acknowledgeFederationRelayJob
+      summary: Submit remote delivery result to Main for durable acknowledgment
+      description: |
+        Main verifies the signed acknowledgment against the exact D1 delivery
+        row, idempotency key, attempt and fencing lease. A delivered result
+        requires a remote inbox 2xx. The VPS deletes its temporary spool item
+        only after Main confirms that the acknowledgment is durably recorded.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FederationRelayAck"
+      responses:
+        "204":
+          description: Acknowledgment durably recorded; VPS may delete the spool item
+        "400":
+          description: Invalid acknowledgment
+        "401":
+          description: Invalid Access or HMAC authentication
+        "409":
+          description: Stale lease, mismatched delivery or conflicting acknowledgment
+        "503":
+          description: Main could not durably persist the acknowledgment; VPS must retain only bounded temporary metadata
+components:
+  securitySchemes:
+    CloudflareAccessClientId:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Id
+    CloudflareAccessClientSecret:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Secret
+    TestagramHmacTimestamp:
+      type: apiKey
+      in: header
+      name: X-Testagram-Timestamp
+    TestagramHmacNonce:
+      type: apiKey
+      in: header
+      name: X-Testagram-Nonce
+    TestagramHmacSignature:
+      type: apiKey
+      in: header
+      name: X-Testagram-Signature
+  schemas:
+    FederationRelayJob:
+      $ref: ../../schemas/federation-relay-job-v1.schema.json
+    FederationRelayAck:
+      $ref: ../../schemas/federation-relay-ack-v1.schema.json
+    FederationRelayExecutionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [version, job_id, delivery_id, attempt, inbox_url, method, headers, body]
+      properties:
+        version: { const: 1 }
+        job_id: { type: string, minLength: 1, maxLength: 128 }
+        delivery_id: { type: string, minLength: 1, maxLength: 128 }
+        attempt: { type: integer, minimum: 0, maximum: 4 }
+        inbox_url: { type: string, format: uri, pattern: "^https://" }
+        method: { const: POST }
+        headers:
+          type: object
+          additionalProperties: false
+          required: [content-type, date, digest, signature]
+          properties:
+            content-type: { type: string, const: 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"' }
+            date: { type: string, minLength: 20, maxLength: 64 }
+            digest: { type: string, minLength: 16, maxLength: 256 }
+            signature: { type: string, minLength: 16, maxLength: 4096 }
+        body: { type: string, minLength: 2, maxLength: 262144 }
