@@ -16,3 +16,5 @@ Main uses a distinct relay-pending state with an explicit lease and fencing toke
 
 ## Temporary data
 Instabox may retain only opaque job/delivery identifiers, idempotency key, attempt, timestamps, lease fingerprint and minimal result/ack metadata. Request body, inbox URL, actor registry, follower graph, keys, credentials, user data and media are never persisted there. Delete the temporary ledger after durable Main acknowledgment; TTL and FIFO cleanup are crash/quota safeguards. If cleanup cannot establish limits, reject relay work and allow Main to deliver directly.
+
+The transient execution envelope carries Main-generated legacy HTTP Signature headers and an RFC9421 fallback header set. The VPS tries the legacy signature first and retries once with RFC9421 only after a 400/401 response; the body and inbox remain memory-only and the delivery-start marker prevents a restart from repeating an ambiguous POST.
