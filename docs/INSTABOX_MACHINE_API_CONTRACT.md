@@ -52,7 +52,7 @@ This is distinct from the provider machine API:
 - Expected origin: `https://ingest.blueski.top`, protected by Cloudflare Access. No DNS or public port change is included in this inspection.
 - Main calls `GET /readyz`, `POST /v1/jobs`, and `DELETE /v1/jobs/{job_id}` after D1 durably accepts metadata.
 - Job creation and acknowledgment require Cloudflare Access plus HMAC-SHA256; readiness requires Cloudflare Access.
-- The worker fetches only the fixed public Blogger Atom feed, returns at most 20 metadata candidates, retains manifests for at most four hours, and downloads zero video bytes.
+- The worker fetches only the fixed public Blogger Atom feed, returns at most 20 metadata candidates, retains manifests for at most four hours, and downloads zero video bytes. Its `/data` spool is temporary scratch storage only: Blogger keeps all posts and media permanently, and Main/D1 owns durable accepted metadata. When the bounded spool reaches its byte or file ceiling, the worker evicts the oldest unexpired manifest first (FIFO), oldest to newest, to admit new work; evicted candidates can be rediscovered from Blogger.
 - Main revalidates member/blog ownership, exact post identity, visibility and Blogger-native video markup before D1 promotion. D1 remains durable; VPS spool is disposable scratch.
 
 See [VPS Video Ingest Contract v1](VPS_VIDEO_INGEST_CONTRACT_V1.md) and [the OpenAPI contract](../contracts/internal/openapi/vps-video-ingest-v1.yaml).
@@ -62,5 +62,5 @@ See [VPS Video Ingest Contract v1](VPS_VIDEO_INGEST_CONTRACT_V1.md) and [the Ope
 - Build an immutable GHCR image and deploy by digest only after read-only inspection succeeds.
 - Bind the worker only to `127.0.0.1:8788` initially. Do not publish port 8788 or alter the existing public port 3000.
 - Do not revive the legacy API/PostgreSQL/MinIO stack, run migrations, or use the VPS as a general backend or permanent media origin.
-- If the machine pauses or is unavailable, Main continues using D1 and Blogger-native playback; discovery pauses gracefully.
+- If the machine pauses or is unavailable, Main continues using D1 and Blogger-native playback; discovery pauses gracefully. VPS cleanup is strictly limited to the dedicated worker spool; never prune unrelated Docker volumes, wipe `/data`, or remove existing user data.
 - A provider API response, successful exec, or running container alone does not prove end-to-end ingestion acceptance.
