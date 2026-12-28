@@ -12,7 +12,7 @@ OPENAPI = (ROOT / "contracts/internal/openapi/federation-relay-v1.yaml").read_te
 class FederationRelayContractTests(unittest.TestCase):
     def test_job_schema_is_closed_metadata_only_and_bounded(self):
         self.assertFalse(JOB["additionalProperties"])
-        self.assertEqual(JOB["required"], ["version","id","delivery_id","activity_id","idempotency_key","created_at","expires_at","attempt"])
+        self.assertEqual(JOB["required"], ["version","id","delivery_id","activity_id","idempotency_key","lease_token","created_at","expires_at","attempt"])
         self.assertEqual(JOB["properties"]["attempt"]["maximum"], 4)
         self.assertIn("lease_token", JOB["required"])
         self.assertEqual(JOB["properties"]["lease_token"]["pattern"], "^[a-f0-9]{64}$")
