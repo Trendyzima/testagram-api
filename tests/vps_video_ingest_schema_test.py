@@ -77,7 +77,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
 
     def test_instabox_provider_api_contract_keeps_credentials_and_roles_separate(self):
         provider = (ROOT / "docs/INSTABOX_MACHINE_API_CONTRACT.md").read_text()
-        self.assertIn("GET /v1/machines?limit=100", provider)
+        self.assertIn("GET /v1/machines/{machine_name}", provider)
         self.assertIn("GET /v1/machines/{machine_id}", provider)
         self.assertIn("POST /v1/machines/{machine_id}/exec", provider)
         self.assertIn("INSTABOX_READONLY_API_KEY", provider)
