@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "e1d8b5e609f026d85c509ea8dfe3e23ddb11c24f",
+  "sourceRef": "811bcea20ca20f033622ffc4881413b141156a89",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -1220,6 +1220,120 @@
       "path": "/media/proxy",
       "status": "registered-only",
       "reason": "HEAD is supported by the bounded Blogger video proxy for metadata/range capability checks; it remains outside the reviewed public OpenAPI and Flutter SDK surface."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/instances",
+      "status": "contracted",
+      "reason": "Main authenticates the member, limits discovery to the curated instance set and rate-limits remote instance probes."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/resolve",
+      "status": "contracted",
+      "reason": "Main validates the Fediverse handle, rate-limits actor resolution and returns only validated remote actor/profile URLs."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/settings",
+      "status": "contracted",
+      "reason": "Main owns the member's federation enablement, public-profile eligibility and actor settings."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/settings",
+      "status": "contracted",
+      "reason": "Main owns the member's federation enablement, public-profile eligibility and actor settings."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/discovery",
+      "status": "contracted",
+      "reason": "Main returns bounded, authenticated, rate-limited public remote posts from accepted follows with privacy/block filtering and pagination."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/keys/rotate",
+      "status": "contracted",
+      "reason": "Main rotates the authenticated public actor signing key with a strict rate limit and a bounded previous-key overlap."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/follow",
+      "status": "contracted",
+      "reason": "Main requires an enabled federation account, validates remote actor URLs and enqueues signed follow/undo activities."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/federation/follow",
+      "status": "contracted",
+      "reason": "Main requires an enabled federation account, validates remote actor URLs and enqueues signed follow/undo activities."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/publish",
+      "status": "contracted",
+      "reason": "Main publishes only eligible member-owned Blogger posts and returns a conflict when the post cannot be federated."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/follow-requests",
+      "status": "contracted",
+      "reason": "Main exposes only pending inbound follow requests belonging to the authenticated local actor."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/follow-requests/respond",
+      "status": "contracted",
+      "reason": "Main validates the actor and accept/reject decision, requires a public enabled actor and updates only that member's pending request."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/published",
+      "status": "contracted",
+      "reason": "Main lists only the authenticated member's published ActivityPub objects."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/unpublish",
+      "status": "contracted",
+      "reason": "Main removes federation publication for the authenticated member's own Blogger post."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/block",
+      "status": "contracted",
+      "reason": "Main scopes remote actor blocks to the authenticated member and removes related follow state."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/federation/block",
+      "status": "contracted",
+      "reason": "Main scopes remote actor blocks to the authenticated member and removes related follow state."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/replies",
+      "status": "contracted",
+      "reason": "Main rate-limits and bounds replies, requires an accepted public remote post and queues delivery without importing remote media."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/interactions",
+      "status": "contracted",
+      "reason": "Main scopes Like/Announce and Undo operations to the authenticated enabled public actor."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/federation/interactions",
+      "status": "contracted",
+      "reason": "Main scopes Like/Announce and Undo operations to the authenticated enabled public actor."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/feed",
+      "status": "contracted",
+      "reason": "Main returns public remote posts and boosts only from accepted follows, excluding hidden, blocked and deleted objects."
     }
   ],
   "candidateSourceRef": null
