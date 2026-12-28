@@ -30,10 +30,64 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [ok]
+                required: [ok, role]
                 properties:
                   ok:
                     const: true
+                  role:
+                    const: metadata-ingest
+        "405":
+          description: Method not allowed
+  /readyz:
+    get:
+      operationId: getVideoIngestReadiness
+      summary: Check worker readiness and bounded spool capacity
+      description: |
+        Access-protected readiness check used by Main before dispatch. It does
+        not create a job or fetch Blogger data. Readiness fails closed when the
+        spool cannot be inspected or has reached its configured byte/file limit.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+      responses:
+        "200":
+          description: Worker is ready to accept bounded metadata jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ready, role, spool_bytes, spool_files, spool_max_bytes, spool_max_files]
+                properties:
+                  ready:
+                    const: true
+                  role:
+                    const: metadata-ingest
+                  spool_bytes:
+                    type: integer
+                    minimum: 0
+                  spool_files:
+                    type: integer
+                    minimum: 0
+                  spool_max_bytes:
+                    type: integer
+                    minimum: 1
+                  spool_max_files:
+                    type: integer
+                    minimum: 1
+        "503":
+          description: Worker is alive but not ready for additional jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ready, role]
+                properties:
+                  ready:
+                    const: false
+                  role:
+                    const: metadata-ingest
         "405":
           description: Method not allowed
   /v1/jobs:
