@@ -39,6 +39,8 @@ class FederationRelayContractTests(unittest.TestCase):
         self.assertIn("rebinding", OPENAPI)
         self.assertIn("memory-only", OPENAPI)
         self.assertIn("lease_token", OPENAPI)
+        self.assertIn("fallback_headers:", OPENAPI)
+        self.assertIn("content-digest", OPENAPI)
         self.assertIn("Main must deliver directly", OPENAPI)
         self.assertNotIn("private_key:", OPENAPI)
         self.assertNotIn("actor_registry:", OPENAPI)
