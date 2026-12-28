@@ -14,6 +14,8 @@ class FederationRelayContractTests(unittest.TestCase):
         self.assertFalse(JOB["additionalProperties"])
         self.assertEqual(JOB["required"], ["version","id","delivery_id","activity_id","idempotency_key","created_at","expires_at","attempt"])
         self.assertEqual(JOB["properties"]["attempt"]["maximum"], 4)
+        self.assertIn("lease_token", JOB["required"])
+        self.assertEqual(JOB["properties"]["lease_token"]["pattern"], "^[a-f0-9]{64}$")
         self.assertEqual(JOB["properties"]["activity_id"]["pattern"], "^https://")
         for forbidden in ("inbox_url","payload","activity_json","private_key","actor_key","member_id","credentials","media_bytes"):
             self.assertNotIn(forbidden, JOB["properties"])
@@ -24,6 +26,8 @@ class FederationRelayContractTests(unittest.TestCase):
         self.assertEqual(rule["if"]["properties"]["outcome"]["const"], "delivered")
         self.assertEqual(rule["then"]["properties"]["http_status"]["minimum"], 200)
         self.assertEqual(rule["then"]["properties"]["http_status"]["maximum"], 299)
+        self.assertIn("lease_token", ACK["required"])
+        self.assertEqual(ACK["properties"]["lease_token"]["pattern"], "^[a-f0-9]{64}$")
 
     def test_openapi_exposes_only_private_offer_execution_and_ack_routes(self):
         for route in ("/v1/relay/jobs:", "/v1/relay/jobs/{job_id}/execution:", "/v1/relay/jobs/{job_id}/ack:"):
@@ -34,6 +38,7 @@ class FederationRelayContractTests(unittest.TestCase):
         self.assertIn("video-ingest key", OPENAPI)
         self.assertIn("rebinding", OPENAPI)
         self.assertIn("memory-only", OPENAPI)
+        self.assertIn("lease_token", OPENAPI)
         self.assertIn("Main must deliver directly", OPENAPI)
         self.assertNotIn("private_key:", OPENAPI)
         self.assertNotIn("actor_registry:", OPENAPI)
