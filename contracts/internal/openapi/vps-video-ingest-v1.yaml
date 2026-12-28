@@ -44,8 +44,10 @@ paths:
       summary: Check worker readiness and bounded spool capacity
       description: |
         Access-protected readiness check used by Main before dispatch. It does
-        not create a job or fetch Blogger data. Readiness fails closed when the
-        spool cannot be inspected or has reached its configured byte/file limit.
+        not create a job or fetch Blogger data. A readable spool remains ready
+        even at its byte/file ceiling because the next admission evicts the
+        oldest unexpired manifest first (FIFO). Readiness fails closed only
+        when the spool cannot be inspected safely.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
@@ -76,7 +78,7 @@ paths:
                     type: integer
                     minimum: 1
         "503":
-          description: Worker is alive but not ready for additional jobs
+          description: Worker is alive but the spool cannot be inspected safely
           content:
             application/json:
               schema:
