@@ -2019,7 +2019,6 @@ paths:
         '401': { $ref: '#/components/responses/FederationUnauthorized' }
         '409': { $ref: '#/components/responses/FederationConflict' }
         '500': { $ref: '#/components/responses/FederationServerError' }
-        '500': { $ref: '#/components/responses/FederationServerError' }
   /api/federation/discovery:
     get:
       operationId: listFederatedDiscoveryPosts
