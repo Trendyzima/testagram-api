@@ -10,7 +10,7 @@ Repository nine, `Trendyzima/Testagram-backend-`, contains one isolated Go worke
 - Actions Rank remains GitHub Actions control-plane validation and offline evaluation. It does not dispatch production ingestion jobs or host a runtime API.
 - The worker has no identity, OAuth, product database, public API, playback, federation, media-origin or durable-state authority.
 
-OpenAPI: [vps-video-ingest-v1.yaml](../contracts/internal/openapi/vps-video-ingest-v1.yaml)
+OpenAPI: [vps-video-ingest-v1.yaml](../contracts/internal/openapi/vps-video-ingest-v1.yaml)\n\nProvider machine API: [InstaBox Machine API Integration Contract](INSTABOX_MACHINE_API_CONTRACT.md). The provider API is used only for narrowly scoped machine inspection/operations; it is distinct from the Main-to-worker HTTP API below.
 
 Schemas:
 - [Job request](../contracts/schemas/vps-video-ingest-job-v1.schema.json)
