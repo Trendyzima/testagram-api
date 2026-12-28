@@ -75,6 +75,18 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
 
+    def test_instabox_provider_api_contract_keeps_credentials_and_roles_separate(self):
+        provider = (ROOT / "docs/INSTABOX_MACHINE_API_CONTRACT.md").read_text()
+        self.assertIn("GET /v1/machines?limit=100", provider)
+        self.assertIn("GET /v1/machines/{machine_id}", provider)
+        self.assertIn("POST /v1/machines/{machine_id}/exec", provider)
+        self.assertIn("INSTABOX_READONLY_API_KEY", provider)
+        self.assertIn("INSTABOX_API_KEY", provider)
+        self.assertIn("INSTABOX_BACKUP_API_KEY", provider)
+        self.assertIn("INSTABOX_WATCHDOG_API_KEY", provider)
+        self.assertIn("Actions Rank", provider)
+        self.assertIn("zero video bytes", provider)
+
     def test_datacentre_upstream_specs_are_historical_reference_only(self):
         boundary = (ROOT / "contracts/upstream/datacentre/README.md").read_text()
         self.assertIn("NOT PRODUCTION API CONTRACTS", boundary)
