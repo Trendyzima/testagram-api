@@ -19,18 +19,18 @@ The machine is `lucky-tiger-0935`. The current InstaBox API accepts its unique m
 
 | GitHub Actions secret | Required InstaBox scope | Use |
 |---|---|---|
-| `INSTABOX_READONLY_API_KEY` | `machines:read` | Read machine details and storage/runtime metadata only. |
-| `INSTABOX_API_KEY` | `machines:write` | One fixed, reviewed, non-mutating diagnostic command through the exec API. |
+| `INSTABOX_READONLY_API_KEY` | `machines:read` | Optional dedicated read-only machine details key. |
+| `INSTABOX_API_KEY` | `machines:write` | Existing machine access key used for the fixed, reviewed, non-mutating diagnostic command; it can also perform the metadata GET when no separate read-only key is configured. |
 
-`machines:write` is powerful: InstaBox documents that it permits exec and file operations capable of changing machine data. Keep it only in the protected backend repository Actions secrets, never expose it to forked pull requests, and never print it. Do not use a full-access/workspace-admin key. No delete scope is needed.
+`machines:write` is powerful: InstaBox documents that it permits exec and file operations capable of changing machine data. Keep it only in the protected backend repository Actions secrets, never expose it to forked pull requests, and never print it. Do not use a workspace-admin key. No delete scope is needed. If only the existing `INSTABOX_API_KEY` is configured, the inspection reuses it for the GET request and fixed diagnostic exec; it never prints the key.
 
 ## Provider requests
 
 ### Read machine details
 
-`GET /v1/machines/lucky-tiger-0935`
+`GET /v1/machines/{machine_name}` (called with `lucky-tiger-0935`)
 
-- Header: `X-API-Key` carrying `INSTABOX_READONLY_API_KEY`.
+- Header: `X-API-Key` carrying `INSTABOX_READONLY_API_KEY` when configured, otherwise the existing `INSTABOX_API_KEY`.
 - Require the exact machine name and documented machine ID format.
 - Read `state`, `desiredState`, `spec`, `storage`, `autoSuspendAfterSeconds`, `maxRunMinutes`, and runtime readiness.
 - Continue to remote inspection only when `state=running`. Never wake, resume, start, stop, pause, resize, restore or delete the machine during inspection.
