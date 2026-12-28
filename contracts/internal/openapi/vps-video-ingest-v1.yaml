@@ -46,8 +46,9 @@ paths:
         Access-protected readiness check used by Main before dispatch. It does
         not create a job or fetch Blogger data. A readable spool remains ready
         even at its byte/file ceiling because the next admission evicts the
-        oldest unexpired manifest first (FIFO). Readiness fails closed only
-        when the spool cannot be inspected safely.
+        oldest unexpired manifest first (FIFO). Expired or invalid entries are
+        cleaned before reporting usage. Readiness fails closed only when the
+        spool cannot be inspected safely.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
