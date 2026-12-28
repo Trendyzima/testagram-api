@@ -2376,7 +2376,7 @@ components:
         personalized: { type: boolean }
         source: { type: string, enum: [federation] }
         actorUrl: { type: string, format: uri, maxLength: 2048 }
-        avatarUrl: { type: string, format: uri, nullable: true, maxLength: 2048 }
+        avatarUrl: { type: string, maxLength: 2048, description: Empty when the remote actor has no validated avatar URL. }
         attachments:
           type: array
           items:
