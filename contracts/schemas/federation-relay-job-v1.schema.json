@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/contracts/schemas/federation-relay-job-v1.schema.json",
+  "title": "Blueski optional Instabox ActivityPub relay job v1",
+  "description": "Metadata-only, short-lived relay offer. Main/D1 remain authoritative. No inbox URL, ActivityPub payload, actor key, member data, credentials, Blogger content or media bytes are allowed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version","id","delivery_id","activity_id","idempotency_key","created_at","expires_at","attempt"],
+  "properties": {
+    "version": {"const": 1},
+    "id": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+    "delivery_id": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+    "activity_id": {"type":"string","minLength":1,"maxLength":2048,"format":"uri","pattern":"^https://"},
+    "idempotency_key": {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9._:-]+$"},
+    "created_at": {"type":"string","format":"date-time"},
+    "expires_at": {"type":"string","format":"date-time"},
+    "attempt": {"type":"integer","minimum":0,"maximum":4}
+  }
+}

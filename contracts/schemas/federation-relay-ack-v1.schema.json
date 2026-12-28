@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.blueski.top/contracts/schemas/federation-relay-ack-v1.schema.json",
+  "title": "Blueski optional Instabox ActivityPub relay acknowledgment v1",
+  "description": "Signed relay result bound to one Main-owned delivery. A delivered result requires a remote inbox 2xx; relay acceptance alone is not delivery success.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version","job_id","delivery_id","idempotency_key","outcome","attempt","acknowledged_at"],
+  "properties": {
+    "version": {"const":1},
+    "job_id": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+    "delivery_id": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+    "idempotency_key": {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9._:-]+$"},
+    "outcome": {"type":"string","enum":["delivered","retry","dead","expired"]},
+    "attempt": {"type":"integer","minimum":0,"maximum":4},
+    "acknowledged_at": {"type":"string","format":"date-time"},
+    "http_status": {"type":"integer","minimum":100,"maximum":599}
+  },
+  "allOf": [{
+    "if": {"properties":{"outcome":{"const":"delivered"}},"required":["outcome"]},
+    "then": {"required":["http_status"],"properties":{"http_status":{"minimum":200,"maximum":299}}}
+  }]
+}
