@@ -50,11 +50,14 @@ paths:
       summary: Offer one metadata-only ActivityPub delivery job
       description: |
         Main offers a signed v1 job after claiming the matching durable D1
-        delivery row and fencing lease. The receiver verifies Cloudflare
-        Access, HMAC over the exact raw body, timestamp, nonce, schema, TTL,
-        quotas and atomic idempotency claim. Acceptance is not remote delivery
-        success. The relay stores metadata only and never accepts inbox URLs,
-        ActivityPub bodies, private keys or media.
+        delivery row and fencing lease. The receiver verifies Cloudflare Access,
+        a dedicated federation-relay HMAC over the exact raw body, timestamp,
+        nonce, schema, TTL, quotas and atomic idempotency claim. Its canonical
+        string is METHOD, escaped path, Unix timestamp, nonce and SHA-256 body
+        digest separated by newline. The relay key is separate from the Blogger
+        video-ingest key. Acceptance is not remote delivery success. The relay
+        stores metadata only and never accepts inbox URLs, ActivityPub bodies,
+        private keys or media.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
@@ -98,6 +101,8 @@ paths:
         ActivityPub body and Main-generated HTTP signature headers. The
         private signing key is never returned. The response is memory-only at
         the relay and must not be persisted or logged. Redirects are forbidden.
+        The relay validates the exact HTTPS destination and rejects private,
+        loopback, link-local, reserved and rebinding destinations at connection time.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
