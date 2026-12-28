@@ -84,7 +84,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("INSTABOX_API_KEY", provider)
         self.assertIn("INSTABOX_BACKUP_API_KEY", provider)
         self.assertIn("INSTABOX_WATCHDOG_API_KEY", provider)
-        self.assertIn("Actions Rank", provider)
+        self.assertIn("actions-rank", provider)
         self.assertIn("zero video bytes", provider)
 
     def test_datacentre_upstream_specs_are_historical_reference_only(self):
