@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "e1d8b5e609f026d85c509ea8dfe3e23ddb11c24f",
+      "ref": "811bcea20ca20f033622ffc4881413b141156a89",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -52,14 +52,18 @@
         "tool/test_question_answer_discovery.mjs",
         "tool/test_answer_citations.mjs",
         "tests/social_discovery_personalized_feeds_test.py",
-        "tool/test_unified_search_routing.mjs"
+        "tool/test_unified_search_routing.mjs",
+        "src/deep-links.ts",
+        "worker/email-auth.ts",
+        "tool/test_deep_links.mjs",
+        "tool/test_unified_navigation.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "006b648de96b1b7163d6dc99a9f69a7cc1413300",
+      "ref": "5286043f4ffa47f9f4e63f2e5c34d73562452037",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -94,7 +98,11 @@
         "lib/features/messaging/inbox_screen.dart",
         "lib/features/messaging/direct_messages_screen.dart",
         "test/features/messaging/direct_messages_and_calls_test.dart",
-        ".github/workflows/web-container-release.yml"
+        ".github/workflows/web-container-release.yml",
+        "lib/core/main_api_client.dart",
+        "lib/core/testagram_deep_link.dart",
+        "test/main_api_client_test.dart",
+        "test/core/testagram_deep_link_test.dart"
       ]
     },
     "actions-rank": {
