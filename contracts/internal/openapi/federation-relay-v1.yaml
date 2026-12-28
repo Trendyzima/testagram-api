@@ -11,8 +11,8 @@ info:
     returned just-in-time and exists only in relay memory; it must never be
     written to spool, logs, traces or crash dumps.
 servers:
-  - url: https://relay.blueski.top
-    description: Private Access-protected optional VPS relay; no public client API
+  - url: https://ingest.blueski.top
+    description: Existing private Cloudflare Access-protected Instabox worker origin; no new DNS host
 paths:
   /healthz:
     get:
@@ -86,6 +86,9 @@ paths:
           description: Relay unavailable; Main must deliver directly
   /v1/relay/jobs/{job_id}/execution:
     get:
+      servers:
+        - url: https://api.blueski.top
+          description: Main Worker endpoint; returns one authorized transient delivery envelope
       operationId: getFederationRelayExecutionEnvelope
       summary: Retrieve one authorized, pre-signed ActivityPub request just in time
       description: |
@@ -123,6 +126,9 @@ paths:
           description: Main cannot authorize the current lease; do not deliver
   /v1/relay/jobs/{job_id}/ack:
     post:
+      servers:
+        - url: https://api.blueski.top
+          description: Main Worker endpoint; persists the acknowledgment in D1
       operationId: acknowledgeFederationRelayJob
       summary: Submit remote delivery result to Main for durable acknowledgment
       description: |
