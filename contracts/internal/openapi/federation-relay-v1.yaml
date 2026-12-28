@@ -138,7 +138,7 @@ paths:
       summary: Submit remote delivery result to Main for durable acknowledgment
       description: |
         Main verifies the signed acknowledgment against the exact D1 delivery
-        row, idempotency key, attempt and fencing lease. A delivered result
+        row, idempotency key, attempt and constant-time matching fencing token. A delivered result
         requires a remote inbox 2xx. The VPS deletes its temporary spool item
         only after Main confirms that the acknowledgment is durably recorded.
       security:
@@ -199,11 +199,30 @@ components:
     FederationRelayExecutionEnvelope:
       type: object
       additionalProperties: false
-      required: [version, job_id, delivery_id, attempt, inbox_url, method, headers, body]
+      required: [version, job_id, delivery_id, lease_token, attempt, inbox_url, method, headers, body]
       properties:
         version: { const: 1 }
         job_id: { type: string, minLength: 1, maxLength: 128 }
         delivery_id: { type: string, minLength: 1, maxLength: 128 }
+        lease_token: { type: string, minLength: 64, maxLength: 64, pattern: '^[a-f0-9]{64} { type: integer, minimum: 0, maximum: 4 }
+        inbox_url: { type: string, format: uri, pattern: "^https://" }
+        method: { const: POST }
+        headers:
+          type: object
+          additionalProperties: false
+          required: [content-type, signature]
+          properties:
+            content-type: { type: string, const: 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"' }
+            date: { type: string, minLength: 20, maxLength: 64 }
+            digest: { type: string, minLength: 16, maxLength: 256 }
+            content-digest: { type: string, minLength: 16, maxLength: 256 }
+            signature-input: { type: string, minLength: 16, maxLength: 4096 }
+            signature: { type: string, minLength: 16, maxLength: 4096 }
+          anyOf:
+            - required: [date, digest]
+            - required: [content-digest, signature-input]
+        body: { type: string, minLength: 2, maxLength: 262144 }
+ }
         attempt: { type: integer, minimum: 0, maximum: 4 }
         inbox_url: { type: string, format: uri, pattern: "^https://" }
         method: { const: POST }
