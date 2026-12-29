@@ -201,7 +201,10 @@
         "max_request_bytes": 8192,
         "max_state_bytes": 1048576,
         "max_commands": 1000,
-        "lease_seconds": 120
+        "lease_seconds": 120,
+        "max_nonces": 2000,
+        "nonce_retention_seconds": 600,
+        "timestamp_skew_seconds": 300
       },
       "durable_state": "bounded command journal only; no SQL, generic mirror, video content, credentials or identity data",
       "status": "source implementation only; D1_JOURNAL_ENABLED remains false; loopback service and private ingest.blueski.top /v1/journal path are not configured; enable only after account-specific D1 capacity evidence and staging replay verification"
