@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "811bcea20ca20f033622ffc4881413b141156a89",
+  "sourceRef": "59dcd8933cdf0380ed0a7d99fd422e6847884be8",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -145,8 +145,8 @@
     {
       "method": "GET",
       "path": "/api/bookmarks",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns cursor-paginated canonical post DTOs, rechecks current profile privacy and bilateral blocks, and preserves a compatibility bookmarks projection."
     },
     {
       "method": "GET",
@@ -1334,7 +1334,67 @@
       "path": "/api/federation/feed",
       "status": "contracted",
       "reason": "Main returns public remote posts and boosts only from accepted follows, excluding hidden, blocked and deleted objects."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmarks",
+      "status": "contracted",
+      "reason": "Main accepts idempotent saves only for currently visible Blogger, native or public federated posts; visibility, bilateral blocks and moderation are rechecked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmarks",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's bookmark and that member's private collection memberships; underlying posts and other members' bookmarks remain untouched."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections",
+      "status": "contracted",
+      "reason": "Main returns only the authenticated owner's private collections and item counts."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmark-collections",
+      "status": "contracted",
+      "reason": "Main creates a private collection with an owner-scoped unique name, bounded description and rate limit."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main reads collection metadata only when the authenticated member owns the collection."
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main updates an owned collection's name and description with owner-scoped uniqueness."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main deletes only the owned collection and cascades its organization metadata without deleting bookmarks."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main lists only still-visible bookmarks in the owned collection, with cursor pagination, bounded text/tag search and private tags/notes."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main adds only an existing visible bookmark to the owned collection; private tags and notes are bounded and upserted idempotently."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main removes collection membership only and preserves the underlying bookmark."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": "2c5a2feae910d5b81e75ed136911e4b390df845d"
 }
