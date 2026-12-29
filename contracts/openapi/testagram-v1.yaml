@@ -1301,6 +1301,109 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/ExtensibleObject' }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /api/custom-feeds:
+    get:
+      operationId: listMainCustomFeeds
+      tags: [Social]
+      summary: Discover public custom feeds and read the authenticated member's own feeds
+      description: Anonymous visitors receive public feeds. Authenticated members also receive their own private feeds and their follow state. Private feeds owned by other members are never returned.
+      security:
+        - {}
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200':
+          description: Public feeds and, when authenticated, the member's own private feeds.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feeds]
+                properties:
+                  feeds:
+                    type: array
+                    items: { $ref: '#/components/schemas/ExtensibleObject' }
+    post:
+      operationId: createMainCustomFeed
+      tags: [Social]
+      summary: Create an owner-scoped custom feed
+      description: Main creates a public or private custom feed for the authenticated owner. Names are 3–48 characters, descriptions are limited to 240 characters, rule lists are bounded, and each owner may create at most 20 feeds.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 3, maxLength: 48 }
+                description: { type: string, maxLength: 240 }
+                visibility: { type: string, enum: [public, private], default: public }
+                rules:
+                  type: object
+                  properties:
+                    includeTopics: { type: array, maxItems: 12, items: { type: string, maxLength: 48 } }
+                    includeKeywords: { type: array, maxItems: 12, items: { type: string, maxLength: 48 } }
+                    excludeKeywords: { type: array, maxItems: 12, items: { type: string, maxLength: 48 } }
+                    excludeTopics: { type: array, maxItems: 12, items: { type: string, maxLength: 48 } }
+                    includeAuthors: { type: array, maxItems: 20, items: { type: string, maxLength: 48 } }
+                    excludeAuthors: { type: array, maxItems: 20, items: { type: string, maxLength: 48 } }
+                    mediaTypes:
+                      type: array
+                      maxItems: 3
+                      uniqueItems: true
+                      items: { type: string, enum: [text, image, video] }
+                    mediaOnly: { type: boolean, default: false }
+                    sort: { type: string, enum: [latest, relevance, engagement], default: latest }
+      responses:
+        '201':
+          description: Custom feed created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: The owner has reached the 20 custom-feed limit. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/custom-feeds/{feedId}/follow:
+    parameters:
+      - in: path
+        name: feedId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    post:
+      operationId: followMainCustomFeed
+      tags: [Social]
+      summary: Follow a public custom feed
+      description: An authenticated member may follow only a public feed owned by another member. The operation is idempotent; private feeds and owner self-follows are rejected.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200': { description: The authenticated member now follows the feed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: The authenticated member already owns this feed. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    delete:
+      operationId: unfollowMainCustomFeed
+      tags: [Social]
+      summary: Unfollow a public custom feed
+      description: Removes only the authenticated member's follow edge. The feed and other members' follows are unchanged.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200': { description: The authenticated member no longer follows the feed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: A feed owner cannot follow their own feed. }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /api/lists:
     post:
       operationId: createMainSocialList
