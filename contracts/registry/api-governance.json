@@ -107,7 +107,7 @@
     },
     "internal_service_apis": {
       "contract_directory": "contracts/internal/openapi/",
-      "runtime_owner": "Main Worker for Main-owned internal routes; Trendyzima/Testagram-backend- only for the isolated vps-video-ingest-v1 worker API",
+      "runtime_owner": "Main Worker for Main-owned internal routes; Trendyzima/Testagram-backend- only for the isolated vps-video-ingest-v1 worker API and the disabled, loopback-bound d1-journal-v1 source service",
       "consumers": [
         "Main Worker",
         "approved protocol adapters"
