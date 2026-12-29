@@ -112,7 +112,7 @@
         "Main Worker",
         "approved protocol adapters"
       ],
-      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional bounded repository-nine worker behind Cloudflare Access and is called only by Main. Federation protocol primitives are consumed as a library; no separate Federation runtime is part of the new platform."
+      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional bounded repository-nine worker behind Cloudflare Access and is called only by Main; the d1-journal-v1 contract describes a separate loopback-bound, source-only journal for reaction.set.v1 that remains disabled until private ingress and D1 quota evidence are verified. Federation protocol primitives are consumed as a library; no separate Federation runtime or VPS egress relay is part of the approved new platform."
     },
     "activitypub_protocol": {
       "contract_file": "contracts/protocols/activitypub-main-worker-v1.yaml",
@@ -162,7 +162,7 @@
         "contracts/internal/openapi/federation-relay-v1.yaml"
       ],
       "runtime_owner": "Main Worker/D1 owns all durable state and signs each delivery; Trendyzima/Testagram-backend- may run only the isolated optional outbound relay executor",
-      "status": "contracted; Main execution/ack routes and the VPS relay executor are merged in source but not deployed or activated; FEDERATION_RELAY_ENABLED remains false",
+      "status": "source-only proposal; disabled and outside the approved VPS runtime boundary; no VPS executor source is included in the integrated video-worker pin; explicit user authorization is required before any private ingress, deployment or activation",
       "direction": "Main POSTs metadata-only job; relay GETs one-use execution envelope; relay POSTs signed acknowledgment; Main durably acknowledges before relay deletes temporary spool",
       "limits": {
         "max_ttl_seconds": 900,
@@ -185,6 +185,26 @@
         "Blogger content",
         "media bytes"
       ]
+    },
+    "d1_command_journal": {
+      "contract_file": "contracts/internal/openapi/d1-journal-v1.yaml",
+      "worker": "Trendyzima/Testagram-backend-",
+      "runtime_owner": "Main Worker and Cloudflare D1 own classification, authorization, replay, idempotency and final state; the VPS journal only persists and leases allowlisted command envelopes.",
+      "operation_allowlist": [
+        "reaction.set.v1"
+      ],
+      "direction": "Main submits a desired-state Like/Unlike command, leases pending commands for replay and acknowledges only after the D1 transaction commits.",
+      "authentication": "Cloudflare Access service-token headers plus HMAC-SHA256 method/path/timestamp/nonce/body-digest signature; five-minute timestamp skew and nonce replay protection.",
+      "limits": {
+        "command_ttl_seconds": 86400,
+        "terminal_record_retention_seconds": 604800,
+        "max_request_bytes": 8192,
+        "max_state_bytes": 1048576,
+        "max_commands": 1000,
+        "lease_seconds": 120
+      },
+      "durable_state": "bounded command journal only; no SQL, generic mirror, video content, credentials or identity data",
+      "status": "source implementation only; D1_JOURNAL_ENABLED remains false; loopback service and private ingest.blueski.top /v1/journal path are not configured; enable only after account-specific D1 capacity evidence and staging replay verification"
     }
   },
   "contract_lifecycle": {
@@ -212,11 +232,10 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "No Supabase, Xclone, general-purpose VPS backend, competing API runtime or second media binary store is introduced; the only permitted VPS roles are the bounded temporary video-metadata staging worker and the optional disposable outbound ActivityPub egress executor.",
+    "The only approved VPS roles are bounded temporary Blogger video-metadata staging and the separate allowlisted reaction.set.v1 D1 command journal; no general-purpose API, federation origin or outbound relay may be enabled without explicit user approval.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository.",
     "An optional provider-agnostic VPS worker is permitted for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
-    "The optional ActivityPub relay executes only Main-signed outbound requests; Main/D1 owns actor identities, private keys, inbox/outbox state, delivery state and retry policy, while VPS federation data remains temporary and metadata-only.",
     "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
     "Main's own Blogger synchronization and D1 catalogue remain authoritative when the optional VPS worker is idle, stopped or unavailable."
   ]
