@@ -66,9 +66,9 @@ test("Main curation routes are contracted for native Lists and Starter Packs wor
   const curationEnd = spec.indexOf("  /api/bookmarks:", curationStart);
   assert.ok(curationStart >= 0 && curationEnd > curationStart, "Main curation operations must be documented together");
   const curation = spec.slice(curationStart, curationEnd);
-  assert.ok(curation.includes("private lists are returned only to their owner"));
-  assert.ok(curation.includes("bidirectionally blocked accounts"));
-  assert.ok(curation.includes("never grants access to private profiles or feeds"));
+  assert.ok(curation.toLowerCase().includes("private lists are returned only to their owner"));
+  assert.ok(curation.toLowerCase().includes("bidirectionally blocked accounts"));
+  assert.ok(curation.toLowerCase().includes("never grants access to private profiles or feeds"));
 });
 
 test("Blogger refresh contract accepts Main web-cookie and native bearer sessions and documents provider failures", () => {
