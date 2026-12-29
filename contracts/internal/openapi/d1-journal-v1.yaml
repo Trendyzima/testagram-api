@@ -219,7 +219,6 @@ components:
   schemas:
     D1JournalCommand:
       type: object
-      additionalProperties: false
       required: [command_id, operation, actor_id, post_key, liked, created_at, expires_at]
       properties:
         command_id:
@@ -277,54 +276,32 @@ components:
           minimum: 1
           maximum: 20
     D1JournalLeasedCommand:
-      type: object
-      additionalProperties: false
-      required: [command_id, operation, actor_id, post_key, liked, created_at, expires_at, payload_sha256, sequence, status, lease_id, lease_until, attempts]
-      properties:
-        command_id:
-          type: string
-          minLength: 16
-          maxLength: 96
-          pattern: "^[A-Za-z0-9_-]+$"
-        operation:
-          const: reaction.set.v1
-        actor_id:
-          type: string
-          minLength: 1
-          maxLength: 128
-          pattern: "^[A-Za-z0-9._:-]{1,128}$"
-        post_key:
-          type: string
-          minLength: 1
-          maxLength: 2048
-        liked:
-          type: boolean
-        created_at:
-          type: integer
-          minimum: 1
-        expires_at:
-          type: integer
-          minimum: 1
-        payload_sha256:
-          type: string
-          pattern: "^[a-f0-9]{64}$"
-        sequence:
-          type: integer
-          minimum: 1
-        status:
-          const: leased
-        lease_id:
-          type: string
-          minLength: 16
-          maxLength: 96
-          pattern: "^[A-Za-z0-9_-]+$"
-        lease_until:
-          type: integer
-          minimum: 1
-          description: Unix timestamp in seconds.
-        attempts:
-          type: integer
-          minimum: 1
+      allOf:
+        - $ref: "#/components/schemas/D1JournalCommand"
+        - type: object
+          required: [payload_sha256, sequence, status, lease_id, lease_until, attempts]
+          properties:
+            payload_sha256:
+              type: string
+              pattern: "^[a-f0-9]{64}$"
+            sequence:
+              type: integer
+              minimum: 1
+            status:
+              const: leased
+            lease_id:
+              type: string
+              minLength: 16
+              maxLength: 96
+              pattern: "^[A-Za-z0-9_-]+$"
+            lease_until:
+              type: integer
+              minimum: 1
+              description: Unix timestamp in seconds.
+            attempts:
+              type: integer
+              minimum: 1
+      unevaluatedProperties: false
     D1JournalLeaseResponse:
       type: object
       additionalProperties: false
