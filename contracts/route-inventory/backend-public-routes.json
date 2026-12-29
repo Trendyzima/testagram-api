@@ -1408,5 +1408,5 @@
       "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
     }
   ],
-  "candidateSourceRef": "45998d7e31314ca94a25d4573a0ae63990e3330e"
+  "candidateSourceRef": "82ca130d789c733873080d602e96a46228a0c5bf"
 }
