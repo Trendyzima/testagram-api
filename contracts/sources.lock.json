@@ -296,7 +296,11 @@
           "configure the private ingest.blueski.top /v1/journal path without replacing the video-ingestion route",
           "verify the account-specific D1 write-capacity error classifier",
           "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging"
-        ]
+        ],
+        "maxNonces": 2000,
+        "nonceRetentionSeconds": 600,
+        "timestampSkewSeconds": 300,
+        "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
       }
     },
     "data-centre": {
