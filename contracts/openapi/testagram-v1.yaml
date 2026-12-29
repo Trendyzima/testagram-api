@@ -3437,20 +3437,20 @@ components:
         audience: { type: string, enum: [public, followers] }
         created_at: { type: string, minLength: 1, maxLength: 64 }
         expires_at: { type: string, minLength: 1, maxLength: 64 }
-        media_asset_id: { type: string, nullable: true }
-        media_url: { type: string, nullable: true, description: Relative Main media reference; never a direct Blogger media origin URL. }
-        mime_type: { type: string, nullable: true }
-        alt_text: { type: string, nullable: true }
-        width: { type: integer, nullable: true, minimum: 1 }
-        height: { type: integer, nullable: true, minimum: 1 }
-        duration_seconds: { type: number, nullable: true, minimum: 0 }
+        media_asset_id: { type: [string, 'null'] }
+        media_url: { type: [string, 'null'], description: Relative Main media reference; never a direct Blogger media origin URL. }
+        mime_type: { type: [string, 'null'] }
+        alt_text: { type: [string, 'null'] }
+        width: { type: [integer, 'null'], minimum: 1 }
+        height: { type: [integer, 'null'], minimum: 1 }
+        duration_seconds: { type: [number, 'null'], minimum: 0 }
         display_name: { type: string }
-        avatar_url: { type: string, nullable: true }
+        avatar_url: { type: [string, 'null'] }
         handle: { type: string }
         viewer_count: { type: integer, minimum: 0 }
         reaction_count: { type: integer, minimum: 0 }
         viewed: { type: integer, enum: [0, 1] }
-        my_reaction: { type: string, nullable: true, enum: [heart, clap, laugh, fire] }
+        my_reaction: { type: [string, 'null'], enum: [heart, clap, laugh, fire, null] }
     MainAnswer:
       type: object
       required: [id, body, created_at, display_name, score, accepted, featured]
