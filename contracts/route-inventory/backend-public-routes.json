@@ -423,6 +423,48 @@
     },
     {
       "method": "GET",
+      "path": "/api/custom-feeds",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main returns public feeds to anonymous visitors and public feeds plus the authenticated owner's private feeds to members; follow state is scoped to the viewer and other owners' private feeds remain hidden."
+    },
+    {
+      "method": "POST",
+      "path": "/api/custom-feeds",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main creates owner-scoped public or private feeds with bounded names, descriptions and rule lists, and enforces a 20-feed per-owner quota."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/custom-feeds/{feedId}/follow",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main removes only the authenticated member's follow edge; feed ownership and other members' follows remain unchanged."
+    },
+    {
+      "method": "POST",
+      "path": "/api/custom-feeds/{feedId}/follow",
+      "status": "contracted",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main allows authenticated members to follow only public feeds owned by someone else; insertion is idempotent and private feeds are denied."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/custom-feeds/{feedId}",
+      "status": "registered-only",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main supports owner-only feed deletion; this operation remains outside the reviewed public OpenAPI and Flutter client surface."
+    },
+    {
+      "method": "PUT",
+      "path": "/api/custom-feeds/{feedId}",
+      "status": "registered-only",
+      "sourceFile": "worker/index.ts",
+      "reason": "Main supports owner-only feed edits with bounded rule normalization; this operation remains outside the reviewed public OpenAPI and Flutter client surface."
+    },
+    {
+      "method": "GET",
       "path": "/api/feed/engagement",
       "status": "contracted"
     },
