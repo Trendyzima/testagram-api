@@ -78,11 +78,11 @@ test("the shared Flutter media path does not depend on the retired video service
 
 
 test("Stories routes are contracted against the exact merged Main implementation", () => {
-  const acceptedMain = "40f9cf3f94fb81ce02a8c722bf69087978845351";
+  const acceptedMain = "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382";
   assert.equal(inventory.sourceRef, acceptedMain);
   assert.equal(sources.repositories.main.ref, acceptedMain);
-  assert.equal(inventory.candidateSourceRef, null);
-  assert.equal(sources.repositories.main.candidateRef, null);
+  assert.equal(inventory.candidateSourceRef, "7b67c4b4596c6ae3e1395f5856170c6066ecefbc");
+  assert.equal(sources.repositories.main.candidateRef, "7b67c4b4596c6ae3e1395f5856170c6066ecefbc");
   const expected = [
     ["GET", "/api/stories"],
     ["POST", "/api/stories"],
