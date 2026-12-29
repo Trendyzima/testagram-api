@@ -72,7 +72,9 @@
         "worker/schema.sql",
         "worker/video-ingest-vps.ts",
         "wrangler.toml"
-      ]
+      ],
+      "candidateRef": null,
+      "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
