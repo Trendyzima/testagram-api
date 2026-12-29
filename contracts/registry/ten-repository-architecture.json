@@ -139,7 +139,11 @@
         "private /v1/journal path configured without replacing video-ingestion routes",
         "account-specific D1 write-capacity error classifier verified",
         "staging fault injection proves ordered replay, idempotency, acknowledgement recovery, authorization revalidation and expiry"
-      ]
+      ],
+      "maxNonces": 2000,
+      "nonceRetentionSeconds": 600,
+      "timestampSkewSeconds": 300,
+      "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
     }
   },
   "repositories": [
