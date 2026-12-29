@@ -60,7 +60,8 @@ for (const route of contracted) {
       const storyDeleteRoute = route.path === "/api/stories/{storyId}" &&
     route.method === "DELETE" &&
     worker.includes('if(p.startsWith("/api/stories/")&&r.method==="DELETE")') &&
-    worker.includes("Only the Story owner can delete this Story.");
+    worker.includes("UPDATE stories SET status='removed' WHERE id=? AND user_id=? AND status='active'") &&
+    worker.includes("DELETE FROM story_archives WHERE user_id=? AND story_id=?");
   worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
