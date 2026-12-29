@@ -418,8 +418,8 @@
     {
       "method": "GET",
       "path": "/api/curation",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns public lists and starter packs to all visitors and includes the viewer's private records only after authorization; nested members and feeds are filtered for privacy and bidirectional blocks."
     },
     {
       "method": "GET",
@@ -504,8 +504,8 @@
     {
       "method": "POST",
       "path": "/api/lists",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main creates owner-scoped private/public lists, enforces the 50-list quota and validates list names and descriptions."
     },
     {
       "method": "DELETE",
@@ -1094,8 +1094,8 @@
     {
       "method": "POST",
       "path": "/api/starter-packs",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main validates member and feed selections, visibility, blocked-account boundaries, public-feed rules and per-owner quotas."
     },
     {
       "method": "GET",
@@ -1484,6 +1484,36 @@
       "path": "/api/stories/archive",
       "status": "contracted",
       "reason": "Main removes only the authenticated member's archive entry without deleting the Story or its Blogger-owned media; the operation is idempotent and rate-limited."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lists/{listId}",
+      "status": "contracted",
+      "reason": "Main permits only the owning member to delete a list; deletion does not unfollow members or delete their accounts."
+    },
+    {
+      "method": "POST",
+      "path": "/api/lists/{listId}/members",
+      "status": "contracted",
+      "reason": "Main permits only the list owner to add members, rejects self/unknown/blocked accounts and enforces the 100-member limit."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lists/{listId}/members",
+      "status": "contracted",
+      "reason": "Main permits only the list owner to remove membership without changing the underlying follow relationship."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/starter-packs/{packId}",
+      "status": "contracted",
+      "reason": "Main permits only the starter-pack owner to delete the pack and does not revoke existing independent follows."
+    },
+    {
+      "method": "POST",
+      "path": "/api/starter-packs/{packId}/follow",
+      "status": "contracted",
+      "reason": "Main follows only currently available public members and feeds, skips private/unavailable members and returns idempotent reconciliation counts."
     }
   ],
   "candidateSourceRef": null

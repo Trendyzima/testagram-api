@@ -45,6 +45,32 @@ test("Main Blogger publishing and native video operations are registered and con
   }
 });
 
+test("Main curation routes are contracted for native Lists and Starter Packs workspaces", () => {
+  const expected = [
+    ["GET", "/api/curation"],
+    ["POST", "/api/lists"],
+    ["DELETE", "/api/lists/{listId}"],
+    ["POST", "/api/lists/{listId}/members"],
+    ["DELETE", "/api/lists/{listId}/members"],
+    ["POST", "/api/starter-packs"],
+    ["DELETE", "/api/starter-packs/{packId}"],
+    ["POST", "/api/starter-packs/{packId}/follow"],
+  ];
+  for (const [method, path] of expected) {
+    const route = inventory.routes.find(item => item.method === method && item.path === path);
+    assert.equal(route?.status, "contracted", method + " " + path + " must be contracted before native adoption");
+    assert.ok(route.reason && route.reason.length >= 40, "curation route must document authorization and visibility semantics");
+    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing curation operation " + method + " " + path);
+  }
+  const curationStart = spec.indexOf("  /api/curation:");
+  const curationEnd = spec.indexOf("  /api/bookmarks:", curationStart);
+  assert.ok(curationStart >= 0 && curationEnd > curationStart, "Main curation operations must be documented together");
+  const curation = spec.slice(curationStart, curationEnd);
+  assert.ok(curation.toLowerCase().includes("private lists are returned only to their owner"));
+  assert.ok(curation.toLowerCase().includes("bidirectionally blocked accounts"));
+  assert.ok(curation.toLowerCase().includes("never grants access to private profiles or feeds"));
+});
+
 test("Blogger refresh contract accepts Main web-cookie and native bearer sessions and documents provider failures", () => {
   const start = spec.indexOf("  /api/blogs/refresh:");
   const end = spec.indexOf("  /api/blogs/sync-status:", start);

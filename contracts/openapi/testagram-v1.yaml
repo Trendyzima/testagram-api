@@ -1275,6 +1275,227 @@ paths:
       responses:
         '200': { description: Topic unfollowed. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/curation:
+    get:
+      operationId: getMainCurationDirectory
+      tags: [Social]
+      summary: Discover public lists and starter packs and read the authenticated member's own curation
+      description: Anonymous visitors receive public lists and starter packs. Authenticated members also receive their own private lists and packs. Main filters private member profiles, private custom feeds and bidirectionally blocked accounts before including nested details.
+      security:
+        - {}
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200':
+          description: Privacy-filtered lists and starter packs.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lists, packs]
+                properties:
+                  lists:
+                    type: array
+                    items: { $ref: '#/components/schemas/ExtensibleObject' }
+                  packs:
+                    type: array
+                    items: { $ref: '#/components/schemas/ExtensibleObject' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/lists:
+    post:
+      operationId: createMainSocialList
+      tags: [Social]
+      summary: Create a private or public people list
+      description: Main creates an owner-scoped list. Names are 2–60 characters, descriptions are limited to 240 characters, and each owner may create at most 50 lists. Private lists are returned only to their owner.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 60 }
+                description: { type: string, maxLength: 240 }
+                visibility: { type: string, enum: [private, public], default: private }
+      responses:
+        '201':
+          description: List created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: The per-owner list or starter-pack quota has been reached. }
+  /api/lists/{listId}:
+    parameters:
+      - in: path
+        name: listId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    delete:
+      operationId: deleteMainSocialList
+      tags: [Social]
+      summary: Delete an owned people list
+      description: Only the list owner can delete it. Deleting a list does not unfollow its members or delete their accounts.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200': { description: List deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/lists/{listId}/members:
+    parameters:
+      - in: path
+        name: listId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    post:
+      operationId: addMainSocialListMember
+      tags: [Social]
+      summary: Add a member to an owned people list
+      description: Only the list owner can change membership. Main rejects self-membership, unknown accounts and bidirectionally blocked accounts, and enforces a 100-member list limit.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200': { description: List membership added or already present. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: The per-owner list or starter-pack quota has been reached. }
+    delete:
+      operationId: removeMainSocialListMember
+      tags: [Social]
+      summary: Remove a member from an owned people list
+      description: Only the list owner can change membership. Removing a member from a list does not unfollow that account.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200': { description: List membership removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/starter-packs:
+    post:
+      operationId: createMainStarterPack
+      tags: [Social]
+      summary: Create a shareable people and custom-feed starter pack
+      description: Main validates 2–30 distinct available member IDs and up to three distinct feeds. Public packs can recommend only public feeds; private packs may also include feeds privately owned by the pack creator. Private member profiles and blocked accounts are not added to public starter-pack membership.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, memberIds]
+              properties:
+                name: { type: string, minLength: 3, maxLength: 60 }
+                description: { type: string, maxLength: 240 }
+                visibility: { type: string, enum: [public, private], default: public }
+                memberIds:
+                  type: array
+                  minItems: 2
+                  maxItems: 30
+                  uniqueItems: true
+                  items: { type: string, minLength: 1, maxLength: 128 }
+                feedIds:
+                  type: array
+                  maxItems: 3
+                  uniqueItems: true
+                  items: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '201':
+          description: Starter pack created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: The per-owner list or starter-pack quota has been reached. }
+  /api/starter-packs/{packId}:
+    parameters:
+      - in: path
+        name: packId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    delete:
+      operationId: deleteMainStarterPack
+      tags: [Social]
+      summary: Delete an owned starter pack
+      description: Only the starter-pack owner can delete the pack. Existing member follows and custom-feed follows are not automatically removed.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200': { description: Starter pack deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/starter-packs/{packId}/follow:
+    parameters:
+      - in: path
+        name: packId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    post:
+      operationId: followMainStarterPack
+      tags: [Social]
+      summary: Follow the public members and feeds in a starter pack
+      description: Main follows only currently available public members and public feeds, skips private or unavailable accounts, and reports already-following counts. Following is idempotent and never grants access to private profiles or feeds.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        '200':
+          description: Follow reconciliation result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [followed, skipped, alreadyFollowing, followedFeeds, alreadyFollowingFeeds]
+                properties:
+                  followed: { type: integer, minimum: 0 }
+                  skipped: { type: integer, minimum: 0 }
+                  alreadyFollowing: { type: integer, minimum: 0 }
+                  followedFeeds: { type: integer, minimum: 0 }
+                  alreadyFollowingFeeds: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/bookmarks:
     get:
       operationId: listBookmarkedPosts
