@@ -1336,5 +1336,42 @@
       "reason": "Main returns public remote posts and boosts only from accepted follows, excluding hidden, blocked and deleted objects."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": null,
+  "candidateRoutes": {
+    "sourceRef": "cf8dc3b7d407729ae57495ed1e9a6574a20f1823",
+    "pullRequest": 907,
+    "note": "Candidate Main Stories routes are pinned to the exact unmerged Main PR #907. They are described in OpenAPI for review but are not accepted mainline operations, must not be adopted by Flutter/released SDKs until Main PR #907 merges and the sourceRef is refreshed to the merged Main commit.",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/stories",
+        "status": "candidate",
+        "reason": "Candidate Main Stories operation pinned to unmerged Main PR #907; not released or approved for client adoption."
+      },
+      {
+        "method": "POST",
+        "path": "/api/stories",
+        "status": "candidate",
+        "reason": "Candidate Main Stories operation pinned to unmerged Main PR #907; not released or approved for client adoption."
+      },
+      {
+        "method": "POST",
+        "path": "/api/stories/view",
+        "status": "candidate",
+        "reason": "Candidate Main Stories operation pinned to unmerged Main PR #907; not released or approved for client adoption."
+      },
+      {
+        "method": "POST",
+        "path": "/api/stories/reaction",
+        "status": "candidate",
+        "reason": "Candidate Main Stories operation pinned to unmerged Main PR #907; not released or approved for client adoption."
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/stories/{storyId}",
+        "status": "candidate",
+        "reason": "Candidate Main Stories operation pinned to unmerged Main PR #907; not released or approved for client adoption."
+      }
+    ]
+  }
 }
