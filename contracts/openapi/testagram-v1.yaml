@@ -1911,7 +1911,7 @@ paths:
     get:
       operationId: listMainStoryArchive
       tags: [Social]
-      summary: List the authenticated member's archived Stories
+      summary: List the authenticated member's Story archive
       description: Returns only Stories explicitly archived by their creator. Archived Stories remain owner-only after the normal 24-hour feed expiry. Results use stable keyset pagination, a maximum page size of 50 and per-member rate limits. Blogger media remains on the creator's own Blogger origin; no media bytes are copied.
       security:
         - testagramBearer: []
