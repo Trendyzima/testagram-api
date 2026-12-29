@@ -95,7 +95,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/D1JournalCommand"
+              $ref: "#/components/schemas/D1JournalSubmitCommand"
       responses:
         "202":
           description: Command persisted or existing idempotent command returned
@@ -247,6 +247,10 @@ components:
           type: integer
           minimum: 1
           description: Unix timestamp in seconds; no more than 86,400 seconds after created_at.
+    D1JournalSubmitCommand:
+      allOf:
+        - $ref: "#/components/schemas/D1JournalCommand"
+      unevaluatedProperties: false
     D1JournalCommandReceipt:
       type: object
       additionalProperties: false
