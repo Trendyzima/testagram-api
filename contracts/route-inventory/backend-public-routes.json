@@ -1365,5 +1365,6 @@
       "status": "contracted",
       "reason": "Main authorizes deletion only for the Story owner and retains the member-owned Blogger media asset."
     }
-  ]
+  ],
+  "candidateSourceRef": null
 }
