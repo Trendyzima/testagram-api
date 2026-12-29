@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "59dcd8933cdf0380ed0a7d99fd422e6847884be8",
+      "ref": "2d7cf63c32a52d2ea62de136dbb711f50fa05f28",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -66,7 +66,10 @@
         "tool/test_x_home_timeline.mjs",
         "worker/migrations/20261229_ephemeral_stories.sql",
         "src/offline-content-store.ts",
-        "tool/test-offline-content-store.mjs"
+        "tool/test-offline-content-store.mjs",
+        "tool/test_mutes_contract.mjs",
+        "tool/test-settings-hub.mjs",
+        "package.json"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
