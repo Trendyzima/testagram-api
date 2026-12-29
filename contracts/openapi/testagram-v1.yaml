@@ -2200,6 +2200,108 @@ paths:
         '409': { description: The member already has 20 active Stories. }
         '413': { description: The request body exceeds 8 KB. }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /api/stories/archive:
+    get:
+      operationId: listMainStoryArchive
+      tags: [Social]
+      summary: List the authenticated member's Story archive
+      description: Returns only Stories explicitly archived by their creator. Archived Stories remain owner-only after the normal 24-hour feed expiry. Results use stable keyset pagination, a maximum page size of 50 and per-member rate limits. Blogger media remains on the creator's own Blogger origin; no media bytes are copied.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 50 }
+        - in: query
+          name: before
+          required: false
+          schema: { type: string, maxLength: 160, description: Opaque cursor returned as next_cursor; clients must pass it unchanged. }
+      responses:
+        '200':
+          description: Owner-only archive page, newest archived first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stories, has_more, next_cursor]
+                properties:
+                  stories:
+                    type: array
+                    items: { $ref: '#/components/schemas/MainStory' }
+                  has_more: { type: boolean }
+                  next_cursor: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    post:
+      operationId: archiveMainStory
+      tags: [Social]
+      summary: Save one of the authenticated member's active Stories to their private archive
+      description: Main requires the Story owner and an active, unexpired Story. The operation is idempotent, rate-limited and does not change Story audience or media ownership.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [storyId]
+              properties:
+                storyId: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_-]{1,128}' }
+      responses:
+        '200':
+          description: Story saved to the creator's private archive.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [archived, storyId]
+                properties:
+                  archived: { type: boolean, const: true }
+                  storyId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: "Story is not owned by the member, active or unexpired." }
+        '413': { description: Request body exceeds 2 KB. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    delete:
+      operationId: unarchiveMainStory
+      tags: [Social]
+      summary: Remove one of the authenticated member's Stories from their private archive
+      description: Main removes only the current member's archive entry. The operation is idempotent and does not delete the Story or its Blogger media.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [storyId]
+              properties:
+                storyId: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_-]{1,128}' }
+      responses:
+        '200':
+          description: Archive entry removed or already absent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [archived, storyId]
+                properties:
+                  archived: { type: boolean, const: false }
+                  storyId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Request body exceeds 2 KB. }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /api/stories/view:
     post:
       operationId: recordMainStoryView
