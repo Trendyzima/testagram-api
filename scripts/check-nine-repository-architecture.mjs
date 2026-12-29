@@ -237,8 +237,9 @@ for (const path of openApiPaths.filter((path) => !candidateRoutes.some((route) =
   assert.ok(contractedRoutes.some((route) => route.path === path),
     `Released OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
 }
-assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, openApiPaths.length,
-  "Every published OpenAPI path must be backed by at least one contracted route inventory operation.");
+const releasedOpenApiPaths = openApiPaths.filter((path) => !candidateRoutes.some((route) => route.path === path));
+assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, releasedOpenApiPaths.length,
+  "Every released OpenAPI path must be backed by at least one contracted route inventory operation.");
 for (const path of [
   "/api/profiles/link",
   "/api/media/upload-status",
