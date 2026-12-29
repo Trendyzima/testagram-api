@@ -1989,7 +1989,44 @@ paths:
         - in: path
           name: storyId
           required: true
-          schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_-]+    delete:
+          schema: { type: string, minLength: 1, maxLength: 128 }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 50 }
+        - in: query
+          name: before
+          required: false
+          description: Opaque cursor returned by the previous page.
+          schema: { type: string, maxLength: 256 }
+      responses:
+        '200':
+          description: Owner-visible viewers ordered by most recent view first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [viewers, has_more, next_cursor]
+                properties:
+                  viewers:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, display_name, viewed_at]
+                      properties:
+                        id: { type: string, maxLength: 128 }
+                        display_name: { type: string, maxLength: 180 }
+                        avatar_url: { type: [string, 'null'], format: uri }
+                        handle: { type: string, maxLength: 80 }
+                        viewed_at: { type: string }
+                  has_more: { type: boolean }
+                  next_cursor: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/stories/{storyId}:
+    delete:
       operationId: deleteMainStory
       tags: [Social]
       summary: Remove the authenticated member's active Story
@@ -2001,7 +2038,7 @@ paths:
         - in: path
           name: storyId
           required: true
-          schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
+          schema: { type: string, minLength: 1, maxLength: 128 }
       responses:
         '200':
           description: Story removed.
