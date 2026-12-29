@@ -71,7 +71,8 @@
         "worker/migrations/20261229_ephemeral_stories.sql",
         "worker/schema.sql",
         "worker/video-ingest-vps.ts",
-        "wrangler.toml"
+        "wrangler.toml",
+        "worker/migrations/20261229_story_archive.sql"
       ],
       "candidateRef": "b7c80cfca05853f687ea27a1e95f8cfbefc207e",
       "candidateSourcePaths": [
