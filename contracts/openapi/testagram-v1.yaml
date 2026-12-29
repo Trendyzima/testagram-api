@@ -57,10 +57,135 @@ tags:
     description: Authenticated Testagram federation preferences. ActivityPub protocol traffic is handled by the private Federation service, not by clients.
   - name: Identity
     description: Separate optional identity-assurance application and private evidence submission for specifically protected capabilities. This workflow is not public signup and does not gate ordinary account creation, email verification, login or session refresh.
+  - name: Community
+    description: Community discovery, member-only events, event hosting and RSVP operations. Main owns authorization and private-community visibility.
 security:
   - testagramBearer: []
 paths:
-  /api/legal-documents/privacy:
+  /api/communities:
+    get:
+      operationId: listCommunities
+      tags: [Community]
+      summary: Discover public communities and communities the member can access
+      description: Public community discovery is anonymous. Private communities are returned only when the authenticated member is an owner or member. Main enforces this visibility boundary before returning directory metadata.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 80 } }
+        - { name: topic, in: query, required: false, schema: { type: string, maxLength: 60 } }
+        - { name: communityId, in: query, required: false, schema: { type: string, maxLength: 80 } }
+        - { name: mine, in: query, required: false, schema: { type: string, enum: ["0", "1"], default: "0" } }
+        - { name: sort, in: query, required: false, schema: { type: string, enum: [popular, active, newest], default: popular } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 30, default: 24 } }
+        - { name: cursor, in: query, required: false, schema: { type: integer, minimum: 0, maximum: 5000, default: 0 } }
+      responses:
+        '200':
+          description: Visible communities and pagination state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommunityDirectoryResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/communities/events:
+    get:
+      operationId: listCommunityEvents
+      tags: [Community]
+      summary: List active events for one visible community
+      description: Public community events can be read without a session. Private community events require membership. When signed in, each event includes the viewer's RSVP state.
+      security:
+        - testagramBearer: []
+        - {}
+      parameters:
+        - { name: communityId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 80 } }
+      responses:
+        '200':
+          description: Active events, ordered upcoming then past, with RSVP counts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommunityEventListResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: createCommunityEvent
+      tags: [Community]
+      summary: Host an event in a community
+      description: Requires active community membership, general-audience content approval, a future start time and a valid optional HTTPS meeting URL. Main enforces rate limits and community bans.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommunityEventCreateRequest' }
+      responses:
+        '201':
+          description: Event created and audited.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommunityEventCreateResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/communities/events/attendees:
+    get:
+      operationId: listCommunityEventAttendees
+      tags: [Community]
+      summary: List attendees for an event
+      description: Only active members of the event's community may see attendee identities.
+      security:
+        - testagramBearer: []
+      parameters:
+        - { name: eventId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 80 } }
+      responses:
+        '200':
+          description: Authorized attendees and their RSVP states.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommunityEventAttendeesResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/communities/events/rsvp:
+    post:
+      operationId: updateCommunityEventRsvp
+      tags: [Community]
+      summary: Set or cancel the member's event RSVP
+      description: Requires active community membership. Main rejects past events, banned members and capacity overflow atomically.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommunityEventRsvpRequest' }
+      responses:
+        '200': { description: RSVP saved or cancelled. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Event is closed or at capacity. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/communities/events/manage:
+    post:
+      operationId: manageCommunityEvent
+      tags: [Community]
+      summary: Cancel an event as its host or an authorized moderator
+      description: Cancellation is audited. Only the event creator or a community moderator with content-moderation permission can cancel.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommunityEventManageRequest' }
+      responses:
+        '200': { description: Event cancelled. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     get:
       operationId: getPrivacyPolicyDocument
       tags: [Public Content]
@@ -5593,6 +5718,139 @@ components:
         effectiveDate: { type: string, minLength: 1, maxLength: 80 }
         version: { type: string, minLength: 1, maxLength: 32 }
         contentHtml: { type: string, minLength: 1, description: Reviewed policy markup. Clients must sanitize it with a strict element and attribute allow-list before rendering. }
+    CommunitySummary:
+      type: object
+      additionalProperties: true
+      required: [id, name, slug, privacy, members, is_member, is_owner, is_requested]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 80 }
+        name: { type: string, minLength: 3, maxLength: 80 }
+        slug: { type: string, minLength: 1, maxLength: 64 }
+        description: { type: string, maxLength: 1200 }
+        topic: { type: string, maxLength: 60 }
+        privacy: { type: string, enum: [public, private] }
+        members: { type: integer, minimum: 0 }
+        is_member: { type: integer, enum: [0, 1] }
+        is_owner: { type: integer, enum: [0, 1] }
+        is_requested: { type: integer, enum: [0, 1] }
+        owner_name: { type: string, maxLength: 120 }
+        posts_7d: { type: integer, minimum: 0 }
+        guidelines: { type: string, maxLength: 5000 }
+        welcome_message: { type: string, maxLength: 1000 }
+        allow_questions: { type: integer, enum: [0, 1] }
+        allow_member_posts: { type: integer, enum: [0, 1] }
+    CommunityDirectoryResponse:
+      type: object
+      additionalProperties: true
+      required: [communities, hasMore]
+      properties:
+        communities:
+          type: array
+          items: { $ref: '#/components/schemas/CommunitySummary' }
+        hasMore: { type: boolean }
+        nextCursor:
+          anyOf:
+            - { type: string }
+            - { type: 'null' }
+    CommunityEvent:
+      type: object
+      additionalProperties: true
+      required: [id, title, description, starts_at, status, creator_name, going_count, interested_count, my_rsvp, is_creator]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 80 }
+        title: { type: string, minLength: 5, maxLength: 100 }
+        description: { type: string, maxLength: 2000 }
+        starts_at: { type: string, format: date-time }
+        ends_at:
+          anyOf:
+            - { type: string, format: date-time }
+            - { type: 'null' }
+        location: { type: string, maxLength: 200 }
+        meeting_url:
+          anyOf:
+            - { type: string, format: uri, maxLength: 500 }
+            - { type: 'null' }
+        capacity:
+          anyOf:
+            - { type: integer, minimum: 2, maximum: 100000 }
+            - { type: 'null' }
+        status: { type: string, enum: [active, cancelled] }
+        created_at: { type: string }
+        creator_name: { type: string, maxLength: 120 }
+        going_count: { type: integer, minimum: 0 }
+        interested_count: { type: integer, minimum: 0 }
+        my_rsvp: { type: string, enum: ["", going, interested] }
+        is_creator: { type: integer, enum: [0, 1] }
+    CommunityEventListResponse:
+      type: object
+      additionalProperties: true
+      required: [events, isMember]
+      properties:
+        events:
+          type: array
+          items: { $ref: '#/components/schemas/CommunityEvent' }
+        isMember: { type: boolean }
+    CommunityEventCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [communityId, title, startsAt]
+      properties:
+        communityId: { type: string, minLength: 1, maxLength: 80 }
+        title: { type: string, minLength: 5, maxLength: 100 }
+        description: { type: string, maxLength: 2000 }
+        startsAt: { type: string, format: date-time }
+        endsAt:
+          anyOf:
+            - { type: string, format: date-time }
+            - { type: 'null' }
+        location: { type: string, maxLength: 200 }
+        meetingUrl: { type: string, format: uri, maxLength: 500 }
+        capacity:
+          anyOf:
+            - { type: integer, minimum: 2, maximum: 100000 }
+            - { type: 'null' }
+    CommunityEventCreateResponse:
+      type: object
+      additionalProperties: true
+      required: [event, created]
+      properties:
+        event: { $ref: '#/components/schemas/CommunityEvent' }
+        created: { type: boolean, const: true }
+    CommunityEventRsvpRequest:
+      type: object
+      additionalProperties: false
+      required: [eventId, status]
+      properties:
+        eventId: { type: string, minLength: 1, maxLength: 80 }
+        status: { type: string, enum: [going, interested, cancel] }
+    CommunityEventManageRequest:
+      type: object
+      additionalProperties: false
+      required: [eventId, action]
+      properties:
+        eventId: { type: string, minLength: 1, maxLength: 80 }
+        action: { type: string, enum: [cancel] }
+    CommunityEventAttendeesResponse:
+      type: object
+      additionalProperties: true
+      required: [attendees]
+      properties:
+        attendees:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required: [id, display_name, status]
+            properties:
+              id: { type: string, minLength: 1 }
+              display_name: { type: string, maxLength: 120 }
+              avatar_url:
+                anyOf:
+                  - { type: string, format: uri, maxLength: 2048 }
+                  - { type: 'null' }
+              status: { type: string, enum: [going, interested] }
+              created_at: { type: string }
+
   responses:
     BadRequest:
       description: Invalid request.
