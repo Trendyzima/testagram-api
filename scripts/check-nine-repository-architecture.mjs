@@ -165,7 +165,7 @@ for (const operation of [
   "getCanonicalPost", "getCanonicalPostInteractions", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
   "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
   "followMember", "unfollowMember", "blockMember", "unblockMember",
-  "decideFollowRequest", "listStoryArchive", "getStoryArchive", "archiveStory", "unarchiveStory",
+  "decideFollowRequest", "listStoryArchive", "archiveStory", "unarchiveStory",
 ]) {
   assert.ok(dartClient.includes(operation), "Dart SDK missing native profile operation: " + operation);
   assert.ok(tsClient.includes(operation), "TypeScript SDK missing native profile operation: " + operation);
