@@ -81,6 +81,7 @@ for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testa
 }
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
+assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
 assert.ok(sources.repositories.main.sourcePaths.includes("tool/test_vps_video_ingestion.mjs"));
 assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
@@ -164,7 +165,7 @@ for (const operation of [
   "getCanonicalPost", "getCanonicalPostInteractions", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
   "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
   "followMember", "unfollowMember", "blockMember", "unblockMember",
-  "decideFollowRequest",
+  "decideFollowRequest", "listStoryArchive", "archiveStory", "unarchiveStory",
 ]) {
   assert.ok(dartClient.includes(operation), "Dart SDK missing native profile operation: " + operation);
   assert.ok(tsClient.includes(operation), "TypeScript SDK missing native profile operation: " + operation);
