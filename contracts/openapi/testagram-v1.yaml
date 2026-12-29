@@ -1681,6 +1681,160 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/mutes:
+    get:
+      operationId: getMutedMembersAndKeywords
+      tags: [Social]
+      summary: Read the authenticated member's mute preferences
+      description: Returns only the requester's muted members and muted keywords. Muting is private, does not notify the muted member and does not change follow relationships. Main applies these preferences across eligible feed and discovery surfaces.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200':
+          description: The requester's mute preferences.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users, keywords]
+                properties:
+                  users:
+                    type: array
+                    maxItems: 500
+                    items: { $ref: '#/components/schemas/MainMutedUser' }
+                  keywords:
+                    type: array
+                    maxItems: 100
+                    items: { $ref: '#/components/schemas/MainMutedKeyword' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: muteMainMember
+      tags: [Social]
+      summary: Mute another Testagram member
+      description: Creates a private mute relationship for the authenticated member. The target must exist and cannot be the requester. This does not unfollow either account, notify the target or change their publishing permissions.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: The mute is active; repeated requests are idempotent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, userId]
+                properties:
+                  muted: { type: boolean, enum: [true] }
+                  userId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: unmuteMainMember
+      tags: [Social]
+      summary: Remove a member mute
+      description: Removes only the authenticated member's mute edge. It does not restore follow relationships or change any other privacy setting.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: The mute is inactive.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, userId]
+                properties:
+                  muted: { type: boolean, enum: [false] }
+                  userId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/mutes/keywords:
+    post:
+      operationId: muteMainKeyword
+      tags: [Social]
+      summary: Mute a keyword or phrase in eligible feeds
+      description: Adds a case-normalized private keyword mute. Keywords contain 2–80 characters and each member may store up to 100 distinct muted keywords. Duplicate additions are idempotent.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [keyword]
+              properties:
+                keyword: { type: string, minLength: 2, maxLength: 80 }
+      responses:
+        '200':
+          description: Keyword mute is active.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, keyword]
+                properties:
+                  muted: { type: boolean, enum: [true] }
+                  keyword: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: The member has reached the 100-keyword limit. }
+    delete:
+      operationId: unmuteMainKeyword
+      tags: [Social]
+      summary: Remove a muted keyword or phrase
+      description: Removes only the exact case-normalized keyword mute belonging to the authenticated member.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [keyword]
+              properties:
+                keyword: { type: string, minLength: 2, maxLength: 80 }
+      responses:
+        '200':
+          description: Keyword mute is inactive.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, keyword]
+                properties:
+                  muted: { type: boolean, enum: [false] }
+                  keyword: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/stories:
     get:
       operationId: listMainStories
@@ -3427,6 +3581,22 @@ components:
         title: { type: string, minLength: 12, maxLength: 240 }
         body: { type: string, maxLength: 5000 }
         topics: { type: string, maxLength: 400 }
+    MainMutedUser:
+      type: object
+      required: [id, display_name, created_at]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        display_name: { type: string }
+        avatar_url: { type: [string, 'null'] }
+        username: { type: [string, 'null'] }
+        profile_url: { type: [string, 'null'] }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
+    MainMutedKeyword:
+      type: object
+      required: [keyword, created_at]
+      properties:
+        keyword: { type: string, minLength: 2, maxLength: 80 }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
     MainStory:
       type: object
       required: [id, user_id, body, audience, created_at, expires_at, display_name, viewer_count, reaction_count, viewed]
