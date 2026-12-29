@@ -1275,6 +1275,299 @@ paths:
       responses:
         '200': { description: Topic unfollowed. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/bookmarks:
+    get:
+      operationId: listBookmarkedPosts
+      tags: [Social]
+      summary: List the authenticated member's privacy-filtered saved posts
+      description: Returns full canonical post DTOs with stable cursor pagination. Blogger, native and public federated posts are filtered for current visibility, bilateral blocks and remote moderation. The legacy bookmarks array remains as a compatibility projection.
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: before
+          schema: { type: string, maxLength: 2200 }
+      responses:
+        '200':
+          description: Privacy-filtered bookmark page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, bookmarks]
+                properties:
+                  data:
+                    type: object
+                    required: [posts, has_more, next_cursor]
+                    properties:
+                      posts:
+                        type: array
+                        items: { $ref: '#/components/schemas/ExtensibleObject' }
+                      has_more: { type: boolean }
+                      next_cursor: { type: string }
+                  bookmarks:
+                    type: array
+                    items: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    post:
+      operationId: saveBookmarkedPost
+      tags: [Social]
+      summary: Save a visible canonical post
+      description: Saving is idempotent and Main rechecks current visibility, profile privacy, blocks and public federation moderation before accepting the bookmark.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [postKey]
+              properties:
+                postKey: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Bookmark saved or already present.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    delete:
+      operationId: removeBookmarkedPost
+      tags: [Social]
+      summary: Remove a bookmark
+      description: Removes the saved post and any private collection memberships for that post; the underlying post and other members' bookmarks are untouched.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [postKey]
+              properties:
+                postKey: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Bookmark removed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/bookmark-collections:
+    get:
+      operationId: listPrivateBookmarkCollections
+      tags: [Social]
+      summary: List the authenticated member's private bookmark collections
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Owner-only collection list with item counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [collections]
+                properties:
+                  collections:
+                    type: array
+                    items: { $ref: '#/components/schemas/BookmarkCollection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    post:
+      operationId: createPrivateBookmarkCollection
+      tags: [Social]
+      summary: Create a private bookmark collection
+      description: Collection names are unique per owner. Collections are private by invariant and never change the visibility of the saved posts they organize.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+                description: { type: string, maxLength: 280 }
+      responses:
+        '201':
+          description: Private collection created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [created, collection]
+                properties:
+                  created: { type: boolean }
+                  collection: { $ref: '#/components/schemas/BookmarkCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/bookmark-collections/{collectionId}:
+    parameters:
+      - in: path
+        name: collectionId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 80 }
+    get:
+      operationId: getPrivateBookmarkCollection
+      tags: [Social]
+      summary: Read an owned private bookmark collection
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Private collection metadata and current item count.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [collection]
+                properties:
+                  collection: { $ref: '#/components/schemas/BookmarkCollection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updatePrivateBookmarkCollection
+      tags: [Social]
+      summary: Rename or describe an owned private bookmark collection
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+                description: { type: string, maxLength: 280 }
+      responses:
+        '200':
+          description: Collection updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      operationId: deletePrivateBookmarkCollection
+      tags: [Social]
+      summary: Delete an owned collection without deleting bookmarks
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Collection deleted; underlying bookmarks preserved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/bookmark-collections/{collectionId}/items:
+    parameters:
+      - in: path
+        name: collectionId
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 80 }
+    get:
+      operationId: listPrivateBookmarkCollectionItems
+      tags: [Social]
+      summary: List and search saved posts in an owned private collection
+      security:
+        - testagramBearer: []
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - in: query
+          name: before
+          schema: { type: string, maxLength: 2200 }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '200':
+          description: Cursor-paginated visible posts with private tags and notes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    post:
+      operationId: addSavedPostToPrivateCollection
+      tags: [Social]
+      summary: Organize an existing bookmark in a private collection
+      description: The post must already be bookmarked by the owner and still visible. Tags are private, deduplicated and limited to ten; notes are private and limited to 280 characters.
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [postKey]
+              properties:
+                postKey: { type: string, minLength: 1, maxLength: 2048 }
+                tags:
+                  type: array
+                  maxItems: 10
+                  items: { type: string, minLength: 1, maxLength: 32 }
+                note: { type: string, maxLength: 280 }
+      responses:
+        '200':
+          description: Item added or updated idempotently.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    delete:
+      operationId: removeSavedPostFromPrivateCollection
+      tags: [Social]
+      summary: Remove a post from a private collection without unsaving it
+      security:
+        - testagramBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [postKey]
+              properties:
+                postKey: { type: string, minLength: 1, maxLength: 2048 }
+      responses:
+        '200':
+          description: Collection membership removed; bookmark preserved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/posts:
     get:
       operationId: getCanonicalPost
