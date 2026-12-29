@@ -45,7 +45,18 @@ for (let index = 0; index < openapiLines.length; index += 1) {
   }
 }
 const contractedOperationKeys = routes.routes.filter((route) => route.status === "contracted").map((route) => route.method + " " + route.path).sort();
-assert.deepEqual(contractedOperationKeys, publicOperationKeys.sort(), "Public OpenAPI operations and contracted route inventory must match exactly by HTTP method and path.");
+const candidateRoutes = routes.candidateRoutes?.routes ?? [];
+const candidateOperationKeys = candidateRoutes.filter((route) => route.status === "candidate").map((route) => route.method + " " + route.path).sort();
+const candidateOperationSet = new Set(candidateOperationKeys);
+const publishedCandidateOperations = publicOperationKeys.filter((operation) => candidateOperationSet.has(operation)).sort();
+const releasedPublicOperations = publicOperationKeys.filter((operation) => !candidateOperationSet.has(operation)).sort();
+assert.deepEqual(contractedOperationKeys, releasedPublicOperations, "Released public OpenAPI operations and contracted route inventory must match exactly by HTTP method and path.");
+assert.deepEqual(candidateOperationKeys, publishedCandidateOperations, "Candidate OpenAPI operations must match the separately pinned candidate route inventory exactly.");
+if (candidateRoutes.length) {
+  assert.ok(Number.isInteger(routes.candidateRoutes.pullRequest), "Candidate routes must pin an unmerged source pull request.");
+  assert.ok(routes.candidateRoutes.sourceRef && routes.candidateRoutes.sourceRef !== routes.sourceRef, "Candidate routes must be pinned to a distinct source commit.");
+  assert.ok(candidateRoutes.every((route) => route.status === "candidate" && route.reason && route.reason.length >= 20), "Candidate routes require explicit candidate maturity and release-boundary reasons.");
+}
 assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-" && item.role === "supporting-conformance"), "The tenth Data Centre repository must remain registered as supporting conformance.");
 assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
