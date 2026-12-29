@@ -53,8 +53,11 @@ for (const route of contracted) {
     route.method === "GET" &&
     worker.includes(String.raw`if(p.match(/^\/api\/stories\/`) &&
     worker.includes("WHERE s.id=? AND s.status='active' AND s.expires_at>CURRENT_TIMESTAMP");
+  const bookmarkCollectionRoute = route.path.startsWith("/api/bookmark-collections/{collectionId}") &&
+    worker.includes('const bookmarkCollectionMatch=p.match(/^\\/api\\/bookmark-collections\\/([A-Za-z0-9_-]{1,80})(\\/items)?$/);') &&
+    worker.includes((route.path.endsWith("/items") ? "if(isItems&&r.method===\"" : "if(!isItems&&r.method===\"") + route.method + "\")");
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );

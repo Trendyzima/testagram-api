@@ -1406,7 +1406,67 @@
       "path": "/api/stories/reaction",
       "status": "contracted",
       "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmarks",
+      "status": "contracted",
+      "reason": "Main accepts idempotent saves only for currently visible Blogger, native or public federated posts; visibility, bilateral blocks and moderation are rechecked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmarks",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's bookmark and that member's private collection memberships; underlying posts and other members' bookmarks remain untouched."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections",
+      "status": "contracted",
+      "reason": "Main returns only the authenticated owner's private collections and item counts."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmark-collections",
+      "status": "contracted",
+      "reason": "Main creates a private collection with an owner-scoped unique name, bounded description and rate limit."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main reads collection metadata only when the authenticated member owns the collection."
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main updates an owned collection's name and description with owner-scoped uniqueness."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main deletes only the owned collection and cascades its organization metadata without deleting bookmarks."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main lists only still-visible bookmarks in the owned collection, with cursor pagination, bounded text/tag search and private tags/notes."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main adds only an existing visible bookmark to the owned collection; private tags and notes are bounded and upserted idempotently."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main removes collection membership only and preserves the underlying bookmark."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": "7b67c4b4596c6ae3e1395f5856170c6066ecefbc"
 }
