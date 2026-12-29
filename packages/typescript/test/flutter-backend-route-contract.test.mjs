@@ -81,8 +81,8 @@ test("Stories routes are contracted against the exact merged Main implementation
   const acceptedMain = "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382";
   assert.equal(inventory.sourceRef, acceptedMain);
   assert.equal(sources.repositories.main.ref, acceptedMain);
-  assert.equal(inventory.candidateSourceRef, null);
-  assert.equal(sources.repositories.main.candidateRef, null);
+  assert.equal(inventory.candidateSourceRef, "b7c80cfca05853f687ea27a1e95f8cfbefc207e");
+  assert.equal(sources.repositories.main.candidateRef, "b7c80cfca05853f687ea27a1e95f8cfbefc207e");
   const expected = [
     ["GET", "/api/stories"],
     ["POST", "/api/stories"],

@@ -53,8 +53,16 @@ for (const route of contracted) {
     route.method === "GET" &&
     worker.includes(String.raw`if(p.match(/^\/api\/stories\/`) &&
     worker.includes("WHERE s.id=? AND s.status='active' AND s.expires_at>CURRENT_TIMESTAMP");
+  const bookmarkCollectionRoute = route.path.startsWith("/api/bookmark-collections/{collectionId}") &&
+    worker.includes('const bookmarkCollectionMatch=p.match(/^\\/api\\/bookmark-collections\\/([A-Za-z0-9_-]{1,80})(\\/items)?$/);') &&
+    worker.includes((route.path.endsWith("/items") ? "if(isItems&&r.method===\"" : "if(!isItems&&r.method===\"") + route.method + "\")");
+  const storyDeleteRoute = route.path === "/api/stories/{storyId}" &&
+    route.method === "DELETE" &&
+    worker.includes('if(p.startsWith("/api/stories/")&&r.method==="DELETE")') &&
+    worker.includes("UPDATE stories SET status='removed' WHERE id=? AND user_id=? AND status='active'") &&
+    worker.includes("DELETE FROM story_archives WHERE user_id=? AND story_id=?");
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );

@@ -74,8 +74,21 @@
         "wrangler.toml",
         "worker/migrations/20261229_story_archive.sql"
       ],
-      "candidateRef": null,
-      "candidateSourcePaths": []
+      "candidateRef": "b7c80cfca05853f687ea27a1e95f8cfbefc207e",
+      "candidateSourcePaths": [
+        ".github/workflows/deploy-worker.yml",
+        ".github/workflows/testagram-ci.yml",
+        "package.json",
+        "tool/test_private_bookmark_collections.mjs",
+        "worker/index.ts",
+        "worker/migrations/20261229_private_bookmark_collections.sql",
+        "worker/schema.sql",
+        "worker/email-auth.ts",
+        "worker/migrations/20261220_email_password_auth.sql",
+        "src/bookmark-collections.tsx",
+        "src/bookmark-collections.css",
+        "tool/test_bookmark_collections_ui.mjs"
+      ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
