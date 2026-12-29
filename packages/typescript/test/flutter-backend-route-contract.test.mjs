@@ -109,3 +109,25 @@ test("Stories routes are contracted against the exact merged Main implementation
   assert.match(spec, /idempotent per viewer and Story/);
   assert.match(spec, /Only the Story owner can remove an active Story/);
 });
+
+
+test("member and keyword mute controls are contracted with private ownership semantics", () => {
+  const expected = [
+    ["GET", "/api/mutes"],
+    ["POST", "/api/mutes"],
+    ["DELETE", "/api/mutes"],
+    ["POST", "/api/mutes/keywords"],
+    ["DELETE", "/api/mutes/keywords"],
+  ];
+  for (const [method, path] of expected) {
+    const route = inventory.routes.find(item => item.method === method && item.path === path);
+    assert.equal(route?.status, "contracted", method + " " + path + " must be part of the reviewed public contract");
+    assert.ok(route.reason && route.reason.length >= 40);
+    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing " + method + " " + path);
+  }
+  assert.match(spec, /MainMutedUser:/);
+  assert.match(spec, /MainMutedKeyword:/);
+  assert.match(spec, /Muting is private/);
+  assert.match(spec, /does not unfollow either account/);
+  assert.match(spec, /up to 100 distinct muted keywords/);
+});
