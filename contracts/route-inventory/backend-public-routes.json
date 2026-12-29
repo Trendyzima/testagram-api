@@ -829,8 +829,8 @@
     {
       "method": "GET",
       "path": "/api/mutes",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns only the requester's muted members and keywords; this private preference does not notify targets or alter follows."
     },
     {
       "method": "GET",
@@ -1364,6 +1364,30 @@
       "path": "/api/stories/{storyId}",
       "status": "contracted",
       "reason": "Main authorizes deletion only for the Story owner and retains the member-owned Blogger media asset."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mutes",
+      "status": "contracted",
+      "reason": "Main creates an idempotent requester-owned mute edge after validating a distinct existing member; following state is not changed."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mutes",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated requester's mute edge and does not restore follow relationships."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mutes/keywords",
+      "status": "contracted",
+      "reason": "Main stores case-normalized private keyword mutes, validates 2–80 characters and caps each member at 100 distinct keywords."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mutes/keywords",
+      "status": "contracted",
+      "reason": "Main removes only the exact case-normalized keyword mute belonging to the authenticated member."
     }
   ],
   "candidateSourceRef": null
