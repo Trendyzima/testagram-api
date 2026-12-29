@@ -1941,6 +1941,39 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '413': { description: The request body exceeds 2 KB. }
   /api/stories/reaction:
+    delete:
+      operationId: removeMainStoryReaction
+      tags: [Social]
+      summary: Remove the authenticated member's reaction to a visible Story
+      description: Main rechecks Story visibility, expiry and bilateral blocks, prevents reactions to one's own Story, rate-limits changes and removes only the authenticated member's reaction.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [storyId]
+              properties:
+                storyId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Reaction removed or already absent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [removed]
+                properties:
+                  removed: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { description: The request body exceeds 2 KB. }
+        '429': { $ref: '#/components/responses/RateLimited' }
     post:
       operationId: reactToMainStory
       tags: [Social]
@@ -1976,7 +2009,82 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '413': { description: The request body exceeds 2 KB. }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /api/stories/{storyId}/viewers:
+    get:
+      operationId: listMainStoryViewers
+      tags: [Social]
+      summary: List viewers of the authenticated member's active Story
+      description: Only the Story owner can inspect its viewer list. Main rechecks ownership and expiry, excludes viewers with a bilateral block relationship, applies a per-account rate limit and uses stable keyset pagination. Viewer identity is not exposed to other members.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      parameters:
+        - in: path
+          name: storyId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 50 }
+        - in: query
+          name: before
+          required: false
+          description: Opaque cursor returned by the previous page.
+          schema: { type: string, maxLength: 256 }
+      responses:
+        '200':
+          description: Owner-visible viewers ordered by most recent view first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [viewers, has_more, next_cursor]
+                properties:
+                  viewers:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, display_name, viewed_at]
+                      properties:
+                        id: { type: string, maxLength: 128 }
+                        display_name: { type: string, maxLength: 180 }
+                        avatar_url: { type: [string, 'null'], format: uri }
+                        handle: { type: string, maxLength: 80 }
+                        viewed_at: { type: string }
+                  has_more: { type: boolean }
+                  next_cursor: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /api/stories/{storyId}:
+    get:
+      operationId: getMainStory
+      tags: [Social]
+      summary: Read one active Story visible to the requester
+      description: Main enforces Story expiry, public/follower audience, private-profile restrictions and bilateral block exclusions. Authentication is optional for public Stories.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+        - {}
+      parameters:
+        - in: path
+          name: storyId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: The visible Story and current viewer/reaction state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [story]
+                properties:
+                  story: { $ref: '#/components/schemas/MainStory' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
     delete:
       operationId: deleteMainStory
       tags: [Social]
