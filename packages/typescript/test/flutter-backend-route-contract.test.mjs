@@ -78,7 +78,7 @@ test("the shared Flutter media path does not depend on the retired video service
 
 
 test("Stories routes are contracted against the exact merged Main implementation", () => {
-  const mergedMain = "59dcd8933cdf0380ed0a7d99fd422e6847884be8";
+  const mergedMain = "2d7cf63c32a52d2ea62de136dbb711f50fa05f28";
   assert.equal(inventory.sourceRef, mergedMain);
   assert.equal(sources.repositories.main.ref, mergedMain);
   const expected = [
@@ -99,6 +99,8 @@ test("Stories routes are contracted against the exact merged Main implementation
     "src/stories.css",
     "worker/migrations/20261229_ephemeral_stories.sql",
     "tool/test_stories_contract.mjs",
+    "tool/test_mutes_contract.mjs",
+    "tool/test-settings-hub.mjs",
   ]) {
     assert.ok(sources.repositories.main.sourcePaths.includes(path), "Main source lock is missing " + path);
   }
@@ -130,4 +132,6 @@ test("member and keyword mute controls are contracted with private ownership sem
   assert.match(spec, /Muting is private/);
   assert.match(spec, /does not unfollow either account/);
   assert.match(spec, /up to 100 distinct muted keywords/);
+  assert.match(spec, /500-account mute limit/);
+  assert.match(spec, /request body exceeds 2 KB/);
 });
