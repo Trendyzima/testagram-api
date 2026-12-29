@@ -51,7 +51,7 @@ for (const route of contracted) {
     worker.includes("ORDER BY sv.viewed_at DESC,sv.viewer_id DESC LIMIT ?");
   const storyDetailRoute = route.path === "/api/stories/{storyId}" &&
     route.method === "GET" &&
-    worker.includes(String.raw`if(p.match(/^\\/api\\/stories\\/`) &&
+    worker.includes(String.raw`if(p.match(/^\/api\/stories\/`) &&
     worker.includes("WHERE s.id=? AND s.status='active' AND s.expires_at>CURRENT_TIMESTAMP");
   assert.ok(
     worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute,
