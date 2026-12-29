@@ -58,7 +58,7 @@
         "tool/test_deep_links.mjs",
         "tool/test_unified_navigation.mjs"
       ],
-      "candidateRef": "2c5a2feae910d5b81e75ed136911e4b390df845d",
+      "candidateRef": "9868cd7a7026f6c9c140d2a4a17b112d5f458b2f",
       "candidateSourcePaths": [
         "worker/index.ts",
         "worker/schema.sql",
@@ -66,6 +66,7 @@
         "tool/test_private_bookmark_collections.mjs",
         "package.json",
         ".github/workflows/deploy-worker.yml",
+        ".github/workflows/testagram-ci.yml",
         "worker/email-auth.ts",
         "worker/migrations/20261220_email_password_auth.sql"
       ]
