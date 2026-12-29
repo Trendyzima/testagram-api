@@ -72,8 +72,12 @@ for (const route of contracted) {
     (route.path.endsWith("/follow")
       ? route.method === "POST" && worker.includes('if(action==="follow"&&r.method==="POST")')
       : route.method === "DELETE" && worker.includes('if(r.method==="DELETE"&&!action)'));
+  const customFeedFollowRoute = route.path === "/api/custom-feeds/{feedId}/follow" &&
+    worker.includes('if(p.startsWith("/api/custom-feeds/"))') &&
+    worker.includes('if(action==="follow"&&(r.method==="POST"||r.method==="DELETE"))') &&
+    (route.method === "POST" || route.method === "DELETE");
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute || socialListRoute || starterPackRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute || socialListRoute || starterPackRoute || customFeedFollowRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
