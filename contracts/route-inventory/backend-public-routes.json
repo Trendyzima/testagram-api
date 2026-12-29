@@ -1394,7 +1394,19 @@
       "path": "/api/stories/{storyId}/viewers",
       "status": "contracted",
       "reason": "Main permits only the Story owner to list active Story viewers, enforces expiry, bilateral block exclusions, bounded keyset pagination and per-account read rate limits."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/{storyId}",
+      "status": "contracted",
+      "reason": "Main returns only active Stories visible to the requester, applying public/follower audience, private-profile and bilateral block rules."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/reaction",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
     }
   ],
-  "candidateSourceRef": "1d56e44a6c85268b46c66f57ba7b23996ff17cb2"
+  "candidateSourceRef": "cd61bda732ef0c52c88830a66806b258790240a4"
 }
