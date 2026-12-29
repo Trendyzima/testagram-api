@@ -1280,7 +1280,7 @@ paths:
       operationId: getMainCurationDirectory
       tags: [Social]
       summary: Discover public lists and starter packs and read the authenticated member's own curation
-      description: Anonymous visitors receive public lists and starter packs. Authenticated members also receive their own private lists and packs. Main filters blocked members, private member profiles and private custom feeds before including nested details.
+      description: Anonymous visitors receive public lists and starter packs. Authenticated members also receive their own private lists and packs. Main filters private member profiles, private custom feeds and bidirectionally blocked accounts before including nested details.
       security:
         - {}
         - testagramBearer: []
