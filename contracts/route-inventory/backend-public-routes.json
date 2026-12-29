@@ -1388,7 +1388,13 @@
       "path": "/api/mutes/keywords",
       "status": "contracted",
       "reason": "Main removes only the exact case-normalized keyword mute belonging to the authenticated member and bounds JSON bodies to 2 KB."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/{storyId}/viewers",
+      "status": "contracted",
+      "reason": "Main permits only the Story owner to list active Story viewers, enforces expiry, bilateral block exclusions, bounded keyset pagination and per-account read rate limits."
     }
   ],
-  "candidateSourceRef": null
+  "candidateSourceRef": "1d56e44a6c85268b46c66f57ba7b23996ff17cb2"
 }
