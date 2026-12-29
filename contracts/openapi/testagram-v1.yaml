@@ -1306,7 +1306,7 @@ paths:
       operationId: listMainCustomFeeds
       tags: [Social]
       summary: Discover public custom feeds and read the authenticated member's own feeds
-      description: Anonymous visitors receive public feeds. Authenticated members also receive their own private feeds and their follow state. Private feeds owned by other members are never returned.
+      description: Anonymous visitors receive public feeds. Authenticated members also receive their own private feeds and their follow state. Private feeds owned by other members and feeds belonging to bidirectionally blocked relationships are never returned.
       security:
         - {}
         - testagramBearer: []
@@ -1378,7 +1378,7 @@ paths:
       operationId: followMainCustomFeed
       tags: [Social]
       summary: Follow a public custom feed
-      description: An authenticated member may follow only a public feed owned by another member. The operation is idempotent; private feeds and owner self-follows are rejected.
+      description: An authenticated member may follow only a public feed owned by another member. The operation is idempotent; private feeds, owner self-follows and bidirectionally blocked relationships are rejected.
       security:
         - testagramBearer: []
         - testagramWebSession: []
