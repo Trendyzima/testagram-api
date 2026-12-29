@@ -76,7 +76,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         journal = GOVERNANCE["api_surfaces"]["d1_command_journal"]
         self.assertEqual(journal["operation_allowlist"], ["reaction.set.v1"])
-        self.assertIn("remains disabled", journal["status"])
+        self.assertIn("D1_JOURNAL_ENABLED remains false", journal["status"])
         self.assertEqual(journal["limits"]["max_state_bytes"], 1048576)
         self.assertEqual(journal["limits"]["max_commands"], 1000)
         self.assertIn("cmd/d1-journal/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
