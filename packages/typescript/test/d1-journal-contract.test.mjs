@@ -28,6 +28,9 @@ test("D1 journal is a private, bounded, single-operation continuity protocol", (
   assert.match(journal, /1 MiB total state/);
   assert.match(journal, /1,000 retained/);
   assert.match(journal, /two-minute leases/);
+  assert.match(journal, /2,000 retained nonces/);
+  assert.match(journal, /ten-minute nonce lifetime/);
+  assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
   assert.match(journal, /D1_JOURNAL_ENABLED/);
   assert.match(journal, /not currently exposed/);
