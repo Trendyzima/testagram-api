@@ -534,7 +534,7 @@ void main() {
       tokenProvider: () async => 'main-access-token',
       httpClient: MockClient((_) async => throw StateError('network must not run')),
     );
-    expect(() => client.getStoryArchive(limit: 51), throwsArgumentError);
+    expect(() => client.listStoryArchive(limit: 51), throwsArgumentError);
     expect(() => client.archiveStory('../bad'), throwsArgumentError);
     expect(() => client.unarchiveStory(''), throwsArgumentError);
     client.close();
