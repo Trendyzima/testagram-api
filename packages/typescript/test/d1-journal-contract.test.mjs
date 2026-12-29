@@ -48,6 +48,6 @@ test("D1 journal is a private, bounded, single-operation continuity protocol", (
   assert.ok(worker.sourcePaths.includes("cmd/d1-journal/main_test.go"));
   assert.equal(architecture.runtime.instabox_d1_journal.enabled, false);
   assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1"]);
-  assert.match(governance.api_surfaces.d1_command_journal.status, /remains disabled/);
+  assert.match(governance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
   assert.match(governance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
 });
