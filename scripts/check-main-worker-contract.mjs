@@ -56,13 +56,13 @@ for (const route of contracted) {
   const bookmarkCollectionRoute = route.path.startsWith("/api/bookmark-collections/{collectionId}") &&
     worker.includes('const bookmarkCollectionMatch=p.match(/^\\/api\\/bookmark-collections\\/([A-Za-z0-9_-]{1,80})(\\/items)?$/);') &&
     worker.includes((route.path.endsWith("/items") ? "if(isItems&&r.method===\"" : "if(!isItems&&r.method===\"") + route.method + "\")");
-  assert.ok(
-      const storyDeleteRoute = route.path === "/api/stories/{storyId}" &&
+  const storyDeleteRoute = route.path === "/api/stories/{storyId}" &&
     route.method === "DELETE" &&
     worker.includes('if(p.startsWith("/api/stories/")&&r.method==="DELETE")') &&
     worker.includes("UPDATE stories SET status='removed' WHERE id=? AND user_id=? AND status='active'") &&
     worker.includes("DELETE FROM story_archives WHERE user_id=? AND story_id=?");
-  worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute,
+  assert.ok(
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
