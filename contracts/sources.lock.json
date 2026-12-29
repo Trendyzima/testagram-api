@@ -77,7 +77,9 @@
         "src/stories.tsx",
         "src/stories.css",
         "tool/test_stories_contract.mjs",
-        "docs/HYBRID_PLATFORM_FEATURE_DISTRIBUTION.md"
+        "docs/HYBRID_PLATFORM_FEATURE_DISTRIBUTION.md",
+        "worker/email-auth.ts",
+        "worker/migrations/20261220_email_password_auth.sql"
       ]
     },
     "flutter-client": {
