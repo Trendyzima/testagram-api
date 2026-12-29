@@ -5755,7 +5755,7 @@ components:
     CommunityEvent:
       type: object
       additionalProperties: true
-      required: [id, title, description, starts_at, status, creator_name, going_count, interested_count, my_rsvp, is_creator]
+      required: [id, title, description, starts_at, status, creator_name, going_count, interested_count, my_rsvp]
       properties:
         id: { type: string, minLength: 1, maxLength: 80 }
         title: { type: string, minLength: 5, maxLength: 100 }
@@ -5804,7 +5804,10 @@ components:
             - { type: string, format: date-time }
             - { type: 'null' }
         location: { type: string, maxLength: 200 }
-        meetingUrl: { type: string, format: uri, maxLength: 500 }
+        meetingUrl:
+          anyOf:
+            - { type: string, format: uri, pattern: '^https://', maxLength: 500 }
+            - { type: string, enum: [""] }
         capacity:
           anyOf:
             - { type: integer, minimum: 2, maximum: 100000 }
