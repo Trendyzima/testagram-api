@@ -198,7 +198,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "3065d45427edc8f04abb907b6872a685829faed4",
-  "Main's Actions Rank integration must match the reviewed v113 immutable CI pin");
+  "Main's Actions Rank integration must match the reviewed v114 immutable CI pin");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
