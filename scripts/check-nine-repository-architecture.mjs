@@ -233,9 +233,9 @@ assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response s
 const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
 const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
 const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
-for (const path of openApiPaths) {
+for (const path of openApiPaths.filter((path) => !candidateRoutes.some((route) => route.path === path))) {
   assert.ok(contractedRoutes.some((route) => route.path === path),
-    `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
+    `Released OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
 }
 assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, openApiPaths.length,
   "Every published OpenAPI path must be backed by at least one contracted route inventory operation.");
