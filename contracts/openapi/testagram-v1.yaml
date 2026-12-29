@@ -1329,7 +1329,7 @@ paths:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { description: The per-owner list or starter-pack quota has been reached. }
   /api/lists/{listId}:
     parameters:
       - in: path
@@ -1378,7 +1378,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { description: The per-owner list or starter-pack quota has been reached. }
     delete:
       operationId: removeMainSocialListMember
       tags: [Social]
@@ -1440,7 +1440,7 @@ paths:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { description: The per-owner list or starter-pack quota has been reached. }
   /api/starter-packs/{packId}:
     parameters:
       - in: path
