@@ -81,7 +81,9 @@
         "tool/test_private_bookmark_collections.mjs",
         "worker/index.ts",
         "worker/migrations/20261229_private_bookmark_collections.sql",
-        "worker/schema.sql"
+        "worker/schema.sql",
+        "worker/email-auth.ts",
+        "worker/migrations/20261220_email_password_auth.sql"
       ]
     },
     "flutter-client": {
