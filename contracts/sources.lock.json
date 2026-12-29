@@ -71,8 +71,14 @@
         "tool/test-settings-hub.mjs",
         "package.json"
       ],
-      "candidateRef": null,
-      "candidateSourcePaths": []
+      "candidateRef": "1d56e44a6c85268b46c66f57ba7b23996ff17cb2",
+      "candidateSourcePaths": [
+        "worker/index.ts",
+        "src/stories.tsx",
+        "src/stories.css",
+        "tool/test_stories_contract.mjs",
+        "docs/HYBRID_PLATFORM_FEATURE_DISTRIBUTION.md"
+      ]
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
