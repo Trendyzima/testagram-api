@@ -424,7 +424,7 @@ class TestagramApiClient {
   Future<Map<String, dynamic>> unblockMember(String userId) =>
       request('DELETE', '/api/blocks', body: {'userId': userId});
 
-  Future<Map<String, dynamic>> getStoryArchive({
+  Future<Map<String, dynamic>> listStoryArchive({
     int limit = 50,
     String? before,
   }) {
