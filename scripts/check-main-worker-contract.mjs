@@ -72,9 +72,14 @@ for (const route of contracted) {
     (route.path.endsWith("/follow")
       ? route.method === "POST" && worker.includes('if(action==="follow"&&r.method==="POST")')
       : route.method === "DELETE" && worker.includes('if(r.method==="DELETE"&&!action)'));
+  const customFeedBlockSafety =
+    worker.includes("NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=f.owner_id) OR (b.blocker_id=f.owner_id AND b.blocked_id=?))") &&
+    worker.includes("SELECT 1 FROM user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1") &&
+    worker.split("DELETE FROM custom_feed_follows WHERE user_id=? AND feed_id IN (SELECT id FROM custom_feeds WHERE owner_id=?)").length - 1 >= 2;
   const customFeedFollowRoute = route.path === "/api/custom-feeds/{feedId}/follow" &&
     worker.includes('if(p.startsWith("/api/custom-feeds/"))') &&
     worker.includes('if(action==="follow"&&(r.method==="POST"||r.method==="DELETE"))') &&
+    customFeedBlockSafety &&
     (route.method === "POST" || route.method === "DELETE");
   assert.ok(
     worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute || socialListRoute || starterPackRoute || customFeedFollowRoute,
