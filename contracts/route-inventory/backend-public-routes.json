@@ -1466,6 +1466,24 @@
       "path": "/api/bookmark-collections/{collectionId}/items",
       "status": "contracted",
       "reason": "Main removes collection membership only and preserves the underlying bookmark."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main returns only the authenticated creator's explicitly archived Stories, including after 24-hour expiry, with stable keyset pagination and per-member read rate limits."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main permits archiving only an active, unexpired Story owned by the authenticated member; the write is idempotent, rate-limited and preserves the original audience."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's archive entry without deleting the Story or its Blogger-owned media; the operation is idempotent and rate-limited."
     }
   ],
   "candidateSourceRef": "b7c80cfca05853f687ea27a1e95f8cfbefc207e"
