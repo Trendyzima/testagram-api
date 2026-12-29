@@ -195,22 +195,27 @@ components:
       type: apiKey
       in: header
       name: CF-Access-Client-Id
+      description: Cloudflare Access service-token client ID.
     CloudflareAccessClientSecret:
       type: apiKey
       in: header
       name: CF-Access-Client-Secret
+      description: Cloudflare Access service-token client secret.
     TestagramHmacTimestamp:
       type: apiKey
       in: header
       name: X-Testagram-Timestamp
+      description: Unix timestamp in seconds; maximum five-minute clock skew.
     TestagramHmacNonce:
       type: apiKey
       in: header
       name: X-Testagram-Nonce
+      description: Unique 16-128 character nonce; retained for ten minutes, maximum 2,000 records.
     TestagramHmacSignature:
       type: apiKey
       in: header
       name: X-Testagram-Signature
+      description: Lowercase hexadecimal HMAC-SHA256 of METHOD, escaped path, timestamp, nonce and SHA-256 body digest separated by newline characters.
   schemas:
     D1JournalCommand:
       type: object
