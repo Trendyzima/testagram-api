@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 
 const spec = readFileSync(resolve("contracts/openapi/testagram-v1.yaml"), "utf8");
 const inventory = JSON.parse(readFileSync(resolve("contracts/route-inventory/backend-public-routes.json"), "utf8"));
+const sources = JSON.parse(readFileSync(resolve("contracts/sources.lock.json"), "utf8"));
 const normalize = (path) => path.replace(/\{[^}]+\}/g, "{}");
 const operations = new Set();
 const pathEntries = [...spec.matchAll(/^  (\/[^:\n]+):\n/gm)];
@@ -76,9 +77,10 @@ test("the shared Flutter media path does not depend on the retired video service
 });
 
 
-test("Stories routes are documented only as candidates pinned to the exact unmerged Main PR", () => {
-  assert.equal(inventory.candidateRoutes?.pullRequest, 907);
-  assert.equal(inventory.candidateRoutes?.sourceRef, "cf8dc3b7d407729ae57495ed1e9a6574a20f1823");
+test("Stories routes are contracted against the exact merged Main implementation", () => {
+  const mergedMain = "59dcd8933cdf0380ed0a7d99fd422e6847884be8";
+  assert.equal(inventory.sourceRef, mergedMain);
+  assert.equal(sources.repositories.main.ref, mergedMain);
   const expected = [
     ["GET", "/api/stories"],
     ["POST", "/api/stories"],
@@ -87,10 +89,20 @@ test("Stories routes are documented only as candidates pinned to the exact unmer
     ["DELETE", "/api/stories/{storyId}"],
   ];
   for (const [method, path] of expected) {
-    const route = inventory.candidateRoutes.routes.find(item => item.method === method && item.path === path);
-    assert.equal(route?.status, "candidate", method + " " + path + " must remain candidate until Main merges");
-    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing candidate operation " + method + " " + path);
+    const route = inventory.routes.find(item => item.method === method && item.path === path);
+    assert.equal(route?.status, "contracted", method + " " + path + " must be released only after Main merge");
+    assert.ok(route.reason && route.reason.length >= 40, "Story route must record its security and lifecycle semantics");
+    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing contracted operation " + method + " " + path);
   }
+  for (const path of [
+    "src/stories.tsx",
+    "src/stories.css",
+    "worker/migrations/20261229_ephemeral_stories.sql",
+    "tool/test_stories_contract.mjs",
+  ]) {
+    assert.ok(sources.repositories.main.sourcePaths.includes(path), "Main source lock is missing " + path);
+  }
+  assert.equal(inventory.candidateRoutes, undefined, "Merged Main Stories must not remain candidate-only");
   assert.match(spec, /MainStory:/);
   assert.match(spec, /followers-only Stories are text-only/);
   assert.match(spec, /bilateral block exclusions/);
