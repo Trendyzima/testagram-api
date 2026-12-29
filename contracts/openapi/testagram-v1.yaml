@@ -1712,7 +1712,7 @@ paths:
       operationId: muteMainMember
       tags: [Social]
       summary: Mute another Testagram member
-      description: Creates a private mute relationship for the authenticated member. The target must exist and cannot be the requester. This does not unfollow either account, notify the target or change their publishing permissions.
+      description: Creates a private mute relationship for the authenticated member. The target must exist and cannot be the requester. Each member may mute up to 500 accounts. This does not unfollow either account, notify the target or change their publishing permissions. Mutation bodies are limited to 2 KB.
       security:
         - testagramBearer: []
         - testagramWebSession: []
@@ -1740,11 +1740,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: The member has reached the 500-account mute limit. }
+        '413': { description: The request body exceeds 2 KB. }
     delete:
       operationId: unmuteMainMember
       tags: [Social]
       summary: Remove a member mute
-      description: Removes only the authenticated member's mute edge. It does not restore follow relationships or change any other privacy setting.
+      description: Removes only the authenticated member's mute edge. It does not restore follow relationships or change any other privacy setting. Mutation bodies are limited to 2 KB.
       security:
         - testagramBearer: []
         - testagramWebSession: []
@@ -1771,12 +1773,13 @@ paths:
                   userId: { type: string }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: The request body exceeds 2 KB. }
   /api/mutes/keywords:
     post:
       operationId: muteMainKeyword
       tags: [Social]
       summary: Mute a keyword or phrase in eligible feeds
-      description: Adds a case-normalized private keyword mute. Keywords contain 2–80 characters and each member may store up to 100 distinct muted keywords. Duplicate additions are idempotent.
+      description: Adds a case-normalized private keyword mute. Keywords contain 2–80 characters and each member may store up to 100 distinct muted keywords. Duplicate additions remain idempotent even at capacity. Mutation bodies are limited to 2 KB.
       security:
         - testagramBearer: []
         - testagramWebSession: []
@@ -1804,11 +1807,12 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { description: The member has reached the 100-keyword limit. }
+        '413': { description: The request body exceeds 2 KB. }
     delete:
       operationId: unmuteMainKeyword
       tags: [Social]
       summary: Remove a muted keyword or phrase
-      description: Removes only the exact case-normalized keyword mute belonging to the authenticated member.
+      description: Removes only the exact case-normalized keyword mute belonging to the authenticated member. Mutation bodies are limited to 2 KB.
       security:
         - testagramBearer: []
         - testagramWebSession: []
@@ -1835,6 +1839,7 @@ paths:
                   keyword: { type: string }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: The request body exceeds 2 KB. }
   /api/stories:
     get:
       operationId: listMainStories
