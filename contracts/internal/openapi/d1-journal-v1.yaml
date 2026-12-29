@@ -2,6 +2,10 @@ openapi: 3.1.0
 info:
   title: Blueski bounded D1 command journal protocol
   version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+    url: https://opensource.org/license/mit/
   description: |
     Private Main-to-Instabox command-journal protocol. This is not a public
     product API and is not a general-purpose database or SQL mirror. The only
@@ -28,6 +32,7 @@ paths:
       operationId: getD1JournalHealth
       summary: Check local journal process liveness
       description: Loopback-only process health check; not routed through the public ingress.
+      security: []
       responses:
         "200":
           description: Journal process is alive
@@ -47,6 +52,7 @@ paths:
       operationId: getD1JournalReadiness
       summary: Check local journal state readiness
       description: Loopback-only readiness check; not routed through the public ingress.
+      security: []
       responses:
         "200":
           description: Journal state is readable and within configured bounds
