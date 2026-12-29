@@ -424,6 +424,37 @@ class TestagramApiClient {
   Future<Map<String, dynamic>> unblockMember(String userId) =>
       request('DELETE', '/api/blocks', body: {'userId': userId});
 
+  Future<Map<String, dynamic>> listStoryArchive({
+    int limit = 50,
+    String? before,
+  }) {
+    if (limit < 1 || limit > 50 || (before != null && before.length > 160)) {
+      throw ArgumentError('Story archive pagination is invalid.');
+    }
+    return get('/api/stories/archive', query: {
+      'limit': '$limit',
+      if (before != null && before.isNotEmpty) 'before': before,
+    });
+  }
+
+  Future<Map<String, dynamic>> archiveStory(String storyId) {
+    final id = storyId.trim();
+    if (id.isEmpty || id.length > 128 ||
+        id.split('').any((char) => !RegExp(r'[A-Za-z0-9_-]').hasMatch(char))) {
+      throw ArgumentError.value(storyId, 'storyId', 'Invalid Story ID.');
+    }
+    return post('/api/stories/archive', body: {'storyId': id});
+  }
+
+  Future<Map<String, dynamic>> unarchiveStory(String storyId) {
+    final id = storyId.trim();
+    if (id.isEmpty || id.length > 128 ||
+        id.split('').any((char) => !RegExp(r'[A-Za-z0-9_-]').hasMatch(char))) {
+      throw ArgumentError.value(storyId, 'storyId', 'Invalid Story ID.');
+    }
+    return request('DELETE', '/api/stories/archive', body: {'storyId': id});
+  }
+
   Future<Map<String, dynamic>> getFollowRequests() =>
       get('/api/follow-requests');
 
