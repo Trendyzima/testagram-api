@@ -71,7 +71,7 @@
         "tool/test-settings-hub.mjs",
         "package.json"
       ],
-      "candidateRef": "cd61bda732ef0c52c88830a66806b258790240a4",
+      "candidateRef": "45998d7e31314ca94a25d4573a0ae63990e3330e",
       "candidateSourcePaths": [
         "worker/index.ts",
         "src/stories.tsx",
