@@ -61,8 +61,19 @@ for (const route of contracted) {
     worker.includes('if(p.startsWith("/api/stories/")&&r.method==="DELETE")') &&
     worker.includes("UPDATE stories SET status='removed' WHERE id=? AND user_id=? AND status='active'") &&
     worker.includes("DELETE FROM story_archives WHERE user_id=? AND story_id=?");
+  const socialListRoute = route.path.startsWith("/api/lists/{listId}") &&
+    worker.includes('if(p.startsWith("/api/lists/"))') &&
+    (route.path.endsWith("/members")
+      ? worker.includes('if(action==="members"&&(r.method==="POST"||r.method==="DELETE"))') &&
+        (route.method === "POST" || route.method === "DELETE")
+      : route.method === "DELETE" && worker.includes('if(r.method==="DELETE"&&!action)'));
+  const starterPackRoute = route.path.startsWith("/api/starter-packs/{packId}") &&
+    worker.includes('if(p.startsWith("/api/starter-packs/"))') &&
+    (route.path.endsWith("/follow")
+      ? route.method === "POST" && worker.includes('if(action==="follow"&&r.method==="POST")')
+      : route.method === "DELETE" && worker.includes('if(r.method==="DELETE"&&!action)'));
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute || socialListRoute || starterPackRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
