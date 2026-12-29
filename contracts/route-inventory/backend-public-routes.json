@@ -1,8 +1,8 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "2ce5408e6f7a50022985e8d76566252145f33951",
+  "sourceRef": "939109710719d4547c5cac8ebd30fdc25a2406ce",
   "sourceFile": "worker/index.ts",
-  "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
+  "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY. Community directory and event endpoints are now included in the reviewed OpenAPI contract; Main enforces private-community visibility and event membership/RSVP authorization.",
   "dynamicAuthActions": [],
   "routes": [
     {
@@ -144,9 +144,69 @@
     },
     {
       "method": "GET",
+      "path": "/api/bookmark-collections",
+      "status": "contracted",
+      "reason": "Main returns only the authenticated owner's private collections and item counts."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmark-collections",
+      "status": "contracted",
+      "reason": "Main creates a private collection with an owner-scoped unique name, bounded description and rate limit."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main deletes only the owned collection and cascades its organization metadata without deleting bookmarks."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main reads collection metadata only when the authenticated member owns the collection."
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/bookmark-collections/{collectionId}",
+      "status": "contracted",
+      "reason": "Main updates an owned collection's name and description with owner-scoped uniqueness."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main removes collection membership only and preserves the underlying bookmark."
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main lists only still-visible bookmarks in the owned collection, with cursor pagination, bounded text/tag search and private tags/notes."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmark-collections/{collectionId}/items",
+      "status": "contracted",
+      "reason": "Main adds only an existing visible bookmark to the owned collection; private tags and notes are bounded and upserted idempotently."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmarks",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's bookmark and that member's private collection memberships; underlying posts and other members' bookmarks remain untouched."
+    },
+    {
+      "method": "GET",
       "path": "/api/bookmarks",
       "status": "contracted",
       "reason": "Main returns cursor-paginated canonical post DTOs, rechecks current profile privacy and bilateral blocks, and preserves a compatibility bookmarks projection."
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmarks",
+      "status": "contracted",
+      "reason": "Main accepts idempotent saves only for currently visible Blogger, native or public federated posts; visibility, bilateral blocks and moderation are rechecked."
     },
     {
       "method": "GET",
@@ -196,8 +256,8 @@
     {
       "method": "GET",
       "path": "/api/communities",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns public communities and communities the authenticated member can access; private directory metadata is restricted to owners and members."
     },
     {
       "method": "POST",
@@ -268,32 +328,32 @@
     {
       "method": "GET",
       "path": "/api/communities/events",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Public community events are readable without a session; private community events require membership. Viewer RSVP state is included when authenticated."
     },
     {
       "method": "POST",
       "path": "/api/communities/events",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Only active community members can host; Main validates future dates, HTTPS meeting links, capacity, bans and rate limits."
     },
     {
       "method": "GET",
       "path": "/api/communities/events/attendees",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Only active members of the event's community can view attendee identities."
     },
     {
       "method": "POST",
       "path": "/api/communities/events/manage",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Only the event creator or an authorized community moderator can cancel an event; cancellation is audited."
     },
     {
       "method": "POST",
       "path": "/api/communities/events/rsvp",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Only active, non-banned community members can RSVP; past events and capacity overflow are rejected atomically."
     },
     {
       "method": "GET",
@@ -420,6 +480,120 @@
       "path": "/api/curation",
       "status": "registered-only",
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/federation/block",
+      "status": "contracted",
+      "reason": "Main scopes remote actor blocks to the authenticated member and removes related follow state."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/block",
+      "status": "contracted",
+      "reason": "Main scopes remote actor blocks to the authenticated member and removes related follow state."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/discovery",
+      "status": "contracted",
+      "reason": "Main returns bounded, authenticated, rate-limited public remote posts from accepted follows with privacy/block filtering and pagination."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/feed",
+      "status": "contracted",
+      "reason": "Main returns public remote posts and boosts only from accepted follows, excluding hidden, blocked and deleted objects."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/federation/follow",
+      "status": "contracted",
+      "reason": "Main requires an enabled federation account, validates remote actor URLs and enqueues signed follow/undo activities."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/follow",
+      "status": "contracted",
+      "reason": "Main requires an enabled federation account, validates remote actor URLs and enqueues signed follow/undo activities."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/follow-requests",
+      "status": "contracted",
+      "reason": "Main exposes only pending inbound follow requests belonging to the authenticated local actor."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/follow-requests/respond",
+      "status": "contracted",
+      "reason": "Main validates the actor and accept/reject decision, requires a public enabled actor and updates only that member's pending request."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/instances",
+      "status": "contracted",
+      "reason": "Main authenticates the member, limits discovery to the curated instance set and rate-limits remote instance probes."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/federation/interactions",
+      "status": "contracted",
+      "reason": "Main scopes Like/Announce and Undo operations to the authenticated enabled public actor."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/interactions",
+      "status": "contracted",
+      "reason": "Main scopes Like/Announce and Undo operations to the authenticated enabled public actor."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/keys/rotate",
+      "status": "contracted",
+      "reason": "Main rotates the authenticated public actor signing key with a strict rate limit and a bounded previous-key overlap."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/publish",
+      "status": "contracted",
+      "reason": "Main publishes only eligible member-owned Blogger posts and returns a conflict when the post cannot be federated."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/published",
+      "status": "contracted",
+      "reason": "Main lists only the authenticated member's published ActivityPub objects."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/replies",
+      "status": "contracted",
+      "reason": "Main rate-limits and bounds replies, requires an accepted public remote post and queues delivery without importing remote media."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/resolve",
+      "status": "contracted",
+      "reason": "Main validates the Fediverse handle, rate-limits actor resolution and returns only validated remote actor/profile URLs."
+    },
+    {
+      "method": "GET",
+      "path": "/api/federation/settings",
+      "status": "contracted",
+      "reason": "Main owns the member's federation enablement, public-profile eligibility and actor settings."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/settings",
+      "status": "contracted",
+      "reason": "Main owns the member's federation enablement, public-profile eligibility and actor settings."
+    },
+    {
+      "method": "POST",
+      "path": "/api/federation/unpublish",
+      "status": "contracted",
+      "reason": "Main removes federation publication for the authenticated member's own Blogger post."
     },
     {
       "method": "GET",
@@ -827,10 +1001,34 @@
       "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
     },
     {
+      "method": "DELETE",
+      "path": "/api/mutes",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated requester's mute edge, bounds JSON bodies to 2 KB and does not restore follow relationships."
+    },
+    {
       "method": "GET",
       "path": "/api/mutes",
       "status": "contracted",
       "reason": "Main returns only the requester's muted members and keywords; lists are bounded to 500 members and 100 keywords, private, and do not notify targets or alter follows."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mutes",
+      "status": "contracted",
+      "reason": "Main creates an idempotent requester-owned mute edge after validating a distinct existing member; atomically caps each owner at 500 muted accounts and bounds JSON bodies to 2 KB."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mutes/keywords",
+      "status": "contracted",
+      "reason": "Main removes only the exact case-normalized keyword mute belonging to the authenticated member and bounds JSON bodies to 2 KB."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mutes/keywords",
+      "status": "contracted",
+      "reason": "Main stores case-normalized private keyword mutes, validates 2–80 characters, atomically caps each member at 100 distinct keywords and bounds JSON bodies to 2 KB."
     },
     {
       "method": "GET",
@@ -1099,6 +1297,72 @@
     },
     {
       "method": "GET",
+      "path": "/api/stories",
+      "status": "contracted",
+      "reason": "Main returns only active unexpired Stories visible to the requester, enforcing audience, private profiles, follow relationship and bilateral blocks."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories",
+      "status": "contracted",
+      "reason": "Main verifies the authenticated member and owned Blogger media, enforces the public-media audience boundary, assigns 24-hour expiry, caps active Stories per member and rate-limits creation."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/{storyId}",
+      "status": "contracted",
+      "reason": "Main authorizes deletion only for the Story owner and retains the member-owned Blogger media asset."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/{storyId}",
+      "status": "contracted",
+      "reason": "Main returns only active Stories visible to the requester, applying public/follower audience, private-profile and bilateral block rules."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/{storyId}/viewers",
+      "status": "contracted",
+      "reason": "Main permits only the Story owner to list active Story viewers, enforces expiry, bilateral block exclusions, bounded keyset pagination and per-account read rate limits."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's archive entry without deleting the Story or its Blogger-owned media; the operation is idempotent and rate-limited."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main returns only the authenticated creator's explicitly archived Stories, including after 24-hour expiry, with stable keyset pagination and per-member read rate limits."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main permits archiving only an active, unexpired Story owned by the authenticated member; the write is idempotent, rate-limited and preserves the original audience."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/reaction",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/reaction",
+      "status": "contracted",
+      "reason": "Main restricts reactions to four supported values, rechecks visibility, blocks self-reaction, rate-limits writes and only notifies on a new or changed reaction."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/view",
+      "status": "contracted",
+      "reason": "Main rechecks Story visibility and records one view per viewer and Story idempotently; viewing one's own Story does not create a receipt."
+    },
+    {
+      "method": "GET",
       "path": "/api/topics",
       "status": "contracted",
       "reason": "Reviewed against Main Worker handlers and the canonical Flutter Q&A adapter. Privacy, author, membership and rate-limit enforcement remain owned by Main."
@@ -1220,270 +1484,6 @@
       "path": "/media/proxy",
       "status": "registered-only",
       "reason": "HEAD is supported by the bounded Blogger video proxy for metadata/range capability checks; it remains outside the reviewed public OpenAPI and Flutter SDK surface."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/instances",
-      "status": "contracted",
-      "reason": "Main authenticates the member, limits discovery to the curated instance set and rate-limits remote instance probes."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/resolve",
-      "status": "contracted",
-      "reason": "Main validates the Fediverse handle, rate-limits actor resolution and returns only validated remote actor/profile URLs."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/settings",
-      "status": "contracted",
-      "reason": "Main owns the member's federation enablement, public-profile eligibility and actor settings."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/settings",
-      "status": "contracted",
-      "reason": "Main owns the member's federation enablement, public-profile eligibility and actor settings."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/discovery",
-      "status": "contracted",
-      "reason": "Main returns bounded, authenticated, rate-limited public remote posts from accepted follows with privacy/block filtering and pagination."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/keys/rotate",
-      "status": "contracted",
-      "reason": "Main rotates the authenticated public actor signing key with a strict rate limit and a bounded previous-key overlap."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/follow",
-      "status": "contracted",
-      "reason": "Main requires an enabled federation account, validates remote actor URLs and enqueues signed follow/undo activities."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/federation/follow",
-      "status": "contracted",
-      "reason": "Main requires an enabled federation account, validates remote actor URLs and enqueues signed follow/undo activities."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/publish",
-      "status": "contracted",
-      "reason": "Main publishes only eligible member-owned Blogger posts and returns a conflict when the post cannot be federated."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/follow-requests",
-      "status": "contracted",
-      "reason": "Main exposes only pending inbound follow requests belonging to the authenticated local actor."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/follow-requests/respond",
-      "status": "contracted",
-      "reason": "Main validates the actor and accept/reject decision, requires a public enabled actor and updates only that member's pending request."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/published",
-      "status": "contracted",
-      "reason": "Main lists only the authenticated member's published ActivityPub objects."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/unpublish",
-      "status": "contracted",
-      "reason": "Main removes federation publication for the authenticated member's own Blogger post."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/block",
-      "status": "contracted",
-      "reason": "Main scopes remote actor blocks to the authenticated member and removes related follow state."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/federation/block",
-      "status": "contracted",
-      "reason": "Main scopes remote actor blocks to the authenticated member and removes related follow state."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/replies",
-      "status": "contracted",
-      "reason": "Main rate-limits and bounds replies, requires an accepted public remote post and queues delivery without importing remote media."
-    },
-    {
-      "method": "POST",
-      "path": "/api/federation/interactions",
-      "status": "contracted",
-      "reason": "Main scopes Like/Announce and Undo operations to the authenticated enabled public actor."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/federation/interactions",
-      "status": "contracted",
-      "reason": "Main scopes Like/Announce and Undo operations to the authenticated enabled public actor."
-    },
-    {
-      "method": "GET",
-      "path": "/api/federation/feed",
-      "status": "contracted",
-      "reason": "Main returns public remote posts and boosts only from accepted follows, excluding hidden, blocked and deleted objects."
-    },
-    {
-      "method": "GET",
-      "path": "/api/stories",
-      "status": "contracted",
-      "reason": "Main returns only active unexpired Stories visible to the requester, enforcing audience, private profiles, follow relationship and bilateral blocks."
-    },
-    {
-      "method": "POST",
-      "path": "/api/stories",
-      "status": "contracted",
-      "reason": "Main verifies the authenticated member and owned Blogger media, enforces the public-media audience boundary, assigns 24-hour expiry, caps active Stories per member and rate-limits creation."
-    },
-    {
-      "method": "POST",
-      "path": "/api/stories/view",
-      "status": "contracted",
-      "reason": "Main rechecks Story visibility and records one view per viewer and Story idempotently; viewing one's own Story does not create a receipt."
-    },
-    {
-      "method": "POST",
-      "path": "/api/stories/reaction",
-      "status": "contracted",
-      "reason": "Main restricts reactions to four supported values, rechecks visibility, blocks self-reaction, rate-limits writes and only notifies on a new or changed reaction."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/stories/{storyId}",
-      "status": "contracted",
-      "reason": "Main authorizes deletion only for the Story owner and retains the member-owned Blogger media asset."
-    },
-    {
-      "method": "POST",
-      "path": "/api/mutes",
-      "status": "contracted",
-      "reason": "Main creates an idempotent requester-owned mute edge after validating a distinct existing member; atomically caps each owner at 500 muted accounts and bounds JSON bodies to 2 KB."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/mutes",
-      "status": "contracted",
-      "reason": "Main removes only the authenticated requester's mute edge, bounds JSON bodies to 2 KB and does not restore follow relationships."
-    },
-    {
-      "method": "POST",
-      "path": "/api/mutes/keywords",
-      "status": "contracted",
-      "reason": "Main stores case-normalized private keyword mutes, validates 2–80 characters, atomically caps each member at 100 distinct keywords and bounds JSON bodies to 2 KB."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/mutes/keywords",
-      "status": "contracted",
-      "reason": "Main removes only the exact case-normalized keyword mute belonging to the authenticated member and bounds JSON bodies to 2 KB."
-    },
-    {
-      "method": "GET",
-      "path": "/api/stories/{storyId}/viewers",
-      "status": "contracted",
-      "reason": "Main permits only the Story owner to list active Story viewers, enforces expiry, bilateral block exclusions, bounded keyset pagination and per-account read rate limits."
-    },
-    {
-      "method": "GET",
-      "path": "/api/stories/{storyId}",
-      "status": "contracted",
-      "reason": "Main returns only active Stories visible to the requester, applying public/follower audience, private-profile and bilateral block rules."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/stories/reaction",
-      "status": "contracted",
-      "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
-    },
-    {
-      "method": "POST",
-      "path": "/api/bookmarks",
-      "status": "contracted",
-      "reason": "Main accepts idempotent saves only for currently visible Blogger, native or public federated posts; visibility, bilateral blocks and moderation are rechecked."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/bookmarks",
-      "status": "contracted",
-      "reason": "Main removes only the authenticated member's bookmark and that member's private collection memberships; underlying posts and other members' bookmarks remain untouched."
-    },
-    {
-      "method": "GET",
-      "path": "/api/bookmark-collections",
-      "status": "contracted",
-      "reason": "Main returns only the authenticated owner's private collections and item counts."
-    },
-    {
-      "method": "POST",
-      "path": "/api/bookmark-collections",
-      "status": "contracted",
-      "reason": "Main creates a private collection with an owner-scoped unique name, bounded description and rate limit."
-    },
-    {
-      "method": "GET",
-      "path": "/api/bookmark-collections/{collectionId}",
-      "status": "contracted",
-      "reason": "Main reads collection metadata only when the authenticated member owns the collection."
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/bookmark-collections/{collectionId}",
-      "status": "contracted",
-      "reason": "Main updates an owned collection's name and description with owner-scoped uniqueness."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/bookmark-collections/{collectionId}",
-      "status": "contracted",
-      "reason": "Main deletes only the owned collection and cascades its organization metadata without deleting bookmarks."
-    },
-    {
-      "method": "GET",
-      "path": "/api/bookmark-collections/{collectionId}/items",
-      "status": "contracted",
-      "reason": "Main lists only still-visible bookmarks in the owned collection, with cursor pagination, bounded text/tag search and private tags/notes."
-    },
-    {
-      "method": "POST",
-      "path": "/api/bookmark-collections/{collectionId}/items",
-      "status": "contracted",
-      "reason": "Main adds only an existing visible bookmark to the owned collection; private tags and notes are bounded and upserted idempotently."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/bookmark-collections/{collectionId}/items",
-      "status": "contracted",
-      "reason": "Main removes collection membership only and preserves the underlying bookmark."
-    },
-    {
-      "method": "GET",
-      "path": "/api/stories/archive",
-      "status": "contracted",
-      "reason": "Main returns only the authenticated creator's explicitly archived Stories, including after 24-hour expiry, with stable keyset pagination and per-member read rate limits."
-    },
-    {
-      "method": "POST",
-      "path": "/api/stories/archive",
-      "status": "contracted",
-      "reason": "Main permits archiving only an active, unexpired Story owned by the authenticated member; the write is idempotent, rate-limited and preserves the original audience."
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/stories/archive",
-      "status": "contracted",
-      "reason": "Main removes only the authenticated member's archive entry without deleting the Story or its Blogger-owned media; the operation is idempotent and rate-limited."
     }
   ],
   "candidateSourceRef": null
