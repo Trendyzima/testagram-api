@@ -44,8 +44,11 @@ for (const route of contracted) {
   const federationRoute = route.path.startsWith("/api/federation/") &&
     federationWorker.includes('path === "' + route.path + '"') &&
     federationWorker.includes('request.method === "' + route.method + '"');
+  const bookmarkCollectionRoute = route.path.startsWith("/api/bookmark-collections/{collectionId}") &&
+    worker.includes('const bookmarkCollectionMatch=p.match(/^\\/api\\/bookmark-collections\\/([A-Za-z0-9_-]{1,80})(\\/items)?$/);') &&
+    worker.includes((route.path.endsWith("/items") ? "if(isItems&&r.method===\"" : "if(!isItems&&r.method===\"") + route.method + "\")");
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || bookmarkCollectionRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
