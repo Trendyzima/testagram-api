@@ -509,7 +509,7 @@ void main() {
         return http.Response('{}', 200);
       }),
     );
-    await client.getStoryArchive(limit: 25, before: '2026-12-29 10:00:00\nstory_123');
+    await client.listStoryArchive(limit: 25, before: '2026-12-29 10:00:00\nstory_123');
     await client.archiveStory('story_123');
     await client.unarchiveStory('story_123');
     expect(requests.map((request) => request.url.path).toList(), [
