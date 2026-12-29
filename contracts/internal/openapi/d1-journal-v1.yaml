@@ -18,7 +18,7 @@ info:
 
     Resource limits: 8 KiB request bodies, 1 MiB total state, 1,000 retained
     commands, a maximum 24-hour command lifetime, seven-day terminal-record
-    retention, and two-minute leases. The service never executes SQL.
+    retention, and two-minute leases, 2,000 retained nonces with a ten-minute nonce lifetime, and five-minute timestamp skew. Actor IDs match ^[A-Za-z0-9._:-]{1,128}$. The service never executes SQL.
 servers:
   - url: https://ingest.blueski.top
     description: Private path-routed origin; /v1/journal is not currently exposed
@@ -228,6 +228,7 @@ components:
           type: string
           minLength: 1
           maxLength: 128
+          pattern: "^[A-Za-z0-9._:-]{1,128}$"
         post_key:
           type: string
           minLength: 1
@@ -335,7 +336,7 @@ components:
     D1JournalAckRequest:
       type: object
       additionalProperties: false
-      required: [command_id, lease_id, status, reason]
+      required: [command_id, lease_id, status]
       properties:
         command_id:
           type: string
