@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "40f9cf3f94fb81ce02a8c722bf69087978845351",
+  "sourceRef": "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -1406,6 +1406,24 @@
       "path": "/api/stories/reaction",
       "status": "contracted",
       "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main returns only the authenticated creator's explicitly archived Stories, including after 24-hour expiry, with stable keyset pagination and per-member read rate limits."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main permits archiving only an active, unexpired Story owned by the authenticated member; the write is idempotent, rate-limited and preserves the original audience."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/archive",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated member's archive entry without deleting the Story or its Blogger-owned media; the operation is idempotent and rate-limited."
     }
   ],
   "candidateSourceRef": null
