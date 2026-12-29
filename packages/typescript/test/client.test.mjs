@@ -323,6 +323,43 @@ test("rejects invalid member profile pagination and handles before fetch", async
 });
 
 
+test("lists, archives and unarchives creator-owned Stories through Main", async () => {
+  const requests = [];
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async (url, init) => {
+      requests.push({ url: String(url), init });
+      return new Response("{}", { status: 200 });
+    },
+  });
+  await client.listStoryArchive(25, "2026-12-29 10:00:00\nstory_123");
+  await client.archiveStory("story_123");
+  await client.unarchiveStory("story_123");
+  assert.deepEqual(requests.map(({ url }) => new URL(url).pathname), [
+    "/api/stories/archive", "/api/stories/archive", "/api/stories/archive",
+  ]);
+  assert.equal(new URL(requests[0].url).searchParams.get("limit"), "25");
+  assert.equal(new URL(requests[0].url).searchParams.get("before"), "2026-12-29 10:00:00\nstory_123");
+  assert.equal(requests[1].init.method, "POST");
+  assert.equal(requests[2].init.method, "DELETE");
+  assert.deepEqual(JSON.parse(requests[1].init.body), { storyId: "story_123" });
+  assert.deepEqual(JSON.parse(requests[2].init.body), { storyId: "story_123" });
+  assert.ok(requests.every(({ init }) =>
+    new Headers(init.headers).get("authorization") === "Bearer main-access-token"));
+});
+
+test("rejects invalid Story archive IDs and pagination before fetch", () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    getAccessToken: () => "main-access-token",
+    fetch: async () => { throw new Error("fetch must not be called"); },
+  });
+  assert.throws(() => client.listStoryArchive(51), /Story archive pagination/);
+  assert.throws(() => client.archiveStory("../bad"), /Story ID/);
+  assert.throws(() => client.unarchiveStory(""), /Story ID/);
+});
+
 test("lists, creates and deletes answer citations through the canonical Main route", async () => {
   const requests = [];
   const client = new TestagramApiClient({

@@ -354,6 +354,32 @@ export class TestagramApiClient {
     return this.delete<T>("/api/blocks", { userId });
   }
 
+  listStoryArchive<T = unknown>(limit = 50, before?: string): Promise<T> {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50 ||
+        (before !== undefined && before.length > 160)) {
+      throw new Error("Invalid Story archive pagination");
+    }
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (before) query.set("before", before);
+    return this.get<T>("/api/stories/archive?" + query.toString(), true);
+  }
+
+  archiveStory<T = unknown>(storyId: string): Promise<T> {
+    const id = storyId.trim();
+    if (!id || id.length > 128 || [...id].some((char) => !/[A-Za-z0-9_-]/.test(char))) {
+      throw new Error("Invalid Story ID");
+    }
+    return this.post<T>("/api/stories/archive", { storyId: id });
+  }
+
+  unarchiveStory<T = unknown>(storyId: string): Promise<T> {
+    const id = storyId.trim();
+    if (!id || id.length > 128 || [...id].some((char) => !/[A-Za-z0-9_-]/.test(char))) {
+      throw new Error("Invalid Story ID");
+    }
+    return this.delete<T>("/api/stories/archive", { storyId: id });
+  }
+
   listFollowRequests<T = unknown>(): Promise<T> {
     return this.get<T>("/api/follow-requests", true);
   }
@@ -393,6 +419,7 @@ export const endpoints = {
   memberActivity: "/api/members/activity",
   memberFollows: "/api/follows",
   memberFollowRequests: "/api/follow-requests",
+  storyArchive: "/api/stories/archive",
   memberBlocks: "/api/blocks",
   memberFollowers: "/api/followers",
   memberFollowing: "/api/following",

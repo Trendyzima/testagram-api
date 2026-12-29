@@ -499,6 +499,47 @@ void main() {
     client.close();
   });
 
+  test('lists, archives and unarchives creator-owned Stories through Main', () async {
+    final requests = <http.Request>[];
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{}', 200);
+      }),
+    );
+    await client.listStoryArchive(limit: 25, before: '2026-12-29 10:00:00\nstory_123');
+    await client.archiveStory('story_123');
+    await client.unarchiveStory('story_123');
+    expect(requests.map((request) => request.url.path).toList(), [
+      '/api/stories/archive', '/api/stories/archive', '/api/stories/archive',
+    ]);
+    expect(requests[0].url.queryParameters, {
+      'limit': '25',
+      'before': '2026-12-29 10:00:00\nstory_123',
+    });
+    expect(requests[1].method, 'POST');
+    expect(requests[2].method, 'DELETE');
+    expect(jsonDecode(requests[1].body), {'storyId': 'story_123'});
+    expect(jsonDecode(requests[2].body), {'storyId': 'story_123'});
+    expect(requests.every((request) =>
+        request.headers['authorization'] == 'Bearer main-access-token'), isTrue);
+    client.close();
+  });
+
+  test('rejects invalid Story archive IDs and pagination before network access', () {
+    final client = TestagramApiClient(
+      baseUri: Uri.parse('https://api.blueski.top'),
+      tokenProvider: () async => 'main-access-token',
+      httpClient: MockClient((_) async => throw StateError('network must not run')),
+    );
+    expect(() => client.listStoryArchive(limit: 51), throwsArgumentError);
+    expect(() => client.archiveStory('../bad'), throwsArgumentError);
+    expect(() => client.unarchiveStory(''), throwsArgumentError);
+    client.close();
+  });
+
   test('lists, creates and deletes answer citations through Main', () async {
     final requests = <http.Request>[];
     final client = TestagramApiClient(

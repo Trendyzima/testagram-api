@@ -81,6 +81,7 @@ for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testa
 }
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
+assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
 assert.ok(sources.repositories.main.sourcePaths.includes("tool/test_vps_video_ingestion.mjs"));
 assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
@@ -164,7 +165,7 @@ for (const operation of [
   "getCanonicalPost", "getCanonicalPostInteractions", "getMemberProfile", "getMemberProfileLinks", "updateMemberProfileLinks",
   "getMemberProfilePosts", "getMemberActivity", "getMemberConnections",
   "followMember", "unfollowMember", "blockMember", "unblockMember",
-  "decideFollowRequest",
+  "decideFollowRequest", "listStoryArchive", "archiveStory", "unarchiveStory",
 ]) {
   assert.ok(dartClient.includes(operation), "Dart SDK missing native profile operation: " + operation);
   assert.ok(tsClient.includes(operation), "TypeScript SDK missing native profile operation: " + operation);
@@ -173,7 +174,7 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "data-centre": ["Trendyzima/Testagram-data-centre-", "1c5181d6ffb8ef87b35a1f2b3329a0b937bdd610"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "40f9cf3f94fb81ce02a8c722bf69087978845351"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "5286043f4ffa47f9f4e63f2e5c34d73562452037"],
   "actions-rank": ["Trendyzima/actions-rank", "20de7d32aac6a4b74dd9136b3968c3af0b760b39"],
   "federation": ["Trendyzima/federation", "d912bd4d70747909e608abb4bb1e1b48d6cdda38"],

@@ -78,7 +78,7 @@ test("the shared Flutter media path does not depend on the retired video service
 
 
 test("Stories routes are contracted against the exact merged Main implementation", () => {
-  const acceptedMain = "40f9cf3f94fb81ce02a8c722bf69087978845351";
+  const acceptedMain = "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382";
   assert.equal(inventory.sourceRef, acceptedMain);
   assert.equal(sources.repositories.main.ref, acceptedMain);
   assert.equal(inventory.candidateSourceRef, null);
@@ -92,6 +92,9 @@ test("Stories routes are contracted against the exact merged Main implementation
     ["GET", "/api/stories/{storyId}"],
     ["GET", "/api/stories/{storyId}/viewers"],
     ["DELETE", "/api/stories/{storyId}"],
+    ["GET", "/api/stories/archive"],
+    ["POST", "/api/stories/archive"],
+    ["DELETE", "/api/stories/archive"],
   ];
   for (const [method, path] of expected) {
     const route = inventory.routes.find(item => item.method === method && item.path === path);
@@ -103,6 +106,7 @@ test("Stories routes are contracted against the exact merged Main implementation
     "src/stories.tsx",
     "src/stories.css",
     "worker/migrations/20261229_ephemeral_stories.sql",
+    "worker/migrations/20261229_story_archive.sql",
     "tool/test_stories_contract.mjs",
     "tool/test_mutes_contract.mjs",
     "tool/test-settings-hub.mjs",
@@ -114,6 +118,11 @@ test("Stories routes are contracted against the exact merged Main implementation
   assert.match(spec, /followers-only Stories are text-only/);
   assert.match(spec, /bilateral block exclusions/);
   assert.match(spec, /idempotent per viewer and Story/);
+  assert.match(spec, /explicitly archived by their creator/);
+  assert.match(spec, /owner-only after the normal 24-hour feed expiry/);
+  assert.match(spec, /creator's private archive/);
+  assert.match(spec, /stable keyset pagination/);
+  assert.match(spec, /Story archive/);
   assert.match(spec, /Only the Story owner can remove an active Story/);
 });
 
