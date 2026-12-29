@@ -1,0 +1,354 @@
+openapi: 3.1.0
+info:
+  title: Blueski bounded D1 command journal protocol
+  version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+    url: https://opensource.org/license/mit/
+  description: |
+    Private Main-to-Instabox command-journal protocol. This is not a public
+    product API and is not a general-purpose database or SQL mirror. The only
+    accepted operation is reaction.set.v1, representing an idempotent desired
+    Like/Unlike state. Main remains the sole authorization and replay authority
+    and applies commands to D1 before acknowledging them.
+
+    The journal service binds to loopback only and requires a Cloudflare Access
+    service token plus HMAC-SHA256 request authentication. The private
+    ingest.blueski.top /v1/journal path is not configured. D1_JOURNAL_ENABLED
+    remains false until the dedicated D1 migration, private ingress, verified
+    account-specific D1 write-capacity classification and staging replay
+    verification are complete.
+
+    Resource limits: 8 KiB request bodies, 1 MiB total state, 1,000 retained
+    commands, a maximum 24-hour command lifetime, seven-day terminal-record
+    retention, and two-minute leases, 2,000 retained nonces with a ten-minute nonce lifetime, and five-minute timestamp skew. Actor IDs match ^[A-Za-z0-9._:-]{1,128}$. The service never executes SQL.
+servers:
+  - url: https://ingest.blueski.top
+    description: Private path-routed origin; /v1/journal is not currently exposed
+paths:
+  /healthz:
+    get:
+      operationId: getD1JournalHealth
+      summary: Check local journal process liveness
+      description: Loopback-only process health check; not routed through the public ingress.
+      security: []
+      responses:
+        "200":
+          description: Journal process is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status:
+                    const: ok
+        "405":
+          description: Method not allowed
+  /readyz:
+    get:
+      operationId: getD1JournalReadiness
+      summary: Check local journal state readiness
+      description: Loopback-only readiness check; not routed through the public ingress.
+      security: []
+      responses:
+        "200":
+          description: Journal state is readable and within configured bounds
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status:
+                    const: ready
+        "503":
+          description: Journal state is not ready
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status:
+                    const: not_ready
+        "405":
+          description: Method not allowed
+  /v1/journal/commands:
+    post:
+      operationId: submitD1JournalCommand
+      summary: Persist an idempotent reaction.set.v1 desired-state command
+      description: |
+        Main submits a command only after classifying an eligible D1 write
+        capacity failure. The server rejects every operation except
+        reaction.set.v1. command_id is the idempotency key; a repeated ID with
+        the same canonical payload returns the existing record, while a
+        conflicting payload is rejected. expires_at must be later than
+        created_at and no more than 24 hours after it. The server computes and
+        stores payload_sha256; callers cannot supply or override that digest.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/D1JournalSubmitCommand"
+      responses:
+        "202":
+          description: Command persisted or existing idempotent command returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/D1JournalCommandReceipt"
+        "400":
+          description: Invalid command payload
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "409":
+          description: Command ID conflicts with a different canonical payload
+        "413":
+          description: Request body exceeds 8 KiB
+        "507":
+          description: Bounded journal capacity reached
+  /v1/journal/lease:
+    post:
+      operationId: leaseD1JournalCommands
+      summary: Lease an ordered batch of pending commands to Main
+      description: |
+        Only Main leases commands. A lease contains one to twenty commands in
+        monotonically increasing sequence order and lasts two minutes. An
+        unexpired lease fences a second lease request. Expired leases return to
+        pending state. Main must check the D1 applied-command ledger before
+        replay, revalidate the actor and post authorization, apply the desired
+        state idempotently, and acknowledge only after the D1 transaction
+        commits.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/D1JournalLeaseRequest"
+      responses:
+        "200":
+          description: Ordered command batch leased to Main
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/D1JournalLeaseResponse"
+        "400":
+          description: Invalid lease request
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "409":
+          description: Another unexpired lease is active
+        "413":
+          description: Request body exceeds 8 KiB
+  /v1/journal/ack:
+    post:
+      operationId: acknowledgeD1JournalCommand
+      summary: Acknowledge a replayed command after Main's D1 transaction
+      description: |
+        Main acknowledges applied or rejected only after checking the durable
+        D1 ledger and current authorization. The command and lease IDs must
+        match the active lease. Duplicate acknowledgements for the same
+        terminal status are idempotent. Acknowledgement does not authorize the
+        journal to execute SQL or mutate D1 directly.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramHmacTimestamp: []
+          TestagramHmacNonce: []
+          TestagramHmacSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/D1JournalAckRequest"
+      responses:
+        "200":
+          description: Command acknowledgement persisted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/D1JournalAckReceipt"
+        "400":
+          description: Invalid acknowledgement
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "409":
+          description: Command lease or acknowledgement state conflict
+        "413":
+          description: Request body exceeds 8 KiB
+components:
+  securitySchemes:
+    CloudflareAccessClientId:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Id
+      description: Cloudflare Access service-token client ID.
+    CloudflareAccessClientSecret:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Secret
+      description: Cloudflare Access service-token client secret.
+    TestagramHmacTimestamp:
+      type: apiKey
+      in: header
+      name: X-Testagram-Timestamp
+      description: Unix timestamp in seconds; maximum five-minute clock skew.
+    TestagramHmacNonce:
+      type: apiKey
+      in: header
+      name: X-Testagram-Nonce
+      description: Unique 16-128 character nonce; retained for ten minutes, maximum 2,000 records.
+    TestagramHmacSignature:
+      type: apiKey
+      in: header
+      name: X-Testagram-Signature
+      description: Lowercase hexadecimal HMAC-SHA256 of METHOD, escaped path, timestamp, nonce and SHA-256 body digest separated by newline characters.
+  schemas:
+    D1JournalCommand:
+      type: object
+      required: [command_id, operation, actor_id, post_key, liked, created_at, expires_at]
+      properties:
+        command_id:
+          type: string
+          minLength: 16
+          maxLength: 96
+          pattern: "^[A-Za-z0-9_-]+$"
+        operation:
+          const: reaction.set.v1
+        actor_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: "^[A-Za-z0-9._:-]{1,128}$"
+        post_key:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        liked:
+          type: boolean
+        created_at:
+          type: integer
+          minimum: 1
+          description: Unix timestamp in seconds.
+        expires_at:
+          type: integer
+          minimum: 1
+          description: Unix timestamp in seconds; no more than 86,400 seconds after created_at.
+    D1JournalSubmitCommand:
+      allOf:
+        - $ref: "#/components/schemas/D1JournalCommand"
+      unevaluatedProperties: false
+    D1JournalCommandReceipt:
+      type: object
+      additionalProperties: false
+      required: [command_id, status, duplicate]
+      properties:
+        command_id:
+          type: string
+          minLength: 16
+          maxLength: 96
+        status:
+          type: string
+          enum: [pending, leased, applied, rejected]
+        duplicate:
+          type: boolean
+    D1JournalLeaseRequest:
+      type: object
+      additionalProperties: false
+      required: [lease_id, limit]
+      properties:
+        lease_id:
+          type: string
+          minLength: 16
+          maxLength: 96
+          pattern: "^[A-Za-z0-9_-]+$"
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 20
+    D1JournalLeasedCommand:
+      allOf:
+        - $ref: "#/components/schemas/D1JournalCommand"
+        - type: object
+          required: [payload_sha256, sequence, status, lease_id, lease_until, attempts]
+          properties:
+            payload_sha256:
+              type: string
+              pattern: "^[a-f0-9]{64}$"
+            sequence:
+              type: integer
+              minimum: 1
+            status:
+              const: leased
+            lease_id:
+              type: string
+              minLength: 16
+              maxLength: 96
+              pattern: "^[A-Za-z0-9_-]+$"
+            lease_until:
+              type: integer
+              minimum: 1
+              description: Unix timestamp in seconds.
+            attempts:
+              type: integer
+              minimum: 1
+      unevaluatedProperties: false
+    D1JournalLeaseResponse:
+      type: object
+      additionalProperties: false
+      required: [lease_id, commands]
+      properties:
+        lease_id:
+          type: string
+          minLength: 16
+          maxLength: 96
+        commands:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/D1JournalLeasedCommand"
+    D1JournalAckRequest:
+      type: object
+      additionalProperties: false
+      required: [command_id, lease_id, status]
+      properties:
+        command_id:
+          type: string
+          minLength: 16
+          maxLength: 96
+        lease_id:
+          type: string
+          minLength: 16
+          maxLength: 96
+        status:
+          type: string
+          enum: [applied, rejected]
+        reason:
+          type: string
+          maxLength: 128
+    D1JournalAckReceipt:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          const: acknowledged

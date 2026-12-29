@@ -82,6 +82,9 @@ for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testa
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
+assert.ok(sources.repositories.main.sourcePaths.includes("worker/d1-journal.ts"));
+assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261227_d1_like_journal.sql"));
+assert.ok(sources.repositories.main.sourcePaths.includes("tool/test_d1_like_journal.mjs"));
 assert.ok(sources.repositories.main.sourcePaths.includes("tool/test_vps_video_ingestion.mjs"));
 assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(sources.repositories["video-worker"].sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
@@ -173,15 +176,15 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "data-centre": ["Trendyzima/Testagram-data-centre-", "1c5181d6ffb8ef87b35a1f2b3329a0b937bdd610"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "5286043f4ffa47f9f4e63f2e5c34d73562452037"],
-  "actions-rank": ["Trendyzima/actions-rank", "20de7d32aac6a4b74dd9136b3968c3af0b760b39"],
-  "federation": ["Trendyzima/federation", "d912bd4d70747909e608abb4bb1e1b48d6cdda38"],
-  "cdn": ["Trendyzima/cdn-", "43fdeac0616ba964addc34bcf8b66dc0e4bc4cd7"],
-  "algorithm": ["Trendyzima/the-algorithm", "9f5ab28376c5a166b6f2048d992a8dc1a6f8bb45"],
-  "community-notes": ["Trendyzima/communitynotes", "89362ffc3767328223f465e9bc0cce0aefb3b4b3"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "168449682be9100c87d256b4ecbbca13b634854e"]
+  "data-centre": ["Trendyzima/Testagram-data-centre-", "c0705db52d5f2063549d7ac5af3b1af04608a362"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "2ce5408e6f7a50022985e8d76566252145f33951"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "8cafb9f0760604d87144814c690154648cc7ca5d"],
+  "actions-rank": ["Trendyzima/actions-rank", "3065d45427edc8f04abb907b6872a685829faed4"],
+  "federation": ["Trendyzima/federation", "9b49283eac897369467717d9c60a44bddc81f1b8"],
+  "cdn": ["Trendyzima/cdn-", "bac7b96d64050668447635145d00b075c2398cf3"],
+  "algorithm": ["Trendyzima/the-algorithm", "6d09ca6fc6c212bcc854d57b384edcdf824bab84"],
+  "community-notes": ["Trendyzima/communitynotes", "b3c61719e32d29345ef7339eb56ddcbfabf4d6ae"],
+  "video-worker": ["Trendyzima/Testagram-backend-", "a1d13c769acd1d578b1876a5ac3dd9607ddcc86b"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
@@ -194,12 +197,12 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "8015d4af04001efc93e66c8a902962974beecc46",
-  "Main's Actions Rank integration must match the reviewed v101 immutable CI pin");
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "3065d45427edc8f04abb907b6872a685829faed4",
+  "Main's Actions Rank integration must match the reviewed v114 immutable CI pin");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
-assert.equal(videoWorker.integrationMode, "bounded-temporary-blogger-video-feed-metadata-ingestion-and-injection-only");
+assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal");
 assert.equal(videoWorker.maxScratchTtlSeconds, 14400);
 assert.equal(videoWorker.deleteAfterMainAck, true);
 assert.equal(videoWorker.defaultSpoolMaxBytes, 10485760);
@@ -209,6 +212,30 @@ assert.equal(videoWorker.persistentStateAllowed, false);
 assert.equal(videoWorker.publicApiAllowed, false);
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/d1-journal/main.go"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/d1-journal/main_test.go"));
+assert.deepEqual(videoWorker.d1Journal.allowedOperations, ["reaction.set.v1"]);
+assert.equal(videoWorker.d1Journal.enabledByDefault, false);
+assert.equal(videoWorker.d1Journal.runtimeEnabled, false);
+assert.equal(videoWorker.d1Journal.commandTtlSeconds, 86400);
+assert.equal(videoWorker.d1Journal.maxStateBytes, 1048576);
+assert.equal(videoWorker.d1Journal.maxCommands, 1000);
+assert.equal(videoWorker.d1Journal.maxRequestBytes, 8192);
+assert.equal(videoWorker.d1Journal.leaseSeconds, 120);
+assert.equal(videoWorker.d1Journal.maxNonces, 2000);
+assert.equal(videoWorker.d1Journal.nonceRetentionSeconds, 600);
+assert.equal(videoWorker.d1Journal.timestampSkewSeconds, 300);
+assert.equal(videoWorker.d1Journal.hmacSha256Required, true);
+assert.equal(videoWorker.d1Journal.cloudflareAccessServiceTokenRequired, true);
+assert.equal(videoWorker.d1Journal.listener, "loopback-only");
+assert.equal(videoWorker.d1Journal.privateIngressConfigured, false);
+assert.equal(videoWorker.d1Journal.executesSql, false);
+assert.equal(videoWorker.d1Journal.publicApiAllowed, false);
+assert.equal(architecture.runtime.instabox_d1_journal.enabled, false);
+assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1"]);
+assert.ok(apiGovernance.api_surfaces.d1_command_journal.contract_file.endsWith("d1-journal-v1.yaml"));
+assert.match(apiGovernance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
+assert.match(apiGovernance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
 assert.ok(!videoWorker.sourcePaths.some((path) => path.startsWith("video-ingestion/")),
   "retired Python video-worker paths must not remain in the source lock");
 assert.equal(architecture.runtime.mobile_auth.authority, "Main Worker and Cloudflare D1");

@@ -78,11 +78,12 @@ test("the shared Flutter media path does not depend on the retired video service
 
 
 test("Stories routes are contracted against the exact merged Main implementation", () => {
-  const acceptedMain = "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382";
+  const acceptedMain = "2ce5408e6f7a50022985e8d76566252145f33951";
   assert.equal(inventory.sourceRef, acceptedMain);
   assert.equal(sources.repositories.main.ref, acceptedMain);
-  assert.equal(inventory.candidateSourceRef, "b7c80cfca05853f687ea27a1e95f8cfbefc207e");
-  assert.equal(sources.repositories.main.candidateRef, "b7c80cfca05853f687ea27a1e95f8cfbefc207e");
+  assert.equal(inventory.candidateSourceRef, null);
+  assert.equal(sources.repositories.main.candidateRef, null);
+  assert.deepEqual(sources.repositories.main.candidateSourcePaths, []);
   const expected = [
     ["GET", "/api/stories"],
     ["POST", "/api/stories"],
@@ -126,6 +127,37 @@ test("Stories routes are contracted against the exact merged Main implementation
   assert.match(spec, /Only the Story owner can remove an active Story/);
 });
 
+
+test("private bookmark collections are contracted against merged Main", () => {
+  const expected = [
+    ["GET", "/api/bookmarks"],
+    ["POST", "/api/bookmarks"],
+    ["DELETE", "/api/bookmarks"],
+    ["GET", "/api/bookmark-collections"],
+    ["POST", "/api/bookmark-collections"],
+    ["GET", "/api/bookmark-collections/{collectionId}"],
+    ["PATCH", "/api/bookmark-collections/{collectionId}"],
+    ["DELETE", "/api/bookmark-collections/{collectionId}"],
+    ["GET", "/api/bookmark-collections/{collectionId}/items"],
+    ["POST", "/api/bookmark-collections/{collectionId}/items"],
+    ["DELETE", "/api/bookmark-collections/{collectionId}/items"],
+  ];
+  for (const [method, path] of expected) {
+    const route = inventory.routes.find(item => item.method === method && item.path === path);
+    assert.equal(route?.status, "contracted", method + " " + path + " must be contracted only after Main merge");
+    assert.ok(route.reason && route.reason.length >= 40, "Bookmark collection route must document owner/privacy semantics");
+    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing bookmark collection operation " + method + " " + path);
+  }
+  for (const path of [
+    "src/bookmark-collections.tsx",
+    "src/bookmark-collections.css",
+    "worker/migrations/20261229_private_bookmark_collections.sql",
+    "tool/test_private_bookmark_collections.mjs",
+    "tool/test_bookmark_collections_ui.mjs",
+  ]) assert.ok(sources.repositories.main.sourcePaths.includes(path), "Main source lock is missing merged bookmark collection source " + path);
+  assert.match(spec, /BookmarkCollection/);
+  assert.match(spec, /private collection/);
+});
 
 test("member and keyword mute controls are contracted with private ownership semantics", () => {
   const expected = [

@@ -74,6 +74,15 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("tool/test_vps_video_ingestion.mjs", SOURCES["repositories"]["main"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
+        journal = GOVERNANCE["api_surfaces"]["d1_command_journal"]
+        self.assertEqual(journal["operation_allowlist"], ["reaction.set.v1"])
+        self.assertIn("D1_JOURNAL_ENABLED remains false", journal["status"])
+        self.assertEqual(journal["limits"]["max_state_bytes"], 1048576)
+        self.assertEqual(journal["limits"]["max_commands"], 1000)
+        self.assertIn("cmd/d1-journal/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
+        self.assertIn("cmd/d1-journal/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
+        self.assertIn("reaction.set.v1", GOVERNANCE["repositories"][8]["apiDirection"])
+        self.assertIn("outside the approved VPS runtime boundary", GOVERNANCE["api_surfaces"]["optional_federation_relay"]["status"])
 
     def test_instabox_provider_api_contract_keeps_credentials_and_roles_separate(self):
         provider = (ROOT / "docs/INSTABOX_MACHINE_API_CONTRACT.md").read_text()

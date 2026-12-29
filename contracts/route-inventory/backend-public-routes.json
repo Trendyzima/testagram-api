@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382",
+  "sourceRef": "2ce5408e6f7a50022985e8d76566252145f33951",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -1486,5 +1486,5 @@
       "reason": "Main removes only the authenticated member's archive entry without deleting the Story or its Blogger-owned media; the operation is idempotent and rate-limited."
     }
   ],
-  "candidateSourceRef": "b7c80cfca05853f687ea27a1e95f8cfbefc207e"
+  "candidateSourceRef": null
 }

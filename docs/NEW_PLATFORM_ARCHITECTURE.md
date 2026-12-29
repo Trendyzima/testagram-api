@@ -19,7 +19,7 @@ Blueski is a new social platform built as one coherent product across ten reposi
 - **CDN compatibility — `Trendyzima/cdn-`:** Blogger playback, redirect, range, content-type and cache-isolation compatibility tests. It is not a media origin or byte proxy.
 - **Algorithm — `Trendyzima/the-algorithm`:** deterministic ranking components, research and offline evaluation. Main supplies authorized candidate IDs and rechecks visibility after ranking.
 - **Community Notes — `Trendyzima/communitynotes`:** note methodology, contribution quality and scoring evaluation. Main owns product records, identity, permissions, moderation and appeals.
-- **Video staging — `Trendyzima/Testagram-backend-`:** optional, tightly bounded metadata-only video-feed discovery/staging worker. It may not store or proxy video bytes, own identity, or become a general backend. Temporary job scratch has a maximum four-hour TTL and hard resource quotas.
+- **Video staging and D1 continuity — `Trendyzima/Testagram-backend-`:** the optional metadata-only Blogger video-feed worker keeps a bounded 10 MiB/100-file spool with a four-hour maximum TTL and deletes manifests after Main's durable D1 acknowledgment. A separate source-only journal is restricted to `reaction.set.v1` Like/Unlike desired-state commands, with a 24-hour command TTL, 1 MiB/1,000-record cap, HMAC and Cloudflare Access protection, and no SQL execution. The journal remains disabled until its private ingress, D1 migration, account-specific quota classification and staging replay/idempotency checks are verified. Neither component may store or proxy video bytes, own identity, or become a general backend.
 - **Data lifecycle conformance — `Trendyzima/Testagram-data-centre-`:** platform lifecycle, retention, deletion, recovery, privacy and resource-boundary test fixtures. It is not a data centre runtime, independent database or storage origin.
 
 ## Runtime connection model
@@ -32,15 +32,16 @@ Blueski is a new social platform built as one coherent product across ten reposi
 6. Community Notes scoring is advisory. Notes never rewrite source posts; Main owns contribution, rating, status, appeal and audit records.
 7. Federation protocol code is called by Main-owned handlers. Only consented, eligible public content is exported.
 8. Video discovery is an optional accelerator. Main signs bounded jobs, independently re-fetches and verifies every candidate, and stores accepted metadata in D1. If staging is unavailable, normal Main/Blogger synchronization continues.
-9. Actions Rank coordinates build-time checks and immutable compatibility evidence. CI ledger events are not a production message bus and cannot mutate production state.
-10. Data Centre fixtures test lifecycle and privacy invariants against the new platform contracts without becoming a production data plane.
+9. D1 write continuity uses a separate disabled-by-default bounded journal for `reaction.set.v1` only. Main revalidates authorization, applies commands idempotently in D1 and acknowledges after commit; the journal never executes SQL or becomes a generic mirror.
+10. Actions Rank coordinates build-time checks and immutable compatibility evidence. CI ledger events are not a production message bus and cannot mutate production state.
+11. Data Centre fixtures test lifecycle and privacy invariants against the new platform contracts without becoming a production data plane.
 
 ## Cross-organ integration rules
 
 - Pin every cross-repository dependency to a full immutable commit SHA.
 - Keep one canonical owner for each API, schema, identity, data model and runtime capability.
 - No client calls auxiliary repositories directly.
-- No second identity provider, product database, API gateway, media origin or general-purpose VPS backend.
+- No second identity provider, product database, API gateway, media origin or general-purpose VPS backend. The VPS is limited to bounded video metadata staging and the disabled allowlisted D1 command journal; no outbound ActivityPub relay is approved for activation without explicit user authorization.
 - Events are versioned, schema-validated, idempotent and metadata-only. Missing evidence is pending or blocked, never a pass.
 - Fail closed on authorization, ownership, privacy, signature or canonical-media verification errors.
 - Every client-facing capability must have a typed request/response schema, authentication and authorization rules, ownership semantics, error model, rate/abuse controls, and producer/consumer tests.

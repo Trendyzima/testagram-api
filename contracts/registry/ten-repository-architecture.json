@@ -110,7 +110,40 @@
       "githubTargetRole": "repository webhooks, CI, immutable source pins, contract validation, releases and low-volume batched operations; never the live inbox or per-recipient delivery runtime.",
       "status": "target-not-yet-achieved",
       "migrationConstraint": "Do not claim Cloudflare is supporting-only until direct-origin ActivityPub ingress, delivery, durable outbox and idempotency work with Cloudflare Worker/D1 dependencies disabled.",
-      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging and is not a general-purpose federation origin."
+      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging and the separate allowlisted reaction.set.v1 D1 command journal; it is not a general-purpose federation origin or API runtime. Optional outbound ActivityPub relay remains disabled and outside the approved runtime until explicitly authorized."
+    },
+    "instabox_d1_journal": {
+      "enabled": false,
+      "repository": "Trendyzima/Testagram-backend-",
+      "role": "bounded-durable-command-journal-for-allowlisted-D1-write-continuity",
+      "operationAllowlist": [
+        "reaction.set.v1"
+      ],
+      "commandTtlSeconds": 86400,
+      "terminalRecordRetentionSeconds": 604800,
+      "maxRequestBytes": 8192,
+      "maxStateBytes": 1048576,
+      "maxCommands": 1000,
+      "leaseSeconds": 120,
+      "authentication": [
+        "HMAC-SHA256",
+        "Cloudflare Access service token"
+      ],
+      "listener": "loopback-only",
+      "privateIngressConfigured": false,
+      "executesSql": false,
+      "publicApi": false,
+      "replayAuthority": "Main Worker and Cloudflare D1",
+      "enablementGates": [
+        "dedicated D1 command-ledger migration applied",
+        "private /v1/journal path configured without replacing video-ingestion routes",
+        "account-specific D1 write-capacity error classifier verified",
+        "staging fault injection proves ordered replay, idempotency, acknowledgement recovery, authorization revalidation and expiry"
+      ],
+      "maxNonces": 2000,
+      "nonceRetentionSeconds": 600,
+      "timestampSkewSeconds": 300,
+      "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
     }
   },
   "repositories": [
@@ -157,7 +190,7 @@
     {
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker; no general-purpose backend, identity, database or media authority"
+      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1; no general-purpose backend, identity, generic database or media authority"
     },
     {
       "id": "data-centre",

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green mainline commits; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- is limited to the optional bounded Blogger video-feed metadata ingestion/staging worker: its manifest spool expires within four hours and is deleted after Main durably acknowledges the candidate queue. It never stores video binaries or OAuth credentials, runs PostgreSQL, serves playback, or becomes a general-purpose backend, identity authority, durable database, media origin or public API. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment. The federation mainIntegratedRef records the exact protocol package commit consumed by Main and must match Main's package/CI pin and the Actions Rank contract; it may intentionally differ from Federation's current mainline when that mainline contains only documentation or adapter changes.",
+  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1 Like/Unlike desired-state writes (24-hour command TTL, 1 MiB/1,000 records, HMAC plus Cloudflare Access, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "0fbd0532d2b342946c7efabbc3b0d2d6fc0ce382",
+      "ref": "2ce5408e6f7a50022985e8d76566252145f33951",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -54,11 +54,9 @@
         "tool/test_question_answer_discovery.mjs",
         "tool/test_social_post_views.mjs",
         "tool/test_stories_contract.mjs",
-        "tool/test_unified_navigation.mjs",
         "tool/test_unified_search_routing.mjs",
         "tool/test_vps_video_ingestion.mjs",
         "tool/test_x_home_timeline.mjs",
-        "worker/actions-rank.ts",
         "worker/blogger-access.ts",
         "worker/email-auth.ts",
         "worker/federation.ts",
@@ -72,27 +70,25 @@
         "worker/schema.sql",
         "worker/video-ingest-vps.ts",
         "wrangler.toml",
-        "worker/migrations/20261229_story_archive.sql"
-      ],
-      "candidateRef": "b7c80cfca05853f687ea27a1e95f8cfbefc207e",
-      "candidateSourcePaths": [
-        ".github/workflows/deploy-worker.yml",
-        ".github/workflows/testagram-ci.yml",
-        "package.json",
+        "worker/migrations/20261229_story_archive.sql",
         "tool/test_private_bookmark_collections.mjs",
-        "worker/index.ts",
         "worker/migrations/20261229_private_bookmark_collections.sql",
-        "worker/schema.sql",
-        "worker/email-auth.ts",
-        "worker/migrations/20261220_email_password_auth.sql",
         "src/bookmark-collections.tsx",
         "src/bookmark-collections.css",
-        "tool/test_bookmark_collections_ui.mjs"
-      ]
+        "tool/test_bookmark_collections_ui.mjs",
+        "tool/test-unified-navigation.mjs",
+        "worker/d1-journal.ts",
+        "worker/migrations/20261227_d1_like_journal.sql",
+        "tool/test_d1_like_journal.mjs",
+        "docs/architecture/d1-like-journal.md",
+        "docs/architecture/quota-aware-instabox-continuity.md"
+      ],
+      "candidateRef": null,
+      "candidateSourcePaths": []
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "5286043f4ffa47f9f4e63f2e5c34d73562452037",
+      "ref": "8cafb9f0760604d87144814c690154648cc7ca5d",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -136,7 +132,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "20de7d32aac6a4b74dd9136b3968c3af0b760b39",
+      "ref": "3065d45427edc8f04abb907b6872a685829faed4",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -158,14 +154,13 @@
         "tool/mesh_ledger.py",
         "tool/verify_fusion_mesh_node.py",
         "tool/verify_integration_contract.py",
-        ".github/workflows/nine-repository-fusion.yml",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "8015d4af04001efc93e66c8a902962974beecc46"
+      "mainIntegratedRef": "3065d45427edc8f04abb907b6872a685829faed4"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "d912bd4d70747909e608abb4bb1e1b48d6cdda38",
+      "ref": "9b49283eac897369467717d9c60a44bddc81f1b8",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -175,13 +170,15 @@
         "src/index.d.ts",
         "docs/NINE_REPOSITORY_INTEGRATION.md",
         "INTEGRATION_CONTRACT.md",
-        "TESTAGRAM_INTEGRATION.md"
+        "TESTAGRAM_INTEGRATION.md",
+        ".github/workflows/blueski-mesh-push.yml",
+        "docs/webhook-event-contract.md"
       ],
       "mainIntegratedRef": "2029e9f90b5f6f3f39cececf1650f2f8622a1786"
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "43fdeac0616ba964addc34bcf8b66dc0e4bc4cd7",
+      "ref": "bac7b96d64050668447635145d00b075c2398cf3",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -191,12 +188,15 @@
         "cloudflare/DEPLOYMENT.md",
         "cloudflare/RELEASE.md",
         "docs/media-authorization.md",
-        "docs/NINE_REPOSITORY_MEDIA_LIFECYCLE.md"
+        "docs/NINE_REPOSITORY_MEDIA_LIFECYCLE.md",
+        ".github/workflows/blueski-mesh-push.yml",
+        "internal/compat/blogger.go",
+        "internal/compat/blogger_test.go"
       ]
     },
     "algorithm": {
       "fullName": "Trendyzima/the-algorithm",
-      "ref": "9f5ab28376c5a166b6f2048d992a8dc1a6f8bb45",
+      "ref": "6d09ca6fc6c212bcc854d57b384edcdf824bab84",
       "checkoutPath": "source-repos/algorithm",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -215,7 +215,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "89362ffc3767328223f465e9bc0cce0aefb3b4b3",
+      "ref": "b3c61719e32d29345ef7339eb56ddcbfabf4d6ae",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -225,7 +225,8 @@
         "LICENSE",
         "THIRD_PARTY_LICENSES",
         "tests/test_testagram_integration_boundary.py",
-        "TESTAGRAM_INTEGRATION.md"
+        "TESTAGRAM_INTEGRATION.md",
+        ".github/workflows/blueski-mesh-push.yml"
       ],
       "integrationMode": "research-and-offline-evaluation-only",
       "license": "Apache-2.0",
@@ -234,7 +235,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "168449682be9100c87d256b4ecbbca13b634854e",
+      "ref": "a1d13c769acd1d578b1876a5ac3dd9607ddcc86b",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -254,28 +255,64 @@
         "tests/test_media_forensic_monitor_contract.py",
         "scripts/video-e2e-staging-acceptance.py",
         "archive/retired-vps/scripts/instabox-exec.py",
-        "archive/retired-vps/scripts/instabox-machine-lifecycle.py"
+        "archive/retired-vps/scripts/instabox-machine-lifecycle.py",
+        ".github/workflows/blueski-mesh-push.yml",
+        "cmd/d1-journal/README.md",
+        "cmd/d1-journal/main.go",
+        "cmd/d1-journal/main_test.go",
+        "cmd/d1-journal/Dockerfile"
       ],
-      "integrationMode": "bounded-temporary-blogger-video-feed-metadata-ingestion-and-injection-only",
+      "integrationMode": "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The VPS keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API or durable media origin. Main revalidates every candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin.",
+      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The video worker keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. Separately, cmd/d1-journal is a source-only durable journal restricted to reaction.set.v1 Like/Unlike desired-state commands; it is loopback-bound, HMAC and Cloudflare Access protected, capped at 1 MiB/1,000 records with a 24-hour command TTL, performs no SQL and remains disabled until the private ingress and account-specific D1 quota failure gates are verified. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API, identity authority, generic SQL mirror or durable media origin. Main revalidates every video candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin. Optional ActivityPub relay code is excluded from this pinned VPS source snapshot.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
-      "defaultSpoolMaxFiles": 100
+      "defaultSpoolMaxFiles": 100,
+      "d1Journal": {
+        "enabledByDefault": false,
+        "runtimeEnabled": false,
+        "allowedOperations": [
+          "reaction.set.v1"
+        ],
+        "commandTtlSeconds": 86400,
+        "terminalRecordRetentionSeconds": 604800,
+        "maxRequestBytes": 8192,
+        "maxStateBytes": 1048576,
+        "maxCommands": 1000,
+        "leaseSeconds": 120,
+        "hmacSha256Required": true,
+        "cloudflareAccessServiceTokenRequired": true,
+        "listener": "loopback-only",
+        "privateIngressConfigured": false,
+        "executesSql": false,
+        "publicApiAllowed": false,
+        "replayAuthority": "Main Worker and Cloudflare D1",
+        "enablementGates": [
+          "apply the dedicated D1 command-ledger migration",
+          "configure the private ingest.blueski.top /v1/journal path without replacing the video-ingestion route",
+          "verify the account-specific D1 write-capacity error classifier",
+          "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging"
+        ],
+        "maxNonces": 2000,
+        "nonceRetentionSeconds": 600,
+        "timestampSkewSeconds": 300,
+        "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
+      }
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "1c5181d6ffb8ef87b35a1f2b3329a0b937bdd610",
+      "ref": "c0705db52d5f2063549d7ac5af3b1af04608a362",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         "docs/BLOGGER_CLOUDFLARE_MEDIA_BOUNDARY.md",
         "docs/fresh-platform-storage-contract.md",
         "scripts/validate-blogger-cloudflare-media-boundary.sh",
-        ".github/workflows/fusion-mesh-adapter.yml"
+        ".github/workflows/fusion-mesh-adapter.yml",
+        ".github/workflows/blueski-mesh-push.yml"
       ],
       "integrationMode": "offline-historical-conformance-and-source-inventory-only",
       "runtimeAllowed": false,
