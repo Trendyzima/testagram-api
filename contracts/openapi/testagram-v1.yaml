@@ -1973,7 +1973,7 @@ paths:
                   storyId: { type: string }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { description: Story is not owned by the member, active or unexpired. }
+        '404': { description: "Story is not owned by the member, active or unexpired." }
         '413': { description: Request body exceeds 2 KB. }
         '429': { $ref: '#/components/responses/RateLimited' }
     delete:
