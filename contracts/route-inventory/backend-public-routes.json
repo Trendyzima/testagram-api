@@ -1407,5 +1407,6 @@
       "status": "contracted",
       "reason": "Main removes only the authenticated member's reaction after rechecking Story visibility, expiry, ownership and bilateral blocks; writes are rate-limited."
     }
-  ]
+  ],
+  "candidateSourceRef": null
 }
