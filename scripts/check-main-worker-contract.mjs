@@ -44,8 +44,13 @@ for (const route of contracted) {
   const federationRoute = route.path.startsWith("/api/federation/") &&
     federationWorker.includes('path === "' + route.path + '"') &&
     federationWorker.includes('request.method === "' + route.method + '"');
+  const storyViewerRoute = route.path === "/api/stories/{storyId}/viewers" &&
+    route.method === "GET" &&
+    worker.includes("story-viewers-read:") &&
+    worker.includes("viewers:page.map") &&
+    worker.includes("ORDER BY sv.viewed_at DESC,sv.viewer_id DESC LIMIT ?");
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
