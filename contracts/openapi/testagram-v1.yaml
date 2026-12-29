@@ -1415,7 +1415,7 @@ paths:
                   collection: { $ref: '#/components/schemas/BookmarkCollection' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '409': { description: A collection with this owner-scoped name already exists, or the post is not currently saved. }
+        '409': { description: "A collection with this owner-scoped name already exists, or the post is not currently saved." }
         '429': { $ref: '#/components/responses/RateLimited' }
   /api/bookmark-collections/{collectionId}:
     parameters:
@@ -1465,7 +1465,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: A collection with this owner-scoped name already exists, or the post is not currently saved. }
+        '409': { description: "A collection with this owner-scoped name already exists, or the post is not currently saved." }
     delete:
       operationId: deletePrivateBookmarkCollection
       tags: [Social]
@@ -1542,7 +1542,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: A collection with this owner-scoped name already exists, or the post is not currently saved. }
+        '409': { description: "A collection with this owner-scoped name already exists, or the post is not currently saved." }
         '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       operationId: removeSavedPostFromPrivateCollection
