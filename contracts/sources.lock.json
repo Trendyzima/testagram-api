@@ -73,7 +73,7 @@
         "worker/video-ingest-vps.ts",
         "wrangler.toml"
       ],
-      "candidateRef": "7b67c4b4596c6ae3e1395f5856170c6066ecefbc",
+      "candidateRef": "b7c80cfca05853f687ea27a1e95f8cfbefc207e",
       "candidateSourcePaths": [
         ".github/workflows/deploy-worker.yml",
         ".github/workflows/testagram-ci.yml",
@@ -83,7 +83,10 @@
         "worker/migrations/20261229_private_bookmark_collections.sql",
         "worker/schema.sql",
         "worker/email-auth.ts",
-        "worker/migrations/20261220_email_password_auth.sql"
+        "worker/migrations/20261220_email_password_auth.sql",
+        "src/bookmark-collections.tsx",
+        "src/bookmark-collections.css",
+        "tool/test_bookmark_collections_ui.mjs"
       ]
     },
     "flutter-client": {
