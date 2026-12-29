@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "811bcea20ca20f033622ffc4881413b141156a89",
+  "sourceRef": "2d7cf63c32a52d2ea62de136dbb711f50fa05f28",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY.",
   "dynamicAuthActions": [],
@@ -829,8 +829,8 @@
     {
       "method": "GET",
       "path": "/api/mutes",
-      "status": "registered-only",
-      "reason": "Main Worker handler exists, but this operation is not yet in the reviewed public OpenAPI contract. Do not adopt it from Flutter SDKs until its DTO, authorization and visibility semantics are specified."
+      "status": "contracted",
+      "reason": "Main returns only the requester's muted members and keywords; lists are bounded to 500 members and 100 keywords, private, and do not notify targets or alter follows."
     },
     {
       "method": "GET",
@@ -1334,6 +1334,60 @@
       "path": "/api/federation/feed",
       "status": "contracted",
       "reason": "Main returns public remote posts and boosts only from accepted follows, excluding hidden, blocked and deleted objects."
+    },
+    {
+      "method": "GET",
+      "path": "/api/stories",
+      "status": "contracted",
+      "reason": "Main returns only active unexpired Stories visible to the requester, enforcing audience, private profiles, follow relationship and bilateral blocks."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories",
+      "status": "contracted",
+      "reason": "Main verifies the authenticated member and owned Blogger media, enforces the public-media audience boundary, assigns 24-hour expiry, caps active Stories per member and rate-limits creation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/view",
+      "status": "contracted",
+      "reason": "Main rechecks Story visibility and records one view per viewer and Story idempotently; viewing one's own Story does not create a receipt."
+    },
+    {
+      "method": "POST",
+      "path": "/api/stories/reaction",
+      "status": "contracted",
+      "reason": "Main restricts reactions to four supported values, rechecks visibility, blocks self-reaction, rate-limits writes and only notifies on a new or changed reaction."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stories/{storyId}",
+      "status": "contracted",
+      "reason": "Main authorizes deletion only for the Story owner and retains the member-owned Blogger media asset."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mutes",
+      "status": "contracted",
+      "reason": "Main creates an idempotent requester-owned mute edge after validating a distinct existing member; atomically caps each owner at 500 muted accounts and bounds JSON bodies to 2 KB."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mutes",
+      "status": "contracted",
+      "reason": "Main removes only the authenticated requester's mute edge, bounds JSON bodies to 2 KB and does not restore follow relationships."
+    },
+    {
+      "method": "POST",
+      "path": "/api/mutes/keywords",
+      "status": "contracted",
+      "reason": "Main stores case-normalized private keyword mutes, validates 2–80 characters, atomically caps each member at 100 distinct keywords and bounds JSON bodies to 2 KB."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mutes/keywords",
+      "status": "contracted",
+      "reason": "Main removes only the exact case-normalized keyword mute belonging to the authenticated member and bounds JSON bodies to 2 KB."
     }
   ],
   "candidateSourceRef": null

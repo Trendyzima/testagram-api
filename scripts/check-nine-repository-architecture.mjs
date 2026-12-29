@@ -45,7 +45,18 @@ for (let index = 0; index < openapiLines.length; index += 1) {
   }
 }
 const contractedOperationKeys = routes.routes.filter((route) => route.status === "contracted").map((route) => route.method + " " + route.path).sort();
-assert.deepEqual(contractedOperationKeys, publicOperationKeys.sort(), "Public OpenAPI operations and contracted route inventory must match exactly by HTTP method and path.");
+const candidateRoutes = routes.candidateRoutes?.routes ?? [];
+const candidateOperationKeys = candidateRoutes.filter((route) => route.status === "candidate").map((route) => route.method + " " + route.path).sort();
+const candidateOperationSet = new Set(candidateOperationKeys);
+const publishedCandidateOperations = publicOperationKeys.filter((operation) => candidateOperationSet.has(operation)).sort();
+const releasedPublicOperations = publicOperationKeys.filter((operation) => !candidateOperationSet.has(operation)).sort();
+assert.deepEqual(contractedOperationKeys, releasedPublicOperations, "Released public OpenAPI operations and contracted route inventory must match exactly by HTTP method and path.");
+assert.deepEqual(candidateOperationKeys, publishedCandidateOperations, "Candidate OpenAPI operations must match the separately pinned candidate route inventory exactly.");
+if (candidateRoutes.length) {
+  assert.ok(Number.isInteger(routes.candidateRoutes.pullRequest), "Candidate routes must pin an unmerged source pull request.");
+  assert.ok(routes.candidateRoutes.sourceRef && routes.candidateRoutes.sourceRef !== routes.sourceRef, "Candidate routes must be pinned to a distinct source commit.");
+  assert.ok(candidateRoutes.every((route) => route.status === "candidate" && route.reason && route.reason.length >= 20), "Candidate routes require explicit candidate maturity and release-boundary reasons.");
+}
 assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-" && item.role === "supporting-conformance"), "The tenth Data Centre repository must remain registered as supporting conformance.");
 assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
@@ -162,7 +173,7 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "data-centre": ["Trendyzima/Testagram-data-centre-", "1c5181d6ffb8ef87b35a1f2b3329a0b937bdd610"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "811bcea20ca20f033622ffc4881413b141156a89"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "2d7cf63c32a52d2ea62de136dbb711f50fa05f28"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "5286043f4ffa47f9f4e63f2e5c34d73562452037"],
   "actions-rank": ["Trendyzima/actions-rank", "20de7d32aac6a4b74dd9136b3968c3af0b760b39"],
   "federation": ["Trendyzima/federation", "d912bd4d70747909e608abb4bb1e1b48d6cdda38"],
@@ -222,12 +233,13 @@ assert.ok(openapi.includes("MainMobileSessionTokens:"), "Mobile token response s
 const openApiPaths = openapi.split("\n").filter((line) => line.startsWith("  /") && line.endsWith(":")).map((line) => line.slice(2, -1));
 const contractedRoutes = routes.routes.filter((item) => item.status === "contracted");
 const registeredOnlyRoutes = routes.routes.filter((item) => item.status === "registered-only");
-for (const path of openApiPaths) {
+for (const path of openApiPaths.filter((path) => !candidateRoutes.some((route) => route.path === path))) {
   assert.ok(contractedRoutes.some((route) => route.path === path),
-    `OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
+    `Released OpenAPI path is not marked contracted in the source-audited route inventory: ${path}`);
 }
-assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, openApiPaths.length,
-  "Every published OpenAPI path must be backed by at least one contracted route inventory operation.");
+const releasedOpenApiPaths = openApiPaths.filter((path) => !candidateRoutes.some((route) => route.path === path));
+assert.equal(new Set(contractedRoutes.map((route) => route.path)).size, releasedOpenApiPaths.length,
+  "Every released OpenAPI path must be backed by at least one contracted route inventory operation.");
 for (const path of [
   "/api/profiles/link",
   "/api/media/upload-status",

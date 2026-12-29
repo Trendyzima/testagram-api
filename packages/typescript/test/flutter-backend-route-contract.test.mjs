@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 
 const spec = readFileSync(resolve("contracts/openapi/testagram-v1.yaml"), "utf8");
 const inventory = JSON.parse(readFileSync(resolve("contracts/route-inventory/backend-public-routes.json"), "utf8"));
+const sources = JSON.parse(readFileSync(resolve("contracts/sources.lock.json"), "utf8"));
 const normalize = (path) => path.replace(/\{[^}]+\}/g, "{}");
 const operations = new Set();
 const pathEntries = [...spec.matchAll(/^  (\/[^:\n]+):\n/gm)];
@@ -73,4 +74,64 @@ test("the shared Flutter media path does not depend on the retired video service
     assert.ok(!inventory.routes.some((route) => route.path === retired),
       "legacy object-store route must not remain contracted: " + retired);
   }
+});
+
+
+test("Stories routes are contracted against the exact merged Main implementation", () => {
+  const mergedMain = "2d7cf63c32a52d2ea62de136dbb711f50fa05f28";
+  assert.equal(inventory.sourceRef, mergedMain);
+  assert.equal(sources.repositories.main.ref, mergedMain);
+  const expected = [
+    ["GET", "/api/stories"],
+    ["POST", "/api/stories"],
+    ["POST", "/api/stories/view"],
+    ["POST", "/api/stories/reaction"],
+    ["DELETE", "/api/stories/{storyId}"],
+  ];
+  for (const [method, path] of expected) {
+    const route = inventory.routes.find(item => item.method === method && item.path === path);
+    assert.equal(route?.status, "contracted", method + " " + path + " must be released only after Main merge");
+    assert.ok(route.reason && route.reason.length >= 40, "Story route must record its security and lifecycle semantics");
+    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing contracted operation " + method + " " + path);
+  }
+  for (const path of [
+    "src/stories.tsx",
+    "src/stories.css",
+    "worker/migrations/20261229_ephemeral_stories.sql",
+    "tool/test_stories_contract.mjs",
+    "tool/test_mutes_contract.mjs",
+    "tool/test-settings-hub.mjs",
+  ]) {
+    assert.ok(sources.repositories.main.sourcePaths.includes(path), "Main source lock is missing " + path);
+  }
+  assert.equal(inventory.candidateRoutes, undefined, "Merged Main Stories must not remain candidate-only");
+  assert.match(spec, /MainStory:/);
+  assert.match(spec, /followers-only Stories are text-only/);
+  assert.match(spec, /bilateral block exclusions/);
+  assert.match(spec, /idempotent per viewer and Story/);
+  assert.match(spec, /Only the Story owner can remove an active Story/);
+});
+
+
+test("member and keyword mute controls are contracted with private ownership semantics", () => {
+  const expected = [
+    ["GET", "/api/mutes"],
+    ["POST", "/api/mutes"],
+    ["DELETE", "/api/mutes"],
+    ["POST", "/api/mutes/keywords"],
+    ["DELETE", "/api/mutes/keywords"],
+  ];
+  for (const [method, path] of expected) {
+    const route = inventory.routes.find(item => item.method === method && item.path === path);
+    assert.equal(route?.status, "contracted", method + " " + path + " must be part of the reviewed public contract");
+    assert.ok(route.reason && route.reason.length >= 40);
+    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing " + method + " " + path);
+  }
+  assert.match(spec, /MainMutedUser:/);
+  assert.match(spec, /MainMutedKeyword:/);
+  assert.match(spec, /Muting is private/);
+  assert.match(spec, /does not unfollow either account/);
+  assert.match(spec, /up to 100 distinct muted keywords/);
+  assert.match(spec, /500-account mute limit/);
+  assert.match(spec, /request body exceeds 2 KB/);
 });

@@ -1681,6 +1681,328 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/mutes:
+    get:
+      operationId: getMutedMembersAndKeywords
+      tags: [Social]
+      summary: Read the authenticated member's mute preferences
+      description: Returns only the requester's muted members and muted keywords. Muting is private, does not notify the muted member and does not change follow relationships. Main applies these preferences across eligible feed and discovery surfaces.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200':
+          description: The requester's mute preferences.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users, keywords]
+                properties:
+                  users:
+                    type: array
+                    maxItems: 500
+                    items: { $ref: '#/components/schemas/MainMutedUser' }
+                  keywords:
+                    type: array
+                    maxItems: 100
+                    items: { $ref: '#/components/schemas/MainMutedKeyword' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: muteMainMember
+      tags: [Social]
+      summary: Mute another Testagram member
+      description: Creates a private mute relationship for the authenticated member. The target must exist and cannot be the requester. Each member may mute up to 500 accounts. This does not unfollow either account, notify the target or change their publishing permissions. Mutation bodies are limited to 2 KB.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: The mute is active; repeated requests are idempotent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, userId]
+                properties:
+                  muted: { type: boolean, enum: [true] }
+                  userId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: The member has reached the 500-account mute limit. }
+        '413': { description: The request body exceeds 2 KB. }
+    delete:
+      operationId: unmuteMainMember
+      tags: [Social]
+      summary: Remove a member mute
+      description: Removes only the authenticated member's mute edge. It does not restore follow relationships or change any other privacy setting. Mutation bodies are limited to 2 KB.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: The mute is inactive.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, userId]
+                properties:
+                  muted: { type: boolean, enum: [false] }
+                  userId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: The request body exceeds 2 KB. }
+  /api/mutes/keywords:
+    post:
+      operationId: muteMainKeyword
+      tags: [Social]
+      summary: Mute a keyword or phrase in eligible feeds
+      description: Adds a case-normalized private keyword mute. Keywords contain 2–80 characters and each member may store up to 100 distinct muted keywords. Duplicate additions remain idempotent even at capacity. Mutation bodies are limited to 2 KB.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [keyword]
+              properties:
+                keyword: { type: string, minLength: 2, maxLength: 80 }
+      responses:
+        '200':
+          description: Keyword mute is active.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, keyword]
+                properties:
+                  muted: { type: boolean, enum: [true] }
+                  keyword: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: The member has reached the 100-keyword limit. }
+        '413': { description: The request body exceeds 2 KB. }
+    delete:
+      operationId: unmuteMainKeyword
+      tags: [Social]
+      summary: Remove a muted keyword or phrase
+      description: Removes only the exact case-normalized keyword mute belonging to the authenticated member. Mutation bodies are limited to 2 KB.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [keyword]
+              properties:
+                keyword: { type: string, minLength: 2, maxLength: 80 }
+      responses:
+        '200':
+          description: Keyword mute is inactive.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [muted, keyword]
+                properties:
+                  muted: { type: boolean, enum: [false] }
+                  keyword: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: The request body exceeds 2 KB. }
+  /api/stories:
+    get:
+      operationId: listMainStories
+      tags: [Social]
+      summary: List active Stories visible to the requester
+      description: Returns active Stories within their 24-hour lifetime. Main enforces follower-only visibility, private-profile restrictions, bilateral block exclusions and media ownership. Authentication is optional for public Stories; an authenticated session receives its own view and reaction state.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+        - {}
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 80 }
+      responses:
+        '200':
+          description: Visible Stories ordered with the member's own Stories first, then newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stories, expiresInHours]
+                properties:
+                  stories:
+                    type: array
+                    items: { $ref: '#/components/schemas/MainStory' }
+                  expiresInHours: { type: integer, enum: [24] }
+    post:
+      operationId: createMainStory
+      tags: [Social]
+      summary: Publish a 24-hour Story
+      description: Requires an authenticated member. Main accepts text up to 2,000 characters and an optional verified mediaAssetId owned by the member's connected Blogger account. Blogger-hosted media is public by nature, so media attachments are public-only; followers-only Stories are text-only. Private profiles are forced to followers-only and cannot attach public Blogger media. Main limits the request body to 8 KB, active Stories to 20 per member and creation to 10 per minute.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                body: { type: string, minLength: 1, maxLength: 2000 }
+                audience: { type: string, enum: [public, followers], default: public }
+                mediaAssetId: { type: string, pattern: '^med_[A-Za-z0-9_-]{12,80}$', maxLength: 84 }
+              anyOf:
+                - required: [body]
+                - required: [mediaAssetId]
+      responses:
+        '201':
+          description: Story created with its server-assigned 24-hour expiry.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [story, created]
+                properties:
+                  story: { $ref: '#/components/schemas/MainStory' }
+                  created: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: The member already has 20 active Stories. }
+        '413': { description: The request body exceeds 8 KB. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/stories/view:
+    post:
+      operationId: recordMainStoryView
+      tags: [Social]
+      summary: Record an authenticated view of a visible Story
+      description: Main rechecks Story expiry, audience, follow relationship and bilateral blocks. View receipts are idempotent per viewer and Story; viewing one's own Story does not create a receipt. Request bodies are limited to 2 KB.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [storyId]
+              properties:
+                storyId: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: View recorded, or ownStory true for the creator's own Story.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  viewed: { type: boolean }
+                  ownStory: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { description: The request body exceeds 2 KB. }
+  /api/stories/reaction:
+    post:
+      operationId: reactToMainStory
+      tags: [Social]
+      summary: Add or update a reaction to a visible Story
+      description: Main rechecks Story expiry, audience, follow relationship and bilateral blocks. A member cannot react to their own Story. Reactions are limited to heart, clap, laugh and fire; requests are limited to 2 KB and 30 per minute.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [storyId, reaction]
+              properties:
+                storyId: { type: string, minLength: 1, maxLength: 128 }
+                reaction: { type: string, enum: [heart, clap, laugh, fire] }
+      responses:
+        '200':
+          description: Reaction accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reacted, reaction]
+                properties:
+                  reacted: { type: boolean, const: true }
+                  reaction: { type: string, enum: [heart, clap, laugh, fire] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { description: The request body exceeds 2 KB. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/stories/{storyId}:
+    delete:
+      operationId: deleteMainStory
+      tags: [Social]
+      summary: Remove the authenticated member's active Story
+      description: Only the Story owner can remove an active Story. The operation changes its status to removed and does not delete the member-owned Blogger media asset.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      parameters:
+        - in: path
+          name: storyId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
+      responses:
+        '200':
+          description: Story removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/members:
     get:
       operationId: getMemberProfile
@@ -3264,6 +3586,46 @@ components:
         title: { type: string, minLength: 12, maxLength: 240 }
         body: { type: string, maxLength: 5000 }
         topics: { type: string, maxLength: 400 }
+    MainMutedUser:
+      type: object
+      required: [id, display_name, created_at]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        display_name: { type: string }
+        avatar_url: { type: [string, 'null'] }
+        username: { type: [string, 'null'] }
+        profile_url: { type: [string, 'null'] }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
+    MainMutedKeyword:
+      type: object
+      required: [keyword, created_at]
+      properties:
+        keyword: { type: string, minLength: 2, maxLength: 80 }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
+    MainStory:
+      type: object
+      required: [id, user_id, body, audience, created_at, expires_at, display_name, viewer_count, reaction_count, viewed]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        user_id: { type: string, minLength: 1, maxLength: 128 }
+        body: { type: string, maxLength: 2000 }
+        audience: { type: string, enum: [public, followers] }
+        created_at: { type: string, minLength: 1, maxLength: 64 }
+        expires_at: { type: string, minLength: 1, maxLength: 64 }
+        media_asset_id: { type: [string, 'null'] }
+        media_url: { type: [string, 'null'], description: Relative Main media reference; never a direct Blogger media origin URL. }
+        mime_type: { type: [string, 'null'] }
+        alt_text: { type: [string, 'null'] }
+        width: { type: [integer, 'null'], minimum: 1 }
+        height: { type: [integer, 'null'], minimum: 1 }
+        duration_seconds: { type: [number, 'null'], minimum: 0 }
+        display_name: { type: string }
+        avatar_url: { type: [string, 'null'] }
+        handle: { type: string }
+        viewer_count: { type: integer, minimum: 0 }
+        reaction_count: { type: integer, minimum: 0 }
+        viewed: { type: integer, enum: [0, 1] }
+        my_reaction: { type: [string, 'null'], enum: [heart, clap, laugh, fire, null] }
     MainAnswer:
       type: object
       required: [id, body, created_at, display_name, score, accepted, featured]
