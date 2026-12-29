@@ -97,26 +97,3 @@ test("Stories routes are documented only as candidates pinned to the exact unmer
   assert.match(spec, /idempotent per viewer and Story/);
   assert.match(spec, /Only the Story owner can remove an active Story/);
 });
-
-
-test("Stories routes are documented only as candidates pinned to the exact unmerged Main PR", () => {
-  assert.equal(inventory.candidateRoutes?.pullRequest, 907);
-  assert.equal(inventory.candidateRoutes?.sourceRef, "cf8dc3b7d407729ae57495ed1e9a6574a20f1823");
-  const expected = [
-    ["GET", "/api/stories"],
-    ["POST", "/api/stories"],
-    ["POST", "/api/stories/view"],
-    ["POST", "/api/stories/reaction"],
-    ["DELETE", "/api/stories/{storyId}"],
-  ];
-  for (const [method, path] of expected) {
-    const route = inventory.candidateRoutes.routes.find(item => item.method === method && item.path === path);
-    assert.equal(route?.status, "candidate", method + " " + path + " must remain candidate until Main merges");
-    assert.ok(operations.has(method + " " + normalize(path)), "OpenAPI missing candidate operation " + method + " " + path);
-  }
-  assert.match(spec, /MainStory:/);
-  assert.match(spec, /followers-only Stories are text-only/);
-  assert.match(spec, /bilateral block exclusions/);
-  assert.match(spec, /idempotent per viewer and Story/);
-  assert.match(spec, /Only the Story owner can remove an active Story/);
-});
