@@ -426,7 +426,7 @@
       "path": "/api/custom-feeds",
       "status": "contracted",
       "sourceFile": "worker/index.ts",
-      "reason": "Main returns public feeds to anonymous visitors and public feeds plus the authenticated owner's private feeds to members; follow state is scoped to the viewer and other owners' private feeds remain hidden."
+      "reason": "Main returns public feeds to anonymous visitors and public feeds plus the authenticated owner's private feeds to members; feeds across bidirectional blocks are excluded."
     },
     {
       "method": "POST",
@@ -447,7 +447,7 @@
       "path": "/api/custom-feeds/{feedId}/follow",
       "status": "contracted",
       "sourceFile": "worker/index.ts",
-      "reason": "Main allows authenticated members to follow only public feeds owned by someone else; insertion is idempotent and private feeds are denied."
+      "reason": "Main allows authenticated members to follow only public feeds owned by someone else and not connected by a block in either direction; insertion is idempotent."
     },
     {
       "method": "DELETE",
