@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "59dcd8933cdf0380ed0a7d99fd422e6847884be8",
+      "ref": "811bcea20ca20f033622ffc4881413b141156a89",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -58,7 +58,7 @@
         "tool/test_deep_links.mjs",
         "tool/test_unified_navigation.mjs"
       ],
-      "candidateRef": "9868cd7a7026f6c9c140d2a4a17b112d5f458b2f",
+      "candidateRef": "1694a59e5d1a7611defdeee2c7da4bd67aba269d",
       "candidateSourcePaths": [
         "worker/index.ts",
         "worker/schema.sql",
