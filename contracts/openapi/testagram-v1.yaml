@@ -606,11 +606,14 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [enabled]
+              anyOf:
+                - required: [enabled]
+                - required: [rightsAttested]
               properties:
                 enabled: { type: boolean }
+                rightsAttested: { type: boolean }
       responses:
-        '200': { description: Creator content preference updated. }
+        '200': { description: Creator preference or rights attestation updated; changing rights attestation resets prior policy review. }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Content not found or not owned by the authenticated creator. }
