@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "2ce5408e6f7a50022985e8d76566252145f33951",
+      "ref": "7900266827f1a0dd0c8018d182442b7542f4e396",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -81,7 +81,21 @@
         "worker/migrations/20261227_d1_like_journal.sql",
         "tool/test_d1_like_journal.mjs",
         "docs/architecture/d1-like-journal.md",
-        "docs/architecture/quota-aware-instabox-continuity.md"
+        "docs/architecture/quota-aware-instabox-continuity.md",
+        "docs/ADVERTISING_ENGINE_FOUNDATION.md",
+        "docs/FEDERATION_RUNTIME.md",
+        "src/federated-feed-card.tsx",
+        "src/federation-media-url.ts",
+        "src/federation.tsx",
+        "src/monetization.css",
+        "src/monetization.tsx",
+        "tests/federation_discovery_test.py",
+        "tool/test_federation_media.mjs",
+        "tool/test_federation_media_url.mjs",
+        "tool/test_federation_open_instance_discovery.mjs",
+        "tool/test_federation_security.mjs",
+        "worker/migrations/20261230_advertising_engine_foundation.sql",
+        "worker/migrations/20261230_creator_monetization_catalogue.sql"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
@@ -132,7 +146,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "92b79d3fbc4025046c9fa1ebaabbe821be0192c7",
+      "ref": "b4b4723064e0651dce9903f6aa10a1158699420e",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -156,8 +170,14 @@
         "tool/verify_integration_contract.py",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "92b79d3fbc4025046c9fa1ebaabbe821be0192c7",
-      "candidateRef": "dae5082e857718d17ece45dc063b4fcdec31bbe6"
+      "mainIntegratedRef": "b4b4723064e0651dce9903f6aa10a1158699420e",
+      "candidateRef": "dbd523fbb486951056366bcb0d2921478d70bccd",
+      "candidateSourcePaths": [
+        "integration-contract.json",
+        "tool/verify_integration_contract.py",
+        "INTEGRATION_CONTRACT.md",
+        "tool/test_actions_rank_orchestration.py"
+      ]
     },
     "federation": {
       "fullName": "Trendyzima/federation",
