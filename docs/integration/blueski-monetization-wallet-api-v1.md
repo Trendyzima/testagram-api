@@ -83,3 +83,9 @@ The current catalogue does **not** serve ads or post advertising revenue. The wa
 - `POST /api/moderation/creator-monetization/{content_key}/review` is moderator-only. It records a policy decision and reason code; an `eligible` decision requires creator rights attestation. This review is not an ad-delivery switch.
 
 The catalogue uses stable keyset pagination (`limit` 1–200 and opaque-to-client `cursor`) so large creator libraries are not capped at a fixed first-page count. Source reconciliation happens before each page is returned.
+
+## Main runtime response shape
+
+- Catalogue pages return `items`, `counts`, `nextCursor` and `hasMore`. Each item includes `content_key`, `source_type`, `content_type`, `source_id`, `content_title`, `eligibility_state`, `creator_enabled`, `rights_attested_at`, `rights_verified_at`, `policy_reviewed_at` and a public-safe `eligibility_reason`. Page size is bounded to 200 and uses stable content-key keyset pagination.
+- Wallet responses return `currency: KES`, `availableMinor`, `reservedMinor`, `pendingMinor`, `lifetimeEarnedMinor`, `lifetimePaidMinor`, `asOf`, `payoutsEnabled` and `payoutStatus`. All amounts are integer minor units. `lifetimePaidMinor` remains zero until a verified payout provider confirms settlement; confirmed supporter earnings are not misrepresented as withdrawals.
+- The catalogue excludes private creator profiles, disconnected/unprivileged Blogger blogs, deleted/non-public content and unknown/made-for-kids YouTube videos. Any source update invalidates prior rights and policy review evidence.
