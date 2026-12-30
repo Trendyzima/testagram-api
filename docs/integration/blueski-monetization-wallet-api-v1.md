@@ -68,3 +68,13 @@ Use explicit states and server timestamps. Distinguish estimated, pending, reser
 4. Generate/verify SDKs; Flutter consumes only released Main routes.
 5. Keep payout APIs disabled or explicitly unavailable until provider/compliance gates pass.
 6. Verify public profiles, feeds and federation never leak private wallet, payout, KYC or viewer data.
+
+## Implemented in Main runtime slice (PR #949)
+
+The following routes are implemented in the Main candidate branch, subject to its additive D1 migration and CI/review:
+- `GET /api/creator/monetization/catalogue` — authenticated owner catalogue reconciliation for Blogger public articles/videos, native published articles and public embeddable YouTube videos. Items are pending policy/rights review by default.
+- `PATCH /api/creator/monetization/settings` — accept the current creator terms and pause/resume creator-wide preference.
+- `PATCH /api/creator/monetization/content/{content_key}` — owner-scoped item opt-out/preference.
+- `GET /api/me/wallet` — authenticated profile-linked KES creator ledger projection; pending, reserved, available and lifetime-paid are distinct.
+
+The current catalogue does **not** serve ads or post advertising revenue. The wallet currently reports existing supporter-payment ledger state only. Payouts are explicitly unavailable. These routes must not be described as a live ad-revenue or cash-out product until subsequent delivery slices complete.
