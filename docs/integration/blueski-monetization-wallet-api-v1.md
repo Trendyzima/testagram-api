@@ -78,3 +78,6 @@ The following routes are implemented in the Main candidate branch, subject to it
 - `GET /api/me/wallet` — authenticated profile-linked KES creator ledger projection; pending, reserved, available and lifetime-paid are distinct.
 
 The current catalogue does **not** serve ads or post advertising revenue. The wallet currently reports existing supporter-payment ledger state only; confirmed earnings are not represented as withdrawals. Lifetime withdrawn remains zero until verified payout settlement is implemented. Payouts are explicitly unavailable. These routes must not be described as a live ad-revenue or cash-out product until subsequent delivery slices complete.
+
+- `PATCH /api/creator/monetization/content/{content_key}` also supports an explicit `rightsAttested` declaration. Changing the declaration resets the item to pending review and clears prior moderator review evidence.
+- `POST /api/moderation/creator-monetization/{content_key}/review` is moderator-only. It records a policy decision and reason code; an `eligible` decision requires creator rights attestation. This review is not an ad-delivery switch.
