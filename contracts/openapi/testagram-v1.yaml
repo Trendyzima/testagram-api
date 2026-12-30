@@ -633,6 +633,36 @@ paths:
       responses:
         '200': { description: Owner-only creator wallet projection. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/moderation/creator-monetization/{content_key}/review:
+    post:
+      operationId: reviewCreatorMonetizationEligibility
+      tags: [Creator Monetization]
+      summary: Record a staff eligibility and policy review for creator content
+      description: Moderator-only route. Main requires an authenticated moderator, a valid decision and reason code; eligible approval additionally requires creator rights attestation. This review does not activate ad delivery.
+      parameters:
+        - name: content_key
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 1024 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, reasonCode, policyReviewed]
+              properties:
+                decision: { type: string, enum: [eligible, limited, ineligible] }
+                reasonCode: { type: string, pattern: "^[a-z0-9_]{3,80}$" }
+                policyReviewed: { type: boolean, const: true }
+      responses:
+        '200': { description: Eligibility review recorded. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Moderator access required. }
+        '404': { description: Content not found. }
+        '409': { description: Creator rights attestation is required before eligible approval. }
   /api/me:
     get:
       operationId: getMainAccount
