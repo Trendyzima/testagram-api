@@ -157,7 +157,7 @@
         "tool/test_actions_rank_orchestration.py"
       ],
       "mainIntegratedRef": "92b79d3fbc4025046c9fa1ebaabbe821be0192c7",
-      "candidateRef": "4415a897bddf1bd0a58b9e0e640fb07e67b55b5b"
+      "candidateRef": "dae5082e857718d17ece45dc063b4fcdec31bbe6"
     },
     "federation": {
       "fullName": "Trendyzima/federation",
