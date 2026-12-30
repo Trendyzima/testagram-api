@@ -171,12 +171,13 @@
         "tool/test_actions_rank_orchestration.py"
       ],
       "mainIntegratedRef": "ea900fb10e38812d0bf2df44fb7fefd6f1c56cee",
-      "candidateRef": "c5f0590c5f2a27a8ebbfe76958bef7b66b78bff0",
+      "candidateRef": "bd728d1077bf809f82bb6323b524b9ff1865e849",
       "candidateSourcePaths": [
         "integration-contract.json",
         "tool/verify_integration_contract.py",
         "INTEGRATION_CONTRACT.md",
-        "tool/test_actions_rank_orchestration.py"
+        "tool/test_actions_rank_orchestration.py",
+        "README.md"
       ]
     },
     "federation": {
