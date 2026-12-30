@@ -146,7 +146,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "b4b4723064e0651dce9903f6aa10a1158699420e",
+      "ref": "c5f0590c5f2a27a8ebbfe76958bef7b66b78bff0",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -170,8 +170,8 @@
         "tool/verify_integration_contract.py",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "b4b4723064e0651dce9903f6aa10a1158699420e",
-      "candidateRef": "dbd523fbb486951056366bcb0d2921478d70bccd",
+      "mainIntegratedRef": "c5f0590c5f2a27a8ebbfe76958bef7b66b78bff0",
+      "candidateRef": "c5f0590c5f2a27a8ebbfe76958bef7b66b78bff0",
       "candidateSourcePaths": [
         "integration-contract.json",
         "tool/verify_integration_contract.py",
