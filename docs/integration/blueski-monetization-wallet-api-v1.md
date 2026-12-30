@@ -53,7 +53,7 @@ Use the existing platform-service webhook envelope, strict versioned schemas, un
 - Event IDs and idempotency keys are unique in documented scope and bound to request hashes.
 - A posted journal has balanced debit/credit lines and immutable references.
 - A payout is not paid until provider reconciliation evidence is recorded.
-- Pending, reserved, available and paid amounts are separate projections.
+- Pending, reserved, available, lifetime-earned and actually withdrawn amounts are separate projections.
 - Reversals create linked compensating entries; posted entries are never edited/deleted.
 
 ## Response semantics
@@ -77,4 +77,4 @@ The following routes are implemented in the Main candidate branch, subject to it
 - `PATCH /api/creator/monetization/content/{content_key}` — owner-scoped item opt-out/preference.
 - `GET /api/me/wallet` — authenticated profile-linked KES creator ledger projection; pending, reserved, available and lifetime-paid are distinct.
 
-The current catalogue does **not** serve ads or post advertising revenue. The wallet currently reports existing supporter-payment ledger state only. Payouts are explicitly unavailable. These routes must not be described as a live ad-revenue or cash-out product until subsequent delivery slices complete.
+The current catalogue does **not** serve ads or post advertising revenue. The wallet currently reports existing supporter-payment ledger state only; confirmed earnings are not represented as withdrawals. Lifetime withdrawn remains zero until verified payout settlement is implemented. Payouts are explicitly unavailable. These routes must not be described as a live ad-revenue or cash-out product until subsequent delivery slices complete.
