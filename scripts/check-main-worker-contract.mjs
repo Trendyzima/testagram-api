@@ -76,6 +76,11 @@ for (const route of contracted) {
     worker.includes("NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=f.owner_id) OR (b.blocker_id=f.owner_id AND b.blocked_id=?))") &&
     worker.includes("SELECT 1 FROM user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1") &&
     worker.split("DELETE FROM custom_feed_follows WHERE user_id=? AND feed_id IN (SELECT id FROM custom_feeds WHERE owner_id=?)").length - 1 >= 2;
+  const creatorMonetizationReviewRoute =
+    route.path === "/api/moderation/creator-monetization/{content_key}/review" &&
+    route.method === "POST" &&
+    worker.includes('p.startsWith("/api/moderation/creator-monetization/")') &&
+    worker.includes('if(!isModerator(me,e))return json({error:"Moderator access required"},403)');
   const creatorMonetizationContentRoute =
     route.path === "/api/creator/monetization/content/{content_key}" &&
     route.method === "PATCH" &&
@@ -86,7 +91,7 @@ for (const route of contracted) {
     customFeedBlockSafety &&
     (route.method === "POST" || route.method === "DELETE");
   assert.ok(
-    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute || socialListRoute || starterPackRoute || customFeedFollowRoute || creatorMonetizationContentRoute,
+    worker.includes(token) || worker.includes(spacedToken) || emailAuthRoute || federationRoute || storyViewerRoute || storyDetailRoute || bookmarkCollectionRoute || storyDeleteRoute || socialListRoute || starterPackRoute || customFeedFollowRoute || creatorMonetizationContentRoute || creatorMonetizationReviewRoute,
     "The candidate Main Worker does not implement contracted route " +
       route.method + " " + route.path,
   );
