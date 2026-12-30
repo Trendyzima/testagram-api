@@ -562,7 +562,16 @@ paths:
       operationId: getCreatorMonetizationCatalogue
       tags: [Creator Monetization]
       summary: List the authenticated creator's owned articles and videos
-      description: Reconciles the authenticated owner's public Blogger articles/videos, published native articles and eligible public embeddable YouTube videos into a private creator catalogue. Content starts pending policy and rights review; this route does not serve ads or create earnings.
+      description: Reconciles the authenticated owner's public Blogger articles/videos, published native articles and eligible public embeddable YouTube videos into a private creator catalogue. Content starts pending policy and rights review; this route does not serve ads or create earnings. Uses stable content-key cursor pagination.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
       responses:
         '200': { description: Owner-scoped catalogue and creator terms/preferences. }
         '401': { $ref: '#/components/responses/Unauthorized' }
