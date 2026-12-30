@@ -57,6 +57,8 @@ tags:
     description: Authenticated Testagram federation preferences. ActivityPub protocol traffic is handled by the private Federation service, not by clients.
   - name: Identity
     description: Separate optional identity-assurance application and private evidence submission for specifically protected capabilities. This workflow is not public signup and does not gate ordinary account creation, email verification, login or session refresh.
+  - name: Creator Monetization
+    description: Owner-scoped creator content eligibility preferences and read-only creator wallet projections. Advertising delivery, ad revenue settlement and payouts are separate gated capabilities.
 security:
   - testagramBearer: []
 paths:
@@ -555,6 +557,82 @@ paths:
                       openSearch$totalResults: { type: object, additionalProperties: true }
         '400': { $ref: '#/components/responses/BadRequest' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/creator/monetization/catalogue:
+    get:
+      operationId: getCreatorMonetizationCatalogue
+      tags: [Creator Monetization]
+      summary: List the authenticated creator's owned articles and videos
+      description: Reconciles the authenticated owner's public Blogger articles/videos, published native articles and eligible public embeddable YouTube videos into a private creator catalogue. Content starts pending policy and rights review; this route does not serve ads or create earnings.
+      responses:
+        '200': { description: Owner-scoped catalogue and creator terms/preferences. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { description: Monetization catalogue storage is unavailable. }
+  /api/creator/monetization/settings:
+    patch:
+      operationId: updateCreatorMonetizationSettings
+      tags: [Creator Monetization]
+      summary: Accept creator terms and pause or resume monetization preference
+      description: The creator is resolved from the authenticated Main session. Enabling requires acceptance of the current terms. This preference does not enable advertising delivery or payouts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                acceptTerms: { type: boolean }
+                enabled: { type: boolean }
+      responses:
+        '200': { description: Creator terms and preference updated. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Current creator terms must be accepted before enabling. }
+  /api/creator/monetization/content/{content_key}:
+    patch:
+      operationId: updateCreatorContentMonetizationPreference
+      tags: [Creator Monetization]
+      summary: Include or exclude one creator-owned article or video
+      description: Main verifies the content belongs to the authenticated creator. This changes only the creator preference; it cannot override policy, rights or moderation eligibility.
+      parameters:
+        - name: content_key
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 1024 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200': { description: Creator content preference updated. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Content not found or not owned by the authenticated creator. }
+        '409': { description: Creator terms or global monetization preference do not permit enabling. }
+  /api/creator/earnings/summary:
+    get:
+      operationId: getCreatorEarningsSummary
+      tags: [Creator Monetization]
+      summary: Read the authenticated creator's earnings summary
+      description: Returns a profile-linked KES projection derived only from balanced immutable creator ledger journals. Advertising revenue is not live and payouts remain unavailable.
+      responses:
+        '200': { description: Owner-only creator wallet projection. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/me/wallet:
+    get:
+      operationId: getMyCreatorWallet
+      tags: [Creator Monetization]
+      summary: Read the signed-in member's creator wallet
+      description: Returns available, reserved, pending and lifetime-paid creator amounts in KES minor units. This is an owner-only earnings view, separate from a spendable consumer wallet; advertising and payouts are not enabled.
+      responses:
+        '200': { description: Owner-only creator wallet projection. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/me:
     get:
       operationId: getMainAccount
