@@ -627,6 +627,21 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Content not found or not owned by the authenticated creator. }
         '409': { description: Creator terms or global monetization preference do not permit enabling. }
+  /api/creator/analytics:
+    get:
+      operationId: getCreatorAnalytics
+      tags: [Social]
+      summary: Read authenticated creator activity analytics
+      description: Returns server-measured activity scoped to the authenticated creator's own Blogger-owned posts, including aggregate counts, top posts and bounded daily series. This endpoint does not derive or estimate revenue.
+      security:
+        - testagramBearer: []
+      responses:
+        '200':
+          description: Owner-scoped measured creator analytics.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtensibleObject' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/creator/earnings/summary:
     get:
       operationId: getCreatorEarningsSummary
