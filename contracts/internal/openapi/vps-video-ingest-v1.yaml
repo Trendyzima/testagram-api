@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Testagram VPS Video-Feed Ingestion API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Private server-to-server API for the optional, bounded Blogger video-feed
     metadata worker in repository nine. Main is the only caller and remains
@@ -114,17 +114,15 @@ paths:
         connected_blogs and blogger_post_owners records and re-fetch the exact
         Blogger post through the member-owned grant.
         
-        Authentication requires both Cloudflare Access service-token headers
-        and HMAC-SHA256 request authentication. The HMAC canonical string is
-        METHOD, escaped path, Unix timestamp, nonce and SHA-256 body digest,
-        separated by newline characters. Timestamp skew and nonce replay are
-        limited to five minutes.
+        Authentication requires the dedicated video-ingest Cloudflare Access
+        service-token pair plus X-Testagram-Timestamp and a persisted one-use
+        X-Testagram-Nonce. Stale timestamps and replayed nonces are rejected.
+        The video-ingest API does not use an HMAC request-signature key.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       requestBody:
         required: true
         content:
@@ -162,14 +160,13 @@ paths:
         Main calls this only after all accepted candidate metadata has been
         written to its bounded D1 queue. Successful acknowledgment immediately
         deletes the exact manifest. The four-hour TTL remains the crash-safe
-        upper bound. The request body must be empty and uses the same HMAC and
-        Cloudflare Access authentication as job creation.
+        upper bound. The request body must be empty and uses the same Access service-token,
+        timestamp and one-use nonce authentication as job creation.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       parameters:
         - in: path
           name: job_id
@@ -200,18 +197,16 @@ components:
       type: apiKey
       in: header
       name: CF-Access-Client-Secret
-    TestagramHmacTimestamp:
+    TestagramTimestamp:
       type: apiKey
       in: header
       name: X-Testagram-Timestamp
-    TestagramHmacNonce:
+      description: Unix timestamp in seconds with a maximum five-minute clock skew.
+    TestagramNonce:
       type: apiKey
       in: header
       name: X-Testagram-Nonce
-    TestagramHmacSignature:
-      type: apiKey
-      in: header
-      name: X-Testagram-Signature
+      description: Unique one-use nonce persisted for ten minutes to reject replay.
   schemas:
     VideoIngestJob:
       $ref: ../../schemas/vps-video-ingest-job-v1.schema.json
