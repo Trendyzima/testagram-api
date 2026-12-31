@@ -109,7 +109,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "49da88197e04a3f8fd42d48a262f03f30b482be1",
+      "ref": "4cf7b7e5aaeb935de3a323178162b30ea9fc1872",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
