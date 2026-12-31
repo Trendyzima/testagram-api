@@ -8,7 +8,7 @@ const lock = JSON.parse(readFileSync("contracts/sources.lock.json", "utf8"));
 const architecture = JSON.parse(readFileSync("contracts/registry/ten-repository-architecture.json", "utf8"));
 const governance = JSON.parse(readFileSync("contracts/registry/api-governance.json", "utf8"));
 
-test("D1 journal is a private, bounded, single-operation continuity protocol", () => {
+test("D1 journal is a private, bounded, allowlisted continuity protocol", () => {
   for (const path of [
     "/v1/journal/commands:",
     "/v1/journal/lease:",
@@ -23,9 +23,12 @@ test("D1 journal is a private, bounded, single-operation continuity protocol", (
     "X-Testagram-Signature",
   ]) assert.ok(journal.includes(header), "D1 journal authentication is missing " + header);
 
-  assert.match(journal, /operation:\n\s+const: reaction\.set\.v1/);
+  assert.match(journal, /const: reaction\.set\.v1/);
+  assert.match(journal, /const: blogger\.blogs\.reconcile\.v1/);
+  assert.match(journal, /D1JournalBloggerBlogsReconcileCommand/);
   assert.match(journal, /maximum 24-hour command lifetime/);
-  assert.match(journal, /1 MiB total state/);
+  assert.match(journal, /64 KiB request bodies/);
+  assert.match(journal, /16 MiB total state/);
   assert.match(journal, /1,000 retained/);
   assert.match(journal, /two-minute leases/);
   assert.match(journal, /2,000 retained nonces/);
@@ -40,14 +43,18 @@ test("D1 journal is a private, bounded, single-operation continuity protocol", (
   const worker = lock.repositories["video-worker"];
   assert.equal(worker.d1Journal.enabledByDefault, false);
   assert.equal(worker.d1Journal.runtimeEnabled, false);
-  assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1"]);
+  assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+  assert.equal(worker.d1Journal.maxRequestBytes, 65536);
+  assert.equal(worker.d1Journal.maxStateBytes, 16777216);
   assert.equal(worker.d1Journal.privateIngressConfigured, false);
   assert.equal(worker.d1Journal.executesSql, false);
   assert.equal(worker.d1Journal.publicApiAllowed, false);
   assert.ok(worker.sourcePaths.includes("cmd/d1-journal/main.go"));
   assert.ok(worker.sourcePaths.includes("cmd/d1-journal/main_test.go"));
   assert.equal(architecture.runtime.instabox_d1_journal.enabled, false);
-  assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1"]);
+  assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+  assert.equal(architecture.runtime.instabox_d1_journal.maxRequestBytes, 65536);
+  assert.equal(architecture.runtime.instabox_d1_journal.maxStateBytes, 16777216);
   assert.match(governance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
   assert.match(governance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
 });
