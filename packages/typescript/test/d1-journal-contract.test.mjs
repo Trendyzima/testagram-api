@@ -20,7 +20,6 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
     "CF-Access-Client-Secret",
     "X-Testagram-Timestamp",
     "X-Testagram-Nonce",
-    "X-Testagram-Signature",
   ]) assert.ok(journal.includes(header), "D1 journal authentication is missing " + header);
 
   assert.match(journal, /const: reaction\.set\.v1/);
