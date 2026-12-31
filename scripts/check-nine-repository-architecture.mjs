@@ -233,7 +233,7 @@ assert.equal(videoWorker.d1Journal.privateIngressConfigured, false);
 assert.equal(videoWorker.d1Journal.executesSql, false);
 assert.equal(videoWorker.d1Journal.publicApiAllowed, false);
 assert.equal(architecture.runtime.instabox_d1_journal.enabled, false);
-assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
 assert.ok(apiGovernance.api_surfaces.d1_command_journal.contract_file.endsWith("d1-journal-v1.yaml"));
 assert.match(apiGovernance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
 assert.match(apiGovernance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
