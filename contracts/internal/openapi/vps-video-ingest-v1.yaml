@@ -44,12 +44,15 @@ paths:
       summary: Check worker readiness and bounded spool capacity
       description: |
         Access-protected readiness check used by Main before dispatch. It does
-        not create a job or fetch Blogger data. A readable spool remains ready at its byte/file ceiling so Main can
-        inspect and dispatch already accepted manifests. New admissions are
-        rejected with 507 at the byte/file quota; the worker never evicts an
-        accepted, unexpired manifest. Expired or invalid entries are
-        cleaned before reporting usage. Readiness fails closed only when the
-        spool cannot be inspected safely.
+        not create a job or fetch Blogger data. A readable spool remains
+        ready and drain-ready at its byte/file ceiling while new admissions
+        are paused. Main can continue inspecting and dispatching already
+        accepted manifests. New admissions are rejected with 507 at the
+        byte/file quota; accepted unexpired manifests are never evicted to
+        make room for new work because Main may still need to retrieve and
+        durably acknowledge them. Expired or invalid entries are cleaned
+        before reporting usage. Readiness fails closed only when the spool
+        cannot be inspected safely.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
