@@ -76,9 +76,10 @@ assert.equal(videoIngestManifestSchema.properties.candidates.items.properties.co
 assert.equal(apiGovernance.api_surfaces.vps_video_ingestion.contract_file, "contracts/internal/openapi/vps-video-ingest-v1.yaml");
 assert.ok(videoIngestOpenApi.includes("  /v1/jobs:"));
 assert.ok(videoIngestOpenApi.includes("  /v1/jobs/{job_id}:"));
-for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce", "X-Testagram-Signature"]) {
+for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce"]) {
   assert.ok(videoIngestOpenApi.includes(header), "VPS ingestion contract missing authentication header: " + header);
 }
+assert.ok(!videoIngestOpenApi.includes("X-Testagram-Signature") && !videoIngestOpenApi.includes("HMAC-SHA256"), "VPS ingestion must not require retired HMAC secrets");
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
