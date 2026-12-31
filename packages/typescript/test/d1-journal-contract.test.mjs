@@ -20,7 +20,6 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
     "CF-Access-Client-Secret",
     "X-Testagram-Timestamp",
     "X-Testagram-Nonce",
-    "X-Testagram-Signature",
   ]) assert.ok(journal.includes(header), "D1 journal authentication is missing " + header);
 
   assert.match(journal, /const: reaction\.set\.v1/);
@@ -36,14 +35,14 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
   assert.match(journal, /D1_JOURNAL_ENABLED/);
-  assert.match(journal, /not currently exposed/);
+  assert.match(journal, /Access-protected path-routed origin/);
   assert.doesNotMatch(publicApi, /\/v1\/journal\//,
     "The private command journal must never be published as a public product API.");
 
   const worker = lock.repositories["video-worker"];
-  assert.equal(worker.d1Journal.enabledByDefault, false);
+  assert.equal(worker.d1Journal.enabledByDefault, false);\n  assert.equal(worker.d1Journal.hmacSha256Required, false);\n  assert.deepEqual(worker.d1Journal.authentication, ["Cloudflare Access service-token pair", "timestamp and one-use nonce"]);
   assert.equal(worker.d1Journal.runtimeEnabled, false);
-  assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+  assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
   assert.equal(worker.d1Journal.maxRequestBytes, 65536);
   assert.equal(worker.d1Journal.maxStateBytes, 16777216);
   assert.equal(worker.d1Journal.privateIngressConfigured, false);
@@ -55,6 +54,6 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
   assert.equal(architecture.runtime.instabox_d1_journal.maxRequestBytes, 65536);
   assert.equal(architecture.runtime.instabox_d1_journal.maxStateBytes, 16777216);
-  assert.match(governance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
+  assert.match(governance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);\n  assert.match(governance.api_surfaces.d1_command_journal.authentication, /no HMAC request-signature key/);
   assert.match(governance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
 });
