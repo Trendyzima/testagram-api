@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "contract_id": "blueski.public-feed-workers-cache.v1",
+  "status": "implemented-in-main-integration-branch-awaiting-ci",
+  "runtime_owner": "Trendyzima/blogger-and-GitHub-",
+  "endpoint": "GET /api/public/posts",
+  "eligibility": {
+    "public_only": true,
+    "page_sizes": [
+      12,
+      30,
+      50,
+      100
+    ],
+    "max_start_index": 1513,
+    "canonical_offsets": [
+      "12:first-page",
+      "30:first-page-and-13+30n",
+      "50:1+50n",
+      "100:1+100n"
+    ],
+    "noncanonical": "no-store",
+    "d1_read_quota_fallback": "fail-closed; never serve an unvalidated stale VPS snapshot"
+  },
+  "cache": {
+    "product": "Cloudflare Workers Cache API",
+    "locality": "per Cloudflare data centre; no global coherence assumption",
+    "key": {
+      "generation_table": "blogger_public_feed_revision",
+      "generation_read_before_lookup": true,
+      "dimensions": [
+        "generation",
+        "maxResults",
+        "startIndex",
+        "youtubePublicFeedEnabled"
+      ],
+      "forbidden_inputs": [
+        "cookie",
+        "authorization",
+        "bearer token",
+        "session token",
+        "account ID",
+        "viewer ID",
+        "owner ID",
+        "OAuth credential",
+        "private content"
+      ]
+    },
+    "ttl_seconds": 60,
+    "same_generation_reuse": "share one public-only feed page among requests in the same cache location",
+    "invalidation": "generation-key rotation; no global purge token, cache tag, GitHub event bus or VPS cache",
+    "old_generation": "unreachable on the next request after the authoritative D1 generation advances; old cache objects expire by TTL",
+    "external_response_cache_control": "no-store",
+    "browser_ttl_seconds": 0
+  },
+  "privacy": {
+    "source_of_truth": "authoritative D1 generation read before every Worker Cache API lookup; public eligibility query at cache fill",
+    "shared_content": "public posts only",
+    "excluded": [
+      "private posts",
+      "personalized following feeds",
+      "private communities",
+      "private messages",
+      "viewer-specific engagement state",
+      "credentials",
+      "OAuth tokens",
+      "tokenized media URLs"
+    ],
+    "browser_cache": "disabled",
+    "revocation": "privacy, connected-blog ownership, moderation, source removal and public representation changes must advance the generation in the same D1 transaction or bounded content-ingestion batch",
+    "generation_read_failure": "fail closed; do not use an unvalidated cache entry or VPS snapshot"
+  },
+  "quota_accounting": {
+    "cache_hit_executes_worker": true,
+    "cache_hit_counts_as_worker_request": true,
+    "cache_hit_cpu_execution": true,
+    "generation_rows_read_per_request": 1,
+    "cache_hit_reduces": [
+      "D1 public-post content query",
+      "D1 public-post count query",
+      "duplicate feed query computation"
+    ],
+    "cache_hit_does_not_reduce": [
+      "HTTP Worker request allowance",
+      "Worker invocation count"
+    ],
+    "worker_cache_hit_counts_as_shared_edge_hit": false
+  },
+  "acceptance": [
+    "100% source-derived cache-policy classification for eligible public GET/HEAD routes",
+    "generation-read-before-cache-hit conformance",
+    "privacy, ownership, moderation and deletion generation advancement",
+    "cache-key privacy and secret exclusion",
+    "D1 quota exhaustion fails closed when generation cannot be validated",
+    "D1 rows read per cached feed request",
+    "Worker cache hit/miss by colo",
+    "true shared-edge hits measured separately from Worker Cache API hits",
+    "P50/P95/P99 latency",
+    "peak concurrency",
+    "24-hour sustained load"
+  ]
+}
