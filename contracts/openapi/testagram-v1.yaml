@@ -916,14 +916,26 @@ paths:
       operationId: createPostComment
       tags: [Social]
       summary: Add a comment to a canonical Testagram post
+      description: Reuse the same Idempotency-Key for every retry of one logical comment. Keys are scoped to the authenticated member; reuse with different post or comment content returns 409.
       security:
         - testagramBearer: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: false
+          schema: { type: string, minLength: 16, maxLength: 128 }
+          description: Stable per logical comment submission; reuse after ambiguous network outcomes.
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/CreatePostCommentRequest' }
       responses:
+        '200':
+          description: Existing comment returned for an identical idempotent retry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatePostCommentResponse' }
         '201':
           description: Comment created and eligible federation delivery queued.
           content:
@@ -931,6 +943,7 @@ paths:
               schema: { $ref: '#/components/schemas/CreatePostCommentResponse' }
         '400': { description: Invalid post key or comment text. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Idempotency key reused for different content or original result unavailable. }
     delete:
       operationId: deletePostComment
       tags: [Social]
@@ -5815,10 +5828,11 @@ components:
     CreatePostCommentResponse:
       type: object
       additionalProperties: false
-      required: [comment, created, federation]
+      required: [comment, created]
       properties:
         comment: { $ref: '#/components/schemas/ExtensibleObject' }
-        created: { type: boolean, const: true }
+        created: { type: boolean }
+        idempotentReplay: { type: boolean }
         federation: { $ref: '#/components/schemas/ExtensibleObject' }
     DeletePostCommentRequest:
       type: object

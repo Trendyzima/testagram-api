@@ -615,13 +615,33 @@ class TestagramApiClient {
     return get('/api/comments', query: {'postKey': postKey.trim()});
   }
 
-  Future<Map<String, dynamic>> createPostComment(String postKey, String body) {
+  Future<Map<String, dynamic>> createPostComment(
+    String postKey,
+    String body, {
+    String? idempotencyKey,
+  }) {
     _validatePostKey(postKey);
     final text = body.trim();
     if (text.isEmpty || text.length > 2000) {
       throw ArgumentError.value(body, 'body', 'Comment must contain 1-2,000 characters.');
     }
-    return post('/api/comments', body: {'postKey': postKey.trim(), 'body': text});
+    if (idempotencyKey != null) {
+      final valid = RegExp(r'^[A-Za-z0-9_-]{16,128}').firstMatch(idempotencyKey);
+      if (valid == null || valid.group(0) != idempotencyKey) {
+        throw ArgumentError.value(
+          idempotencyKey,
+          'idempotencyKey',
+          'Use 16-128 safe characters and reuse the same key for retries.',
+        );
+      }
+    }
+    return post(
+      '/api/comments',
+      body: {'postKey': postKey.trim(), 'body': text},
+      headers: {
+        if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
+      },
+    );
   }
 
   Future<Map<String, dynamic>> deletePostComment(String commentId) {

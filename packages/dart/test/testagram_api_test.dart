@@ -326,12 +326,17 @@ void main() {
     await client.setPostReposted(postKey, reposted: false);
     await client.getPostComments(postKey);
     await client.createPostComment(postKey, 'Nice video');
+    await client.createPostComment(
+      postKey,
+      'A retry-safe comment',
+      idempotencyKey: 'comment-retry-key-0001',
+    );
     await client.deletePostComment('comment-1');
 
     expect(requests.map((request) => request.url.path).toList(), [
       '/api/feed/engagement', '/api/reactions', '/api/reactions',
       '/api/reposts', '/api/reposts', '/api/comments',
-      '/api/comments', '/api/comments',
+      '/api/comments', '/api/comments', '/api/comments',
     ]);
     expect(requests[0].url.queryParameters['postKeys'], postKey);
     expect(requests[1].method, 'POST');
@@ -340,8 +345,14 @@ void main() {
     expect(jsonDecode(requests[2].body), {'postKey': postKey});
     expect(requests[6].method, 'POST');
     expect(jsonDecode(requests[6].body), {'postKey': postKey, 'body': 'Nice video'});
-    expect(requests[7].method, 'DELETE');
-    expect(jsonDecode(requests[7].body), {'commentId': 'comment-1'});
+    expect(requests[7].method, 'POST');
+    expect(requests[7].headers['idempotency-key'], 'comment-retry-key-0001');
+    expect(jsonDecode(requests[7].body), {
+      'postKey': postKey,
+      'body': 'A retry-safe comment',
+    });
+    expect(requests[8].method, 'DELETE');
+    expect(jsonDecode(requests[8].body), {'commentId': 'comment-1'});
     expect(requests.every((request) =>
         request.headers['authorization'] == 'Bearer main-access-token'), isTrue);
     client.close();
@@ -357,6 +368,14 @@ void main() {
     expect(() => client.setPostReposted('x' * 2049, reposted: true), throwsArgumentError);
     expect(() => client.getPostComments(''), throwsArgumentError);
     expect(() => client.createPostComment('https://creator.blogspot.com/post', ' '), throwsArgumentError);
+    expect(
+      () => client.createPostComment(
+        'https://creator.blogspot.com/post',
+        'retry',
+        idempotencyKey: 'too-short',
+      ),
+      throwsArgumentError,
+    );
     expect(() => client.deletePostComment(''), throwsArgumentError);
     client.close();
   });
