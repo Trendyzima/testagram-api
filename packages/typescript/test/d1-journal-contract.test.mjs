@@ -22,6 +22,8 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
     "X-Testagram-Nonce",
   ]) assert.ok(journal.includes(header), "D1 journal authentication is missing " + header);
 
+  assert.match(journal, /do not use HMAC request signatures/);
+  assert.doesNotMatch(journal, /X-Testagram-Signature/, "The D1 journal uses Access service tokens plus timestamp and nonce, not HMAC signatures.");
   assert.match(journal, /const: reaction\.set\.v1/);
   assert.match(journal, /const: blogger\.blogs\.reconcile\.v1/);
   assert.match(journal, /D1JournalBloggerBlogsReconcileCommand/);
