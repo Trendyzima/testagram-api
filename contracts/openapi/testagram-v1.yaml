@@ -5759,10 +5759,11 @@ components:
     CreatePostCommentResponse:
       type: object
       additionalProperties: false
-      required: [comment, created, federation]
+      required: [comment, created]
       properties:
         comment: { $ref: '#/components/schemas/ExtensibleObject' }
-        created: { type: boolean, const: true }
+        created: { type: boolean }
+        idempotentReplay: { type: boolean }
         federation: { $ref: '#/components/schemas/ExtensibleObject' }
     DeletePostCommentRequest:
       type: object
