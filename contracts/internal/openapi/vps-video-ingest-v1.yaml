@@ -115,16 +115,13 @@ paths:
         Blogger post through the member-owned grant.
         
         Authentication requires both Cloudflare Access service-token headers
-        and HMAC-SHA256 request authentication. The HMAC canonical string is
-        METHOD, escaped path, Unix timestamp, nonce and SHA-256 body digest,
-        separated by newline characters. Timestamp skew and nonce replay are
-        limited to five minutes.
+        and timestamp plus persisted one-use nonce replay protection. Cloudflare Access
+        service-token authentication is required; no application HMAC signature is used.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       requestBody:
         required: true
         content:
@@ -162,14 +159,13 @@ paths:
         Main calls this only after all accepted candidate metadata has been
         written to its bounded D1 queue. Successful acknowledgment immediately
         deletes the exact manifest. The four-hour TTL remains the crash-safe
-        upper bound. The request body must be empty and uses the same HMAC and
-        Cloudflare Access authentication as job creation.
+        upper bound. The request body must be empty and uses the same Cloudflare Access service-token
+        and timestamp/nonce authentication as job creation.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       parameters:
         - in: path
           name: job_id
@@ -200,18 +196,16 @@ components:
       type: apiKey
       in: header
       name: CF-Access-Client-Secret
-    TestagramHmacTimestamp:
+    TestagramTimestamp:
       type: apiKey
       in: header
       name: X-Testagram-Timestamp
-    TestagramHmacNonce:
+      description: Unix timestamp in seconds; maximum five-minute clock skew.
+    TestagramNonce:
       type: apiKey
       in: header
       name: X-Testagram-Nonce
-    TestagramHmacSignature:
-      type: apiKey
-      in: header
-      name: X-Testagram-Signature
+      description: Unique 16-128 character nonce; persisted replay protection.
   schemas:
     VideoIngestJob:
       $ref: ../../schemas/vps-video-ingest-job-v1.schema.json
