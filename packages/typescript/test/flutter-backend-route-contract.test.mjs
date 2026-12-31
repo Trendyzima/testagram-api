@@ -26,6 +26,7 @@ const mainBloggerOperations = [
   ["GET", "/api/public/posts"],
   ["POST", "/api/mobile/blogger/authorization/start"],
   ["POST", "/api/blogs/refresh"],
+  ["POST", "/api/blogs/sync"],
   ["POST", "/api/posts"],
   ["POST", "/api/media/upload-session"],
   ["POST", "/api/media/upload"],
@@ -71,6 +72,26 @@ test("Main curation routes are contracted for native Lists and Starter Packs wor
   assert.ok(curation.toLowerCase().includes("never grants access to private profiles or feeds"));
 });
 
+test("Blogger post sync contract is owner-scoped and uses Main's shared resumable ingestion engine", () => {
+  const route = inventory.routes.find(item => item.method === "POST" && item.path === "/api/blogs/sync");
+  assert.equal(route?.status, "contracted");
+  assert.ok(route.reason && route.reason.length >= 40);
+  const start = spec.indexOf("  /api/blogs/sync:");
+  const end = spec.indexOf("  /api/blogs/sync-status:", start);
+  assert.ok(start >= 0 && end > start);
+  const operation = spec.slice(start, end);
+  assert.ok(operation.includes("- testagramBearer: []"));
+  assert.ok(operation.includes("- testagramWebSession: []"));
+  for (const status of ["200", "202", "401", "409", "429", "503"]) {
+    assert.ok(operation.includes("'" + status + "':"), "missing Blogger post-sync status " + status);
+  }
+  assert.ok(operation.includes("BloggerSyncTriggerResponse"));
+  assert.ok(spec.includes("BloggerSyncTriggerResponse:"));
+  for (const path of ["worker/index.ts", "src/main.tsx", "tool/test_blogger_auto_discovery.mjs"]) {
+    assert.ok(sources.repositories.main.sourcePaths.includes(path), "Main source lock is missing " + path);
+  }
+});
+
 test("Blogger refresh contract accepts Main web-cookie and native bearer sessions and documents provider failures", () => {
   const start = spec.indexOf("  /api/blogs/refresh:");
   const end = spec.indexOf("  /api/blogs/sync-status:", start);
@@ -104,7 +125,7 @@ test("the shared Flutter media path does not depend on the retired video service
 
 
 test("Stories routes are contracted against the exact merged Main implementation", () => {
-  const acceptedMain = "223942a40d6458798a22a56567cba71b33615a2a";
+  const acceptedMain = "b54811135f9a13e796c159f92d40b165df3e85e5";
   assert.equal(inventory.sourceRef, acceptedMain);
   assert.equal(sources.repositories.main.ref, acceptedMain);
   assert.equal(inventory.candidateSourceRef, null);
