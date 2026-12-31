@@ -264,7 +264,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "cc12b68e5b13520244459a2c395a94a24a9274e9",
+      "ref": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -297,7 +297,7 @@
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The video worker keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. Separately, cmd/d1-journal is a source-only durable journal restricted to reaction.set.v1 Like/Unlike desired-state commands; it is loopback-bound, HMAC and Cloudflare Access protected, capped at 1 MiB/1,000 records with a 24-hour command TTL, performs no SQL and remains disabled until the private ingress and account-specific D1 quota failure gates are verified. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API, identity authority, generic SQL mirror or durable media origin. Main revalidates every video candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin. Optional ActivityPub relay code is excluded from this pinned VPS source snapshot.",
+      "note": "Reviewed Backend candidate uses a bounded durable journal for reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1. It uses dedicated Cloudflare Access service-token pairs plus timestamp and persisted one-use nonce validation, performs no SQL, remains disabled until private ingress and quota gates are verified, and never becomes a general database or product API. Main revalidates identity, ownership and privacy and remains the replay authority; Blogger remains each member's durable publishing origin. Video staging is temporary metadata-only and expires within four hours.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
@@ -307,7 +307,8 @@
         "runtimeEnabled": false,
         "allowedOperations": [
           "reaction.set.v1",
-          "blogger.blogs.reconcile.v1"
+          "blogger.blogs.reconcile.v1",
+          "blogger.blog.sync.v1"
         ],
         "commandTtlSeconds": 86400,
         "terminalRecordRetentionSeconds": 604800,
@@ -315,7 +316,7 @@
         "maxStateBytes": 16777216,
         "maxCommands": 1000,
         "leaseSeconds": 120,
-        "hmacSha256Required": true,
+        "hmacSha256Required": false,
         "cloudflareAccessServiceTokenRequired": true,
         "listener": "loopback-only",
         "privateIngressConfigured": false,
