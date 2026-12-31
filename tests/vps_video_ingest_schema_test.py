@@ -48,13 +48,13 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("https://ingest.blueski.top", OPENAPI)
         self.assertIn("four hours", OPENAPI)
         self.assertIn("Cloudflare Access", OPENAPI)
-        self.assertIn("HMAC-SHA256", OPENAPI)
+        self.assertNotIn("HMAC-SHA256", OPENAPI)
+        self.assertNotIn("X-Testagram-Signature", OPENAPI)
         for header in (
             "CF-Access-Client-Id",
             "CF-Access-Client-Secret",
             "X-Testagram-Timestamp",
             "X-Testagram-Nonce",
-            "X-Testagram-Signature",
         ):
             self.assertIn(header, OPENAPI)
         self.assertNotIn("/api/internal/video-discovery/", OPENAPI)
@@ -72,13 +72,13 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("POST /v1/jobs", contract["direction"])
         self.assertIn("DELETE /v1/jobs/{job_id}", contract["direction"])
         self.assertIn("Trendyzima/Testagram-backend-", GOVERNANCE["api_surfaces"]["internal_service_apis"]["runtime_owner"])
-        self.assertIn("Main dispatches signed jobs", GOVERNANCE["repositories"][8]["apiDirection"])
+        self.assertIn("Main dispatches Access-authenticated jobs", GOVERNANCE["repositories"][8]["apiDirection"])
         self.assertIn("worker/video-ingest-vps.ts", SOURCES["repositories"]["main"]["sourcePaths"])
         self.assertIn("tool/test_vps_video_ingestion.mjs", SOURCES["repositories"]["main"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         journal = GOVERNANCE["api_surfaces"]["d1_command_journal"]
-        self.assertEqual(journal["operation_allowlist"], ["reaction.set.v1", "blogger.blogs.reconcile.v1"])
+        self.assertEqual(journal["operation_allowlist"], ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"])
         self.assertIn("D1_JOURNAL_ENABLED remains false", journal["status"])
         self.assertEqual(journal["limits"]["max_state_bytes"], 16777216)
         self.assertEqual(journal["limits"]["max_request_bytes"], 65536)
@@ -88,10 +88,12 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("reaction.set.v1", GOVERNANCE["repositories"][8]["apiDirection"])
         self.assertIn("outside the approved VPS runtime boundary", GOVERNANCE["api_surfaces"]["optional_federation_relay"]["status"])
 
-    def test_d1_journal_contract_documents_both_allowlisted_operations(self):
+    def test_d1_journal_contract_documents_all_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
         self.assertIn("reaction.set.v1", journal)
         self.assertIn("blogger.blogs.reconcile.v1", journal)
+        self.assertIn("blogger.blog.sync.v1", journal)
+        self.assertIn("D1JournalBloggerSyncCommand", journal)
         self.assertIn("D1JournalBloggerBlogsReconcileCommand", journal)
         self.assertIn("D1JournalBlog", journal)
         self.assertIn("Request body exceeds 64 KiB", journal)
