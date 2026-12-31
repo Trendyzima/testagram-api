@@ -87,3 +87,8 @@ Initial acceptance target: at least 95% shared-edge HIT on warm eligible public 
 - Publish/edit/delete/privacy/moderation/disconnect/ownership invalidation passes across regions.
 - 24-hour 100K-DAU workload and peak concurrency tests remain within Worker, D1, Blogger and bandwidth budgets.
 - No production capacity claim until live response headers and metrics prove the result.
+
+## Main runtime generation contract
+
+Main's durable generation is the singleton `blogger_public_feed_revision`, advanced by D1 triggers in migration `20261231_public_feed_generation.sql`. Source-row mutation and generation advancement are transactionally coupled. Consumers must treat this revision as a monotonic content/eligibility generation, not as proof that a CDN cache has been purged. Unified mutable post bodies remain `no-store` until a global invalidation or revocation-safe strategy is proven. Local Worker Cache API deletion is not a global purge.
+
