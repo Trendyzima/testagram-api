@@ -178,7 +178,7 @@
         "tool/test_actions_rank_orchestration.py"
       ],
       "mainIntegratedRef": "a74c37ff38acfbddbf5fa29c80270785f282395b",
-      "candidateRef": "a74c37ff38acfbddbf5fa29c80270785f282395b",
+      "candidateRef": "531a30da18f8e0f3b87ee9184b956b570db86278",
       "candidateSourcePaths": [
         "integration-contract.json",
         "tool/verify_integration_contract.py",
@@ -264,7 +264,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee",
+      "ref": "cc12b68e5b13520244459a2c395a94a24a9274e9",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -297,7 +297,7 @@
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The video worker keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. Separately, cmd/d1-journal is a source-only durable journal restricted to reaction.set.v1 Like/Unlike desired-state commands, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1; it is loopback-bound, Cloudflare Access plus timestamp/one-use nonce protected, capped at 1 MiB/1,000 records with a 24-hour command TTL, performs no SQL and remains disabled until the private ingress and account-specific D1 quota failure gates are verified. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API, identity authority, generic SQL mirror or durable media origin. Main revalidates every video candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin. Optional ActivityPub relay code is excluded from this pinned VPS source snapshot.",
+      "note": "The accepted Backend mainline is pinned separately from the reviewed journal candidate. The candidate journal accepts reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 through dedicated Cloudflare Access service-token pairs plus timestamp and persisted one-use nonce validation. It performs no SQL, remains disabled until private ingress and quota gates are verified, and never becomes a general database or product API. Main revalidates identity, ownership and privacy and remains replay authority; Blogger remains each member's durable publishing origin. Video staging remains temporary metadata-only and expires within four hours.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
@@ -338,7 +338,8 @@
           "timestamp and one-use nonce"
         ],
         "note": "Authentication uses dedicated Cloudflare Access service-token credentials plus timestamp and persisted one-use nonce; no HMAC request signature is used."
-      }
+      },
+      "candidateRef": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee"
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
