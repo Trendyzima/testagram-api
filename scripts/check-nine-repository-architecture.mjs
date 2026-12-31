@@ -215,7 +215,7 @@ assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/d1-journal/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/d1-journal/main_test.go"));
-assert.deepEqual(videoWorker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+assert.deepEqual(videoWorker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
 assert.equal(videoWorker.d1Journal.enabledByDefault, false);
 assert.equal(videoWorker.d1Journal.runtimeEnabled, false);
 assert.equal(videoWorker.d1Journal.commandTtlSeconds, 86400);
