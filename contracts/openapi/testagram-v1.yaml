@@ -926,6 +926,7 @@ paths:
               schema: { $ref: '#/components/schemas/CreatePostCommentResponse' }
         '400': { description: Invalid post key or comment text. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Idempotency key reused for different content or original result unavailable. }
     delete:
       operationId: deletePostComment
       tags: [Social]
