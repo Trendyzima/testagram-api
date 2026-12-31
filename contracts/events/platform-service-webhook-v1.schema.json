@@ -55,7 +55,16 @@
         "search.index.updated",
         "automation.job.completed",
         "lifecycle.retention.completed",
-        "client.sync.completed"
+        "client.sync.completed",
+        "blogger.blogs.reconcile.queued",
+        "blogger.blogs.reconcile.applied",
+        "blogger.blogs.reconcile.rejected",
+        "continuity.d1.quota.observed",
+        "continuity.vps.job.accepted",
+        "continuity.vps.job.acknowledged",
+        "continuity.vps.job.expired",
+        "continuity.replay.completed",
+        "continuity.failback.verified"
       ]
     },
     "created_at": {
