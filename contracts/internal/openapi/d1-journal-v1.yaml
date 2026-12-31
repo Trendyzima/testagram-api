@@ -15,7 +15,7 @@ info:
     post bodies or media bytes.
 
     The journal service binds to loopback only and requires a Cloudflare Access
-    service token plus HMAC-SHA256 request authentication. The private
+    service token plus timestamp and persisted one-use nonce replay protection. The private
     ingest.blueski.top /v1/journal path is not configured. D1_JOURNAL_ENABLED
     remains false until the dedicated D1 migration, private ingress, verified
     account-specific D1 write-capacity classification and staging replay
@@ -85,7 +85,7 @@ paths:
       summary: Persist an allowlisted reaction or verified Blogger reconciliation command
       description: |
         Main submits a command only after classifying an eligible D1 write
-        capacity failure. The server accepts only reaction.set.v1 and blogger.blogs.reconcile.v1.
+        capacity failure. The server accepts reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1.
         Blogger reconciliation carries a verified Google subject and bounded
         member-owned blog metadata only. command_id is the idempotency key; a repeated ID with
         the same canonical payload returns the existing record, while a
@@ -95,9 +95,8 @@ paths:
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       requestBody:
         required: true
         content:
@@ -136,9 +135,8 @@ paths:
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       requestBody:
         required: true
         content:
@@ -173,9 +171,8 @@ paths:
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
-          TestagramHmacTimestamp: []
-          TestagramHmacNonce: []
-          TestagramHmacSignature: []
+          TestagramTimestamp: []
+          TestagramNonce: []
       requestBody:
         required: true
         content:
@@ -209,21 +206,18 @@ components:
       in: header
       name: CF-Access-Client-Secret
       description: Cloudflare Access service-token client secret.
-    TestagramHmacTimestamp:
+    TestagramTimestamp:
       type: apiKey
       in: header
       name: X-Testagram-Timestamp
       description: Unix timestamp in seconds; maximum five-minute clock skew.
-    TestagramHmacNonce:
+      description: Unix timestamp in seconds; maximum five-minute clock skew.
+    TestagramNonce:
       type: apiKey
       in: header
       name: X-Testagram-Nonce
+      description: Unique 16-128 character nonce; persisted replay protection.
       description: Unique 16-128 character nonce; retained for ten minutes, maximum 2,000 records.
-    TestagramHmacSignature:
-      type: apiKey
-      in: header
-      name: X-Testagram-Signature
-      description: Lowercase hexadecimal HMAC-SHA256 of METHOD, escaped path, timestamp, nonce and SHA-256 body digest separated by newline characters.
   schemas:
     D1JournalCommand:
       oneOf:
