@@ -58,7 +58,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         ):
             self.assertIn(header, OPENAPI)
         self.assertNotIn("/api/internal/video-discovery/", OPENAPI)
-        self.assertIn("never evicts an", OPENAPI.lower())
+        self.assertIn("never evicted to make room", OPENAPI.lower())
         self.assertIn("accepted, unexpired manifest", OPENAPI.lower())
         self.assertIn("accepted unexpired manifests are retained", OPENAPI)
 
