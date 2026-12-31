@@ -39,6 +39,8 @@ Use the shared Blueski webhook signing profile:
 
 Cloudflare Queues may wake a consumer but are not the sole durable event store. GitHub Actions and repository_dispatch remain a low-volume repository control plane, not the per-action product runtime. Main owns authorization and durable product event admission; service adapters remain independently deployable and must degrade safely when a consumer is unavailable.
 
+**Legacy control-plane distinction:** Main's existing `GET /api/webhooks/github/outbox/pending` route is a rate-limited, metadata-only pull surface used by the Actions Rank publisher. It is not the signed per-consumer platform webhook transport defined here and must not carry private or member-level events. Keep it restricted to opaque repository-control metadata. Before using it for any broader consumer or sensitive event class, replace/augment it with per-consumer authentication, bounded leases, and an acknowledgment bound to the exact event ID and digest. Do not silently reuse its current unauthenticated polling behavior as the platform delivery implementation.
+
 ## Blogger and D1/VPS continuity event catalogue
 
 The following additional event types are part of the v1 metadata envelope. They describe state transitions only; they do not grant receivers authority to perform the underlying operation.
