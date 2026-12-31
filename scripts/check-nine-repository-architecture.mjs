@@ -176,15 +176,15 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "data-centre": ["Trendyzima/Testagram-data-centre-", "c0705db52d5f2063549d7ac5af3b1af04608a362"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "7900266827f1a0dd0c8018d182442b7542f4e396"],
+  "data-centre": ["Trendyzima/Testagram-data-centre-", "8d1364895956fd9a369a7dca7ee6d0d607b8b93a"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "223942a40d6458798a22a56567cba71b33615a2a"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "49da88197e04a3f8fd42d48a262f03f30b482be1"],
-  "actions-rank": ["Trendyzima/actions-rank", "ea900fb10e38812d0bf2df44fb7fefd6f1c56cee"],
+  "actions-rank": ["Trendyzima/actions-rank", "6af16f33e527377796d98cbb0683dab2e9acd79b"],
   "federation": ["Trendyzima/federation", "9b49283eac897369467717d9c60a44bddc81f1b8"],
   "cdn": ["Trendyzima/cdn-", "bac7b96d64050668447635145d00b075c2398cf3"],
   "algorithm": ["Trendyzima/the-algorithm", "6d09ca6fc6c212bcc854d57b384edcdf824bab84"],
   "community-notes": ["Trendyzima/communitynotes", "b3c61719e32d29345ef7339eb56ddcbfabf4d6ae"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "a1d13c769acd1d578b1876a5ac3dd9607ddcc86b"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "cc12b68e5b13520244459a2c395a94a24a9274e9"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
@@ -197,8 +197,8 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "ea900fb10e38812d0bf2df44fb7fefd6f1c56cee",
-  "Main's Actions Rank integration must match the current v117 integrated mainline ref");
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "6af16f33e527377796d98cbb0683dab2e9acd79b",
+  "Main's Actions Rank integration must match the current v118 integrated mainline ref");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
@@ -214,13 +214,13 @@ assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/d1-journal/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/d1-journal/main_test.go"));
-assert.deepEqual(videoWorker.d1Journal.allowedOperations, ["reaction.set.v1"]);
+assert.deepEqual(videoWorker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
 assert.equal(videoWorker.d1Journal.enabledByDefault, false);
 assert.equal(videoWorker.d1Journal.runtimeEnabled, false);
 assert.equal(videoWorker.d1Journal.commandTtlSeconds, 86400);
-assert.equal(videoWorker.d1Journal.maxStateBytes, 1048576);
+assert.equal(videoWorker.d1Journal.maxStateBytes, 16777216);
 assert.equal(videoWorker.d1Journal.maxCommands, 1000);
-assert.equal(videoWorker.d1Journal.maxRequestBytes, 8192);
+assert.equal(videoWorker.d1Journal.maxRequestBytes, 65536);
 assert.equal(videoWorker.d1Journal.leaseSeconds, 120);
 assert.equal(videoWorker.d1Journal.maxNonces, 2000);
 assert.equal(videoWorker.d1Journal.nonceRetentionSeconds, 600);
