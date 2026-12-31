@@ -192,10 +192,11 @@
       "runtime_owner": "Main Worker and Cloudflare D1 own classification, authorization, replay, idempotency and final state; the VPS journal only persists and leases allowlisted command envelopes.",
       "operation_allowlist": [
         "reaction.set.v1",
-        "blogger.blogs.reconcile.v1"
+        "blogger.blogs.reconcile.v1",
+        "blogger.blog.sync.v1"
       ],
-      "direction": "Main submits idempotent desired-state Like/Unlike commands and verified member-owned Blogger blog reconciliation metadata, leases pending commands for replay, revalidates current authorization and Blogger ownership, applies each operation to D1, then acknowledges only after the D1 transaction commits.",
-      "authentication": "Cloudflare Access service-token headers plus HMAC-SHA256 method/path/timestamp/nonce/body-digest signature; five-minute timestamp skew and nonce replay protection.",
+      "direction": "Main submits idempotent reaction.set.v1 desired-state commands, verified member-owned Blogger blog reconciliation commands and owner-scoped Blogger sync references. Main revalidates current identity, grant, ownership and public eligibility, fetches canonical post content from the member's own Blogger blog, applies approved operations to D1, then acknowledges only after the D1 transaction commits.",
+      "authentication": "Dedicated Cloudflare Access service-token pair plus timestamp and persisted one-use nonce replay protection; no HMAC request-signature key.",
       "limits": {
         "command_ttl_seconds": 86400,
         "terminal_record_retention_seconds": 604800,
@@ -207,8 +208,8 @@
         "nonce_retention_seconds": 600,
         "timestamp_skew_seconds": 300
       },
-      "durable_state": "bounded allowlisted command journal only; carries scoped actor and verified Google subject plus normalized Blogger blog metadata when reconciling; never OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority",
-      "status": "source implementation only; D1_JOURNAL_ENABLED remains false; loopback service and private ingest.blueski.top /v1/journal path are not configured; enable only after account-specific D1 capacity evidence and staging replay verification"
+      "durable_state": "bounded allowlisted command journal only; Blogger sync carries actor ID, verified Google subject and numeric member-owned blog ID; first-time OAuth refresh-token ciphertext is encrypted by Main; never plaintext OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority",
+      "status": "source implementation only; D1_JOURNAL_ENABLED remains false; private Access-protected continuity ingress is not yet configured; enable only after account-specific D1 capacity evidence and staging replay verification."
     }
   },
   "contract_lifecycle": {
