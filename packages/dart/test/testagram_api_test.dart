@@ -368,6 +368,14 @@ void main() {
     expect(() => client.setPostReposted('x' * 2049, reposted: true), throwsArgumentError);
     expect(() => client.getPostComments(''), throwsArgumentError);
     expect(() => client.createPostComment('https://creator.blogspot.com/post', ' '), throwsArgumentError);
+    expect(
+      () => client.createPostComment(
+        'https://creator.blogspot.com/post',
+        'retry',
+        idempotencyKey: 'too-short',
+      ),
+      throwsArgumentError,
+    );
     expect(() => client.deletePostComment(''), throwsArgumentError);
     client.close();
   });
