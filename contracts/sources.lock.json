@@ -332,7 +332,11 @@
         "maxNonces": 2000,
         "nonceRetentionSeconds": 600,
         "timestampSkewSeconds": 300,
-        "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
+        "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$",
+        "authentication": [
+          "Cloudflare Access service-token pair",
+          "timestamp and one-use nonce"
+        ]
       },
       "candidateRef": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee"
     },
