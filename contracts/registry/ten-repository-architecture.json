@@ -195,12 +195,12 @@
     {
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1; no general-purpose backend, identity, generic database or media authority"
+      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1 and blogger.blogs.reconcile.v1; no general-purpose backend, identity, generic database or media authority"
     },
     {
       "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth integrated supporting conformance organ: data lifecycle, retention, expiry, deletion, recovery, privacy and resource-boundary checks; no production runtime or media storage"
+      "role": "tenth integrated supporting conformance organ: read-only D1 continuity, outbox retention, expiry, deletion, recovery, privacy and resource-boundary checks; no production runtime or media storage"
     }
   ],
   "excludedRepositories": [],
