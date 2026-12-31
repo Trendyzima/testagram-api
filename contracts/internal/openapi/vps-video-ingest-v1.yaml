@@ -109,7 +109,10 @@ paths:
         per hour and one concurrent fetch, with a 15-minute per-blog cooldown.
         A response contains at most 20 metadata candidates and expires within
         four hours. The worker downloads zero video bytes and does not receive
-        OAuth tokens or owner identity. Repeated job IDs return the same cached
+        OAuth tokens or owner identity. New admission pauses at the configured
+        byte/file quota; it never evicts an accepted, unexpired manifest. Main
+        can continue retrieving accepted manifests and acknowledges each only
+        after durable D1 queueing. Repeated job IDs return the same cached
         manifest. Main must independently verify every candidate against its
         connected_blogs and blogger_post_owners records and re-fetch the exact
         Blogger post through the member-owned grant.
