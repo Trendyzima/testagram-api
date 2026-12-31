@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "223942a40d6458798a22a56567cba71b33615a2a",
+  "sourceRef": "b54811135f9a13e796c159f92d40b165df3e85e5",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY. Creator monetization catalogue and profile-wallet routes are read-only/preference operations only; advertising settlement and withdrawals remain gated.",
   "dynamicAuthActions": [],
@@ -136,6 +136,12 @@
       "method": "POST",
       "path": "/api/blogs/refresh",
       "status": "contracted"
+    },
+    {
+      "method": "POST",
+      "path": "/api/blogs/sync",
+      "status": "contracted",
+      "reason": "Main starts an authenticated, member-scoped Blogger post indexing pass using the existing lease-fenced and cursor-resumable ingestion engine; the scheduler completes remaining pages and incremental updates."
     },
     {
       "method": "GET",

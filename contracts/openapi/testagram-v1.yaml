@@ -1052,6 +1052,37 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BloggerRefreshErrorResponse' }
+  /api/blogs/sync:
+    post:
+      operationId: triggerMemberBloggerPostSync
+      tags: [Publishing]
+      summary: Start synchronization of the authenticated member's public Blogger posts
+      description: |
+        Starts a bounded, owner-scoped synchronization pass for the signed-in
+        member's writable Blogger blogs. Main reuses its lease-fenced,
+        cursor-resumable ingestion engine; the five-minute scheduler continues
+        remaining blogs and pages and performs incremental updates. Private
+        profiles are excluded from the public post index. This operation never
+        publishes through a central platform blog and never changes Blogger
+        ownership.
+      security:
+        - testagramBearer: []
+        - testagramWebSession: []
+      responses:
+        '200':
+          description: The bounded synchronization pass completed synchronously.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerSyncTriggerResponse' }
+        '202':
+          description: The owner-scoped synchronization pass was accepted by Main's background execution context.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerSyncTriggerResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: The authenticated member has no connected writable Blogger blog. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { description: Main could not start the synchronization pass; existing Blogger posts remain unchanged. }
   /api/blogs/sync-status:
     get:
       operationId: getBloggerSyncStatus
@@ -3732,6 +3763,20 @@ components:
         failureStage: { type: string }
         requestId: { type: string }
         retryable: { type: boolean }
+    BloggerSyncTriggerResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, syncQueued, scope]
+      properties:
+        ok: { type: boolean, const: true }
+        syncQueued: { type: boolean }
+        scope: { type: string, const: member-owned-public-posts }
+        scanned: { type: integer, minimum: 0 }
+        indexed: { type: integer, minimum: 0 }
+        postsIndexed: { type: integer, minimum: 0 }
+        removedPosts: { type: integer, minimum: 0 }
+        failed: { type: integer, minimum: 0 }
+        blogs: { type: integer, minimum: 0 }
     BloggerSyncStatus:
       type: object
       additionalProperties: false
