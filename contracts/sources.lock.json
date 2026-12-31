@@ -264,7 +264,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "cc12b68e5b13520244459a2c395a94a24a9274e9",
+      "ref": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
