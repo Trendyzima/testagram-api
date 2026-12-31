@@ -729,8 +729,8 @@ paths:
           description: Current global public Blogger feed revision.
           headers:
             Cache-Control:
-              description: Revision is read fresh so clients can detect recently indexed Blogger publications.
-              schema: { type: string, const: no-store }
+              description: A five-second edge cache is invalidated when a Blogger indexing or reconciliation batch advances the global revision.
+              schema: { type: string, example: "public, max-age=5, s-maxage=5" }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BloggerFeedRevision' }
