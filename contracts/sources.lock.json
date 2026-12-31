@@ -298,12 +298,13 @@
         "enabledByDefault": false,
         "runtimeEnabled": false,
         "allowedOperations": [
-          "reaction.set.v1"
+          "reaction.set.v1",
+          "blogger.blogs.reconcile.v1"
         ],
         "commandTtlSeconds": 86400,
         "terminalRecordRetentionSeconds": 604800,
-        "maxRequestBytes": 8192,
-        "maxStateBytes": 1048576,
+        "maxRequestBytes": 65536,
+        "maxStateBytes": 16777216,
         "maxCommands": 1000,
         "leaseSeconds": 120,
         "hmacSha256Required": true,
