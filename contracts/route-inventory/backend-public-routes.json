@@ -138,6 +138,12 @@
       "status": "contracted"
     },
     {
+      "method": "POST",
+      "path": "/api/blogs/sync",
+      "status": "contracted",
+      "reason": "Main starts an authenticated, member-scoped Blogger post indexing pass using the existing lease-fenced and cursor-resumable ingestion engine; the scheduler completes remaining pages and incremental updates."
+    },
+    {
       "method": "GET",
       "path": "/api/blogs/sync-status",
       "status": "contracted"
