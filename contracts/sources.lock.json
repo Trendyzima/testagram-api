@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "7900266827f1a0dd0c8018d182442b7542f4e396",
+      "ref": "223942a40d6458798a22a56567cba71b33615a2a",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -95,7 +95,10 @@
         "tool/test_federation_open_instance_discovery.mjs",
         "tool/test_federation_security.mjs",
         "worker/migrations/20261230_advertising_engine_foundation.sql",
-        "worker/migrations/20261230_creator_monetization_catalogue.sql"
+        "worker/migrations/20261230_creator_monetization_catalogue.sql",
+        "worker/service-event-outbox.ts",
+        "worker/migrations/20261231_platform_service_event_outbox.sql",
+        "tool/test_service_event_outbox.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
@@ -146,7 +149,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "ea900fb10e38812d0bf2df44fb7fefd6f1c56cee",
+      "ref": "6af16f33e527377796d98cbb0683dab2e9acd79b",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -170,7 +173,7 @@
         "tool/verify_integration_contract.py",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "ea900fb10e38812d0bf2df44fb7fefd6f1c56cee",
+      "mainIntegratedRef": "6af16f33e527377796d98cbb0683dab2e9acd79b",
       "candidateRef": "bd728d1077bf809f82bb6323b524b9ff1865e849",
       "candidateSourcePaths": [
         "integration-contract.json",
@@ -257,7 +260,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "a1d13c769acd1d578b1876a5ac3dd9607ddcc86b",
+      "ref": "cc12b68e5b13520244459a2c395a94a24a9274e9",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/ci.yml",
@@ -282,7 +285,8 @@
         "cmd/d1-journal/README.md",
         "cmd/d1-journal/main.go",
         "cmd/d1-journal/main_test.go",
-        "cmd/d1-journal/Dockerfile"
+        "cmd/d1-journal/Dockerfile",
+        "deploy/d1-continuity.md"
       ],
       "integrationMode": "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
@@ -298,12 +302,13 @@
         "enabledByDefault": false,
         "runtimeEnabled": false,
         "allowedOperations": [
-          "reaction.set.v1"
+          "reaction.set.v1",
+          "blogger.blogs.reconcile.v1"
         ],
         "commandTtlSeconds": 86400,
         "terminalRecordRetentionSeconds": 604800,
-        "maxRequestBytes": 8192,
-        "maxStateBytes": 1048576,
+        "maxRequestBytes": 65536,
+        "maxStateBytes": 16777216,
         "maxCommands": 1000,
         "leaseSeconds": 120,
         "hmacSha256Required": true,
@@ -327,14 +332,16 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "c0705db52d5f2063549d7ac5af3b1af04608a362",
+      "ref": "8d1364895956fd9a369a7dca7ee6d0d607b8b93a",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         "docs/BLOGGER_CLOUDFLARE_MEDIA_BOUNDARY.md",
         "docs/fresh-platform-storage-contract.md",
         "scripts/validate-blogger-cloudflare-media-boundary.sh",
         ".github/workflows/fusion-mesh-adapter.yml",
-        ".github/workflows/blueski-mesh-push.yml"
+        ".github/workflows/blueski-mesh-push.yml",
+        "scripts/validate-d1-continuity-boundary.py",
+        ".github/workflows/d1-continuity-conformance.yml"
       ],
       "integrationMode": "offline-historical-conformance-and-source-inventory-only",
       "runtimeAllowed": false,
