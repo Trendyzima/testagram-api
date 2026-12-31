@@ -419,3 +419,17 @@ test("rejects invalid citation IDs and unsafe source URLs before network access"
     citationId: "citation-1",
   }), /IDs/);
 });
+
+test("reads the privacy-minimized global Blogger feed revision without an access token", async () => {
+  const client = new TestagramApiClient({
+    baseUrl: apiOrigin,
+    fetch: async (url, init) => {
+      assert.equal(String(url), apiOrigin + endpoints.publicBloggerFeedRevision);
+      assert.equal(init.method, "GET");
+      assert.equal(new Headers(init.headers).has("authorization"), false);
+      return new Response(JSON.stringify({ revision: 17, updatedAt: "2026-12-31 15:30:00" }), { status: 200 });
+    },
+  });
+  const revision = await client.getPublicBloggerFeedRevision();
+  assert.deepEqual(revision, { revision: 17, updatedAt: "2026-12-31 15:30:00" });
+});
