@@ -78,7 +78,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("cmd/video-feed-ingest/main.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("cmd/video-feed-ingest/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         journal = GOVERNANCE["api_surfaces"]["d1_command_journal"]
-        self.assertEqual(journal["operation_allowlist"], ["reaction.set.v1", "blogger.blogs.reconcile.v1"])
+        self.assertEqual(journal["operation_allowlist"], ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"])
         self.assertIn("D1_JOURNAL_ENABLED remains false", journal["status"])
         self.assertEqual(journal["limits"]["max_state_bytes"], 16777216)
         self.assertEqual(journal["limits"]["max_request_bytes"], 65536)
@@ -88,10 +88,12 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("reaction.set.v1", GOVERNANCE["repositories"][8]["apiDirection"])
         self.assertIn("outside the approved VPS runtime boundary", GOVERNANCE["api_surfaces"]["optional_federation_relay"]["status"])
 
-    def test_d1_journal_contract_documents_both_allowlisted_operations(self):
+    def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
         self.assertIn("reaction.set.v1", journal)
         self.assertIn("blogger.blogs.reconcile.v1", journal)
+        self.assertIn("blogger.blog.sync.v1", journal)
+        self.assertIn("D1JournalBloggerBlogSyncCommand", journal)
         self.assertIn("D1JournalBloggerBlogsReconcileCommand", journal)
         self.assertIn("D1JournalBlog", journal)
         self.assertIn("Request body exceeds 64 KiB", journal)
