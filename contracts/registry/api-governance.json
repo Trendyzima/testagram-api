@@ -87,7 +87,7 @@
       "id": "video-worker",
       "fullName": "Trendyzima/Testagram-backend-",
       "role": "bounded-video-staging-and-allowlisted-d1-command-journal",
-      "apiDirection": "private metadata-only Blogger feed worker; Main dispatches signed jobs, receives manifests, independently verifies candidates and acknowledges durable D1 queueing. A separate loopback-bound source-only journal accepts only reaction.set.v1 desired-state commands; Main revalidates and applies them in D1 before acknowledgment. No identity, generic SQL, feed database or public API authority."
+      "apiDirection": "private metadata-only Blogger feed worker; Main dispatches signed jobs, receives manifests, independently verifies candidates and acknowledges durable D1 queueing. A separate loopback-bound source-only journal accepts only reaction.set.v1 and blogger.blogs.reconcile.v1 command envelopes; Main revalidates current actor, Blogger grant and blog ownership, then applies the operation in D1 before acknowledgment. No identity authority, generic SQL, feed database or public API authority."
     },
     {
       "id": "data-centre",
@@ -112,7 +112,7 @@
         "Main Worker",
         "approved protocol adapters"
       ],
-      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional bounded repository-nine worker behind Cloudflare Access and is called only by Main; the d1-journal-v1 contract describes a separate loopback-bound, source-only journal for reaction.set.v1 that remains disabled until private ingress and D1 quota evidence are verified. Federation protocol primitives are consumed as a library; no separate Federation runtime or VPS egress relay is part of the approved new platform."
+      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional bounded repository-nine worker behind Cloudflare Access and is called only by Main; the d1-journal-v1 contract describes a separate loopback-bound, source-only journal for reaction.set.v1 and blogger.blogs.reconcile.v1 that remains disabled until private ingress and D1 quota evidence are verified. Federation protocol primitives are consumed as a library; no separate Federation runtime or VPS egress relay is part of the approved new platform."
     },
     "activitypub_protocol": {
       "contract_file": "contracts/protocols/activitypub-main-worker-v1.yaml",
@@ -191,22 +191,23 @@
       "worker": "Trendyzima/Testagram-backend-",
       "runtime_owner": "Main Worker and Cloudflare D1 own classification, authorization, replay, idempotency and final state; the VPS journal only persists and leases allowlisted command envelopes.",
       "operation_allowlist": [
-        "reaction.set.v1"
+        "reaction.set.v1",
+        "blogger.blogs.reconcile.v1"
       ],
-      "direction": "Main submits a desired-state Like/Unlike command, leases pending commands for replay and acknowledges only after the D1 transaction commits.",
+      "direction": "Main submits idempotent desired-state Like/Unlike commands and verified member-owned Blogger blog reconciliation metadata, leases pending commands for replay, revalidates current authorization and Blogger ownership, applies each operation to D1, then acknowledges only after the D1 transaction commits.",
       "authentication": "Cloudflare Access service-token headers plus HMAC-SHA256 method/path/timestamp/nonce/body-digest signature; five-minute timestamp skew and nonce replay protection.",
       "limits": {
         "command_ttl_seconds": 86400,
         "terminal_record_retention_seconds": 604800,
-        "max_request_bytes": 8192,
-        "max_state_bytes": 1048576,
+        "max_request_bytes": 65536,
+        "max_state_bytes": 16777216,
         "max_commands": 1000,
         "lease_seconds": 120,
         "max_nonces": 2000,
         "nonce_retention_seconds": 600,
         "timestamp_skew_seconds": 300
       },
-      "durable_state": "bounded command journal only; no SQL, generic mirror, video content, credentials or identity data",
+      "durable_state": "bounded allowlisted command journal only; carries scoped actor and verified Google subject plus normalized Blogger blog metadata when reconciling; never OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority",
       "status": "source implementation only; D1_JOURNAL_ENABLED remains false; loopback service and private ingest.blueski.top /v1/journal path are not configured; enable only after account-specific D1 capacity evidence and staging replay verification"
     }
   },
@@ -235,7 +236,7 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "The only approved VPS roles are bounded temporary Blogger video-metadata staging and the separate allowlisted reaction.set.v1 D1 command journal; no general-purpose API, federation origin or outbound relay may be enabled without explicit user approval.",
+    "The only approved VPS roles are bounded temporary Blogger video-metadata staging and the separate allowlisted reaction.set.v1 and blogger.blogs.reconcile.v1 D1 command journal; no general-purpose API, federation origin or outbound relay may be enabled without explicit user approval.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository.",
     "An optional provider-agnostic VPS worker is permitted for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
