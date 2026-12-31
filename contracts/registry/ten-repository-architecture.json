@@ -117,12 +117,13 @@
       "repository": "Trendyzima/Testagram-backend-",
       "role": "bounded-durable-command-journal-for-allowlisted-D1-write-continuity",
       "operationAllowlist": [
-        "reaction.set.v1"
+        "reaction.set.v1",
+        "blogger.blogs.reconcile.v1"
       ],
       "commandTtlSeconds": 86400,
       "terminalRecordRetentionSeconds": 604800,
-      "maxRequestBytes": 8192,
-      "maxStateBytes": 1048576,
+      "maxRequestBytes": 65536,
+      "maxStateBytes": 16777216,
       "maxCommands": 1000,
       "leaseSeconds": 120,
       "authentication": [
@@ -143,7 +144,11 @@
       "maxNonces": 2000,
       "nonceRetentionSeconds": 600,
       "timestampSkewSeconds": 300,
-      "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$",
+      "allowedOperations": [
+        "reaction.set.v1",
+        "blogger.blogs.reconcile.v1"
+      ]
     }
   },
   "repositories": [
