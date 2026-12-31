@@ -297,7 +297,7 @@
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "Reviewed Backend candidate uses a bounded durable journal for reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1. It uses dedicated Cloudflare Access service-token pairs plus timestamp and persisted one-use nonce validation, performs no SQL, remains disabled until private ingress and quota gates are verified, and never becomes a general database or product API. Main revalidates identity, ownership and privacy and remains the replay authority; Blogger remains each member's durable publishing origin. Video staging is temporary metadata-only and expires within four hours.",
+      "note": "The accepted Backend mainline remains pinned separately from the reviewed journal candidate. The candidate journal accepts reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 through dedicated Cloudflare Access service-token pairs plus timestamp and persisted one-use nonce validation. It performs no SQL, remains disabled until private ingress and quota gates are verified, and never becomes a general database or product API. Main revalidates identity, ownership and privacy and remains replay authority; Blogger remains each member's durable publishing origin. Video staging remains temporary metadata-only and expires within four hours.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
