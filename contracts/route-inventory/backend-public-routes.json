@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "b54811135f9a13e796c159f92d40b165df3e85e5",
+  "sourceRef": "24af7466f49f90e808f6e41263a69817d1e98c13",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY. Creator monetization catalogue and profile-wallet routes are read-only/preference operations only; advertising settlement and withdrawals remain gated.",
   "dynamicAuthActions": [],
@@ -1280,6 +1280,12 @@
       "method": "GET",
       "path": "/api/public/posts",
       "status": "contracted"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/blogger-feed-revision",
+      "status": "contracted",
+      "reason": "Returns only a global monotonic revision and timestamp after successful public Blogger indexing/reconciliation; contains no member, blog or post identity. A five-second edge cache is invalidated after revision changes to keep polling efficient."
     },
     {
       "method": "GET",

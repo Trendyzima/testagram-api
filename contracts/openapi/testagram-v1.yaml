@@ -717,6 +717,23 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
+  /api/public/blogger-feed-revision:
+    get:
+      operationId: getPublicBloggerFeedRevision
+      tags: [Publishing]
+      summary: Read the global public Blogger feed revision
+      description: Returns a privacy-minimized monotonic revision that advances after successful public Blogger indexing or reconciliation. It contains no member, blog or post identity and allows active unified-feed clients to detect updates from any member-owned Blogger source.
+      security: []
+      responses:
+        '200':
+          description: Current global public Blogger feed revision.
+          headers:
+            Cache-Control:
+              description: A five-second edge cache is invalidated when a Blogger indexing or reconciliation batch advances the global revision.
+              schema: { type: string, example: "public, max-age=5, s-maxage=5" }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BloggerFeedRevision' }
   /api/post-views:
     post:
       operationId: recordQualifiedPostViews
@@ -3777,6 +3794,13 @@ components:
         removedPosts: { type: integer, minimum: 0 }
         failed: { type: integer, minimum: 0 }
         blogs: { type: integer, minimum: 0 }
+    BloggerFeedRevision:
+      type: object
+      additionalProperties: false
+      required: [revision, updatedAt]
+      properties:
+        revision: { type: integer, minimum: 0, description: Monotonic platform-wide revision for public Blogger feed changes. }
+        updatedAt: { type: [string, 'null'], description: Time of the last successful Blogger feed revision update. }
     BloggerSyncStatus:
       type: object
       additionalProperties: false

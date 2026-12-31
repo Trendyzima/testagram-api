@@ -1,5 +1,10 @@
 export type JsonObject = Record<string, unknown>;
 
+export interface BloggerFeedRevision {
+  revision: number;
+  updatedAt: string | null;
+}
+
 export interface TestagramApiOptions {
   /** Authoritative Main Worker API origin, e.g. https://api.blueski.top */
   baseUrl: string;
@@ -316,6 +321,10 @@ export class TestagramApiClient {
     return this.get<T>(`/api/members/posts?${query.toString()}`, true);
   }
 
+  getPublicBloggerFeedRevision(): Promise<BloggerFeedRevision> {
+    return this.get<BloggerFeedRevision>(endpoints.publicBloggerFeedRevision, false);
+  }
+
   getMemberActivity<T = unknown>(userId: string, kind: "replies" | "reposts", limit = 20, offset = 0): Promise<T> {
     if (!userId.trim() || (kind !== "replies" && kind !== "reposts") ||
         limit < 1 || limit > 40 || offset < 0 || offset > 10000) {
@@ -405,6 +414,7 @@ export const endpoints = {
   me: "/api/me",
   search: "/api/search",
   publicPosts: "/api/public/posts",
+  publicBloggerFeedRevision: "/api/public/blogger-feed-revision",
   refreshBloggerBlogs: "/api/blogs/refresh",
   bloggerSyncStatus: "/api/blogs/sync-status",
   publishBloggerPost: "/api/posts",
