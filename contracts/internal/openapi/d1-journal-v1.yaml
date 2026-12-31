@@ -159,7 +159,7 @@ paths:
         "409":
           description: Another unexpired lease is active
         "413":
-          description: Request body exceeds 8 KiB
+          description: Request body exceeds 64 KiB
   /v1/journal/ack:
     post:
       operationId: acknowledgeD1JournalCommand
@@ -196,7 +196,7 @@ paths:
         "409":
           description: Command lease or acknowledgement state conflict
         "413":
-          description: Request body exceeds 8 KiB
+          description: Request body exceeds 64 KiB
 components:
   securitySchemes:
     CloudflareAccessClientId:
