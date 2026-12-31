@@ -128,8 +128,9 @@
       "maxCommands": 1000,
       "leaseSeconds": 120,
       "authentication": [
-        "Cloudflare Access service-token pair",
-        "timestamp and one-use nonce"
+        "Cloudflare Access service token",
+        "fresh timestamp",
+        "one-use nonce"
       ],
       "listener": "loopback-only",
       "privateIngressConfigured": false,
