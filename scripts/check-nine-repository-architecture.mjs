@@ -76,9 +76,10 @@ assert.equal(videoIngestManifestSchema.properties.candidates.items.properties.co
 assert.equal(apiGovernance.api_surfaces.vps_video_ingestion.contract_file, "contracts/internal/openapi/vps-video-ingest-v1.yaml");
 assert.ok(videoIngestOpenApi.includes("  /v1/jobs:"));
 assert.ok(videoIngestOpenApi.includes("  /v1/jobs/{job_id}:"));
-for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce", "X-Testagram-Signature"]) {
+for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce"]) {
   assert.ok(videoIngestOpenApi.includes(header), "VPS ingestion contract missing authentication header: " + header);
 }
+assert.ok(!videoIngestOpenApi.includes("X-Testagram-Signature") && !videoIngestOpenApi.includes("HMAC-SHA256"), "VPS ingestion must not require retired HMAC secrets");
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
@@ -225,14 +226,14 @@ assert.equal(videoWorker.d1Journal.leaseSeconds, 120);
 assert.equal(videoWorker.d1Journal.maxNonces, 2000);
 assert.equal(videoWorker.d1Journal.nonceRetentionSeconds, 600);
 assert.equal(videoWorker.d1Journal.timestampSkewSeconds, 300);
-assert.equal(videoWorker.d1Journal.hmacSha256Required, true);
+assert.equal(videoWorker.d1Journal.hmacSha256Required, false);
 assert.equal(videoWorker.d1Journal.cloudflareAccessServiceTokenRequired, true);
 assert.equal(videoWorker.d1Journal.listener, "loopback-only");
 assert.equal(videoWorker.d1Journal.privateIngressConfigured, false);
 assert.equal(videoWorker.d1Journal.executesSql, false);
 assert.equal(videoWorker.d1Journal.publicApiAllowed, false);
 assert.equal(architecture.runtime.instabox_d1_journal.enabled, false);
-assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
 assert.ok(apiGovernance.api_surfaces.d1_command_journal.contract_file.endsWith("d1-journal-v1.yaml"));
 assert.match(apiGovernance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
 assert.match(apiGovernance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
