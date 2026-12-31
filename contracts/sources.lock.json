@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1 Like/Unlike desired-state writes (24-hour command TTL, 1 MiB/1,000 records, HMAC plus Cloudflare Access, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
+  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1 Like/Unlike desired-state writes, blogger.blogs.reconcile.v1 verified member-owned blog metadata or Main-encrypted refresh-token ciphertext, and blogger.blog.sync.v1 metadata-only sync requests (24-hour command TTL, 1 MiB/1,000 records, HMAC plus Cloudflare Access, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -178,7 +178,7 @@
         "tool/test_actions_rank_orchestration.py"
       ],
       "mainIntegratedRef": "a74c37ff38acfbddbf5fa29c80270785f282395b",
-      "candidateRef": "531a30da18f8e0f3b87ee9184b956b570db86278",
+      "candidateRef": "a74c37ff38acfbddbf5fa29c80270785f282395b",
       "candidateSourcePaths": [
         "integration-contract.json",
         "tool/verify_integration_contract.py",
@@ -297,7 +297,7 @@
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "The accepted Backend mainline remains pinned separately from the reviewed journal candidate. The candidate journal accepts reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 through dedicated Cloudflare Access service-token pairs plus timestamp and persisted one-use nonce validation. It performs no SQL, remains disabled until private ingress and quota gates are verified, and never becomes a general database or product API. Main revalidates identity, ownership and privacy and remains replay authority; Blogger remains each member's durable publishing origin. Video staging remains temporary metadata-only and expires within four hours.",
+      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The video worker keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. Separately, cmd/d1-journal is a source-only durable journal restricted to reaction.set.v1 Like/Unlike desired-state commands, blogger.blogs.reconcile.v1 verified blog metadata or Main-encrypted refresh-token ciphertext, and blogger.blog.sync.v1 metadata-only sync requests for a verified member-owned numeric Blogger blog ID; it is loopback-bound, Cloudflare Access service-token protected with timestamp and one-use nonce validation, capped at 16 MiB/1,000 records with a 24-hour command TTL, performs no SQL and remains disabled until the private ingress and account-specific D1 quota failure gates are verified. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API, identity authority, generic SQL mirror or durable media origin. Main revalidates every video candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin. Optional ActivityPub relay code is excluded from this pinned VPS source snapshot.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
@@ -334,11 +334,11 @@
         "timestampSkewSeconds": 300,
         "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$",
         "authentication": [
-          "Cloudflare Access service-token pair",
-          "timestamp and one-use nonce"
+          "Cloudflare Access service token",
+          "fresh timestamp",
+          "one-use nonce"
         ]
-      },
-      "candidateRef": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee"
+      }
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
