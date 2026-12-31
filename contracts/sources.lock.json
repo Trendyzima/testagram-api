@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually reviewed immutable commits selected to respect approved runtime boundaries; API itself is validated at the checked-out CI commit. Mainline pins are used except where an explicitly identified, unmerged dependency PR is required for coordinated integration: video-worker is pinned to the reviewed head of Testagram-backend- PR #790 and must remain non-activated until that dependency PR is merged and its independent CI passes. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1 Like/Unlike desired-state writes (24-hour command TTL, 1 MiB/1,000 records, HMAC plus Cloudflare Access, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
+  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually reviewed immutable commits selected to respect approved runtime boundaries; API itself is validated at the checked-out CI commit. Mainline pins are used except where an explicitly identified, unmerged dependency PR is required for coordinated integration: video-worker is pinned to the reviewed head of Testagram-backend- PR #790 and must remain non-activated until that dependency PR is merged and its independent CI passes. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1 Like/Unlike desired-state writes (24-hour command TTL, 1 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -297,7 +297,7 @@
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The video worker keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. Separately, cmd/d1-journal is a source-only durable journal restricted to reaction.set.v1 Like/Unlike desired-state commands; it is loopback-bound, HMAC and Cloudflare Access protected, capped at 1 MiB/1,000 records with a 24-hour command TTL, performs no SQL and remains disabled until the private ingress and account-specific D1 quota failure gates are verified. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API, identity authority, generic SQL mirror or durable media origin. Main revalidates every video candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin. Optional ActivityPub relay code is excluded from this pinned VPS source snapshot.",
+      "note": "Main dispatches signed, owner-scoped Blogger feed metadata jobs. The video worker keeps only bounded metadata manifests (10 MiB/100 files by default) for at most four hours and Main deletes them after durable D1 candidate-queue acknowledgment. Separately, cmd/d1-journal is a source-only durable journal restricted to reaction.set.v1 Like/Unlike desired-state commands, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1; it is loopback-bound, Cloudflare Access plus timestamp/one-use nonce protected, capped at 1 MiB/1,000 records with a 24-hour command TTL, performs no SQL and remains disabled until the private ingress and account-specific D1 quota failure gates are verified. No video binaries, OAuth credentials, PostgreSQL, playback, transcoding, federation runtime, public API, identity authority, generic SQL mirror or durable media origin. Main revalidates every video candidate and remains the authority; Blogger remains the member-owned durable publishing and playback origin. Optional ActivityPub relay code is excluded from this pinned VPS source snapshot.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
@@ -307,7 +307,8 @@
         "runtimeEnabled": false,
         "allowedOperations": [
           "reaction.set.v1",
-          "blogger.blogs.reconcile.v1"
+          "blogger.blogs.reconcile.v1",
+          "blogger.blog.sync.v1"
         ],
         "commandTtlSeconds": 86400,
         "terminalRecordRetentionSeconds": 604800,
@@ -315,7 +316,7 @@
         "maxStateBytes": 16777216,
         "maxCommands": 1000,
         "leaseSeconds": 120,
-        "hmacSha256Required": true,
+        "hmacSha256Required": false,
         "cloudflareAccessServiceTokenRequired": true,
         "listener": "loopback-only",
         "privateIngressConfigured": false,
@@ -331,7 +332,12 @@
         "maxNonces": 2000,
         "nonceRetentionSeconds": 600,
         "timestampSkewSeconds": 300,
-        "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$"
+        "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$",
+        "authentication": [
+          "Cloudflare Access service-token pair",
+          "timestamp and one-use nonce"
+        ],
+        "note": "Authentication uses dedicated Cloudflare Access service-token credentials plus timestamp and persisted one-use nonce; no HMAC request signature is used."
       }
     },
     "data-centre": {
