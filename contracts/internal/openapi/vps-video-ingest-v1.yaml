@@ -44,9 +44,10 @@ paths:
       summary: Check worker readiness and bounded spool capacity
       description: |
         Access-protected readiness check used by Main before dispatch. It does
-        not create a job or fetch Blogger data. A readable spool remains ready
-        even at its byte/file ceiling because the next admission evicts the
-        oldest unexpired manifest first (FIFO). Expired or invalid entries are
+        not create a job or fetch Blogger data. A readable spool remains ready at its byte/file ceiling so Main can
+        inspect and dispatch already accepted manifests. New admissions are
+        rejected with 507 at the byte/file quota; the worker never evicts an
+        accepted, unexpired manifest. Expired or invalid entries are
         cleaned before reporting usage. Readiness fails closed only when the
         spool cannot be inspected safely.
       security:
@@ -149,7 +150,7 @@ paths:
         "503":
           description: Temporary spool unavailable
         "507":
-          description: Bounded metadata spool quota reached
+          description: Bounded metadata spool quota reached; accepted unexpired manifests are retained and new admissions are paused
   /v1/jobs/{job_id}:
     delete:
       operationId: acknowledgeVideoIngestJob
