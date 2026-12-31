@@ -110,7 +110,7 @@
       "githubTargetRole": "repository webhooks, CI, immutable source pins, contract validation, releases and low-volume batched operations; never the live inbox or per-recipient delivery runtime.",
       "status": "target-not-yet-achieved",
       "migrationConstraint": "Do not claim Cloudflare is supporting-only until direct-origin ActivityPub ingress, delivery, durable outbox and idempotency work with Cloudflare Worker/D1 dependencies disabled.",
-      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging and the separate allowlisted reaction.set.v1 D1 command journal; it is not a general-purpose federation origin or API runtime. Optional outbound ActivityPub relay remains disabled and outside the approved runtime until explicitly authorized."
+      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging and the separate allowlisted reaction.set.v1 and blogger.blogs.reconcile.v1 D1 command journal; it is not a general-purpose federation origin or API runtime. Optional outbound ActivityPub relay remains disabled and outside the approved runtime until explicitly authorized."
     },
     "instabox_d1_journal": {
       "enabled": false,
