@@ -18,14 +18,17 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   for (const header of [
     "CF-Access-Client-Id",
     "CF-Access-Client-Secret",
-    "X-Testagram-Timestamp",
-    "X-Testagram-Nonce",
-    "X-Testagram-Signature",
   ]) assert.ok(journal.includes(header), "D1 journal authentication is missing " + header);
 
   assert.match(journal, /const: reaction\.set\.v1/);
   assert.match(journal, /const: blogger\.blogs\.reconcile\.v1/);
+  assert.match(journal, /const: blogger\.blog\.sync\.v1/);
+  for (const path of ["/v1/continuity/public-snapshots/put:", "/v1/continuity/public-snapshots/get:", "/v1/continuity/quota-signal:"]) assert.ok(journal.includes(path), "continuity route missing " + path);
+  assert.match(journal, /D1JournalBloggerBlogSyncCommand/);
   assert.match(journal, /D1JournalBloggerBlogsReconcileCommand/);
+  assert.match(journal, /D1PublicSnapshotPutRequest/);
+  assert.match(journal, /D1QuotaSignalRequest/);
+  assert.match(journal, /encrypted_refresh_token/);
   assert.match(journal, /maximum 24-hour command lifetime/);
   assert.match(journal, /64 KiB request bodies/);
   assert.match(journal, /16 MiB total state/);
@@ -35,6 +38,7 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /ten-minute nonce lifetime/);
   assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
+  assert.match(journal, /Cloudflare Access service-token authentication/);
   assert.match(journal, /D1_JOURNAL_ENABLED/);
   assert.match(journal, /not currently exposed/);
   assert.doesNotMatch(publicApi, /\/v1\/journal\//,
@@ -43,7 +47,7 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   const worker = lock.repositories["video-worker"];
   assert.equal(worker.d1Journal.enabledByDefault, false);
   assert.equal(worker.d1Journal.runtimeEnabled, false);
-  assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+  assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
   assert.equal(worker.d1Journal.maxRequestBytes, 65536);
   assert.equal(worker.d1Journal.maxStateBytes, 16777216);
   assert.equal(worker.d1Journal.privateIngressConfigured, false);
@@ -52,7 +56,7 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.ok(worker.sourcePaths.includes("cmd/d1-journal/main.go"));
   assert.ok(worker.sourcePaths.includes("cmd/d1-journal/main_test.go"));
   assert.equal(architecture.runtime.instabox_d1_journal.enabled, false);
-  assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1"]);
+  assert.deepEqual(architecture.runtime.instabox_d1_journal.operationAllowlist, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
   assert.equal(architecture.runtime.instabox_d1_journal.maxRequestBytes, 65536);
   assert.equal(architecture.runtime.instabox_d1_journal.maxStateBytes, 16777216);
   assert.match(governance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
