@@ -198,7 +198,7 @@
     {
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1 and blogger.blogs.reconcile.v1; no general-purpose backend, identity, generic database or media authority"
+      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and metadata-only blogger.blog.sync.v1; no general-purpose backend, identity, generic database or media authority"
     },
     {
       "id": "data-centre",
