@@ -1283,6 +1283,12 @@
     },
     {
       "method": "GET",
+      "path": "/api/public/blogger-feed-revision",
+      "status": "contracted",
+      "reason": "Returns only a global monotonic revision and timestamp after successful public Blogger indexing/reconciliation; contains no member, blog or post identity and supports active unified-feed refresh."
+    },
+    {
+      "method": "GET",
       "path": "/api/public/topics",
       "status": "contracted"
     },
