@@ -87,7 +87,7 @@
       "id": "video-worker",
       "fullName": "Trendyzima/Testagram-backend-",
       "role": "bounded-video-staging-and-allowlisted-d1-command-journal",
-      "apiDirection": "private metadata-only Blogger feed worker; Main dispatches signed jobs, receives manifests, independently verifies candidates and acknowledges durable D1 queueing. A separate loopback-bound source-only journal accepts only reaction.set.v1 and blogger.blogs.reconcile.v1 command envelopes; Main revalidates current actor, Blogger grant and blog ownership, then applies the operation in D1 before acknowledgment. No identity authority, generic SQL, feed database or public API authority."
+      "apiDirection": "private metadata-only Blogger feed worker; Main dispatches Cloudflare Access-authenticated jobs with timestamp and one-use nonce protection, receives manifests, independently verifies candidates and acknowledges durable D1 queueing. A separate loopback-bound source-only journal accepts only reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 command envelopes; Main revalidates current actor, Google subject, Blogger grant and blog ownership, re-fetches canonical member-owned Blogger content, then applies the operation in D1 before acknowledgment. No identity authority, generic SQL, feed database or public API authority."
     },
     {
       "id": "data-centre",
@@ -144,7 +144,7 @@
       "worker_runtime": "optional bounded temporary VPS metadata-only Blogger feed worker",
       "runtime_owner": "Main Worker owns dispatch, member ownership, authorization, D1 candidate queue and final verification; the video-staging organ runs only the isolated worker",
       "direction": "Main calls the private worker with POST /v1/jobs, then DELETE /v1/jobs/{job_id} only after durable D1 candidate-queue acknowledgment",
-      "authentication": "Cloudflare Access service-token headers plus HMAC-SHA256 method/path/timestamp/nonce/body-digest signature; five-minute timestamp skew and nonce replay protection",
+      "authentication": "Cloudflare Access service-token headers plus timestamp and persisted one-use nonce replay protection; no HMAC request-signature key.",
       "validation": "Main re-fetches each exact Blogger post using the existing member-owned grant and rechecks connected-blog ownership, writable role, public visibility and canonical post identity",
       "max_candidates_per_manifest": 20,
       "max_manifest_ttl_seconds": 14400,
@@ -195,8 +195,8 @@
         "blogger.blogs.reconcile.v1",
         "blogger.blog.sync.v1"
       ],
-      "direction": "Main submits idempotent reaction desired-state commands, verified member-owned Blogger blog metadata or Main-encrypted refresh-token ciphertext for first-time linking, and metadata-only Blogger sync requests containing actor ID, verified Google subject and numeric blog ID. Main revalidates current identity, grant, blog ownership and privacy, applies the D1 mutation or fetches canonical content from the member-owned blog, then acknowledges only after success.",
-      "authentication": "Dedicated Cloudflare Access service-token pair plus fresh X-Testagram-Timestamp and persisted one-use X-Testagram-Nonce; no D1-journal HMAC request-signature key.",
+      "direction": "Main submits idempotent desired-state Like/Unlike commands, verified member-owned Blogger blog reconciliation metadata, and owner-scoped Blogger sync commands. Main revalidates current identity, grant and blog ownership, re-fetches canonical content from the member's own blog, applies the operation to D1, then acknowledges only after the D1 transaction commits.",
+      "authentication": "Cloudflare Access service-token headers plus timestamp and persisted one-use nonce replay protection; no HMAC request-signature key.",
       "limits": {
         "command_ttl_seconds": 86400,
         "terminal_record_retention_seconds": 604800,
@@ -208,20 +208,8 @@
         "nonce_retention_seconds": 600,
         "timestamp_skew_seconds": 300
       },
-      "durable_state": "Bounded command metadata; may hold opaque Main-encrypted refresh-token ciphertext for up to 24 hours and redacts it after terminal acknowledgement; never plaintext OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority.",
-      "status": "source implementation only; D1_JOURNAL_ENABLED remains false; loopback service and private ingest.blueski.top paths are not configured; enable only after account-specific D1 capacity evidence and staging replay verification.",
-      "continuity_paths": [
-        "/v1/continuity/public-snapshots/put",
-        "/v1/continuity/public-snapshots/get",
-        "/v1/continuity/quota-signal"
-      ],
-      "snapshot_limits": {
-        "max_entries": 32,
-        "max_payload_bytes": 262144,
-        "max_ttl_seconds": 300,
-        "scope": "public-posts",
-        "private_or_personalized_content_allowed": false
-      }
+      "durable_state": "bounded allowlisted command journal only; carries scoped actor, verified Google subject and numeric member-owned Blogger blog ID for sync; may carry Main-encrypted first-time grant ciphertext; never plaintext OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority",
+      "status": "source implementation only; D1_JOURNAL_ENABLED remains false; loopback service and private ingest.blueski.top /v1/journal path are not configured; enable only after account-specific D1 capacity evidence and staging replay verification"
     }
   },
   "contract_lifecycle": {
