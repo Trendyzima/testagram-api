@@ -95,7 +95,10 @@
         "tool/test_federation_open_instance_discovery.mjs",
         "tool/test_federation_security.mjs",
         "worker/migrations/20261230_advertising_engine_foundation.sql",
-        "worker/migrations/20261230_creator_monetization_catalogue.sql"
+        "worker/migrations/20261230_creator_monetization_catalogue.sql",
+        "worker/service-event-outbox.ts",
+        "worker/migrations/20261231_platform_service_event_outbox.sql",
+        "tool/test_service_event_outbox.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": []
@@ -282,7 +285,8 @@
         "cmd/d1-journal/README.md",
         "cmd/d1-journal/main.go",
         "cmd/d1-journal/main_test.go",
-        "cmd/d1-journal/Dockerfile"
+        "cmd/d1-journal/Dockerfile",
+        "deploy/d1-continuity.md"
       ],
       "integrationMode": "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
@@ -335,7 +339,9 @@
         "docs/fresh-platform-storage-contract.md",
         "scripts/validate-blogger-cloudflare-media-boundary.sh",
         ".github/workflows/fusion-mesh-adapter.yml",
-        ".github/workflows/blueski-mesh-push.yml"
+        ".github/workflows/blueski-mesh-push.yml",
+        "scripts/validate-d1-continuity-boundary.py",
+        ".github/workflows/d1-continuity-conformance.yml"
       ],
       "integrationMode": "offline-historical-conformance-and-source-inventory-only",
       "runtimeAllowed": false,
