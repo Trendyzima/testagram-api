@@ -615,13 +615,49 @@ class TestagramApiClient {
     return get('/api/comments', query: {'postKey': postKey.trim()});
   }
 
-  Future<Map<String, dynamic>> createPostComment(String postKey, String body) {
+  Future<Map<String, dynamic>> createPostComment(
+    String postKey,
+    String body, {
+    String? idempotencyKey,
+  }) {
     _validatePostKey(postKey);
     final text = body.trim();
     if (text.isEmpty || text.length > 2000) {
       throw ArgumentError.value(body, 'body', 'Comment must contain 1-2,000 characters.');
     }
-    return post('/api/comments', body: {'postKey': postKey.trim(), 'body': text});
+    if (idempotencyKey != null &&
+        !RegExp(r'^[A-Za-z0-9_-]{16,128}
+
+  Future<Map<String, dynamic>> deletePostComment(String commentId) {
+    final id = commentId.trim();
+    if (id.isEmpty || id.length > 128) {
+      throw ArgumentError.value(commentId, 'commentId', 'Invalid comment ID.');
+    }
+    return request('DELETE', '/api/comments', body: {'commentId': id});
+  }
+
+  void _validatePostKey(String postKey) {
+    if (postKey.trim().isEmpty || postKey.trim().length > 2048) {
+      throw ArgumentError.value(postKey, 'postKey', 'Invalid canonical post key.');
+    }
+  }
+
+  void close() => _http.close();
+}
+).hasMatch(idempotencyKey)) {
+      throw ArgumentError.value(
+        idempotencyKey,
+        'idempotencyKey',
+        'Use 16-128 safe characters and reuse the same key for retries.',
+      );
+    }
+    return post(
+      '/api/comments',
+      body: {'postKey': postKey.trim(), 'body': text},
+      headers: {
+        if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
+      },
+    );
   }
 
   Future<Map<String, dynamic>> deletePostComment(String commentId) {
