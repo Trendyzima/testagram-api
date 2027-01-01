@@ -163,7 +163,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("customMetaData.blueskiPublishKey", DIRECT_RECONCILE_OPENAPI)
         self.assertIn("blogger_post_owners", DIRECT_RECONCILE_OPENAPI)
         self.assertIn("blogger_public_posts", DIRECT_RECONCILE_OPENAPI)
-        self.assertIn("No Blogger access token", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("never accepts a Blogger access token", DIRECT_RECONCILE_OPENAPI)
 
     def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
