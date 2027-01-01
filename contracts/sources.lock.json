@@ -153,7 +153,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "a74c37ff38acfbddbf5fa29c80270785f282395b",
+      "ref": "82bc51a47472be51090156cf46ea4a91af175fac",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -177,15 +177,9 @@
         "tool/verify_integration_contract.py",
         "tool/test_actions_rank_orchestration.py"
       ],
-      "mainIntegratedRef": "a74c37ff38acfbddbf5fa29c80270785f282395b",
-      "candidateRef": "531a30da18f8e0f3b87ee9184b956b570db86278",
-      "candidateSourcePaths": [
-        "integration-contract.json",
-        "tool/verify_integration_contract.py",
-        "INTEGRATION_CONTRACT.md",
-        "tool/test_actions_rank_orchestration.py",
-        "README.md"
-      ]
+      "mainIntegratedRef": "82bc51a47472be51090156cf46ea4a91af175fac",
+      "candidateRef": null,
+      "candidateSourcePaths": []
     },
     "federation": {
       "fullName": "Trendyzima/federation",
@@ -343,7 +337,7 @@
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "8d1364895956fd9a369a7dca7ee6d0d607b8b93a",
+      "ref": "fc73d58f4a2ad676ba96c5d68a514a177126e0cf",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         "docs/BLOGGER_CLOUDFLARE_MEDIA_BOUNDARY.md",
