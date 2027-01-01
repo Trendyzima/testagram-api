@@ -210,6 +210,27 @@
       },
       "durable_state": "bounded allowlisted command journal only; Blogger sync carries actor ID, verified Google subject and numeric member-owned blog ID; first-time OAuth refresh-token ciphertext is encrypted by Main; never plaintext OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority",
       "status": "source implementation only; D1_JOURNAL_ENABLED remains false; private Access-protected continuity ingress is not yet configured; enable only after account-specific D1 capacity evidence and staging replay verification."
+    },
+    "vps_blogger_publishing": {
+      "contract_file": "contracts/internal/openapi/vps-blogger-publish-v1.yaml",
+      "worker": "Trendyzima/Testagram-backend-",
+      "worker_runtime": "optional bounded signed hybrid Blogger publish relay within the existing Instabox metadata worker",
+      "runtime_owner": "Main Worker owns member authentication, linked Google identity, connected-blog ownership, authorization, D1 idempotency ledger, canonical receipt and feed indexing; Instabox only forwards the signed one-shot request",
+      "direction": "Main calls private POST /v1/publish with the same idempotency key used by direct Route 2; the VPS performs a complete Blogger metadata preflight and one insert or Main-verified draft finalization",
+      "authentication": "Cloudflare Access service-token pair plus timestamp, one-use nonce and HMAC-SHA256 signature over method, exact path and exact request-body digest",
+      "validation": "Main verifies member identity and writable blog ownership before dispatch; VPS validates signed request, numeric blog/post IDs, bounded payload and shared blueskiPublishKey metadata marker",
+      "shared_idempotency": "Blogger customMetaData.blueskiPublishKey is the common operation identity for hybrid Route 1 and direct Route 2; ambiguous outcomes are reconciled and never raced by a second insert",
+      "max_request_bytes": 131072,
+      "max_content_bytes": 100000,
+      "max_custom_metadata_bytes": 32768,
+      "access_token_persisted": false,
+      "post_body_persisted": false,
+      "writes_d1": false,
+      "authenticates_members": false,
+      "chooses_blog": false,
+      "supports_source_draft_finalization": true,
+      "direct_route_provider_quota_shared": true,
+      "status": "Source contract and draft implementation; production enablement requires passing CI, private Access ingress configuration, VPS image/configuration, and real Blogger-account acceptance. No production secrets or VPS settings are changed by this contract."
     }
   },
   "contract_lifecycle": {
