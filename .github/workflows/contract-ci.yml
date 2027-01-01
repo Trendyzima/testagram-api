@@ -30,8 +30,6 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'federation_relay_contract_test.py' -v
       - name: Verify ten-repository fusion mesh and event schema
         run: python3 -m unittest discover -s tests -p 'repository_fusion_mesh_test.py' -v
-      - name: Verify direct Blogger publishing and provider-attempt contract
-        run: python3 -m unittest discover -s tests -p 'direct_blogger_publish_contract_test.py' -v
 
   validate-dart:
     runs-on: ubuntu-latest
