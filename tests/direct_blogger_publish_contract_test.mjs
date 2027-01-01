@@ -65,5 +65,5 @@ test("definitive provider-failure receipts are fenced by the exact attempt ID", 
 test("the OpenAPI document has one security schema and no corruption inside regex patterns", () => {
   assert.equal((spec.match(/^    TestagramSession:$/gm) || []).length, 1);
   assert.doesNotMatch(spec, /pattern:[^\n]*\n\s+TestagramSession:/);
-  assert.equal((spec.match(/pattern:/g) || []).length, 10);
+  assert.equal((spec.match(/pattern:/g) || []).length, 11);
 });
