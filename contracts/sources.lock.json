@@ -310,7 +310,7 @@
         "maxStateBytes": 16777216,
         "maxCommands": 1000,
         "leaseSeconds": 120,
-        "hmacSha256Required": false,
+        "hmacSha256Required": true,
         "cloudflareAccessServiceTokenRequired": true,
         "listener": "loopback-only",
         "privateIngressConfigured": false,
@@ -329,9 +329,10 @@
         "actorIdPattern": "^[A-Za-z0-9._:-]{1,128}$",
         "authentication": [
           "Cloudflare Access service-token pair",
-          "timestamp and one-use nonce"
+          "timestamp and one-use nonce",
+          "HMAC-SHA256 signature over canonical method, exact path, timestamp, nonce and exact body digest"
         ],
-        "note": "Authentication uses dedicated Cloudflare Access service-token credentials plus timestamp and persisted one-use nonce; no HMAC request signature is used."
+        "note": "Authentication uses dedicated Cloudflare Access service-token credentials, timestamp, persisted one-use nonce and HMAC-SHA256 request signatures over the canonical method, exact path, timestamp, nonce and exact request-body digest."
       },
       "candidateRef": "3b42f4d8354a9a5adfca4dc41e1d1fccaee59d79"
     },
