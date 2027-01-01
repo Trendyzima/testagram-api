@@ -35,7 +35,7 @@ paths:
         match exists, the VPS makes one insert. For source_post_id, it first
         checks the exact Main-verified draft, patches that post with the same
         operation key and publishes it in place. The VPS never blindly retries
-        an ambiguous provider result.
+        an ambiguous provider result. It admits at most four in-flight or queued publish requests and serializes publishing independently from metadata-ingestion jobs; a full queue returns 429 with failureStage=relay before provider contact.
 
         access_token and content are transient request data. They must not be
         written to disk, the metadata spool, logs, metrics, crash dumps or
