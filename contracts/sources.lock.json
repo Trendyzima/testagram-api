@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "dd9bcacc1fb0a294471076f1fb1411a34b40d796",
+      "ref": "14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -79,6 +79,7 @@
         "tool/test_app_crypto_secret.mjs",
         "tool/test_auth_write_continuity.mjs",
         "tool/test_blogger_access_roles.mjs",
+        "tool/test_blogger_dual_route_d1_integration.mjs",
         "tool/test_blogger_auto_discovery.mjs",
         "tool/test_blogger_media_bridge.mjs",
         "tool/test_blogger_oauth_end_to_end.mjs",
@@ -155,8 +156,8 @@
       "sourceVerification": {
         "status": "merged-main-ci-and-ten-node-adapter-passed-production-release-blocked",
         "evidence": [
-          "Main PR #1039 merged as b9193dfafc3e342d71b6dfe8c88eef0b7de8b970; Main CI passed on this exact mainline SHA, including typecheck, production frontend/Worker build and D1 schema validation.",
-          "Ten-node fusion mesh adapter, distributed service network and automation tests completed successfully on the PR head associated with the merged Main repair."
+          "Main PR #1041 merged as 14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5; the exact mainline commit includes deterministic barrier tests for success-versus-stale-failure receipt arbitration, simultaneous direct admission and direct-provider-versus-hybrid ownership.",
+          "Main CI passed on the merged PR head, including typecheck, build, D1 schema validation, automation tests and ten-node service checks."
         ],
         "blockers": [
           "No fresh read-only production D1 audit against this SHA is available; the last audit found five missing schema contracts.",
