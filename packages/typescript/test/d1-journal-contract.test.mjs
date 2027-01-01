@@ -39,13 +39,12 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /ten-minute nonce lifetime/);
   assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
-  assert.match(journal, /dedicated Cloudflare Access\s+service-token credentials, a timestamp, a one-use nonce and an HMAC-SHA256/);
-  assert.match(journal, /HMAC-SHA256/);
-  assert.match(journal, /X-Testagram-Signature/);
-  assert.match(journal, /exact request body/);
-  assert.match(journal, /TestagramSignature/);
-  assert.equal((journal.match(/TestagramSignature: \[\]/g) || []).length, 6,
-    "every D1 continuity operation must require HMAC authentication");
+  assert.match(journal, /dedicated Cloudflare Access\s+service-token credentials, a timestamp and a one-use nonce/);
+  assert.match(journal, /Cloudflare Access authenticates the private service caller/);
+  assert.doesNotMatch(journal, /HMAC-SHA256|X-Testagram-Signature|TestagramSignature/,
+    "D1 journal authentication must remain Cloudflare Access-only; video-ingest HMAC is a separate protocol");
+  assert.equal((journal.match(/CloudflareAccessClientId: \[\]/g) || []).length, 6,
+    "every D1 continuity operation must require Cloudflare Access service-token authentication");
   assert.match(video, /HMAC-SHA256/);
   assert.match(video, /X-Testagram-Signature/);
   assert.equal((video.match(/TestagramSignature: \[\]/g) || []).length, 2,
