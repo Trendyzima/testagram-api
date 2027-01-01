@@ -21,9 +21,10 @@ paths:
       description: |
         Main submits exactly one bounded post operation after authenticating
         the member and verifying the blog's immutable numeric ID and writable
-        role. The request is authenticated with the dedicated Cloudflare
-        Access service-token pair plus a fresh timestamp, one-use nonce and
-        HMAC-SHA256 over the uppercase method, exact path, timestamp, nonce
+        role. The request is authenticated with a dedicated Cloudflare
+        Access service-token pair and a separate BLOGGER_PUBLISH_HMAC_KEY,
+        neither reused by VIDEO_INGEST, D1 journaling or Federation, plus a
+        fresh timestamp, one-use nonce and HMAC-SHA256 over the uppercase method, exact path, timestamp, nonce
         and SHA-256 digest of the exact request body.
 
         Before writing, the VPS completes a paginated Blogger posts.list scan
