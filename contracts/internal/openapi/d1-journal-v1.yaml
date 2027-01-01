@@ -109,7 +109,6 @@ paths:
           TestagramTimestamp: []
           TestagramNonce: []
           TestagramSignature: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
