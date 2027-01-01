@@ -230,7 +230,8 @@
       "chooses_blog": false,
       "supports_source_draft_finalization": true,
       "direct_route_provider_quota_shared": true,
-      "status": "Source contract and draft implementation; production enablement requires passing CI, private Access ingress configuration, VPS image/configuration, and real Blogger-account acceptance. No production secrets or VPS settings are changed by this contract."
+      "status": "Source contract and draft implementation; production enablement requires passing CI, private Access ingress configuration, VPS image/configuration, and real Blogger-account acceptance. No production secrets or VPS settings are changed by this contract.",
+      "enablement": "VPS must require BLOGGER_PUBLISH_RELAY_ENABLED=true and all three dedicated publish credentials before accepting the route; default is disabled. Partial or absent configuration must not disable the independent metadata-ingestion worker."
     },
     "owner_linked_blogger_identity": {
       "endpoint": "GET /api/me",
