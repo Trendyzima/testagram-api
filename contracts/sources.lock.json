@@ -172,7 +172,9 @@
           "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit.",
           "The Wrangler migration ledger reports only two recorded migrations; do not replay the full migration directory or perform a bulk migration. Apply only individually approved, isolated migrations, one per manual dispatch, then rerun the read-only audit."
         ],
-        "productionWorkerDeployment": "blocked"
+        "productionWorkerDeployment": "blocked",
+        "auditSourceMainSha": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
+        "note": "The production D1/feed audit evidence was collected against Main f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50. Main has since advanced to fc90db210f6565c63a91fc2ea64cecacbfbb22ee with the disabled-by-default Blogger relay deployment configuration. The live Worker has not been redeployed or re-audited against that newer Main commit; production release remains blocked until a fresh read-only schema/feed audit and deployed build-SHA match are established."
       }
     },
     "flutter-client": {
