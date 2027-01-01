@@ -6,6 +6,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOB_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-video-ingest-job-v1.schema.json").read_text())
 MANIFEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-video-ingest-manifest-v1.schema.json").read_text())
 OPENAPI = (ROOT / "contracts/internal/openapi/vps-video-ingest-v1.yaml").read_text()
+PUBLISH_REQUEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-request-v1.schema.json").read_text())
+PUBLISH_RESPONSE_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-response-v1.schema.json").read_text())
+PUBLISH_OPENAPI = (ROOT / "contracts/internal/openapi/vps-blogger-publish-v1.yaml").read_text()
 GOVERNANCE = json.loads((ROOT / "contracts/registry/api-governance.json").read_text())
 SOURCES = json.loads((ROOT / "contracts/sources.lock.json").read_text())
 
@@ -92,6 +95,29 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("cmd/d1-journal/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("reaction.set.v1", GOVERNANCE["repositories"][8]["apiDirection"])
         self.assertIn("outside the approved VPS runtime boundary", GOVERNANCE["api_surfaces"]["optional_federation_relay"]["status"])
+
+    def test_hybrid_blogger_publish_contract_is_bounded_signed_and_idempotent(self):
+        self.assertFalse(PUBLISH_REQUEST_SCHEMA["additionalProperties"])
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["required"], [
+            "access_token", "blog_id", "idempotency_key", "title",
+            "content", "labels", "draft", "custom_metadata",
+        ])
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["access_token"]["maxLength"], 4096)
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["blog_id"]["pattern"], "^[0-9]{5,30}$")
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["idempotency_key"]["minLength"], 16)
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["content"]["maxLength"], 100000)
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["labels"]["maxItems"], 20)
+        self.assertIn("source_post_id", PUBLISH_REQUEST_SCHEMA["properties"])
+        self.assertFalse(PUBLISH_RESPONSE_SCHEMA["additionalProperties"])
+        self.assertEqual(PUBLISH_RESPONSE_SCHEMA["properties"]["publishStatus"]["enum"], ["succeeded", "failed", "unknown"])
+        self.assertIn("/v1/publish:", PUBLISH_OPENAPI)
+        self.assertIn("customMetaData.blueskiPublishKey", PUBLISH_OPENAPI)
+        self.assertIn("never blindly retries", PUBLISH_OPENAPI)
+        self.assertIn("access_token and content are transient request data", PUBLISH_OPENAPI)
+        self.assertIn("shared by both routes", PUBLISH_OPENAPI)
+        self.assertIn("TestagramSignature: []", PUBLISH_OPENAPI)
+        self.assertIn("vps-blogger-publish-request-v1.schema.json", PUBLISH_OPENAPI)
+        self.assertIn("vps-blogger-publish-response-v1.schema.json", PUBLISH_OPENAPI)
 
     def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
