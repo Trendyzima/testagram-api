@@ -333,7 +333,7 @@
         ],
         "note": "Authentication uses dedicated Cloudflare Access service-token credentials plus timestamp and persisted one-use nonce; no HMAC request signature is used."
       },
-      "candidateRef": "8f26f3ea1a3b0f9a6db9eb2207a891d05d3d8bee"
+      "candidateRef": "3b42f4d8354a9a5adfca4dc41e1d1fccaee59d79"
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
