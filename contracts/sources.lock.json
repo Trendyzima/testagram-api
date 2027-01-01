@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "c3fc67cd5c23e51e843eb69512e7373715b4251b",
+      "ref": "8b2418f5ce9552bb2047ecde87bf493cd4fcd18c",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -64,6 +64,7 @@
         "tool/run_capacity_soak.mjs",
         "tool/test-blogger-media-picker.mjs",
         "tool/test-highlight-poll-expiry.mjs",
+        "tool/test-live-content-mosaic.mjs",
         "tool/test-offline-content-store.mjs",
         "tool/test-pages-experience.mjs",
         "tool/test-profile-avatar-upload.mjs",
@@ -87,6 +88,7 @@
         "tool/test_cloudflare_free_tier_budget.mjs",
         "tool/test_continuity_hmac_contract.mjs",
         "tool/test_d1_like_journal.mjs",
+        "tool/test_d1_quota_classifier.mjs",
         "tool/test_deep_links.mjs",
         "tool/test_deploy_search_smoke_contract.mjs",
         "tool/test_direct_message_center.mjs",
@@ -109,6 +111,7 @@
         "tool/test_private_message_media_security.mjs",
         "tool/test_question_answer_discovery.mjs",
         "tool/test_repository_fusion.mjs",
+        "tool/test_scale_readiness.mjs",
         "tool/test_service_event_outbox.mjs",
         "tool/test_social_engagement_ui.mjs",
         "tool/test_social_post_views.mjs",
