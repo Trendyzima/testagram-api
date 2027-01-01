@@ -246,6 +246,31 @@
         "raw credential record"
       ],
       "purpose": "Allows web/mobile direct Blogger Route 2 to compare a fresh Google identity assertion to the canonical linked account before direct authorization."
+    },
+    "direct_blogger_publish_reconcile": {
+      "endpoint": "POST /api/posts/direct-reconcile",
+      "contract_file": "contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml",
+      "request_schema": "contracts/schemas/direct-blogger-publish-reconcile-request-v1.schema.json",
+      "response_schema": "contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json",
+      "authentication": "Owner's canonical Testagram session; no Blogger token is accepted from the client",
+      "verification": "D1 operation row owner/blog/status, current writable connected-blog permission, exact Blogger post ID and blog ID, customMetaData.blueskiPublishKey, published state and safe HTTPS canonical URL are verified through Main's linked OAuth grant",
+      "writes": [
+        "publish_requests receipt",
+        "blogger_post_owners",
+        "blogger_public_posts"
+      ],
+      "accepted_client_fields": [
+        "blogId",
+        "postId",
+        "idempotencyKey"
+      ],
+      "rejects": [
+        "OAuth tokens",
+        "post bodies",
+        "arbitrary URLs",
+        "unknown or in-flight operation rows"
+      ],
+      "failure_semantics": "A confirmed direct Blogger post remains a success if Main receipt reconciliation is temporarily unavailable; client reports pending and later WebSub/feed synchronization completes it."
     }
   },
   "contract_lifecycle": {
