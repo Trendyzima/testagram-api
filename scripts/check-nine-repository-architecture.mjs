@@ -186,7 +186,7 @@ const expectedPeerPins = {
   "cdn": ["Trendyzima/cdn-", "0402978816b4147976e13d3829bdaa8c234b27d3"],
   "algorithm": ["Trendyzima/the-algorithm", "0def3c93079285eb1e2771fffe3f2022540f80a0"],
   "community-notes": ["Trendyzima/communitynotes", "2acf2fa382dc2bf491d4f5e59bd4ca6cbc823628"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "436b76497a78a17f9b2ff647cf3db5e7a2e3c00d"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "b69c4a78512c65c3a8b9eac7e3e636f740a8bb5f"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
