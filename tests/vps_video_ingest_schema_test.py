@@ -165,6 +165,23 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("blogger_public_posts", DIRECT_RECONCILE_OPENAPI)
         self.assertIn("never accepts a Blogger access token", DIRECT_RECONCILE_OPENAPI)
 
+    def test_direct_route_admission_claim_and_provider_failure_are_contracted(self):
+        for route in (
+            "/api/posts/direct-admit:",
+            "/api/posts/direct-provider-claim:",
+            "/api/posts/direct-provider-failure:",
+        ):
+            self.assertIn(route, DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("operationId: admitDirectBloggerPublication", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("operationId: claimDirectBloggerProviderInsert", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("operationId: recordDirectBloggerProviderFailure", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("providerStatus:", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("not:\\n                    const: 408", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("publishMarker:", DIRECT_RECONCILE_OPENAPI)
+        direct_routes = DIRECT_RECONCILE_OPENAPI.split("/api/posts/direct-admit:", 1)[1].split("components:", 1)[0]
+        self.assertNotIn("access_token", direct_routes)
+        self.assertNotIn("refresh_token", direct_routes)
+
     def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
         self.assertIn("reaction.set.v1", journal)
