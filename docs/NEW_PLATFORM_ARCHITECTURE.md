@@ -26,7 +26,12 @@ Blueski is a new social platform built as one coherent product across ten reposi
 
 1. Web and Flutter call the same Main API origin and typed public contracts.
 2. Main authenticates the caller, applies authorization and visibility rules, then reads or writes Main-owned D1 records.
-3. Publishing is routed through the authenticated member's own Blogger grant and blog. Main reconciles the exact Blogger post/media reference before publishing it into Blueski feeds.
+3. Publishing uses two independently usable routes under one canonical Main publication identity:
+   - **Route 1 — hybrid:** Web/Flutter → Cloudflare Main/D1 → signed, narrowly scoped Instabox VPS relay → the member's own Blogger blog. The relay may hold the short-lived Blogger access token and bounded post payload only in memory for that signed request; it does not persist either, authenticate members, decide blog ownership, write D1 or become a general backend.
+   - **Route 2 — direct:** Web/Flutter → the member's separately verified Google identity → that member's Blogger API. The write bypasses the VPS; Main still owns direct admission, the one-time provider claim, post verification and canonical D1/feed reconciliation.
+   - Both routes share the same canonical `idempotencyKey`, member/blog ownership, reconciliation identity and Blogger provider quota. Distinct operations may use both routes concurrently, but the same operation must not race an ambiguous in-flight provider write. Route switching never bypasses Blogger quotas.
+   - Main issues `providerAttemptId` as a per-provider-attempt fencing token, not a second operation key. Only a definitive provider 4xx other than 408 may be recorded against that exact attempt; stale receipts are rejected and timeouts remain unknown.
+   - A winning reconciliation atomically commits the publication ledger, owner mapping, public feed row, feed revision and metadata-only service event/delivery. A losing reconciliation creates no canonical rows, revision or event.
 4. Public media playback resolves to the verified Blogger origin. Main and D1 hold references and metadata only; clients fetch media bytes directly from Blogger.
 5. Ranking receives only Main-authorized candidate identifiers and privacy-minimized signals. Main validates that output is a unique bounded subset and reapplies authorization.
 6. Community Notes scoring is advisory. Notes never rewrite source posts; Main owns contribution, rating, status, appeal and audit records.
