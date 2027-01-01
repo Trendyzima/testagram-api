@@ -73,7 +73,7 @@ paths:
         "415":
           description: Content-Type must be application/json
         "429":
-          description: Blogger provider quota/rate limit; the direct route shares this provider quota
+          description: Relay-capacity 429 has failureStage=relay and is safe for Route 2 before provider contact. Blogger provider quota has failureStage=provider and is shared by both routes; do not switch transport.
         "502":
           description: Provider preflight or write outcome is unknown; reconcile the same operation key and do not race another insert
         "503":
