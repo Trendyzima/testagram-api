@@ -157,22 +157,25 @@
         "evidence": {
           "mainCi": "passed",
           "tenNodeFusion": "passed",
-          "liveCryptoHealth": "passed_http_200",
+          "liveCryptoHealth": "passed_http_200_on_audit_of_f1c1",
           "liveWorkerBuildSha": "136f2b60ca46f3fc1b2bc427720657a18f486d52",
           "liveWorkerBuildMatchesAuditedMainCommit": false,
-          "livePublicFeedProbe": "failed_http_500",
+          "livePublicFeedProbe": "failed_http_500_on_audit_of_f1c1",
           "readOnlyProductionD1Audit": "failed_five_missing_schema_contracts",
           "optionalBloggerRelayConfig": "merged-disabled-by-default",
           "recordedWranglerMigrations": 2
         },
         "blockers": [
-          "The read-only production D1 audit found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
-          "The live public-feed endpoint returned HTTP 500 during the release-boundary audit.",
-          "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which does not match the newly audited Main commit fc90db210f6565c63a91fc2ea64cecacbfbb22ee.",
-          "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit.",
-          "The Wrangler migration ledger reports only two recorded migrations; do not replay the full migration directory or perform a bulk migration. Apply only individually approved, isolated migrations, one per manual dispatch, then rerun the read-only audit."
+          "The last read-only production D1 audit was performed against Main f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50 and found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
+          "That audit's Wrangler migration ledger reported only two recorded migrations; do not replay the full migration directory or perform a bulk migration. Apply only individually approved, isolated migrations, one per manual dispatch, then rerun the read-only audit.",
+          "The public-feed endpoint returned HTTP 500 during that f1c1 audit.",
+          "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which did not match the audited Main commit f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50.",
+          "Main has since advanced to fc90db210f6565c63a91fc2ea64cecacbfbb22ee with the disabled-by-default Blogger relay deployment configuration. The live Worker has not been redeployed or re-audited against fc90; production Worker release remains blocked until a fresh read-only schema/feed audit and deployed build-SHA match are established.",
+          "Cryptographic health itself passed HTTP 200 in the f1c1 audit; do not rotate or replace APP_CRYPTO_SECRET based on that evidence."
         ],
-        "productionWorkerDeployment": "blocked"
+        "productionWorkerDeployment": "blocked",
+        "auditSourceMainSha": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
+        "note": "All live production evidence in this record is historical evidence from the read-only audit of Main f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50. The current source pin is fc90db210f6565c63a91fc2ea64cecacbfbb22ee. No production Worker deployment or fresh audit against the current pin has occurred."
       }
     },
     "flutter-client": {
