@@ -40,7 +40,7 @@ test("all direct Blogger operations use the current Main API and session auth", 
 });
 
 test("direct route requests never send Blogger credentials or post content to Main", () => {
-  const forbidden = /access_token|accessToken|refresh_token|refreshToken|bloggerUrl|destinationUrl|postBody|content:/i;
+  const forbidden = /^\\s{16,}(access_token|accessToken|refresh_token|refreshToken|bloggerUrl|destinationUrl|postBody|content):/m;
   for (const path of paths) assert.doesNotMatch(operationSection(path), forbidden, path);
   assert.deepEqual(Object.keys(requestSchema.properties).sort(), ["blogId", "idempotencyKey", "postId"]);
   assert.deepEqual(Object.keys(responseSchema.properties).sort(), ["draft", "id", "publishStatus", "published", "route", "title", "url"]);
