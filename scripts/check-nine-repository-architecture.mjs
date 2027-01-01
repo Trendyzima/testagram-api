@@ -227,7 +227,7 @@ assert.equal(videoWorker.d1Journal.leaseSeconds, 120);
 assert.equal(videoWorker.d1Journal.maxNonces, 2000);
 assert.equal(videoWorker.d1Journal.nonceRetentionSeconds, 600);
 assert.equal(videoWorker.d1Journal.timestampSkewSeconds, 300);
-assert.equal(videoWorker.d1Journal.hmacSha256Required, false);
+assert.equal(videoWorker.d1Journal.hmacSha256Required, true);
 assert.equal(videoWorker.d1Journal.cloudflareAccessServiceTokenRequired, true);
 assert.equal(videoWorker.d1Journal.listener, "loopback-only");
 assert.equal(videoWorker.d1Journal.privateIngressConfigured, false);
