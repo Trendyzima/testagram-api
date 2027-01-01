@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "fc90db210f6565c63a91fc2ea64cecacbfbb22ee",
+      "ref": "cdedfa2aee378ef36a65d69b494bb1a648cbf20c",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -148,7 +148,9 @@
         "worker/schema.sql",
         "worker/service-event-outbox.ts",
         "worker/video-ingest-vps.ts",
-        "wrangler.toml"
+        "wrangler.toml",
+        "src/auth-panel.tsx",
+        "src/style.css"
       ],
       "candidateRef": null,
       "candidateSourcePaths": [],
@@ -175,7 +177,7 @@
         ],
         "productionWorkerDeployment": "blocked",
         "auditSourceMainSha": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
-        "note": "All live production evidence in this record is historical evidence from the read-only audit of Main f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50. The current source pin is fc90db210f6565c63a91fc2ea64cecacbfbb22ee. No production Worker deployment or fresh audit against the current pin has occurred."
+        "note": "Current Main source pin includes the merged Google-first account modal correction. Production deployment remains independently blocked pending a fresh read-only D1 schema/feed audit and a deployed Worker build-SHA match; the previous production evidence is historical and must not be treated as verification of this Main commit."
       }
     },
     "flutter-client": {
