@@ -286,7 +286,7 @@
   "cache_contracts": {
     "shared_public_aggregate_cache": {
       "schema": "contracts/cache/shared-public-aggregate-cache-v1.json",
-      "status": "proposed-for-main-implementation",
+      "status": "implemented-in-main-source; 15k-user-and-shared-edge-measurement-pending",
       "runtime_owner": "Trendyzima/blogger-and-GitHub-",
       "policy": "public aggregate only; viewer-specific overlays remain outside shared cache"
     },
