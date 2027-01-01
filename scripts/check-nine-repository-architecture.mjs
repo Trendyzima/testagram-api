@@ -309,4 +309,4 @@ assert.ok(registeredOnlyRoutes.length > 0,
 assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
 assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
 
-console.log("Nine-repository API governance passed: Main is the only product runtime, the VPS is a bounded four-hour Blogger video-feed metadata staging worker, and OpenAPI matches the source-audited route inventory.");
+console.log("Ten-repository API governance passed: Main is the only product runtime, the VPS is a bounded four-hour Blogger video-feed metadata staging worker, and OpenAPI matches the source-audited route inventory.");
