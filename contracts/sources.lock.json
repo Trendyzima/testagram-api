@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "29ba9b2443aa65b981fb071687786291cf446560",
+      "ref": "c3fc67cd5c23e51e843eb69512e7373715b4251b",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
