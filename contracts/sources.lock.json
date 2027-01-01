@@ -155,7 +155,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "8b9d67c01df3408cc989ea3c191c3f82ab4a2735",
+      "ref": "642f4cd0adc545d7cdf8da76479965d6f4d3d4f6",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -318,7 +318,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "9e82092e20fe35deccd5103417f22c1057f64be7",
+      "ref": "d007497138ab4d8bd34f0441d7f8dbb1465de567",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -382,14 +382,14 @@
         "leaseSeconds": 120,
         "hmacSha256Required": true,
         "cloudflareAccessServiceTokenRequired": true,
-        "listener": "loopback-only",
+        "listener": "loopback-default; explicit private internal Docker network only; no host port; continuity gateway only",
         "privateIngressConfigured": false,
         "executesSql": false,
         "publicApiAllowed": false,
         "replayAuthority": "Main Worker and Cloudflare D1",
         "enablementGates": [
           "apply the dedicated D1 command-ledger migration",
-          "configure the private ingest.blueski.top /v1/journal path without replacing the video-ingestion route",
+          "configure the Access-protected private ingest.blueski.top /v1/journal path to the loopback-bound continuity gateway; preserve the existing video-ingestion route; keep the journal on the dedicated internal Docker network",
           "verify the account-specific D1 write-capacity error classifier",
           "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging"
         ],
@@ -402,7 +402,7 @@
           "timestamp and one-use nonce",
           "HMAC-SHA256 signature over canonical method, exact path, timestamp, nonce and exact body digest"
         ],
-        "note": "Authentication uses dedicated Cloudflare Access service-token credentials, timestamp, persisted one-use nonce and HMAC-SHA256 request signatures over the canonical method, exact path, timestamp, nonce and exact request-body digest."
+        "note": "The journal binds to loopback by default. Root Compose may explicitly enable private-network binding only on the internal d1-journal-private Docker network, with no host-published journal port and only the continuity gateway attached. Cloudflare Access path routing targets the gateway, not the journal. The journal remains disabled until private ingress and quota gates are verified."
       },
       "candidateRef": null
     },
