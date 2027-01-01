@@ -114,14 +114,18 @@ paths:
         connected_blogs and blogger_post_owners records and re-fetch the exact
         Blogger post through the member-owned grant.
         
-        Authentication requires both Cloudflare Access service-token headers
-        and timestamp plus persisted one-use nonce replay protection. Cloudflare Access
-        service-token authentication is required; no application HMAC signature is used.
+        Authentication requires the dedicated Cloudflare Access service-token
+        pair, a timestamp within five minutes, a unique one-use nonce and a
+        lowercase-hex HMAC-SHA256 signature over the uppercase method, exact
+        path, timestamp, nonce and SHA-256 digest of the exact request body,
+        joined with LF. The video-ingest HMAC key is separate from the D1 journal
+        and optional Federation relay keys.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -160,12 +164,13 @@ paths:
         written to its bounded D1 queue. Successful acknowledgment immediately
         deletes the exact manifest. The four-hour TTL remains the crash-safe
         upper bound. The request body must be empty and uses the same Cloudflare Access service-token
-        and timestamp/nonce authentication as job creation.
+        timestamp, nonce and HMAC-SHA256 authentication as job creation.
       security:
         - CloudflareAccessClientId: []
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       parameters:
         - in: path
           name: job_id
@@ -206,6 +211,11 @@ components:
       in: header
       name: X-Testagram-Nonce
       description: Unique 16-128 character nonce; persisted replay protection.
+    TestagramSignature:
+      type: apiKey
+      in: header
+      name: X-Testagram-Signature
+      description: Lowercase hexadecimal HMAC-SHA256 over method, exact path, timestamp, nonce and exact request-body SHA-256 digest.
   schemas:
     VideoIngestJob:
       $ref: ../../schemas/vps-video-ingest-job-v1.schema.json
