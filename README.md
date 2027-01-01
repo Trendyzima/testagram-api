@@ -9,7 +9,7 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 
 ## Tiered public-feed cache contract
 
-- [Public feed Workers Cache v1](contracts/cache/public-feed-workers-cache-v1.json) defines canonical page eligibility, a ten-second tiered edge TTL, browser-cache bypass, global cache-tag purging, privacy exclusions and correct Worker request accounting. Main remains the only runtime authority.
+- [Public feed Workers Cache v1](contracts/cache/public-feed-workers-cache-v1.json) defines canonical page eligibility, a 60-second generation-keyed Worker Cache API TTL, browser-cache bypass, privacy exclusions and correct Worker request accounting. Worker Cache API hits still invoke the Worker and are not shared-edge bypass evidence. Main remains the only runtime authority.
 
 ## Shared-cache contract
 
@@ -19,8 +19,8 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 ## Bounded D1 continuity contract
 
 - [D1 journal and continuity OpenAPI](contracts/internal/openapi/d1-journal-v1.yaml) defines the private Main-to-Instabox protocol: idempotent reaction state, owner-verified Blogger reconciliation, owner-scoped Blogger sync references, quota signals and short-lived public-only feed snapshots.
-- Journal and video-ingest requests use separate Cloudflare Access service-token pairs with timestamp and one-use nonce replay protection. The retired D1/video HMAC request keys and Cloudflare tunnel token are not part of this protocol.
-- Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is a bounded continuity buffer and short-lived public snapshot cache, never a database mirror or authorization authority.
+- Journal and video-ingest requests use separate Cloudflare Access service-token pairs, timestamp, one-use nonce and HMAC-SHA256 signatures over the canonical method, exact path and exact request-body digest. The D1 journal remains disabled until its private ingress and replay/idempotency gates are verified; no HMAC key is committed or rotated here.
+- Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is limited to bounded, allowlisted continuity records and temporary video metadata staging; public snapshot endpoints remain disabled until separately approved. It is never a database mirror or authorization authority.
 
 
 ## Webhook event contracts
