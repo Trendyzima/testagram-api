@@ -315,7 +315,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "4d55095477e82d2832d4a01139f7bbba01e2f493",
+      "ref": "f8d62adcf3bcec64d1d83b5aa546b1df0f31077e",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
