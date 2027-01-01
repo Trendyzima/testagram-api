@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_id": "blueski.public-feed-workers-cache.v1",
-  "status": "implemented-in-main-integration-branch-awaiting-ci",
+  "status": "implemented-in-main-source; Worker-invocation-bypass-not-proven",
   "runtime_owner": "Trendyzima/blogger-and-GitHub-",
   "endpoint": "GET /api/public/posts",
   "eligibility": {
