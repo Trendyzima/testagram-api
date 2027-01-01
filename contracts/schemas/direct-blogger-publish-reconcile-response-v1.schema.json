@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://testagram.site/contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json",
+  "title": "Direct Blogger publish reconciliation response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "url", "title", "draft", "published", "publishStatus", "route"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9]{5,30}$" },
+    "url": { "type": "string", "format": "uri", "maxLength": 2048 },
+    "title": { "type": "string", "maxLength": 300 },
+    "draft": { "const": false },
+    "published": { "const": true },
+    "publishStatus": { "const": "succeeded" },
+    "route": { "const": "direct" }
+  }
+}
