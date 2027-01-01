@@ -1,6 +1,6 @@
 {
   "sourceRepository": "Trendyzima/blogger-and-GitHub-",
-  "sourceRef": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
+  "sourceRef": "fc90db210f6565c63a91fc2ea64cecacbfbb22ee",
   "sourceFile": "worker/index.ts",
   "note": "sourceRef pins the merged Main mainline. Only operations also present in reviewed public OpenAPI are marked contracted. Message inbox/thread GET reads expose metadata only; message bodies are excluded and POST remains fail-closed with E2EE_NOT_READY. Creator monetization catalogue and profile-wallet routes are read-only/preference operations only; advertising settlement and withdrawals remain gated.",
   "dynamicAuthActions": [],
