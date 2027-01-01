@@ -153,18 +153,23 @@
       "candidateRef": null,
       "candidateSourcePaths": [],
       "sourceVerification": {
-        "status": "source-ci-passed-production-release-blocked",
+        "status": "source-ci-passed-production-worker-release-blocked",
         "evidence": {
           "mainCi": "passed",
           "tenNodeFusion": "passed",
-          "readOnlyProductionD1Audit": "failed",
-          "productionCryptoHealth": "failed"
+          "liveCryptoHealth": "passed_http_200",
+          "liveWorkerBuildSha": "136f2b60ca46f3fc1b2bc427720657a18f486d52",
+          "liveWorkerBuildMatchesAuditedMainCommit": false,
+          "livePublicFeedProbe": "failed_http_500",
+          "readOnlyProductionD1Audit": "failed_five_missing_schema_contracts"
         },
         "blockers": [
-          "Read-only production D1 audit found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
-          "Production cryptographic health probe failed; the restore step was skipped.",
-          "No production Worker deployment is authorized by this source pin."
-        ]
+          "The read-only production D1 audit found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
+          "The live public-feed endpoint returned HTTP 500 during the release-boundary audit.",
+          "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which does not match the audited Main commit f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50.",
+          "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit."
+        ],
+        "productionWorkerDeployment": "blocked"
       }
     },
     "flutter-client": {
