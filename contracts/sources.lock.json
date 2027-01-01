@@ -313,7 +313,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "f4f42e771b8bc299b1e8ebb682de29cf01d7be8d",
+      "ref": "7b081fd560775b26cf488187162f62dd3a42735d",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -341,6 +341,7 @@
         "cmd/video-feed-ingest/federation_relay_integration_test.go",
         "cmd/video-feed-ingest/main.go",
         "cmd/video-feed-ingest/main_test.go",
+        "cmd/video-feed-ingest/nonce_store.go",
         "deploy/d1-continuity.md",
         "docker-compose.yml",
         "go.mod",
