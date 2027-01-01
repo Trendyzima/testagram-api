@@ -126,6 +126,7 @@ paths:
           TestagramTimestamp: []
           TestagramNonce: []
           TestagramSignature: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -170,6 +171,7 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       parameters:
         - in: path
           name: job_id
