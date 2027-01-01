@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_id": "blueski.shared-public-aggregate-cache.v1",
-  "status": "proposed-for-main-implementation",
+  "status": "implemented-in-main-source; 15k-user-and-shared-edge-measurement-pending",
   "owner": "Trendyzima/blogger-and-GitHub-",
   "cache_scope": "public-aggregate-feed-engagement-only",
   "key": {
@@ -93,5 +93,15 @@
     "privacy/deletion/moderation propagation",
     "peak concurrency",
     "24-hour sustained load"
-  ]
+  ],
+  "implementation": {
+    "main_source_ref": "c3fc67cd5c23e51e843eb69512e7373715b4251b",
+    "cache_key": "SHA-256 of sorted unique canonical post keys; no viewer identity",
+    "fresh_ttl_seconds": 10,
+    "stale_fallback_seconds": 60,
+    "worker_cache_hit_executes_worker": true,
+    "worker_invocation_bypass": false,
+    "measured_15000_distinct_users": false,
+    "measured_95_percent_shared_edge_hits": false
+  }
 }

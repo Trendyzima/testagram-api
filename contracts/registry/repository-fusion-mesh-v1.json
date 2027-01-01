@@ -286,13 +286,13 @@
   "cache_contracts": {
     "shared_public_aggregate_cache": {
       "schema": "contracts/cache/shared-public-aggregate-cache-v1.json",
-      "status": "proposed-for-main-implementation",
+      "status": "implemented-in-main-source; 15k-user-and-shared-edge-measurement-pending",
       "runtime_owner": "Trendyzima/blogger-and-GitHub-",
       "policy": "public aggregate only; viewer-specific overlays remain outside shared cache"
     },
     "public_feed_workers_cache": {
       "schema": "contracts/cache/public-feed-workers-cache-v1.json",
-      "status": "implemented-in-main-integration-branch-awaiting-ci",
+      "status": "implemented-in-main-source; Worker-invocation-bypass-not-proven",
       "runtime_owner": "Trendyzima/blogger-and-GitHub-",
       "cache_tag": "blueski-public-feed-v1",
       "policy": "public-only generation-keyed internal Worker cache; authoritative D1 generation read before each hit; external response remains no-store; no global purge secret or live event bus"

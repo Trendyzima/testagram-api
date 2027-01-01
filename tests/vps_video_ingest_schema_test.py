@@ -48,17 +48,18 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("https://ingest.blueski.top", OPENAPI)
         self.assertIn("four hours", OPENAPI)
         self.assertIn("Cloudflare Access", OPENAPI)
-        self.assertIn("timestamp plus persisted one-use nonce replay protection", OPENAPI)
-        self.assertIn("no application HMAC signature is used", OPENAPI)
-        self.assertNotIn("HMAC-SHA256", OPENAPI)
+        self.assertIn("timestamp within five minutes", OPENAPI)
+        self.assertIn("HMAC-SHA256 signature", OPENAPI)
+        self.assertRegex(OPENAPI, r"uppercase method, exact\s+path, timestamp, nonce")
+        self.assertEqual(OPENAPI.count("TestagramSignature: []"), 2)
         for header in (
             "CF-Access-Client-Id",
             "CF-Access-Client-Secret",
             "X-Testagram-Timestamp",
             "X-Testagram-Nonce",
+            "X-Testagram-Signature",
         ):
             self.assertIn(header, OPENAPI)
-        self.assertNotIn("X-Testagram-Signature", OPENAPI)
         self.assertNotIn("/api/internal/video-discovery/", OPENAPI)
         self.assertIn("never evicted to make room", OPENAPI.lower())
         self.assertIn("accepted, unexpired manifest", OPENAPI.lower())
@@ -71,6 +72,8 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertEqual(contract["max_candidates_per_manifest"], 20)
         self.assertEqual(contract["max_manifest_ttl_seconds"], 14400)
         self.assertEqual(contract["media_bytes_downloaded_by_worker"], 0)
+        self.assertIn("HMAC-SHA256", contract["authentication"])
+        self.assertTrue(SOURCES["repositories"]["video-worker"]["d1Journal"]["hmacSha256Required"])
         self.assertIn("POST /v1/jobs", contract["direction"])
         self.assertIn("DELETE /v1/jobs/{job_id}", contract["direction"])
         self.assertIn("Trendyzima/Testagram-backend-", GOVERNANCE["api_surfaces"]["internal_service_apis"]["runtime_owner"])

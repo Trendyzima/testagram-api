@@ -144,7 +144,7 @@
       "worker_runtime": "optional bounded temporary VPS metadata-only Blogger feed worker",
       "runtime_owner": "Main Worker owns dispatch, member ownership, authorization, D1 candidate queue and final verification; the video-staging organ runs only the isolated worker",
       "direction": "Main calls the private worker with POST /v1/jobs, then DELETE /v1/jobs/{job_id} only after durable D1 candidate-queue acknowledgment",
-      "authentication": "Cloudflare Access service-token headers plus timestamp and persisted one-use nonce replay protection; no HMAC request-signature key.",
+      "authentication": "Cloudflare Access service-token headers plus timestamp, one-use nonce and HMAC-SHA256 signature over method, exact path and body digest.",
       "validation": "Main re-fetches each exact Blogger post using the existing member-owned grant and rechecks connected-blog ownership, writable role, public visibility and canonical post identity",
       "max_candidates_per_manifest": 20,
       "max_manifest_ttl_seconds": 14400,
@@ -196,7 +196,7 @@
         "blogger.blog.sync.v1"
       ],
       "direction": "Main submits idempotent reaction.set.v1 desired-state commands, verified member-owned Blogger blog reconciliation commands and owner-scoped Blogger sync references. Main revalidates current identity, grant, ownership and public eligibility, fetches canonical post content from the member's own Blogger blog, applies approved operations to D1, then acknowledges only after the D1 transaction commits.",
-      "authentication": "Dedicated Cloudflare Access service-token pair plus timestamp and persisted one-use nonce replay protection; no HMAC request-signature key.",
+      "authentication": "Dedicated Cloudflare Access service-token pair plus timestamp, one-use nonce and HMAC-SHA256 signature over method, exact path and body digest.",
       "limits": {
         "command_ttl_seconds": 86400,
         "terminal_record_retention_seconds": 604800,

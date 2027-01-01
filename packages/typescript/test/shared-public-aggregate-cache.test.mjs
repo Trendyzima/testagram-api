@@ -9,6 +9,10 @@ test("shared aggregate cache contract is public-only and privacy-safe", () => {
   assert.equal(cache.schema_version, 1);
   assert.equal(cache.contract_id, "blueski.shared-public-aggregate-cache.v1");
   assert.equal(cache.cache_scope, "public-aggregate-feed-engagement-only");
+  assert.equal(cache.status, "implemented-in-main-source; 15k-user-and-shared-edge-measurement-pending");
+  assert.equal(cache.implementation.worker_cache_hit_executes_worker, true);
+  assert.equal(cache.implementation.worker_invocation_bypass, false);
+  assert.equal(cache.implementation.measured_15000_distinct_users, false);
   assert.equal(cache.key.algorithm, "SHA-256");
   assert.ok(cache.key.forbidden_inputs.includes("cookie"));
   assert.ok(cache.key.forbidden_inputs.includes("account ID"));

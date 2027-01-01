@@ -79,7 +79,8 @@ assert.ok(videoIngestOpenApi.includes("  /v1/jobs/{job_id}:"));
 for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce"]) {
   assert.ok(videoIngestOpenApi.includes(header), "VPS ingestion contract missing authentication header: " + header);
 }
-assert.ok(!videoIngestOpenApi.includes("X-Testagram-Signature") && !videoIngestOpenApi.includes("HMAC-SHA256"), "VPS ingestion must not require retired HMAC secrets");
+assert.ok(videoIngestOpenApi.includes("X-Testagram-Signature") && videoIngestOpenApi.includes("HMAC-SHA256"), "VPS ingestion must require its scoped HMAC signature");
+assert.equal(sources.repositories["video-worker"].d1Journal.hmacSha256Required, true, "D1 journal must require its separately scoped HMAC key");
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
@@ -178,14 +179,14 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "data-centre": ["Trendyzima/Testagram-data-centre-", "fc73d58f4a2ad676ba96c5d68a514a177126e0cf"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "24af7466f49f90e808f6e41263a69817d1e98c13"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "c314ec5e07e0870978a38617ad26ff5351954516"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "c3fc67cd5c23e51e843eb69512e7373715b4251b"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "dd8928a35b09e6b7ca7bf2192d7a5bb1d4df4ad5"],
   "actions-rank": ["Trendyzima/actions-rank", "82bc51a47472be51090156cf46ea4a91af175fac"],
   "federation": ["Trendyzima/federation", "9b49283eac897369467717d9c60a44bddc81f1b8"],
   "cdn": ["Trendyzima/cdn-", "bac7b96d64050668447635145d00b075c2398cf3"],
   "algorithm": ["Trendyzima/the-algorithm", "6d09ca6fc6c212bcc854d57b384edcdf824bab84"],
   "community-notes": ["Trendyzima/communitynotes", "b3c61719e32d29345ef7339eb56ddcbfabf4d6ae"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "cc12b68e5b13520244459a2c395a94a24a9274e9"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "4d55095477e82d2832d4a01139f7bbba01e2f493"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
@@ -226,7 +227,7 @@ assert.equal(videoWorker.d1Journal.leaseSeconds, 120);
 assert.equal(videoWorker.d1Journal.maxNonces, 2000);
 assert.equal(videoWorker.d1Journal.nonceRetentionSeconds, 600);
 assert.equal(videoWorker.d1Journal.timestampSkewSeconds, 300);
-assert.equal(videoWorker.d1Journal.hmacSha256Required, false);
+assert.equal(videoWorker.d1Journal.hmacSha256Required, true);
 assert.equal(videoWorker.d1Journal.cloudflareAccessServiceTokenRequired, true);
 assert.equal(videoWorker.d1Journal.listener, "loopback-only");
 assert.equal(videoWorker.d1Journal.privateIngressConfigured, false);
