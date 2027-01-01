@@ -24,6 +24,14 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 - Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is limited to bounded, allowlisted continuity records and temporary video metadata staging; public snapshot endpoints remain disabled until separately approved. It is never a database mirror or authorization authority.
 
 
+## Active-active Blogger publishing routes
+
+- [Hybrid Blogger publishing relay OpenAPI](contracts/internal/openapi/vps-blogger-publish-v1.yaml) defines Route 1: Cloudflare Main verifies the member and member-owned blog, then sends a signed, bounded one-shot publish request through the Instabox VPS to Blogger.
+- [Hybrid Blogger publish request schema](contracts/schemas/vps-blogger-publish-request-v1.schema.json) and [response schema](contracts/schemas/vps-blogger-publish-response-v1.schema.json) define the internal relay envelope and minimal result. The short-lived Blogger access token and post body are memory-only on the VPS and must never enter disk, spool, logs or durable telemetry.
+- Route 2 is the direct browser/mobile-client-to-Blogger API path. Both routes share Blogger customMetaData.blueskiPublishKey and the same idempotency key. Main remains the canonical identity, authorization, D1 receipt and community-feed authority.
+- Route 2 may take over only after a definitive hybrid admission/routing failure before Blogger was contacted. An ambiguous hybrid outcome must be reconciled before another insert. Blogger-provider quotas are shared by both routes and cannot be bypassed by transport switching.
+- The VPS relay does not authenticate members, choose blogs, write D1 or become a general backend. Its private request is protected by the dedicated Cloudflare Access service token plus timestamp, one-use nonce and HMAC-SHA256 body binding.
+
 ## Webhook event contracts
 
 - [Federation webhook v1](contracts/events/federation-webhook-v1.schema.json) covers ActivityPub lifecycle notifications.
@@ -48,11 +56,11 @@ The source lock distinguishes the nine product-source repositories from the tent
 | cdn- | Media-origin compatibility, HTTP range, cache and playback conformance tests | Compatibility tooling; no canonical media store |
 | the-algorithm | Deterministic ranking logic, research and offline evaluation | No independent public ranking runtime |
 | communitynotes | Community context/notes methodology, scoring research and offline evaluation | Main owns notes and moderation state |
-| Testagram-backend- | Optional bounded Blogger video-feed metadata staging worker; archived standalone Go/PostgreSQL services are not part of the new platform | Optional bounded VPS worker; not a second product backend |
+| Testagram-backend- | Optional bounded Blogger video-feed metadata staging and signed hybrid Blogger publishing relay; archived standalone Go/PostgreSQL services are not part of the new platform | Optional bounded VPS worker; not a second product backend |
 
 ### Unified video ingestion and delivery
 
-The optional worker in repository nine is a private HTTP service that fetches the fixed public Blogger Atom feed for a numeric blog ID. Main dispatches signed jobs; the worker does not call Main's old `/api/internal/video-discovery/*` routes.
+The optional worker in repository nine is a private HTTP service that fetches the fixed public Blogger Atom feed for a numeric blog ID and exposes the separate signed hybrid publishing relay described above. Main dispatches signed jobs; the worker does not call Main's old `/api/internal/video-discovery/*` routes.
 
 1. Main is authoritative for member identity, Google/Blogger grants, connected blog IDs, ownership, public visibility, D1 candidate admission, the durable video catalogue, feed APIs and deployment.
 2. Main dispatches at most one job per scheduled invocation, with a six-jobs-per-hour global budget and a 30-minute per-blog cooldown. The worker fetches only `https://www.blogger.com/feeds/{blog_id}/posts/default`, rejects redirects, and returns at most 20 untrusted post-metadata candidates.
@@ -65,7 +73,7 @@ The optional worker in repository nine is a private HTTP service that fetches th
 
 ### VPS worker resource and lifecycle policy
 
-- The only permitted VPS workload is `cmd/video-feed-ingest` in repository nine. Do not deploy the retired general-purpose Go API, PostgreSQL, MinIO, identity/session, notification or federation services.
+- The only permitted VPS workload is `cmd/video-feed-ingest` in repository nine, including its narrow `/v1/publish` handler. Do not deploy the retired general-purpose Go API, PostgreSQL, MinIO, identity/session, notification or federation services.
 - Main limits dispatch to six jobs per hour globally and a 30-minute per-blog cooldown. The worker limits itself to 12 feed fetches per hour, one concurrent fetch and a 15-minute per-blog cooldown.
 - Bound request bodies to 16 KiB, Blogger feed responses to 2 MiB, manifests to 256 KiB, candidates to 20, spool to 10 MiB/100 files and retention to four hours maximum.
 - Use a private Cloudflare Access/Tunnel origin, HMAC-signed requests, nonce replay protection, loopback-only host ingress, non-root container, read-only root, dropped capabilities, CPU/RAM/PID limits and quota-controlled scratch storage.
