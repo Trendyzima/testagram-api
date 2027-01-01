@@ -118,6 +118,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("shared with the direct route", PUBLISH_OPENAPI)
         self.assertIn("failureStage=relay", PUBLISH_OPENAPI)
         self.assertIn("failureStage=provider", PUBLISH_OPENAPI)
+        self.assertIn("at most four in-flight or queued publish requests", PUBLISH_OPENAPI)
         self.assertIn("TestagramSignature: []", PUBLISH_OPENAPI)
         self.assertIn("BLOGGER_PUBLISH_HMAC_KEY", PUBLISH_OPENAPI)
         self.assertIn("BLOGGER_PUBLISH_RELAY_ENABLED", PUBLISH_OPENAPI)
