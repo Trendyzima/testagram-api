@@ -119,11 +119,12 @@ paths:
       summary: Obtain the one-time D1 claim immediately before direct Blogger insertion
       description: |
         Main atomically changes an admitted direct operation to the provider-started
-        state and returns a Main-issued providerAttemptId. The client must persist
-        that attempt identifier before it makes its one Blogger insert and must
-        include the same identifier in any definitive provider-failure receipt.
-        The attempt identifier is not a replacement for the canonical operation
-        key. Repeated or ambiguous claims fail closed.
+        state and returns a Main-issued providerAttemptId. The client retains that
+        identifier for the lifetime of the provider attempt and includes the same
+        identifier in any definitive provider-failure receipt. If Main cannot
+        acknowledge that receipt, the client securely persists the exact receipt
+        for same-key replay. The attempt identifier is not a replacement for the
+        canonical operation key. Repeated or ambiguous claims fail closed.
       security:
         - TestagramSession: []
       requestBody:
