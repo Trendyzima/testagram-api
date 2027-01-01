@@ -38,9 +38,9 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /ten-minute nonce lifetime/);
   assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
-  assert.match(journal, /Cloudflare Access service-token authentication/);
+  assert.match(journal, /dedicated Cloudflare Access\\s+service-token credentials plus a timestamp and one-use nonce/);
   assert.match(journal, /D1_JOURNAL_ENABLED/);
-  assert.match(journal, /not currently exposed/);
+  assert.match(journal, /expose only the approved continuity paths after ingress verification/);
   assert.doesNotMatch(publicApi, /\/v1\/journal\//,
     "The private command journal must never be published as a public product API.");
 
