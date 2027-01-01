@@ -313,7 +313,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "b33aa3b17b720458cc0b953273fe87cbeab9eebe",
+      "ref": "f4f42e771b8bc299b1e8ebb682de29cf01d7be8d",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -398,7 +398,7 @@
         ],
         "note": "Authentication uses dedicated Cloudflare Access service-token credentials, timestamp, persisted one-use nonce and HMAC-SHA256 request signatures over the canonical method, exact path, timestamp, nonce and exact request-body digest."
       },
-      "candidateRef": "3b42f4d8354a9a5adfca4dc41e1d1fccaee59d79"
+      "candidateRef": null
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
