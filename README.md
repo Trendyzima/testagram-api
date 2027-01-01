@@ -22,6 +22,7 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 - Journal and video-ingest requests use separate Cloudflare Access service-token pairs with timestamp and one-use nonce replay protection. The retired D1/video HMAC request keys and Cloudflare tunnel token are not part of this protocol.
 - Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is a bounded continuity buffer and short-lived public snapshot cache, never a database mirror or authorization authority.
 
+
 ## Webhook event contracts
 
 - [Federation webhook v1](contracts/events/federation-webhook-v1.schema.json) covers ActivityPub lifecycle notifications.
