@@ -1,3 +1,5 @@
+> **Historical / superseded snapshot (2026-11).** This seven-repository release contract is retained for audit history only. It is not the current topology, route authority or production release gate. Use `TESTAGRAM_INTEGRATION.md`, `docs/NEW_PLATFORM_ARCHITECTURE.md`, `contracts/registry/ten-repository-architecture.json`, `contracts/registry/repository-fusion-mesh-v1.json` and `contracts/sources.lock.json` for the current ten-repository model (nine core repositories plus the supporting Data Centre repository). The production domains are `blueski.top`, `www.blueski.top` and `api.blueski.top`; legacy `testagram.site` smoke results are historical only.
+
 # Testagram seven-repository integration and release contract
 
 Status: reviewed integration baseline; **not** production cutover authorization.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://testagram.site/contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json",
+  "$id": "https://api.blueski.top/contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json",
   "title": "Direct Blogger publish reconciliation response v1",
   "type": "object",
   "additionalProperties": false,

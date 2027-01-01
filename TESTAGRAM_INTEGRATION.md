@@ -28,6 +28,17 @@ The platform is a **greenfield build across ten integrated repositories**. The c
 - The CI fusion ledger is metadata-only coordination and compatibility evidence, not a production event bus.
 - No legacy migration, data import, data transfer, cutover or compatibility migration is part of this new-platform build.
 
+## Blogger publishing and feed invariants
+
+Publishing uses two independently usable routes, with Main as the single canonical identity, ownership, D1 receipt and feed authority.
+
+1. **Route 1 — hybrid:** Web/Flutter submits to Cloudflare Main; Main verifies the member's own writable Blogger blog and sends one bounded, signed operation through the private Instabox VPS relay to that same blog. The relay is only a scoped publisher and metadata worker. Blogger access tokens and post payloads are transient in memory only; the relay does not authenticate members, select blogs, write D1 or become a general backend.
+2. **Route 2 — direct:** The web/mobile client uses the member's separately verified Google identity to write directly to that member's Blogger API. The write bypasses the VPS, but Main still performs canonical direct admission, issues the provider-attempt claim and later verifies the exact Blogger post before reconciling it into D1 and feeds.
+3. Both routes share one canonical `idempotencyKey`, member/blog ownership, reconciliation identity and Blogger provider quota. The operation key is never replaced by a route-specific key. Distinct operations may use the two routes concurrently; the same operation must never race an ambiguous in-flight provider write. Switching routes cannot bypass Blogger quotas.
+4. `providerAttemptId` is a Main-issued, per-provider-attempt fencing token, not a second operation key. A definitive Blogger 4xx rejection (excluding 408) is recorded against that exact attempt. Stale receipts from a prior attempt are rejected. Timeouts, connection loss and other ambiguous outcomes remain unknown and require duplicate discovery/reconciliation, not a blind second insert.
+5. A successful reconciliation commits the canonical publication ledger, owner mapping, public feed row and feed-generation revision atomically. The metadata-only `blogger.post.published` service event and consumer delivery are admitted in the same D1 batch only when that reconciliation wins; losing retries create no event.
+6. Short-form video posts are interleaved naturally with eligible text/photo posts in feeds while preserving each feed's existing privacy, following, ranking, moderation and creator-ownership rules. The dedicated Shorts surface is an additional view, not the exclusive destination.
+
 ## Contract lifecycle
 
 `registered-only` routes are not stable client APIs. Promote an operation only after its Main handler, schema, security semantics, error behavior, tests and web/Flutter consumers agree. See the canonical blueprint for the end-to-end ownership and acceptance model.

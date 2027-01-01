@@ -5,10 +5,10 @@
   "description": "Testagram OpenAPI contracts and typed client foundations",
   "type": "module",
   "scripts": {
-    "lint:openapi": "redocly lint contracts/openapi/testagram-v1.yaml contracts/protocols/activitypub-main-worker-v1.yaml contracts/internal/openapi/vps-video-ingest-v1.yaml contracts/internal/openapi/d1-journal-v1.yaml",
+    "lint:openapi": "redocly lint contracts/openapi/testagram-v1.yaml contracts/protocols/activitypub-main-worker-v1.yaml contracts/internal/openapi/vps-video-ingest-v1.yaml contracts/internal/openapi/d1-journal-v1.yaml contracts/internal/openapi/vps-blogger-publish-v1.yaml contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml",
     "bundle:openapi": "redocly bundle contracts/openapi/testagram-v1.yaml -o dist/openapi.yaml",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test",
+    "test": "tsx --test && node --test tests/direct_blogger_publish_contract_test.mjs",
     "check": "npm run lint:openapi && npm run typecheck && npm test && npm run build:sdk && npm run audit:ten-repository",
     "build:sdk": "tsc -p packages/typescript/tsconfig.build.json",
     "verify:main-worker": "node scripts/check-main-worker-contract.mjs",
