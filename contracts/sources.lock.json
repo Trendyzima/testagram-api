@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "cdedfa2aee378ef36a65d69b494bb1a648cbf20c",
+      "ref": "b9193dfafc3e342d71b6dfe8c88eef0b7de8b970",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -155,8 +155,8 @@
       "sourceVerification": {
         "status": "merged-main-ci-and-ten-node-adapter-passed-production-release-blocked",
         "evidence": [
-          "Main CI passed on this exact mainline SHA",
-          "Ten-node event orchestrator, distributed service network and fusion mesh adapter passed on this exact SHA"
+          "Main PR #1039 merged as b9193dfafc3e342d71b6dfe8c88eef0b7de8b970; Main CI passed on this exact mainline SHA, including typecheck, production frontend/Worker build and D1 schema validation.",
+          "Ten-node fusion mesh adapter, distributed service network and automation tests completed successfully on the PR head associated with the merged Main repair."
         ],
         "blockers": [
           "No fresh read-only production D1 audit against this SHA is available; the last audit found five missing schema contracts.",
