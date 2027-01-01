@@ -71,22 +71,12 @@ paths:
               properties:
                 blogId:
                   type: string
-                  pattern: '^[0-9]{5,30}
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[0-9]{5,30}$'
                 idempotencyKey:
                   type: string
                   minLength: 16
                   maxLength: 128
-                  pattern: '^[A-Za-z0-9_-]+
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
       responses:
         "200":
           description: Direct route admission was accepted or already belongs to this operation
@@ -107,12 +97,7 @@ paths:
                     type: boolean
                   publishMarker:
                     type: string
-                    pattern: '^tgpub_[A-Za-z0-9_-]{32}
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                    pattern: '^tgpub_[A-Za-z0-9_-]{32}$'
         "400":
           description: Invalid blog or operation identity
         "401":
@@ -148,22 +133,12 @@ paths:
               properties:
                 blogId:
                   type: string
-                  pattern: '^[0-9]{5,30}
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[0-9]{5,30}$'
                 idempotencyKey:
                   type: string
                   minLength: 16
                   maxLength: 128
-                  pattern: '^[A-Za-z0-9_-]+
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
       responses:
         "200":
           description: Main granted the one-time provider insert claim
@@ -172,7 +147,7 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [claimed, providerStarted, publishStatus, route]
+                required: [claimed, providerStarted, publishStatus, route, providerAttemptId]
                 properties:
                   claimed:
                     const: true
@@ -182,6 +157,11 @@ paths:
                     const: processing
                   route:
                     const: direct
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
         "400":
           description: Invalid blog or operation identity
         "401":
@@ -212,26 +192,21 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [blogId, idempotencyKey, providerStatus]
+              required: [blogId, idempotencyKey, providerStatus, providerAttemptId]
               properties:
                 blogId:
                   type: string
-                  pattern: '^[0-9]{5,30}
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[0-9]{5,30}$'
                 idempotencyKey:
                   type: string
                   minLength: 16
                   maxLength: 128
-                  pattern: '^[A-Za-z0-9_-]+
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
+                providerAttemptId:
+                  type: string
+                  minLength: 32
+                  maxLength: 64
+                  pattern: '^[A-Za-z0-9_-]{32,64}$'
                 providerStatus:
                   type: integer
                   minimum: 400
@@ -241,12 +216,7 @@ paths:
                 providerErrorCode:
                   type: string
                   maxLength: 80
-                  pattern: '^[A-Za-z0-9_.-]+
-    TestagramSession:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+                  pattern: '^[A-Za-z0-9_.-]{1,80}$'
       responses:
         "200":
           description: Definitive provider rejection was recorded idempotently
@@ -255,7 +225,7 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [recorded, publishStatus, route, failureStage, upstreamStatus]
+                required: [recorded, publishStatus, route, failureStage, upstreamStatus, providerAttemptId]
                 properties:
                   recorded:
                     const: true
@@ -269,6 +239,11 @@ paths:
                     type: integer
                     minimum: 400
                     maximum: 499
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
         "400":
           description: Provider response is not a definitive retryable rejection
         "401":
