@@ -181,7 +181,7 @@ const expectedPeerPins = {
   "data-centre": ["Trendyzima/Testagram-data-centre-", "788140cb69100721ea08a0ed813c2a5d2c078a86"],
   "main": ["Trendyzima/blogger-and-GitHub-", "c3fc67cd5c23e51e843eb69512e7373715b4251b"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "dd8928a35b09e6b7ca7bf2192d7a5bb1d4df4ad5"],
-  "actions-rank": ["Trendyzima/actions-rank", "82bc51a47472be51090156cf46ea4a91af175fac"],
+  "actions-rank": ["Trendyzima/actions-rank", "68d0df9df6811b34bb85cac00b67c68a1da402a0"],
   "federation": ["Trendyzima/federation", "9b49283eac897369467717d9c60a44bddc81f1b8"],
   "cdn": ["Trendyzima/cdn-", "bac7b96d64050668447635145d00b075c2398cf3"],
   "algorithm": ["Trendyzima/the-algorithm", "6d09ca6fc6c212bcc854d57b384edcdf824bab84"],
@@ -199,7 +199,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "82bc51a47472be51090156cf46ea4a91af175fac",
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "68d0df9df6811b34bb85cac00b67c68a1da402a0",
   "Main's Actions Rank integration must match the current v123 integrated mainline ref");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
