@@ -58,7 +58,7 @@ These internal event contracts do not replace standard ActivityPub delivery or t
 
 ## Testagram's nine-core plus one-supporting-repository architecture (owner-approved)
 
-Canonical machine-readable ownership: [nine-repository-architecture.json](contracts/registry/nine-repository-architecture.json). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
+Canonical machine-readable ownership: [ten-repository-architecture.json](contracts/registry/ten-repository-architecture.json) (nine core repositories plus the supporting Data Centre node). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
 
 The source lock distinguishes the nine product-source repositories from the tenth supporting conformance organ; the ten-node fusion registry is the complete integration inventory. Data Centre participates in CI and lifecycle conformance verification only; it is not a product runtime or data-plane dependency. This greenfield scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
 
