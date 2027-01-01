@@ -24,6 +24,12 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 - Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is limited to bounded, allowlisted continuity records and temporary video metadata staging; public snapshot endpoints remain disabled until separately approved. It is never a database mirror or authorization authority.
 
 
+## Direct Blogger receipt reconciliation
+
+After Route 2 publishes directly to Blogger, the client calls authenticated POST /api/posts/direct-reconcile with only the numeric blog ID, numeric Blogger post ID and the same operation key. Main verifies that the D1 publication operation belongs to the current member and blog, rechecks writable ownership, fetches the exact Blogger post through its own linked OAuth grant, verifies customMetaData.blueskiPublishKey and published state, then commits the canonical publication receipt and feed-index rows.
+
+The endpoint accepts no Blogger token, post body or arbitrary URL. A temporary reconciliation failure does not undo a confirmed Blogger publication; the client reports reconciliation pending and WebSub/feed sync can complete it later. The request and response are defined in [direct receipt reconciliation OpenAPI](contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml).
+
 ## Owner-only linked Blogger identity
 
 The authenticated GET /api/me response exposes the linked Blogger identity binding needed by direct Route 2:
