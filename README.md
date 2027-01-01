@@ -24,6 +24,16 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 - Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is limited to bounded, allowlisted continuity records and temporary video metadata staging; public snapshot endpoints remain disabled until separately approved. It is never a database mirror or authorization authority.
 
 
+## Owner-only linked Blogger identity
+
+The authenticated GET /api/me response exposes the linked Blogger identity binding needed by direct Route 2:
+- bloggerOnboarding.googleSubject is returned only after google_identity_verified_at is present.
+- bloggerOnboarding.googleEmail is the verified linked Google email under the same condition.
+- The response never contains OAuth access tokens, refresh tokens, client secrets or raw credential records.
+- Clients compare a fresh Google identity assertion against this owner-scoped binding before requesting a direct Blogger access token.
+
+The contract is defined in [linked Blogger identity schema](contracts/schemas/linked-blogger-identity-v1.schema.json).
+
 ## Active-active Blogger publishing routes
 
 - [Hybrid Blogger publishing relay OpenAPI](contracts/internal/openapi/vps-blogger-publish-v1.yaml) defines Route 1: Cloudflare Main verifies the member and member-owned blog, then sends a signed, bounded one-shot publish request through the Instabox VPS to Blogger.
