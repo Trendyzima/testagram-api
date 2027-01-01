@@ -40,7 +40,7 @@ The contract is defined in [linked Blogger identity schema](contracts/schemas/li
 - [Hybrid Blogger publish request schema](contracts/schemas/vps-blogger-publish-request-v1.schema.json) and [response schema](contracts/schemas/vps-blogger-publish-response-v1.schema.json) define the internal relay envelope and minimal result. The short-lived Blogger access token and post body are memory-only on the VPS and must never enter disk, spool, logs or durable telemetry.
 - Route 2 is the direct browser/mobile-client-to-Blogger API path. Both routes share Blogger customMetaData.blueskiPublishKey and the same idempotency key. Main remains the canonical identity, authorization, D1 receipt and community-feed authority.
 - Route 2 may take over only after a definitive hybrid admission/routing failure before Blogger was contacted. An ambiguous hybrid outcome must be reconciled before another insert. Blogger-provider quotas are shared by both routes and cannot be bypassed by transport switching.
-- The VPS relay does not authenticate members, choose blogs, write D1 or become a general backend. Its private request is protected by the dedicated Cloudflare Access service token plus timestamp, one-use nonce and HMAC-SHA256 body binding.
+- The VPS relay does not authenticate members, choose blogs, write D1 or become a general backend. It is disabled unless BLOGGER_PUBLISH_RELAY_ENABLED=true and its three dedicated publish credentials are configured. Its private request is protected by the dedicated Cloudflare Access service token plus timestamp, one-use nonce and HMAC-SHA256 body binding.
 
 ## Webhook event contracts
 
