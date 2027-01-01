@@ -176,7 +176,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("operationId: claimDirectBloggerProviderInsert", DIRECT_RECONCILE_OPENAPI)
         self.assertIn("operationId: recordDirectBloggerProviderFailure", DIRECT_RECONCILE_OPENAPI)
         self.assertIn("providerStatus:", DIRECT_RECONCILE_OPENAPI)
-        self.assertIn("not:\\n                    const: 408", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("not:\n                    const: 408", DIRECT_RECONCILE_OPENAPI)
         self.assertIn("publishMarker:", DIRECT_RECONCILE_OPENAPI)
         direct_routes = DIRECT_RECONCILE_OPENAPI.split("/api/posts/direct-admit:", 1)[1].split("components:", 1)[0]
         self.assertNotIn("access_token", direct_routes)
