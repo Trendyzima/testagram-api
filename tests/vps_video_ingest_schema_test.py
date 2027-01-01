@@ -51,6 +51,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("timestamp within five minutes", OPENAPI)
         self.assertIn("HMAC-SHA256 signature", OPENAPI)
         self.assertIn("canonical method, exact path, timestamp, nonce", OPENAPI)
+        self.assertEqual(OPENAPI.count("TestagramSignature: []"), 2)
         for header in (
             "CF-Access-Client-Id",
             "CF-Access-Client-Secret",
@@ -71,6 +72,8 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertEqual(contract["max_candidates_per_manifest"], 20)
         self.assertEqual(contract["max_manifest_ttl_seconds"], 14400)
         self.assertEqual(contract["media_bytes_downloaded_by_worker"], 0)
+        self.assertIn("HMAC-SHA256", contract["authentication"])
+        self.assertTrue(SOURCES["repositories"]["video-worker"]["d1Journal"]["hmacSha256Required"])
         self.assertIn("POST /v1/jobs", contract["direction"])
         self.assertIn("DELETE /v1/jobs/{job_id}", contract["direction"])
         self.assertIn("Trendyzima/Testagram-backend-", GOVERNANCE["api_surfaces"]["internal_service_apis"]["runtime_owner"])
