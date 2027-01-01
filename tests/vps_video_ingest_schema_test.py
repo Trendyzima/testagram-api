@@ -118,7 +118,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("customMetaData.blueskiPublishKey", PUBLISH_OPENAPI)
         self.assertIn("never blindly retries", PUBLISH_OPENAPI)
         self.assertIn("access_token and content are transient request data", PUBLISH_OPENAPI)
-        self.assertIn("shared with the direct route", PUBLISH_OPENAPI)
+        self.assertIn("shared by both routes", PUBLISH_OPENAPI)
         self.assertIn("failureStage=relay", PUBLISH_OPENAPI)
         self.assertIn("failureStage=provider", PUBLISH_OPENAPI)
         self.assertIn("at most four in-flight or queued publish requests", PUBLISH_OPENAPI)
