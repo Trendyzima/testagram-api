@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Blueski bounded D1 command journal protocol
-  version: 1.1.0
+  version: 1.1.1
   license:
     name: MIT
     identifier: MIT
@@ -39,7 +39,7 @@ paths:
     get:
       operationId: getD1JournalHealth
       summary: Check local journal process liveness
-      description: Loopback-only process health check; not routed through the public ingress.
+      description: Local process health check; not routed through the public ingress.
       security: []
       responses:
         "200":
@@ -59,7 +59,7 @@ paths:
     get:
       operationId: getD1JournalReadiness
       summary: Check local journal state readiness
-      description: Loopback-only readiness check; not routed through the public ingress.
+      description: Local readiness check; not routed through the public ingress.
       security: []
       responses:
         "200":
