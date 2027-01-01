@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: Testagram Direct Blogger Publish Receipt Reconciliation
+  version: 1.0.0
+  description: |
+    Owner-authenticated Main endpoint called after the member's client publishes
+    directly to Blogger. The request contains only blog ID, post ID and the
+    shared operation key; it never accepts a Blogger access token, post body or
+    arbitrary URL. Main verifies the canonical D1 operation row, writable blog
+    ownership, exact Blogger post identity, shared customMetaData key and
+    published state through its own linked OAuth grant, then commits the
+    canonical publication receipt and feed-index rows.
+servers:
+  - url: https://api.blueski.top
+paths:
+  /api/posts/direct-reconcile:
+    post:
+      operationId: reconcileDirectBloggerPublication
+      summary: Verify a direct Blogger publication and commit its canonical Main receipt
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../schemas/direct-blogger-publish-reconcile-request-v1.schema.json
+      responses:
+        "200":
+          description: Blogger post verified and canonical receipt committed or already committed
+          content:
+            application/json:
+              schema:
+                $ref: ../../schemas/direct-blogger-publish-reconcile-response-v1.schema.json
+        "400":
+          description: Invalid blog, post or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is no longer connected with writable member ownership
+        "404":
+          description: No matching member-owned failed publication operation exists
+        "409":
+          description: Operation is unknown/in-flight or Blogger post does not prove this operation
+        "429":
+          description: Main reconciliation admission limit; direct Blogger publication remains successful and can be reconciled later
+        "502":
+          description: Main could not verify the Blogger post through its linked OAuth grant
+components:
+  securitySchemes:
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
