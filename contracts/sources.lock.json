@@ -162,13 +162,15 @@
           "liveWorkerBuildMatchesAuditedMainCommit": false,
           "livePublicFeedProbe": "failed_http_500",
           "readOnlyProductionD1Audit": "failed_five_missing_schema_contracts",
-          "optionalBloggerRelayConfig": "merged-disabled-by-default"
+          "optionalBloggerRelayConfig": "merged-disabled-by-default",
+          "recordedWranglerMigrations": 2
         },
         "blockers": [
           "The read-only production D1 audit found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
           "The live public-feed endpoint returned HTTP 500 during the release-boundary audit.",
           "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which does not match the newly audited Main commit fc90db210f6565c63a91fc2ea64cecacbfbb22ee.",
-          "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit."
+          "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit.",
+          "The Wrangler migration ledger reports only two recorded migrations; do not replay the full migration directory or perform a bulk migration. Apply only individually approved, isolated migrations, one per manual dispatch, then rerun the read-only audit."
         ],
         "productionWorkerDeployment": "blocked"
       }
