@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "contract_id": "blueski.shared-public-aggregate-cache.v1",
+  "status": "proposed-for-main-implementation",
+  "owner": "Trendyzima/blogger-and-GitHub-",
+  "cache_scope": "public-aggregate-feed-engagement-only",
+  "key": {
+    "algorithm": "SHA-256",
+    "input": "UTF-8 JSON serialization of sorted, unique canonical post keys",
+    "output": "lowercase hexadecimal digest",
+    "forbidden_inputs": [
+      "cookie",
+      "authorization",
+      "bearer token",
+      "session token",
+      "account ID",
+      "viewer ID",
+      "raw private content",
+      "OAuth credential"
+    ]
+  },
+  "freshness": {
+    "fresh_ttl_seconds": 10,
+    "stale_fallback_seconds": 60,
+    "consistency": "eventual for public aggregate counters only",
+    "coalescing": "single-flight per Worker isolate and cache key",
+    "locality": "Cloudflare Cache API is local to a Cloudflare data centre; no global coherence guarantee"
+  },
+  "shared_payload": {
+    "allowed": [
+      "public reaction counts",
+      "public repost counts",
+      "public comment counts",
+      "public bookmark counts",
+      "public quote counts",
+      "public view counts",
+      "public community activity aggregates",
+      "public poll totals and options"
+    ],
+    "forbidden": [
+      "post bodies",
+      "private posts",
+      "private-community content",
+      "private messages",
+      "credentials",
+      "OAuth-bearing URLs",
+      "tokenized Blogger player URLs",
+      "viewer liked state",
+      "viewer reposted state",
+      "viewer poll vote"
+    ]
+  },
+  "viewer_overlay": {
+    "source": "separately authorized Main Worker request after shared cache lookup",
+    "fields": [
+      "viewer liked state",
+      "viewer reposted state",
+      "viewer poll vote",
+      "session availability"
+    ],
+    "must_not_be_cached": true
+  },
+  "bypass_accounting": {
+    "worker_cache_hit_counts_as_worker_request": true,
+    "reduces": [
+      "D1 reads",
+      "D1 query fan-out",
+      "duplicate aggregate computation",
+      "per-mutation D1 cache-version writes"
+    ],
+    "does_not_reduce": [
+      "Main Worker invocation count"
+    ]
+  },
+  "invalidation": {
+    "aggregate_ttl_replaces_per_mutation_version_row_writes": true,
+    "public_post_membership_cache": "disabled until privacy, deletion and moderation revocation are proven",
+    "private_data": "never cached"
+  },
+  "fallback": {
+    "cache_miss": "read authoritative D1 aggregates",
+    "cache_failure": "read authoritative D1 aggregates",
+    "stale_hit": "return stale public aggregates and schedule refresh where execution context is available",
+    "cache_data_is_disposable": true
+  },
+  "acceptance_metrics": [
+    "Worker invocations/day",
+    "D1 rows read/day",
+    "D1 rows written/day",
+    "cache hit/stale/miss by colo",
+    "aggregate refreshes per unique key set",
+    "P50/P95/P99 latency",
+    "privacy/deletion/moderation propagation",
+    "peak concurrency",
+    "24-hour sustained load"
+  ]
+}

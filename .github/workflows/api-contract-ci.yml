@@ -1,0 +1,62 @@
+name: API Contract CI
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-contract-ci-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript-contracts:
+    name: OpenAPI, TypeScript SDK and repository contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install workspace dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run complete API contract suite
+        run: npm run check
+
+  dart-sdk:
+    name: Dart SDK format, analysis and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dart-lang/setup-dart@v1
+      - name: Resolve Dart dependencies
+        working-directory: packages/dart
+        run: dart pub get
+      - name: Verify formatting of changed Dart SDK files
+        working-directory: packages/dart
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${BASE_SHA}" || "${BASE_SHA}" == "0000000000000000000000000000000000000000" ]]; then
+            echo "No comparable base revision; skipping changed-file format check."
+            exit 0
+          fi
+          git fetch --no-tags origin "${BASE_SHA}" --depth=1
+          mapfile -t changed_files < <(git diff --name-only --diff-filter=ACMRT "${BASE_SHA}" "${GITHUB_SHA}" -- packages/dart | sed 's#^packages/dart/##')
+          if (("${#changed_files[@]}" == 0)); then
+            echo "No Dart SDK files changed; formatting gate is not applicable."
+          else
+            dart format --output=none --set-exit-if-changed "${changed_files[@]}"
+          fi
+      - name: Analyze Dart SDK
+        working-directory: packages/dart
+        run: dart analyze
+      - name: Run Dart SDK tests
+        working-directory: packages/dart
+        run: dart test

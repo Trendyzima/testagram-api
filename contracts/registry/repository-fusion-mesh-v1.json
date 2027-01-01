@@ -282,5 +282,20 @@
     "The repository fusion mesh is a CI control plane, not a production runtime event bus; runtime events require a separately reviewed Main-owned transport.",
     "Data Centre is the tenth supporting integration node, not a product runtime, identity authority, database, durable media origin, or public API.",
     "Data Centre source is consumed only through reviewed immutable pins and read-only CI checks; compatible runtime behavior must be implemented by Main under the approved Cloudflare/Blogger architecture."
-  ]
+  ],
+  "cache_contracts": {
+    "shared_public_aggregate_cache": {
+      "schema": "contracts/cache/shared-public-aggregate-cache-v1.json",
+      "status": "proposed-for-main-implementation",
+      "runtime_owner": "Trendyzima/blogger-and-GitHub-",
+      "policy": "public aggregate only; viewer-specific overlays remain outside shared cache"
+    },
+    "public_feed_workers_cache": {
+      "schema": "contracts/cache/public-feed-workers-cache-v1.json",
+      "status": "implemented-in-main-integration-branch-awaiting-ci",
+      "runtime_owner": "Trendyzima/blogger-and-GitHub-",
+      "cache_tag": "blueski-public-feed-v1",
+      "policy": "public-only generation-keyed internal Worker cache; authoritative D1 generation read before each hit; external response remains no-store; no global purge secret or live event bus"
+    }
+  }
 }

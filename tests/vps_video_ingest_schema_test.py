@@ -48,8 +48,9 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("https://ingest.blueski.top", OPENAPI)
         self.assertIn("four hours", OPENAPI)
         self.assertIn("Cloudflare Access", OPENAPI)
+        self.assertIn("timestamp plus persisted one-use nonce replay protection", OPENAPI)
+        self.assertIn("no application HMAC signature is used", OPENAPI)
         self.assertNotIn("HMAC-SHA256", OPENAPI)
-        self.assertNotIn("X-Testagram-Signature", OPENAPI)
         for header in (
             "CF-Access-Client-Id",
             "CF-Access-Client-Secret",
@@ -57,6 +58,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
             "X-Testagram-Nonce",
         ):
             self.assertIn(header, OPENAPI)
+        self.assertNotIn("X-Testagram-Signature", OPENAPI)
         self.assertNotIn("/api/internal/video-discovery/", OPENAPI)
         self.assertIn("never evicted to make room", OPENAPI.lower())
         self.assertIn("accepted, unexpired manifest", OPENAPI.lower())
@@ -88,7 +90,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("reaction.set.v1", GOVERNANCE["repositories"][8]["apiDirection"])
         self.assertIn("outside the approved VPS runtime boundary", GOVERNANCE["api_surfaces"]["optional_federation_relay"]["status"])
 
-    def test_d1_journal_contract_documents_all_allowlisted_operations(self):
+    def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
         self.assertIn("reaction.set.v1", journal)
         self.assertIn("blogger.blogs.reconcile.v1", journal)

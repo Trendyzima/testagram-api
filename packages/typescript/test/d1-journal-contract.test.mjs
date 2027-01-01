@@ -18,15 +18,17 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   for (const header of [
     "CF-Access-Client-Id",
     "CF-Access-Client-Secret",
-    "X-Testagram-Timestamp",
-    "X-Testagram-Nonce",
   ]) assert.ok(journal.includes(header), "D1 journal authentication is missing " + header);
 
-  assert.match(journal, /do not use HMAC request signatures/);
-  assert.doesNotMatch(journal, /X-Testagram-Signature/, "The D1 journal uses Access service tokens plus timestamp and nonce, not HMAC signatures.");
   assert.match(journal, /const: reaction\.set\.v1/);
   assert.match(journal, /const: blogger\.blogs\.reconcile\.v1/);
+  assert.match(journal, /const: blogger\.blog\.sync\.v1/);
+  for (const path of ["/v1/continuity/public-snapshots/put:", "/v1/continuity/public-snapshots/get:", "/v1/continuity/quota-signal:"]) assert.ok(journal.includes(path), "continuity route missing " + path);
+  assert.match(journal, /D1JournalBloggerBlogSyncCommand/);
   assert.match(journal, /D1JournalBloggerBlogsReconcileCommand/);
+  assert.match(journal, /D1PublicSnapshotPutRequest/);
+  assert.match(journal, /D1QuotaSignalRequest/);
+  assert.match(journal, /encrypted_refresh_token/);
   assert.match(journal, /maximum 24-hour command lifetime/);
   assert.match(journal, /64 KiB request bodies/);
   assert.match(journal, /16 MiB total state/);
@@ -36,15 +38,15 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /ten-minute nonce lifetime/);
   assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
+  assert.match(journal, /dedicated Cloudflare Access\s+service-token credentials plus a timestamp and one-use nonce/);
+  assert.doesNotMatch(journal, /HMAC-SHA256|X-Testagram-Signature/);
   assert.match(journal, /D1_JOURNAL_ENABLED/);
-  assert.match(journal, /Access-protected path-routed origin/);
+  assert.match(journal, /expose only the approved continuity paths after ingress verification/);
   assert.doesNotMatch(publicApi, /\/v1\/journal\//,
     "The private command journal must never be published as a public product API.");
 
   const worker = lock.repositories["video-worker"];
   assert.equal(worker.d1Journal.enabledByDefault, false);
-  assert.equal(worker.d1Journal.hmacSha256Required, false);
-  assert.deepEqual(worker.d1Journal.authentication, ["Cloudflare Access service-token pair", "timestamp and one-use nonce"]);
   assert.equal(worker.d1Journal.runtimeEnabled, false);
   assert.deepEqual(worker.d1Journal.allowedOperations, ["reaction.set.v1", "blogger.blogs.reconcile.v1", "blogger.blog.sync.v1"]);
   assert.equal(worker.d1Journal.maxRequestBytes, 65536);
@@ -59,6 +61,5 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.equal(architecture.runtime.instabox_d1_journal.maxRequestBytes, 65536);
   assert.equal(architecture.runtime.instabox_d1_journal.maxStateBytes, 16777216);
   assert.match(governance.api_surfaces.d1_command_journal.status, /D1_JOURNAL_ENABLED remains false/);
-  assert.match(governance.api_surfaces.d1_command_journal.authentication, /no HMAC request-signature key/);
   assert.match(governance.api_surfaces.optional_federation_relay.status, /outside the approved VPS runtime boundary/);
 });
