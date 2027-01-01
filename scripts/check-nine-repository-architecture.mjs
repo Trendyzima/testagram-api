@@ -178,7 +178,7 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "data-centre": ["Trendyzima/Testagram-data-centre-", "3e760914ca07f8fb707319edc12469cd13441065"],
+  "data-centre": ["Trendyzima/Testagram-data-centre-", "99774ad5698eb7ba3570496c744f384420f248cd"],
   "main": ["Trendyzima/blogger-and-GitHub-", "19eec9619d0150bafefee72688d65cf6a5749cc4"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "8b9d67c01df3408cc989ea3c191c3f82ab4a2735"],
   "actions-rank": ["Trendyzima/actions-rank", "68d0df9df6811b34bb85cac00b67c68a1da402a0"],
