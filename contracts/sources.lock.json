@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "fc90db210f6565c63a91fc2ea64cecacbfbb22ee",
+      "ref": "cdedfa2aee378ef36a65d69b494bb1a648cbf20c",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -153,34 +153,22 @@
       "candidateRef": null,
       "candidateSourcePaths": [],
       "sourceVerification": {
-        "status": "source-ci-passed-production-worker-release-blocked",
-        "evidence": {
-          "mainCi": "passed",
-          "tenNodeFusion": "passed",
-          "liveCryptoHealth": "passed_http_200_on_audit_of_f1c1",
-          "liveWorkerBuildSha": "136f2b60ca46f3fc1b2bc427720657a18f486d52",
-          "liveWorkerBuildMatchesAuditedMainCommit": false,
-          "livePublicFeedProbe": "failed_http_500_on_audit_of_f1c1",
-          "readOnlyProductionD1Audit": "failed_five_missing_schema_contracts",
-          "optionalBloggerRelayConfig": "merged-disabled-by-default",
-          "recordedWranglerMigrations": 2
-        },
-        "blockers": [
-          "The last read-only production D1 audit was performed against Main f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50 and found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
-          "That audit's Wrangler migration ledger reported only two recorded migrations; do not replay the full migration directory or perform a bulk migration. Apply only individually approved, isolated migrations, one per manual dispatch, then rerun the read-only audit.",
-          "The public-feed endpoint returned HTTP 500 during that f1c1 audit.",
-          "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which did not match the audited Main commit f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50.",
-          "Main has since advanced to fc90db210f6565c63a91fc2ea64cecacbfbb22ee with the disabled-by-default Blogger relay deployment configuration. The live Worker has not been redeployed or re-audited against fc90; production Worker release remains blocked until a fresh read-only schema/feed audit and deployed build-SHA match are established.",
-          "Cryptographic health itself passed HTTP 200 in the f1c1 audit; do not rotate or replace APP_CRYPTO_SECRET based on that evidence."
+        "status": "merged-main-ci-and-ten-node-adapter-passed-production-release-blocked",
+        "evidence": [
+          "Main CI passed on this exact mainline SHA",
+          "Ten-node event orchestrator, distributed service network and fusion mesh adapter passed on this exact SHA"
         ],
-        "productionWorkerDeployment": "blocked",
-        "auditSourceMainSha": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
-        "note": "All live production evidence in this record is historical evidence from the read-only audit of Main f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50. The current source pin is fc90db210f6565c63a91fc2ea64cecacbfbb22ee. No production Worker deployment or fresh audit against the current pin has occurred."
+        "blockers": [
+          "No fresh read-only production D1 audit against this SHA is available; the last audit found five missing schema contracts.",
+          "The last public-feed production probe returned HTTP 500 and the deployed Worker build SHA did not match the audited source.",
+          "No live member-owned Blogger acceptance covering both publishing routes and duplicate recovery has been recorded.",
+          "GitHub Pages release gate is separate from Worker production deployment; no Worker deployment is authorized by this source pin."
+        ]
       }
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "a7ea144d59d32cad4504693d43ac7f51ee8b9f5f",
+      "ref": "54b1021c22469ab7ebca2b9852daa48ae88a9c50",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -236,12 +224,12 @@
         "test/features/video/blogger_video_post_test.dart"
       ],
       "sourceVerification": {
-        "status": "merged-qa-build-and-validation-passed",
+        "status": "merged-client-ci-and-android-qa-passed",
         "evidence": [
-          "Flutter analysis and unit/widget tests passed",
-          "Android debug and release-mode QA APK/AAB builds passed",
-          "Temporary QA signatures verified and temporary signing material removed"
-        ]
+          "Flutter client CI passed on this exact mainline SHA",
+          "Android QA build, analysis, unit and widget tests passed on the merged Flutter line"
+        ],
+        "note": "No live member-owned Blogger dual-route provider acceptance is claimed."
       }
     },
     "actions-rank": {
@@ -440,19 +428,13 @@
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-ci-container-validation-passed-vps-deployment-blocked",
-        "evidence": {
-          "backendCI": "passed",
-          "goSecurity": "passed",
-          "immutableImages": "three_images_published_and_digest_verified",
-          "imageValidation": "all_three_container_images_built_without_publishing_in_guard_PR",
-          "readOnlyVpsInspection": "passed",
-          "fusionMesh": "passed",
-          "automaticReleasePromotionGuard": "merged"
-        },
-        "deployment": "not-performed",
-        "bloggerPublishRelay": "disabled-by-default",
-        "blocker": "The prior image-release workflow woke the provider-confirmed idle-paused machine, but dedicated video-ingest/D1-journal Access credentials and named-tunnel credentials were absent. Secret transfer, stack deployment, tunnel changes and D1 acknowledgment were skipped. The merged guard now prevents image publication alone from waking or deploying the VPS."
+        "status": "merged-ci-security-container-publication-passed",
+        "evidence": [
+          "Backend CI and Go security checks passed",
+          "Video-ingest, bounded D1 journal and continuity gateway images were published and digest-verified"
+        ],
+        "deployment": "VPS runtime deployment not performed",
+        "note": "Image publication is not live relay acceptance; no production payload/token persistence or general backend role is authorized."
       }
     },
     "data-centre": {
