@@ -439,7 +439,7 @@
           "Video-ingest, bounded D1 journal and continuity gateway images published to GHCR and digest-verified"
         ],
         "deployment": "not-performed",
-        "note": "The optional VPS wake/inspection check failed; image publication does not mean VPS deployment."
+        "note": "The automatic provider-idle wake action succeeded, but validation of the dedicated Cloudflare Access and scoped tunnel credentials failed; all deployment, tunnel configuration, fingerprint recording and D1 acknowledgment steps were skipped. The machine wake is not a deployment."
       }
     },
     "data-centre": {
