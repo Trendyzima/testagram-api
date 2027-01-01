@@ -116,6 +116,8 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("never blindly retries", PUBLISH_OPENAPI)
         self.assertIn("access_token and content are transient request data", PUBLISH_OPENAPI)
         self.assertIn("shared with the direct route", PUBLISH_OPENAPI)
+        self.assertIn("failureStage=relay", PUBLISH_OPENAPI)
+        self.assertIn("failureStage=provider", PUBLISH_OPENAPI)
         self.assertIn("TestagramSignature: []", PUBLISH_OPENAPI)
         self.assertIn("BLOGGER_PUBLISH_HMAC_KEY", PUBLISH_OPENAPI)
         self.assertIn("BLOGGER_PUBLISH_RELAY_ENABLED", PUBLISH_OPENAPI)
