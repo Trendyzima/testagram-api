@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 (24-hour command TTL, 16 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment.",
+  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 (24-hour command TTL, 16 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment. Source refs identify exact merged code for cross-repository contract validation; they do not assert production deployment or live-provider acceptance. Per-repository sourceVerification records keep code CI, QA, image publication, and production operational acceptance separate.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "b0d3194d6b6f16caf8bec00bf67c278f12df2006",
+      "ref": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -151,11 +151,25 @@
         "wrangler.toml"
       ],
       "candidateRef": null,
-      "candidateSourcePaths": []
+      "candidateSourcePaths": [],
+      "sourceVerification": {
+        "status": "source-ci-passed-production-release-blocked",
+        "evidence": {
+          "mainCi": "passed",
+          "tenNodeFusion": "passed",
+          "readOnlyProductionD1Audit": "failed",
+          "productionCryptoHealth": "failed"
+        },
+        "blockers": [
+          "Read-only production D1 audit found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
+          "Production cryptographic health probe failed; the restore step was skipped.",
+          "No production Worker deployment is authorized by this source pin."
+        ]
+      }
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "642f4cd0adc545d7cdf8da76479965d6f4d3d4f6",
+      "ref": "a7ea144d59d32cad4504693d43ac7f51ee8b9f5",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -209,7 +223,15 @@
         "test/features/monetization/monetization_hub_screen_test.dart",
         "test/features/video/blogger_video_feed_client_test.dart",
         "test/features/video/blogger_video_post_test.dart"
-      ]
+      ],
+      "sourceVerification": {
+        "status": "merged-qa-build-and-validation-passed",
+        "evidence": [
+          "Flutter analysis and unit/widget tests passed",
+          "Android debug and release-mode QA APK/AAB builds passed",
+          "Temporary QA signatures verified and temporary signing material removed"
+        ]
+      }
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
@@ -318,7 +340,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "d007497138ab4d8bd34f0441d7f8dbb1465de567",
+      "ref": "39a3fb084e49b3944a27b46b96c5f6f8e225b5a8",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -404,7 +426,16 @@
         ],
         "note": "The journal binds to loopback by default. Root Compose may explicitly enable private-network binding only on the internal d1-journal-private Docker network, with no host-published journal port and only the continuity gateway attached. Cloudflare Access path routing targets the gateway, not the journal. The journal remains disabled until private ingress and quota gates are verified."
       },
-      "candidateRef": null
+      "candidateRef": null,
+      "sourceVerification": {
+        "status": "merged-ci-and-container-validation-passed",
+        "evidence": [
+          "Backend CI and Go security checks passed",
+          "Video-ingest, bounded D1 journal and continuity gateway images published to GHCR and digest-verified"
+        ],
+        "deployment": "not-performed",
+        "note": "The optional VPS wake/inspection check failed; image publication does not mean VPS deployment."
+      }
     },
     "data-centre": {
       "fullName": "Trendyzima/Testagram-data-centre-",
