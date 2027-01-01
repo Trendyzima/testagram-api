@@ -10,6 +10,9 @@ PUBLISH_REQUEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publi
 PUBLISH_RESPONSE_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-response-v1.schema.json").read_text())
 PUBLISH_OPENAPI = (ROOT / "contracts/internal/openapi/vps-blogger-publish-v1.yaml").read_text()
 LINKED_BLOGGER_IDENTITY_SCHEMA = json.loads((ROOT / "contracts/schemas/linked-blogger-identity-v1.schema.json").read_text())
+DIRECT_RECONCILE_REQUEST_SCHEMA = json.loads((ROOT / "contracts/schemas/direct-blogger-publish-reconcile-request-v1.schema.json").read_text())
+DIRECT_RECONCILE_RESPONSE_SCHEMA = json.loads((ROOT / "contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json").read_text())
+DIRECT_RECONCILE_OPENAPI = (ROOT / "contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml").read_text()
 GOVERNANCE = json.loads((ROOT / "contracts/registry/api-governance.json").read_text())
 SOURCES = json.loads((ROOT / "contracts/sources.lock.json").read_text())
 
@@ -144,6 +147,23 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertNotIn("access_token", serialized)
         self.assertNotIn("refresh_token", serialized)
         self.assertIn("authenticated owner", LINKED_BLOGGER_IDENTITY_SCHEMA["description"].lower())
+
+    def test_direct_blogger_receipt_reconciliation_is_owner_scoped_and_token_free(self):
+        self.assertFalse(DIRECT_RECONCILE_REQUEST_SCHEMA["additionalProperties"])
+        self.assertEqual(
+            DIRECT_RECONCILE_REQUEST_SCHEMA["required"],
+            ["blogId", "postId", "idempotencyKey"],
+        )
+        request_text = json.dumps(DIRECT_RECONCILE_REQUEST_SCHEMA).lower()
+        self.assertNotIn("access_token", request_text)
+        self.assertNotIn("content", DIRECT_RECONCILE_REQUEST_SCHEMA["properties"])
+        self.assertFalse(DIRECT_RECONCILE_RESPONSE_SCHEMA["additionalProperties"])
+        self.assertEqual(DIRECT_RECONCILE_RESPONSE_SCHEMA["properties"]["route"]["const"], "direct")
+        self.assertIn("/api/posts/direct-reconcile:", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("customMetaData.blueskiPublishKey", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("blogger_post_owners", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("blogger_public_posts", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("No Blogger access token", DIRECT_RECONCILE_OPENAPI)
 
     def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
