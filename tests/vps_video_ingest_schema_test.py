@@ -48,17 +48,17 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("https://ingest.blueski.top", OPENAPI)
         self.assertIn("four hours", OPENAPI)
         self.assertIn("Cloudflare Access", OPENAPI)
-        self.assertIn("timestamp plus persisted one-use nonce replay protection", OPENAPI)
-        self.assertIn("no application HMAC signature is used", OPENAPI)
-        self.assertNotIn("HMAC-SHA256", OPENAPI)
+        self.assertIn("timestamp within five minutes", OPENAPI)
+        self.assertIn("HMAC-SHA256 signature", OPENAPI)
+        self.assertIn("canonical method, exact path, timestamp, nonce", OPENAPI)
         for header in (
             "CF-Access-Client-Id",
             "CF-Access-Client-Secret",
             "X-Testagram-Timestamp",
             "X-Testagram-Nonce",
+            "X-Testagram-Signature",
         ):
             self.assertIn(header, OPENAPI)
-        self.assertNotIn("X-Testagram-Signature", OPENAPI)
         self.assertNotIn("/api/internal/video-discovery/", OPENAPI)
         self.assertIn("never evicted to make room", OPENAPI.lower())
         self.assertIn("accepted, unexpired manifest", OPENAPI.lower())
