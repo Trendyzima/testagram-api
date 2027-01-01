@@ -1,0 +1,289 @@
+openapi: 3.1.0
+info:
+  title: Testagram Direct Blogger Publish Receipt Reconciliation
+  version: 1.0.0
+  description: |
+    Owner-authenticated Main endpoint called after the member's client publishes
+    directly to Blogger. The request contains only blog ID, post ID and the
+    shared operation key; it never accepts a Blogger access token, post body or
+    arbitrary URL. Main verifies the canonical D1 operation row, writable blog
+    ownership, exact Blogger post identity, and a Blogger post whose
+    `customMetaData.blueskiPublishKey` equals the canonical operation key;
+    Main verifies the published state through its own linked OAuth grant, then commits the
+    canonical publication receipt, blogger_post_owners and blogger_public_posts
+    feed-index rows.
+servers:
+  - url: https://api.blueski.top
+paths:
+  /api/posts/direct-reconcile:
+    post:
+      operationId: reconcileDirectBloggerPublication
+      summary: Verify a direct Blogger publication and commit its canonical Main receipt
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../schemas/direct-blogger-publish-reconcile-request-v1.schema.json
+      responses:
+        "200":
+          description: Blogger post verified and canonical receipt committed or already committed
+          content:
+            application/json:
+              schema:
+                $ref: ../../schemas/direct-blogger-publish-reconcile-response-v1.schema.json
+        "400":
+          description: Invalid blog, post or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is no longer connected with writable member ownership
+        "404":
+          description: No matching member-owned failed publication operation exists
+        "409":
+          description: Operation is unknown/in-flight or Blogger post does not prove this operation
+        "429":
+          description: Main reconciliation admission limit; direct Blogger publication remains successful and can be reconciled later
+        "502":
+          description: Main could not verify the Blogger post through its linked OAuth grant
+  /api/posts/direct-admit:
+    post:
+      operationId: admitDirectBloggerPublication
+      summary: Claim a confirmed pre-provider handoff for the direct Blogger route
+      description: |
+        Main admits only a canonical failed hybrid operation whose failure proves
+        that Blogger was not contacted, or a recorded definitive direct Blogger
+        provider quota rejection. Main performs an owner-scoped D1 compare-and-swap
+        so a hybrid retry and direct handoff cannot both claim the operation.
+        The request contains no Blogger access token or post content.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]+
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+      responses:
+        "200":
+          description: Direct route admission was accepted or already belongs to this operation
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [accepted, publishStatus, route, publishMarker]
+                properties:
+                  accepted:
+                    const: true
+                  publishStatus:
+                    enum: [processing, unknown]
+                  route:
+                    const: direct
+                  providerStarted:
+                    type: boolean
+                  publishMarker:
+                    type: string
+                    pattern: '^tgpub_[A-Za-z0-9_-]{32}
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+        "400":
+          description: Invalid blog or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching canonical publication operation exists
+        "409":
+          description: Another route owns the operation or its provider outcome is ambiguous
+        "413":
+          description: Admission request exceeds the bounded request size
+        "429":
+          description: Main direct-route admission is rate limited; retry only with the same operation key
+  /api/posts/direct-provider-claim:
+    post:
+      operationId: claimDirectBloggerProviderInsert
+      summary: Obtain the one-time D1 claim immediately before direct Blogger insertion
+      description: |
+        Main atomically changes an admitted direct operation to the provider-started
+        state. A successful claim is required immediately before the client makes
+        its one Blogger insert. Repeated or ambiguous claims fail closed.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]+
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+      responses:
+        "200":
+          description: Main granted the one-time provider insert claim
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [claimed, providerStarted, publishStatus, route]
+                properties:
+                  claimed:
+                    const: true
+                  providerStarted:
+                    const: true
+                  publishStatus:
+                    const: processing
+                  route:
+                    const: direct
+        "400":
+          description: Invalid blog or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching direct operation exists
+        "409":
+          description: Provider claim was already consumed or the operation is ambiguous
+        "413":
+          description: Claim request exceeds the bounded request size
+  /api/posts/direct-provider-failure:
+    post:
+      operationId: recordDirectBloggerProviderFailure
+      summary: Record a definitive Blogger provider rejection against the direct operation
+      description: |
+        This receipt is accepted only after Main granted the one-time provider
+        insert claim and Blogger returned a definitive 4xx rejection other than
+        408. It never converts a timeout or ambiguous provider result into a
+        retryable failure. Main retains the canonical operation key and D1 state.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey, providerStatus]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]+
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+                providerStatus:
+                  type: integer
+                  minimum: 400
+                  maximum: 499
+                  not:
+                    const: 408
+                providerErrorCode:
+                  type: string
+                  maxLength: 80
+                  pattern: '^[A-Za-z0-9_.-]+
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+      responses:
+        "200":
+          description: Definitive provider rejection was recorded idempotently
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [recorded, publishStatus, route, failureStage, upstreamStatus]
+                properties:
+                  recorded:
+                    const: true
+                  publishStatus:
+                    const: failed
+                  route:
+                    const: direct
+                  failureStage:
+                    const: provider
+                  upstreamStatus:
+                    type: integer
+                    minimum: 400
+                    maximum: 499
+        "400":
+          description: Provider response is not a definitive retryable rejection
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching direct operation exists
+        "409":
+          description: Operation is not in the provider-started state
+        "413":
+          description: Failure receipt exceeds the bounded request size
+components:
+  securitySchemes:
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

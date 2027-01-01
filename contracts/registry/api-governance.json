@@ -210,6 +210,67 @@
       },
       "durable_state": "bounded allowlisted command journal only; Blogger sync carries actor ID, verified Google subject and numeric member-owned blog ID; first-time OAuth refresh-token ciphertext is encrypted by Main; never plaintext OAuth tokens, post bodies, media bytes, SQL, generic mirrors or identity authority",
       "status": "source implementation only; D1_JOURNAL_ENABLED remains false; private Access-protected continuity ingress is not yet configured; enable only after account-specific D1 capacity evidence and staging replay verification."
+    },
+    "vps_blogger_publishing": {
+      "contract_file": "contracts/internal/openapi/vps-blogger-publish-v1.yaml",
+      "worker": "Trendyzima/Testagram-backend-",
+      "worker_runtime": "optional bounded signed hybrid Blogger publish relay within the existing Instabox metadata worker",
+      "runtime_owner": "Main Worker owns member authentication, linked Google identity, connected-blog ownership, authorization, D1 idempotency ledger, canonical receipt and feed indexing; Instabox only forwards the signed one-shot request",
+      "direction": "Main calls private POST /v1/publish with the same idempotency key used by direct Route 2; the VPS performs a complete Blogger metadata preflight and one insert or Main-verified draft finalization",
+      "authentication": "Dedicated Cloudflare Access service-token pair plus a separate BLOGGER_PUBLISH_HMAC_KEY, distinct from video-ingestion, D1-journal and Federation credentials; timestamp, one-use nonce and HMAC-SHA256 signature over method, exact path and exact request-body digest.",
+      "validation": "Main verifies member identity and writable blog ownership before dispatch; VPS validates signed request, numeric blog/post IDs, bounded payload and shared blueskiPublishKey metadata marker",
+      "shared_idempotency": "Blogger customMetaData.blueskiPublishKey is the common operation identity for hybrid Route 1 and direct Route 2; ambiguous outcomes are reconciled and never raced by a second insert",
+      "max_request_bytes": 131072,
+      "max_content_bytes": 100000,
+      "max_custom_metadata_bytes": 32768,
+      "access_token_persisted": false,
+      "post_body_persisted": false,
+      "writes_d1": false,
+      "authenticates_members": false,
+      "chooses_blog": false,
+      "supports_source_draft_finalization": true,
+      "direct_route_provider_quota_shared": true,
+      "status": "Source contract and draft implementation; production enablement requires passing CI, private Access ingress configuration, VPS image/configuration, and real Blogger-account acceptance. No production secrets or VPS settings are changed by this contract.",
+      "enablement": "VPS must require BLOGGER_PUBLISH_RELAY_ENABLED=true and all three dedicated publish credentials before accepting the route; default is disabled. Partial or absent configuration must not disable the independent metadata-ingestion worker."
+    },
+    "owner_linked_blogger_identity": {
+      "endpoint": "GET /api/me",
+      "response_schema": "contracts/schemas/linked-blogger-identity-v1.schema.json",
+      "visibility": "authenticated owner only",
+      "google_subject": "Returned only when blogger_onboarding.google_identity_verified_at is present",
+      "google_email": "Verified linked Google email; returned only when identity verification is complete",
+      "secrets_excluded": [
+        "Blogger access token",
+        "Blogger refresh token",
+        "OAuth client secret",
+        "raw credential record"
+      ],
+      "purpose": "Allows web/mobile direct Blogger Route 2 to compare a fresh Google identity assertion to the canonical linked account before direct authorization."
+    },
+    "direct_blogger_publish_reconcile": {
+      "endpoint": "POST /api/posts/direct-reconcile",
+      "contract_file": "contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml",
+      "request_schema": "contracts/schemas/direct-blogger-publish-reconcile-request-v1.schema.json",
+      "response_schema": "contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json",
+      "authentication": "Owner's canonical Testagram session; no Blogger token is accepted from the client",
+      "verification": "D1 operation row owner/blog/status, current writable connected-blog permission, exact Blogger post ID and blog ID, customMetaData.blueskiPublishKey, published state and safe HTTPS canonical URL are verified through Main's linked OAuth grant",
+      "writes": [
+        "publish_requests receipt",
+        "blogger_post_owners",
+        "blogger_public_posts"
+      ],
+      "accepted_client_fields": [
+        "blogId",
+        "postId",
+        "idempotencyKey"
+      ],
+      "rejects": [
+        "OAuth tokens",
+        "post bodies",
+        "arbitrary URLs",
+        "unknown or in-flight operation rows"
+      ],
+      "failure_semantics": "A confirmed direct Blogger post remains a success if Main receipt reconciliation is temporarily unavailable; client reports pending and later WebSub/feed synchronization completes it."
     }
   },
   "contract_lifecycle": {

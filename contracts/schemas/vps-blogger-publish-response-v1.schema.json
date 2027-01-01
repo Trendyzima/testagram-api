@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://testagram.site/contracts/schemas/vps-blogger-publish-response-v1.schema.json",
+  "title": "VPS Blogger Publish Response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["publishStatus"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9]{5,30}$" },
+    "url": { "type": "string", "format": "uri", "maxLength": 2048 },
+    "title": { "type": "string", "maxLength": 300 },
+    "draft": { "type": "boolean" },
+    "published": { "type": "boolean" },
+    "publishStatus": { "enum": ["succeeded", "failed", "unknown"] },
+    "duplicate": { "type": "boolean" },
+    "retryable": { "type": "boolean" },
+    "failureStage": { "enum": ["provider", "relay", "validation"] },
+    "upstreamStatus": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "error": { "type": "string", "maxLength": 512 }
+  }
+}

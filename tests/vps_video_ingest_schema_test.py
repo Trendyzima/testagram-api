@@ -6,6 +6,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOB_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-video-ingest-job-v1.schema.json").read_text())
 MANIFEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-video-ingest-manifest-v1.schema.json").read_text())
 OPENAPI = (ROOT / "contracts/internal/openapi/vps-video-ingest-v1.yaml").read_text()
+PUBLISH_REQUEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-request-v1.schema.json").read_text())
+PUBLISH_RESPONSE_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-response-v1.schema.json").read_text())
+PUBLISH_OPENAPI = (ROOT / "contracts/internal/openapi/vps-blogger-publish-v1.yaml").read_text()
+LINKED_BLOGGER_IDENTITY_SCHEMA = json.loads((ROOT / "contracts/schemas/linked-blogger-identity-v1.schema.json").read_text())
+DIRECT_RECONCILE_REQUEST_SCHEMA = json.loads((ROOT / "contracts/schemas/direct-blogger-publish-reconcile-request-v1.schema.json").read_text())
+DIRECT_RECONCILE_RESPONSE_SCHEMA = json.loads((ROOT / "contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json").read_text())
+DIRECT_RECONCILE_OPENAPI = (ROOT / "contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml").read_text()
 GOVERNANCE = json.loads((ROOT / "contracts/registry/api-governance.json").read_text())
 SOURCES = json.loads((ROOT / "contracts/sources.lock.json").read_text())
 
@@ -92,6 +99,88 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("cmd/d1-journal/main_test.go", SOURCES["repositories"]["video-worker"]["sourcePaths"])
         self.assertIn("reaction.set.v1", GOVERNANCE["repositories"][8]["apiDirection"])
         self.assertIn("outside the approved VPS runtime boundary", GOVERNANCE["api_surfaces"]["optional_federation_relay"]["status"])
+
+    def test_hybrid_blogger_publish_contract_is_bounded_signed_and_idempotent(self):
+        self.assertFalse(PUBLISH_REQUEST_SCHEMA["additionalProperties"])
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["required"], [
+            "access_token", "blog_id", "idempotency_key", "title",
+            "content", "labels", "draft", "custom_metadata",
+        ])
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["access_token"]["maxLength"], 4096)
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["blog_id"]["pattern"], "^[0-9]{5,30}$")
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["idempotency_key"]["minLength"], 16)
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["content"]["maxLength"], 100000)
+        self.assertEqual(PUBLISH_REQUEST_SCHEMA["properties"]["labels"]["maxItems"], 20)
+        self.assertIn("source_post_id", PUBLISH_REQUEST_SCHEMA["properties"])
+        self.assertFalse(PUBLISH_RESPONSE_SCHEMA["additionalProperties"])
+        self.assertEqual(PUBLISH_RESPONSE_SCHEMA["properties"]["publishStatus"]["enum"], ["succeeded", "failed", "unknown"])
+        self.assertIn("/v1/publish:", PUBLISH_OPENAPI)
+        self.assertIn("customMetaData.blueskiPublishKey", PUBLISH_OPENAPI)
+        self.assertIn("never blindly retries", PUBLISH_OPENAPI)
+        self.assertIn("access_token and content are transient request data", PUBLISH_OPENAPI)
+        self.assertIn("shared by both routes", PUBLISH_OPENAPI)
+        self.assertIn("failureStage=relay", PUBLISH_OPENAPI)
+        self.assertIn("failureStage=provider", PUBLISH_OPENAPI)
+        self.assertIn("at most four in-flight or queued publish requests", PUBLISH_OPENAPI)
+        self.assertIn("TestagramSignature: []", PUBLISH_OPENAPI)
+        self.assertIn("BLOGGER_PUBLISH_HMAC_KEY", PUBLISH_OPENAPI)
+        self.assertIn("BLOGGER_PUBLISH_RELAY_ENABLED", PUBLISH_OPENAPI)
+        self.assertIn("VIDEO_INGEST", PUBLISH_OPENAPI)
+        self.assertIn("vps-blogger-publish-request-v1.schema.json", PUBLISH_OPENAPI)
+        self.assertIn("vps-blogger-publish-response-v1.schema.json", PUBLISH_OPENAPI)
+
+    def test_linked_blogger_google_subject_is_owner_only_and_contains_no_tokens(self):
+        self.assertFalse(LINKED_BLOGGER_IDENTITY_SCHEMA["additionalProperties"])
+        self.assertEqual(
+            LINKED_BLOGGER_IDENTITY_SCHEMA["required"],
+            ["status", "googleSubject", "googleEmail"],
+        )
+        self.assertEqual(
+            LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleSubject"]["type"],
+            ["string", "null"],
+        )
+        self.assertEqual(
+            LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleEmail"]["type"],
+            ["string", "null"],
+        )
+        serialized = json.dumps(LINKED_BLOGGER_IDENTITY_SCHEMA).lower()
+        self.assertNotIn("access_token", serialized)
+        self.assertNotIn("refresh_token", serialized)
+        self.assertIn("authenticated owner", LINKED_BLOGGER_IDENTITY_SCHEMA["description"].lower())
+
+    def test_direct_blogger_receipt_reconciliation_is_owner_scoped_and_token_free(self):
+        self.assertFalse(DIRECT_RECONCILE_REQUEST_SCHEMA["additionalProperties"])
+        self.assertEqual(
+            DIRECT_RECONCILE_REQUEST_SCHEMA["required"],
+            ["blogId", "postId", "idempotencyKey"],
+        )
+        request_text = json.dumps(DIRECT_RECONCILE_REQUEST_SCHEMA).lower()
+        self.assertNotIn("access_token", request_text)
+        self.assertNotIn("content", DIRECT_RECONCILE_REQUEST_SCHEMA["properties"])
+        self.assertFalse(DIRECT_RECONCILE_RESPONSE_SCHEMA["additionalProperties"])
+        self.assertEqual(DIRECT_RECONCILE_RESPONSE_SCHEMA["properties"]["route"]["const"], "direct")
+        self.assertIn("/api/posts/direct-reconcile:", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("customMetaData.blueskiPublishKey", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("blogger_post_owners", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("blogger_public_posts", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("never accepts a Blogger access token", DIRECT_RECONCILE_OPENAPI)
+
+    def test_direct_route_admission_claim_and_provider_failure_are_contracted(self):
+        for route in (
+            "/api/posts/direct-admit:",
+            "/api/posts/direct-provider-claim:",
+            "/api/posts/direct-provider-failure:",
+        ):
+            self.assertIn(route, DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("operationId: admitDirectBloggerPublication", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("operationId: claimDirectBloggerProviderInsert", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("operationId: recordDirectBloggerProviderFailure", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("providerStatus:", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("not:\n                    const: 408", DIRECT_RECONCILE_OPENAPI)
+        self.assertIn("publishMarker:", DIRECT_RECONCILE_OPENAPI)
+        direct_routes = DIRECT_RECONCILE_OPENAPI.split("/api/posts/direct-admit:", 1)[1].split("components:", 1)[0]
+        self.assertNotIn("access_token", direct_routes)
+        self.assertNotIn("refresh_token", direct_routes)
 
     def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()

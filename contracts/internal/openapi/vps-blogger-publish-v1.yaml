@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: Testagram Hybrid Blogger Publishing Relay API
+  version: 1.0.0
+  description: |
+    Private Main-to-Instabox protocol for Route 1. Main authenticates the
+    Testagram member, verifies the connected member-owned Blogger blog and
+    issues the short-lived Blogger access token. The VPS forwards one bounded
+    request to that blog and does not persist the token or post body. Route 2
+    is a separate browser/mobile-client-to-Blogger API path and shares the
+    same customMetaData.blueskiPublishKey operation identity. Main remains
+    the canonical identity, authorization, D1 receipt and feed authority.
+servers:
+  - url: https://ingest.blueski.top
+    description: Private Cloudflare Access-protected Instabox origin; not a public product API
+paths:
+  /v1/publish:
+    post:
+      operationId: publishMemberBloggerPostViaHybridRoute
+      summary: Publish or finalize one post on a Main-verified member-owned Blogger blog
+      description: |
+        Main submits exactly one bounded post operation after authenticating
+        the member and verifying the blog's immutable numeric ID and writable
+        role. The request is authenticated with a dedicated Cloudflare
+        Access service-token pair and a separate BLOGGER_PUBLISH_HMAC_KEY,
+        neither reused by VIDEO_INGEST, D1 journaling or Federation. The VPS
+        BLOGGER_PUBLISH_RELAY_ENABLED opt-in must be explicitly true. The request
+        also carries a
+        fresh timestamp, one-use nonce and HMAC-SHA256 over the uppercase method, exact path, timestamp, nonce
+        and SHA-256 digest of the exact request body.
+
+        Before writing, the VPS completes a paginated Blogger posts.list scan
+        for customMetaData.blueskiPublishKey. One match is reconciled and
+        returned; multiple matches or an incomplete scan fail closed. If no
+        match exists, the VPS makes one insert. For source_post_id, it first
+        checks the exact Main-verified draft, patches that post with the same
+        operation key and publishes it in place. The VPS never blindly retries
+        an ambiguous provider result. It admits at most four in-flight or queued publish requests and serializes publishing independently from metadata-ingestion jobs; a full queue returns 429 with failureStage=relay before provider contact.
+
+        access_token and content are transient request data. They must not be
+        written to disk, the metadata spool, logs, metrics, crash dumps or
+        persistent telemetry. The endpoint has no arbitrary destination URL,
+        does not authenticate members, cannot select a blog, cannot write D1,
+        and is not a general-purpose proxy. Blogger-provider quotas are shared
+        with the direct route and cannot be bypassed by switching transports.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramTimestamp: []
+          TestagramNonce: []
+          TestagramSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../schemas/vps-blogger-publish-request-v1.schema.json
+      responses:
+        "200":
+          description: Blogger post published, draft saved, or existing operation reconciled
+          content:
+            application/json:
+              schema:
+                $ref: ../../schemas/vps-blogger-publish-response-v1.schema.json
+        "400":
+          description: Invalid request, metadata, operation key or blog/post identifier
+        "401":
+          description: Missing, invalid, expired or replayed service authentication
+        "409":
+          description: Main-verified source draft no longer matches a safe draft state
+        "413":
+          description: Request body exceeds 128 KiB
+        "415":
+          description: Content-Type must be application/json
+        "429":
+          description: Relay-capacity 429 has failureStage=relay and is safe for Route 2 before provider contact. Blogger provider quota has failureStage=provider and is shared by both routes; do not switch transport.
+        "502":
+          description: Provider preflight or write outcome is unknown; reconcile the same operation key and do not race another insert
+        "503":
+          description: Private relay unavailable before provider contact
+components:
+  securitySchemes:
+    CloudflareAccessClientId:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Id
+    CloudflareAccessClientSecret:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Secret
+    TestagramTimestamp:
+      type: apiKey
+      in: header
+      name: X-Testagram-Timestamp
+      description: Unix timestamp in seconds; maximum five-minute clock skew.
+    TestagramNonce:
+      type: apiKey
+      in: header
+      name: X-Testagram-Nonce
+      description: Unique 16-128 character nonce; replay-protected by the worker.
+    TestagramSignature:
+      type: apiKey
+      in: header
+      name: X-Testagram-Signature
+      description: Lowercase hexadecimal HMAC-SHA256 over method, exact path, timestamp, nonce and exact request-body SHA-256 digest.

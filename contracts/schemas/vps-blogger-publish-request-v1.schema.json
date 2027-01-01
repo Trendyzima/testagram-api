@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://testagram.site/contracts/schemas/vps-blogger-publish-request-v1.schema.json",
+  "title": "VPS Blogger Publish Request v1",
+  "description": "Signed private Main-to-Instabox request. The access token and post body are transient request data and must never be persisted or logged by the VPS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "access_token",
+    "blog_id",
+    "idempotency_key",
+    "title",
+    "content",
+    "labels",
+    "draft",
+    "custom_metadata"
+  ],
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4096,
+      "description": "Short-lived member Blogger access token; memory-only on the VPS, never logged or spooled."
+    },
+    "blog_id": {
+      "type": "string",
+      "pattern": "^[0-9]{5,30}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Same operation key used by Route 1, Route 2 and Blogger customMetaData.blueskiPublishKey."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "labels": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "draft": {
+      "type": "boolean"
+    },
+    "custom_metadata": {
+      "type": "string",
+      "maxLength": 32768,
+      "description": "JSON object preserved and augmented with blueskiPublishKey and blueskiPublisher."
+    },
+    "source_post_id": {
+      "type": "string",
+      "pattern": "^[0-9]{5,30}$",
+      "description": "Optional Main-verified Blogger draft ID to patch and publish in place; never a caller-selected URL."
+    }
+  }
+}
