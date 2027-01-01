@@ -50,7 +50,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("Cloudflare Access", OPENAPI)
         self.assertIn("timestamp within five minutes", OPENAPI)
         self.assertIn("HMAC-SHA256 signature", OPENAPI)
-        self.assertIn("canonical method, exact path, timestamp, nonce", OPENAPI)
+        self.assertIn("uppercase method, exact path, timestamp, nonce", OPENAPI)
         self.assertEqual(OPENAPI.count("TestagramSignature: []"), 2)
         for header in (
             "CF-Access-Client-Id",
