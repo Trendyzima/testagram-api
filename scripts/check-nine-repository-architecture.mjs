@@ -79,7 +79,8 @@ assert.ok(videoIngestOpenApi.includes("  /v1/jobs/{job_id}:"));
 for (const header of ["CF-Access-Client-Id", "CF-Access-Client-Secret", "X-Testagram-Timestamp", "X-Testagram-Nonce"]) {
   assert.ok(videoIngestOpenApi.includes(header), "VPS ingestion contract missing authentication header: " + header);
 }
-assert.ok(!videoIngestOpenApi.includes("X-Testagram-Signature") && !videoIngestOpenApi.includes("HMAC-SHA256"), "VPS ingestion must not require retired HMAC secrets");
+assert.ok(videoIngestOpenApi.includes("X-Testagram-Signature") && videoIngestOpenApi.includes("HMAC-SHA256"), "VPS ingestion must require its scoped HMAC signature");
+assert.equal(sources.repositories["video-worker"].d1Journal.hmacSha256Required, true, "D1 journal must require its separately scoped HMAC key");
 assert.ok(!videoIngestOpenApi.includes("/api/internal/video-discovery/"), "Retired alternate Main-ingress video discovery routes must not be contracted");
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/video-ingest-vps.ts"));
 assert.ok(sources.repositories.main.sourcePaths.includes("worker/migrations/20261229_story_archive.sql"));
@@ -178,7 +179,7 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "data-centre": ["Trendyzima/Testagram-data-centre-", "fc73d58f4a2ad676ba96c5d68a514a177126e0cf"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "24af7466f49f90e808f6e41263a69817d1e98c13"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "c3fc67cd5c23e51e843eb69512e7373715b4251b"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "c314ec5e07e0870978a38617ad26ff5351954516"],
   "actions-rank": ["Trendyzima/actions-rank", "82bc51a47472be51090156cf46ea4a91af175fac"],
   "federation": ["Trendyzima/federation", "9b49283eac897369467717d9c60a44bddc81f1b8"],
