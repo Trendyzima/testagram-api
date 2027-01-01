@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50",
+      "ref": "fc90db210f6565c63a91fc2ea64cecacbfbb22ee",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -161,13 +161,16 @@
           "liveWorkerBuildSha": "136f2b60ca46f3fc1b2bc427720657a18f486d52",
           "liveWorkerBuildMatchesAuditedMainCommit": false,
           "livePublicFeedProbe": "failed_http_500",
-          "readOnlyProductionD1Audit": "failed_five_missing_schema_contracts"
+          "readOnlyProductionD1Audit": "failed_five_missing_schema_contracts",
+          "optionalBloggerRelayConfig": "merged-disabled-by-default",
+          "recordedWranglerMigrations": 2
         },
         "blockers": [
           "The read-only production D1 audit found five missing schema contracts: public-feed generation revision table, service-event outbox table, service-event delivery table, singleton feed revision row, and feed invalidation triggers.",
           "The live public-feed endpoint returned HTTP 500 during the release-boundary audit.",
-          "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which does not match the audited Main commit f1c1e214e9dec1b078dc49f11cbfaed6f28a0a50.",
-          "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit."
+          "The live Worker reported build SHA 136f2b60ca46f3fc1b2bc427720657a18f486d52, which does not match the newly audited Main commit fc90db210f6565c63a91fc2ea64cecacbfbb22ee.",
+          "Cryptographic health itself passed; do not rotate or replace the existing APP_CRYPTO_SECRET based on this audit.",
+          "The Wrangler migration ledger reports only two recorded migrations; do not replay the full migration directory or perform a bulk migration. Apply only individually approved, isolated migrations, one per manual dispatch, then rerun the read-only audit."
         ],
         "productionWorkerDeployment": "blocked"
       }
@@ -345,7 +348,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "436b76497a78a17f9b2ff647cf3db5e7a2e3c00d",
+      "ref": "b69c4a78512c65c3a8b9eac7e3e636f740a8bb5f",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -381,7 +384,8 @@
         "migrations/20261231_social_reply_idempotency.sql",
         "scripts/video-e2e-staging-acceptance.py",
         "tests/test_media_forensic_monitor_contract.py",
-        "tests/test_video_ingest_access_contract.py"
+        "tests/test_video_ingest_access_contract.py",
+        "tests/test_instabox_video_ingest_inspect.py"
       ],
       "integrationMode": "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
@@ -433,13 +437,19 @@
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-ci-and-container-validation-passed",
-        "evidence": [
-          "Backend CI and Go security checks passed",
-          "Video-ingest, bounded D1 journal and continuity gateway images published to GHCR and digest-verified"
-        ],
+        "status": "merged-ci-container-validation-passed-vps-deployment-blocked",
+        "evidence": {
+          "backendCI": "passed",
+          "goSecurity": "passed",
+          "immutableImages": "three_images_published_and_digest_verified",
+          "imageValidation": "all_three_container_images_built_without_publishing_in_guard_PR",
+          "readOnlyVpsInspection": "passed",
+          "fusionMesh": "passed",
+          "automaticReleasePromotionGuard": "merged"
+        },
         "deployment": "not-performed",
-        "note": "The automatic provider-idle wake action succeeded, but validation of the dedicated Cloudflare Access and scoped tunnel credentials failed; all deployment, tunnel configuration, fingerprint recording and D1 acknowledgment steps were skipped. The machine wake is not a deployment."
+        "bloggerPublishRelay": "disabled-by-default",
+        "blocker": "The prior image-release workflow woke the provider-confirmed idle-paused machine, but dedicated video-ingest/D1-journal Access credentials and named-tunnel credentials were absent. Secret transfer, stack deployment, tunnel changes and D1 acknowledgment were skipped. The merged guard now prevents image publication alone from waking or deploying the VPS."
       }
     },
     "data-centre": {
