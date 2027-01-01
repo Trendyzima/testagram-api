@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "c3fc67cd5c23e51e843eb69512e7373715b4251b",
+      "ref": "29ba9b2443aa65b981fb071687786291cf446560",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -85,6 +85,7 @@
         "tool/test_blogger_websub.mjs",
         "tool/test_bookmark_collections_ui.mjs",
         "tool/test_cloudflare_free_tier_budget.mjs",
+        "tool/test_continuity_hmac_contract.mjs",
         "tool/test_d1_like_journal.mjs",
         "tool/test_deep_links.mjs",
         "tool/test_deploy_search_smoke_contract.mjs",
@@ -99,6 +100,7 @@
         "tool/test_fusion_shared_cache.mjs",
         "tool/test_idle_poll_budget.mjs",
         "tool/test_internal_post_navigation.mjs",
+        "tool/test_live_github_webhook_preview.mjs",
         "tool/test_mobile_auth_contract.mjs",
         "tool/test_mutes_contract.mjs",
         "tool/test_notification_center_discovery.mjs",
@@ -208,7 +210,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "0e8ee87aa6f8c3663e27931ac9d4952a6f70ca66",
+      "ref": "a2eae25201c5121355e252b033d160fa509c4956",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -313,7 +315,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "7b081fd560775b26cf488187162f62dd3a42735d",
+      "ref": "4d55095477e82d2832d4a01139f7bbba01e2f493",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
