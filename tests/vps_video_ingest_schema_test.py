@@ -116,6 +116,8 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("access_token and content are transient request data", PUBLISH_OPENAPI)
         self.assertIn("shared with the direct route", PUBLISH_OPENAPI)
         self.assertIn("TestagramSignature: []", PUBLISH_OPENAPI)
+        self.assertIn("BLOGGER_PUBLISH_HMAC_KEY", PUBLISH_OPENAPI)
+        self.assertIn("VIDEO_INGEST", PUBLISH_OPENAPI)
         self.assertIn("vps-blogger-publish-request-v1.schema.json", PUBLISH_OPENAPI)
         self.assertIn("vps-blogger-publish-response-v1.schema.json", PUBLISH_OPENAPI)
 
