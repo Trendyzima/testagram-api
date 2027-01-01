@@ -15,6 +15,13 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 
 - [Shared public aggregate cache v1](contracts/cache/shared-public-aggregate-cache-v1.json) defines safe cache keys, TTLs, viewer-specific overlays, privacy exclusions and quota accounting. Main remains the sole production cache runtime; this contract does not authorize CDN, VPS or GitHub Actions to become an additional runtime or live invalidation bus.
 
+
+## Bounded D1 continuity contract
+
+- [D1 journal and continuity OpenAPI](contracts/internal/openapi/d1-journal-v1.yaml) defines the private Main-to-Instabox protocol: idempotent reaction state, owner-verified Blogger reconciliation, owner-scoped Blogger sync references, quota signals and short-lived public-only feed snapshots.
+- Journal and video-ingest requests use separate Cloudflare Access service-token pairs with timestamp and one-use nonce replay protection. The retired D1/video HMAC request keys and Cloudflare tunnel token are not part of this protocol.
+- Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is a bounded continuity buffer and short-lived public snapshot cache, never a database mirror or authorization authority.
+
 ## Webhook event contracts
 
 - [Federation webhook v1](contracts/events/federation-webhook-v1.schema.json) covers ActivityPub lifecycle notifications.
@@ -164,11 +171,3 @@ Every API surface across all nine repositories is catalogued here. Main implemen
 The canonical internal webhook event schema is [federation-webhook-v1.schema.json](contracts/events/federation-webhook-v1.schema.json). It is used only between approved Blueski components. Mastodon and other Fediverse servers continue to receive standard signed ActivityPub activities. See [the federation protocol repository](https://github.com/Trendyzima/federation) for the HMAC verification primitives and operational contract.
 
 Cloudflare is a supporting edge provider in the target federation architecture, not the durable event authority or mandatory live processing runtime. The current Main Worker/D1 deployment remains transitional until an independent origin and durable store pass direct-origin verification. GitHub Actions is the repository control plane, never the live ActivityPub server.
-
-## Private D1 continuity contract
-
-The internal `d1-journal-v1.yaml` contract is a private, bounded Main-to-Instabox protocol, not a public product API or a second database. Its allowlist is limited to `reaction.set.v1`, `blogger.blogs.reconcile.v1` and `blogger.blog.sync.v1`. Blogger sync carries only the actor, verified Google subject and numeric member-owned blog ID; Main revalidates the grant and ownership and fetches canonical content from that member's Blogger blog.
-
-The same internal contract describes the bounded `/v1/continuity/public-snapshots/put`, `/get` and `/v1/continuity/quota-signal` routes. Snapshot payloads are public-only, capped at 256 KiB, 32 entries and five minutes. Viewer-specific or private data is prohibited. Journal authentication uses a dedicated Cloudflare Access service-token pair with timestamp freshness and persisted one-use nonces; it does not use the optional federation relay's HMAC key.
-
-The journal remains disabled and its private ingress is not configured. These contracts do not authorize deployment or activation.
