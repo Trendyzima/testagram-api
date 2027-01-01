@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "19eec9619d0150bafefee72688d65cf6a5749cc4",
+      "ref": "b0d3194d6b6f16caf8bec00bf67c278f12df2006",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -318,7 +318,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "f8d62adcf3bcec64d1d83b5aa546b1df0f31077e",
+      "ref": "9e82092e20fe35deccd5103417f22c1057f64be7",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
