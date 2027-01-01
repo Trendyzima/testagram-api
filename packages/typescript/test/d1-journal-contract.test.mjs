@@ -44,6 +44,8 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /X-Testagram-Signature/);
   assert.match(journal, /exact request body/);
   assert.match(journal, /TestagramSignature/);
+  assert.equal((journal.match(/TestagramSignature: \\[\\]\\]/g) || []).length, 6,
+    "every D1 continuity operation must require HMAC authentication");
   assert.match(video, /HMAC-SHA256/);
   assert.match(video, /X-Testagram-Signature/);
   assert.equal((video.match(/TestagramSignature: \[\]/g) || []).length, 2,
