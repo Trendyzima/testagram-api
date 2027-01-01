@@ -23,7 +23,9 @@ paths:
         the member and verifying the blog's immutable numeric ID and writable
         role. The request is authenticated with a dedicated Cloudflare
         Access service-token pair and a separate BLOGGER_PUBLISH_HMAC_KEY,
-        neither reused by VIDEO_INGEST, D1 journaling or Federation, plus a
+        neither reused by VIDEO_INGEST, D1 journaling or Federation. The VPS
+        BLOGGER_PUBLISH_RELAY_ENABLED opt-in must be explicitly true. The request
+        also carries a
         fresh timestamp, one-use nonce and HMAC-SHA256 over the uppercase method, exact path, timestamp, nonce
         and SHA-256 digest of the exact request body.
 
