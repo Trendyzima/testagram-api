@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Blueski bounded D1 command journal protocol
-  version: 1.2.0
+  version: 1.1.0
   license:
     name: MIT
     identifier: MIT
@@ -18,12 +18,8 @@ info:
     tokens, post bodies, media bytes, session credentials or arbitrary SQL.
 
     Journal and continuity endpoints require dedicated Cloudflare Access
-    service-token credentials plus a timestamp, one-use nonce and HMAC-SHA256
-    request signature. The signature binds the HTTP method, exact request path,
-    timestamp, nonce and SHA-256 digest of the exact raw request body. D1 journal
-    and video-ingest use separate HMAC keys (minimum 32 bytes); keys are never
-    shared between those protocols. Invalid signatures, altered bodies, stale
-    timestamps and replayed nonces are rejected.
+    service-token credentials plus a timestamp and one-use nonce. D1 journal
+    and video-ingest authentication do not use HMAC request signatures.
     Optional Federation relay authentication is a separate protocol and is
     outside this journal contract. D1_JOURNAL_ENABLED remains false until the
     dedicated D1 migration, private ingress, verified quota classification,
@@ -109,7 +105,6 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -150,7 +145,6 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -187,7 +181,6 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -219,7 +212,6 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -253,7 +245,6 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -287,7 +278,6 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
-          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -331,11 +321,6 @@ components:
       in: header
       name: X-Testagram-Nonce
       description: Unique 16-128 character one-use nonce; retained for ten minutes, maximum 2,000 records.
-    TestagramSignature:
-      type: apiKey
-      in: header
-      name: X-Testagram-Signature
-      description: Lowercase hexadecimal HMAC-SHA256 over method, exact path, timestamp, nonce and SHA-256 digest of the exact raw request body; use the distinct D1 journal key.
   schemas:
     D1PublicSnapshotPutRequest:
       type: object
