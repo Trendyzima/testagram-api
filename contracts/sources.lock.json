@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "24af7466f49f90e808f6e41263a69817d1e98c13",
+      "ref": "c3fc67cd5c23e51e843eb69512e7373715b4251b",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/deploy-worker.yml",
@@ -109,7 +109,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "4cf7b7e5aaeb935de3a323178162b30ea9fc1872",
+      "ref": "c314ec5e07e0870978a38617ad26ff5351954516",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
