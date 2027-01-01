@@ -7,8 +7,9 @@ info:
     directly to Blogger. The request contains only blog ID, post ID and the
     shared operation key; it never accepts a Blogger access token, post body or
     arbitrary URL. Main verifies the canonical D1 operation row, writable blog
-    ownership, exact Blogger post identity, shared customMetaData key and
-    published state through its own linked OAuth grant, then commits the
+    ownership, exact Blogger post identity, and a Blogger post whose
+    `customMetaData.blueskiPublishKey` equals the canonical operation key;
+    Main verifies the published state through its own linked OAuth grant, then commits the
     canonical publication receipt, blogger_post_owners and blogger_public_posts
     feed-index rows.
 servers:
