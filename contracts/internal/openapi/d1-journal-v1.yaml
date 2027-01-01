@@ -109,6 +109,7 @@ paths:
           TestagramTimestamp: []
           TestagramNonce: []
           TestagramSignature: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -149,6 +150,7 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -185,6 +187,7 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -216,6 +219,7 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -249,6 +253,7 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
@@ -282,6 +287,7 @@ paths:
           CloudflareAccessClientSecret: []
           TestagramTimestamp: []
           TestagramNonce: []
+          TestagramSignature: []
       requestBody:
         required: true
         content:
