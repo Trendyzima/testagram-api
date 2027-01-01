@@ -39,7 +39,10 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /five-minute timestamp skew/);
   assert.match(journal, /never executes SQL/);
   assert.match(journal, /dedicated Cloudflare Access\s+service-token credentials plus a timestamp and one-use nonce/);
-  assert.doesNotMatch(journal, /HMAC-SHA256|X-Testagram-Signature/);
+  assert.match(journal, /HMAC-SHA256/);
+  assert.match(journal, /X-Testagram-Signature/);
+  assert.match(journal, /exact request body/);
+  assert.match(journal, /TestagramSignature/);
   assert.match(journal, /D1_JOURNAL_ENABLED/);
   assert.match(journal, /expose only the approved continuity paths after ingress verification/);
   assert.doesNotMatch(publicApi, /\/v1\/journal\//,
