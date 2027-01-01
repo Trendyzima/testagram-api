@@ -129,7 +129,8 @@
       "leaseSeconds": 120,
       "authentication": [
         "Cloudflare Access service-token pair",
-        "timestamp and one-use nonce"
+        "timestamp and one-use nonce",
+        "HMAC-SHA256 signature over canonical method, exact path, timestamp, nonce and exact body digest"
       ],
       "listener": "loopback-only",
       "privateIngressConfigured": false,
