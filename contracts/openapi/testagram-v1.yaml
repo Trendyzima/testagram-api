@@ -290,10 +290,12 @@ paths:
       operationId: logoutMainWebSession
       tags: [Authentication]
       summary: Revoke the current Testagram web session
+      description: Main persists server-side revocation before clearing the browser cookie. A transient revocation-store failure returns 503 and must not be treated as a successful sign-out.
       security:
         - testagramWebSession: []
       responses:
-        '204': { description: Current web session revoked and cookie cleared. }
+        '204': { description: Current web session revocation persisted and cookie cleared. }
+        '503': { description: Revocation could not be persisted; retain the current session and retry. }
   /auth/google/mobile/start:
     get:
       operationId: startMainGoogleMobileOAuth
@@ -346,7 +348,7 @@ paths:
       operationId: rotateMainMobileRefreshToken
       tags: [Authentication]
       summary: Rotate one-time mobile refresh token
-      description: Refresh-token replay revokes the entire mobile session.
+      description: Refresh-token replay revokes the entire mobile session. Durable refresh consumption, access replacement and successor-token insertion are atomic; legacy signed refresh credentials are upgraded to a durable session in the same transaction as old-family revocation.
       security: []
       requestBody:
         required: true
@@ -373,11 +375,23 @@ paths:
     post:
       operationId: revokeMainMobileSession
       summary: Revoke the current mobile session
+      description: Newer sessions are revoked by their shared session-family identifier. For a legacy signed access token without a family identifier, send its paired refresh token so Main can revoke both credentials. The client must retain its local credentials and retry when Main returns 503.
       tags: [Authentication]
       security: [{ testagramMobileBearer: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                refresh_token: { type: string, minLength: 40, maxLength: 2048, writeOnly: true }
       responses:
-        '204': { description: Mobile session and all refresh credentials revoked. }
+        '204': { description: Mobile session-family revocation persisted. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: A legacy signed access token requires its paired refresh credential; update the client and retry sign-out. }
+        '503': { description: Revocation could not be persisted; retain the local credentials and retry. }
   /api/mobile/auth/session:
     get:
       operationId: getMainMobileSession

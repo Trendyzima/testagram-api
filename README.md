@@ -19,6 +19,7 @@ The canonical contract authority: versioned OpenAPI, JSON Schemas, event and rou
 ## Bounded D1 continuity contract
 
 - [D1 journal and continuity OpenAPI](contracts/internal/openapi/d1-journal-v1.yaml) defines the private Main-to-Instabox protocol: idempotent reaction state, owner-verified Blogger reconciliation, owner-scoped Blogger sync references, quota signals and short-lived public-only feed snapshots.
+- [Main-owned authentication and session continuity v1](contracts/auth-session-continuity-main-v1.md) defines the single Main `users.id` identity authority, email/Google sign-in separation, atomic refresh rotation, session-family revocation and the shared canonical owner boundary for both Blogger synchronization routes.
 - Journal and video-ingest requests use separate Cloudflare Access service-token pairs, timestamp, one-use nonce and HMAC-SHA256 signatures over the canonical method, exact path and exact request-body digest. The D1 journal remains disabled until its private ingress and replay/idempotency gates are verified; no HMAC key is committed or rotated here.
 - Main remains the only authority for identity, Blogger ownership, privacy, canonical post retrieval and D1 writes. VPS storage is limited to bounded, allowlisted continuity records and temporary video metadata staging; public snapshot endpoints remain disabled until separately approved. It is never a database mirror or authorization authority.
 

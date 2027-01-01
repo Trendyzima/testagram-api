@@ -1,5 +1,7 @@
 # Testagram authentication and hybrid media release contract
 
+> **Historical record — superseded for the current greenfield platform.** This document describes an earlier Backend/PostgreSQL identity and media architecture. It is retained for audit history only and is not an active production release contract. Main is now the sole production API, canonical identity, authorization and D1 authority; the canonical account identifier is Main's `users.id`. See [Main-owned authentication and session continuity v1](auth-session-continuity-main-v1.md) and the current [OpenAPI contract](openapi/testagram-v1.yaml). Do not use this historical document to introduce a second identity authority, PostgreSQL dependency, or legacy migration.
+
 This is a cross-repository contract for Backend, Data Centre, CDN and Flutter. It is a release gate, not production cutover authorization.
 
 ## Canonical ownership
