@@ -9,7 +9,8 @@ info:
     arbitrary URL. Main verifies the canonical D1 operation row, writable blog
     ownership, exact Blogger post identity, shared customMetaData key and
     published state through its own linked OAuth grant, then commits the
-    canonical publication receipt and feed-index rows.
+    canonical publication receipt, blogger_post_owners and blogger_public_posts
+    feed-index rows.
 servers:
   - url: https://api.blueski.top
 paths:
