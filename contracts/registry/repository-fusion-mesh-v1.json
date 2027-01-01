@@ -292,7 +292,7 @@
     },
     "public_feed_workers_cache": {
       "schema": "contracts/cache/public-feed-workers-cache-v1.json",
-      "status": "implemented-in-main-integration-branch-awaiting-ci",
+      "status": "implemented-in-main-source; Worker-invocation-bypass-not-proven",
       "runtime_owner": "Trendyzima/blogger-and-GitHub-",
       "cache_tag": "blueski-public-feed-v1",
       "policy": "public-only generation-keyed internal Worker cache; authoritative D1 generation read before each hit; external response remains no-store; no global purge secret or live event bus"
