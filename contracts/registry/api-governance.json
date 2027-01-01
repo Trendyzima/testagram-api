@@ -231,6 +231,20 @@
       "supports_source_draft_finalization": true,
       "direct_route_provider_quota_shared": true,
       "status": "Source contract and draft implementation; production enablement requires passing CI, private Access ingress configuration, VPS image/configuration, and real Blogger-account acceptance. No production secrets or VPS settings are changed by this contract."
+    },
+    "owner_linked_blogger_identity": {
+      "endpoint": "GET /api/me",
+      "response_schema": "contracts/schemas/linked-blogger-identity-v1.schema.json",
+      "visibility": "authenticated owner only",
+      "google_subject": "Returned only when blogger_onboarding.google_identity_verified_at is present",
+      "google_email": "Verified linked Google email; returned only when identity verification is complete",
+      "secrets_excluded": [
+        "Blogger access token",
+        "Blogger refresh token",
+        "OAuth client secret",
+        "raw credential record"
+      ],
+      "purpose": "Allows web/mobile direct Blogger Route 2 to compare a fresh Google identity assertion to the canonical linked account before direct authorization."
     }
   },
   "contract_lifecycle": {
