@@ -9,6 +9,7 @@ OPENAPI = (ROOT / "contracts/internal/openapi/vps-video-ingest-v1.yaml").read_te
 PUBLISH_REQUEST_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-request-v1.schema.json").read_text())
 PUBLISH_RESPONSE_SCHEMA = json.loads((ROOT / "contracts/schemas/vps-blogger-publish-response-v1.schema.json").read_text())
 PUBLISH_OPENAPI = (ROOT / "contracts/internal/openapi/vps-blogger-publish-v1.yaml").read_text()
+LINKED_BLOGGER_IDENTITY_SCHEMA = json.loads((ROOT / "contracts/schemas/linked-blogger-identity-v1.schema.json").read_text())
 GOVERNANCE = json.loads((ROOT / "contracts/registry/api-governance.json").read_text())
 SOURCES = json.loads((ROOT / "contracts/sources.lock.json").read_text())
 
@@ -120,6 +121,25 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertIn("VIDEO_INGEST", PUBLISH_OPENAPI)
         self.assertIn("vps-blogger-publish-request-v1.schema.json", PUBLISH_OPENAPI)
         self.assertIn("vps-blogger-publish-response-v1.schema.json", PUBLISH_OPENAPI)
+
+    def test_linked_blogger_google_subject_is_owner_only_and_contains_no_tokens(self):
+        self.assertFalse(LINKED_BLOGGER_IDENTITY_SCHEMA["additionalProperties"])
+        self.assertEqual(
+            LINKED_BLOGGER_IDENTITY_SCHEMA["required"],
+            ["status", "googleSubject", "googleEmail"],
+        )
+        self.assertEqual(
+            LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleSubject"]["type"],
+            ["string", "null"],
+        )
+        self.assertEqual(
+            LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleEmail"]["type"],
+            ["string", "null"],
+        )
+        serialized = json.dumps(LINKED_BLOGGER_IDENTITY_SCHEMA).lower()
+        self.assertNotIn("access_token", serialized)
+        self.assertNotIn("refresh_token", serialized)
+        self.assertIn("authenticated owner", LINKED_BLOGGER_IDENTITY_SCHEMA["description"].lower())
 
     def test_d1_journal_contract_documents_all_three_allowlisted_operations(self):
         journal = (ROOT / "contracts/internal/openapi/d1-journal-v1.yaml").read_text()
