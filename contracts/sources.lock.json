@@ -210,7 +210,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "a2eae25201c5121355e252b033d160fa509c4956",
+      "ref": "82bc51a47472be51090156cf46ea4a91af175fac",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
