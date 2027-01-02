@@ -145,7 +145,7 @@ paths:
         identifier in any definitive provider-failure receipt. If Main cannot
         acknowledge that receipt, the client securely persists the exact receipt
         for same-key replay. The attempt identifier is not a replacement for the
-        canonical operation key. Repeated or ambiguous claims fail closed.
+        canonical operation key. Repeated or ambiguous claims fail closed. This operation does not claim media attachments or drafts; those use the signed Route 1 relay.
       security:
         - TestagramSession: []
       requestBody:
