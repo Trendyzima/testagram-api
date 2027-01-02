@@ -2,7 +2,7 @@
 
 ## Purpose in the Testagram ecosystem
 
-The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines the reviewed API boundary for nine core repositories plus the tenth supporting Data Centre integration node, with Main as the sole runtime.
+The canonical contract authority: versioned OpenAPI, JSON Schemas, event and route contracts, generated SDKs, compatibility policy, source pins and cross-repository integration checks. It defines the reviewed API boundary for exactly ten authoritative repositories, including federated-content, with Main as the sole runtime. Data Centre is auxiliary read-only conformance support outside the ten.
 
 **Boundary:** It hosts no product runtime and cannot independently change production behavior. Main implements the contracts; clients and workers consume them.
 
@@ -56,11 +56,11 @@ The contract is defined in [linked Blogger identity schema](contracts/schemas/li
 
 These internal event contracts do not replace standard ActivityPub delivery or the separate GitHub repository webhook control plane. Production endpoint activation remains separately gated.
 
-## Testagram's nine-core plus one-supporting-repository architecture (owner-approved)
+## Testagram's authoritative ten-repository architecture (owner-approved)
 
-Canonical machine-readable ownership: [ten-repository-architecture.json](contracts/registry/ten-repository-architecture.json) (nine core repositories plus the supporting Data Centre node). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
+Canonical machine-readable ownership: [ten-repository-architecture.json](contracts/registry/ten-repository-architecture.json) (ten authoritative repositories; Data Centre is auxiliary and outside the ten). Video candidate contract: [VPS_VIDEO_INGEST_CONTRACT_V1.md](docs/VPS_VIDEO_INGEST_CONTRACT_V1.md).
 
-The source lock distinguishes the nine product-source repositories from the tenth supporting conformance organ; the ten-node fusion registry is the complete integration inventory. Data Centre participates in CI and lifecycle conformance verification only; it is not a product runtime or data-plane dependency. This greenfield scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
+The source lock pins nine peer repositories plus this API control-plane repository. `federated-content` is the tenth authoritative organ. Data Centre may supply auxiliary read-only lifecycle/recovery conformance fixtures but is outside the authoritative registry, source-lock peer set and ten-node receiver count. This greenfield scope supersedes older six-, seven- and eight-repository documents; historical files remain audit records, not current architecture.
 
 | Repository | Responsibility | Runtime boundary |
 |---|---|---|
@@ -105,11 +105,11 @@ Prove HMAC and Access authentication, nonce replay rejection, fixed-origin Blogg
 
 # Testagram Central API
 
-This repository is the **central API contract and integration control plane** for all ten Testagram integration nodes (nine core plus one supporting Data Centre repository). It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
+This repository is the **central API contract and integration control plane** for the exact ten authoritative Testagram repositories, including federated-content. Data Centre is auxiliary conformance support outside the ten. It owns the canonical API catalogue, OpenAPI contracts, internal service interfaces, schemas, route maturity, SDKs, versioning and compatibility gates. It is not a product API runtime, gateway, database, VPS service, media store or deployment target.
 
 See [Central API Governance](docs/API_CENTRAL_GOVERNANCE.md) and the machine-readable [API governance registry](contracts/registry/api-governance.json). The only production API runtime remains the Main Cloudflare Worker at `https://api.blueski.top`.
 
-## Historical six-repository baseline (superseded by the nine-core plus one-supporting architecture)
+## Historical six-repository baseline (superseded by the authoritative ten-repository architecture)
 
 The archived six-repository ownership map is [six-repository-architecture.json](contracts/registry/six-repository-architecture.json); it is retained for historical audit only and is not the current roster.
 
