@@ -217,7 +217,7 @@ const expectedPeerPins = {
   "federated-content": ["Trendyzima/federated-content", "99a7d91c7b0c2b7c302d59d35a5ffe8ed564ea9d"],
   "main": ["Trendyzima/blogger-and-GitHub-", "afc7865acf18dfd14069c313fe37f7bf0c083186"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "8f1210f6a626eb8954ce97fc3b79411ee8745393"],
-  "actions-rank": ["Trendyzima/actions-rank", "91d2665b40332b7da771e69815d9e624ecb275b9"],
+  "actions-rank": ["Trendyzima/actions-rank", "29e8b7fd1832996b630a112c437a592b4c241d38"],
   "federation": ["Trendyzima/federation", "220a5b621b5fc7378c829bf98a2a3405fd468bf0"],
   "cdn": ["Trendyzima/cdn-", "8567a0baf1b19813d38c83fe1bd18708c9ec6295"],
   "algorithm": ["Trendyzima/the-algorithm", "0def3c93079285eb1e2771fffe3f2022540f80a0"],
