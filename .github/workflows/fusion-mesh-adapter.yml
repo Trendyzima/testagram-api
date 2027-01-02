@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   node:
-    uses: Trendyzima/actions-rank/.github/workflows/reusable-fusion-check.yml@dcbdfc1a526e456457b215df91faadcee169afe5
+    uses: Trendyzima/actions-rank/.github/workflows/reusable-fusion-check.yml@29e8b7fd1832996b630a112c437a592b4c241d38
     with:
       node_id: api-contracts
       repository: Trendyzima/testagram-api
