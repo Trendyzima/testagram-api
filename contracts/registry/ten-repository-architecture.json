@@ -67,7 +67,7 @@
       "mediaByteCache": false,
       "metadataCache": "public feed/API metadata only with explicit visibility and short TTL",
       "productionRuntimeAuthority": "Trendyzima/blogger-and-GitHub-",
-      "targetRole": "supporting-only edge services; current Worker/D1 deployment is transitional and remains a live dependency until the provider-neutral origin and durable store are deployed."
+      "targetRole": "Primary product runtime, identity and durable data authority: Main Worker and D1 remain canonical; the VPS is a bounded, authenticated Route 1 publishing/continuity executor and never a replacement backend or database."
     },
     "mediaStorage": {
       "binaryProvider": "blogger",
@@ -110,7 +110,7 @@
       "githubTargetRole": "repository webhooks, CI, immutable source pins, contract validation, releases and low-volume batched operations; never the live inbox or per-recipient delivery runtime.",
       "status": "target-not-yet-achieved",
       "migrationConstraint": "Do not claim Cloudflare is supporting-only until direct-origin ActivityPub ingress, delivery, durable outbox and idempotency work with Cloudflare Worker/D1 dependencies disabled.",
-      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging and the separate allowlisted reaction.set.v1 D1 command journal; it is not a general-purpose federation origin or API runtime. Optional outbound ActivityPub relay remains disabled and outside the approved runtime until explicitly authorized."
+      "vpsConstraint": "The temporary VPS remains restricted to bounded video-feed ingestion/staging, the signed Route 1 Blogger publishing relay, and the separately allowlisted D1 command journal; it is not a general-purpose federation origin or API runtime. Optional outbound ActivityPub relay remains disabled and outside the approved runtime until explicitly authorized."
     },
     "instabox_d1_journal": {
       "enabled": false,
@@ -152,6 +152,72 @@
         "blogger.blogs.reconcile.v1",
         "blogger.blog.sync.v1"
       ]
+    },
+    "vps_required_for_route_one": true,
+    "vps_required_for_route_two": false,
+    "bloggerPublishingRoutes": {
+      "routeOne": {
+        "name": "hybrid-main-vps-blogger",
+        "flow": "Blueski Web/Flutter -> Main Worker and Cloudflare D1 admission -> signed Instabox VPS relay -> the member's own Blogger blog -> verified Main D1 receipt and unified feed",
+        "requiresVps": true,
+        "mainOwnsIdentityAuthorizationAndCanonicalReceipt": true,
+        "sharedOperationKey": "Blogger customMetaData.blueskiPublishKey",
+        "directHandoff": "Route 2 is permitted only after a definitive relay failure before Blogger provider contact.",
+        "noHandoffFor": [
+          "Blogger provider quota or rate limit",
+          "ambiguous provider outcome",
+          "provider insert started without a verified receipt"
+        ]
+      },
+      "routeTwo": {
+        "name": "direct-client-blogger",
+        "flow": "Blueski Web/Flutter -> Main identity/ownership admission -> Google identity and Blogger OAuth -> the same member-owned Blogger blog -> verified Main D1 receipt and unified feed",
+        "requiresVps": false,
+        "requiresMainForAdmissionAndCanonicalReconciliation": true,
+        "sharedOperationKey": "Blogger customMetaData.blueskiPublishKey",
+        "noHandoffFor": [
+          "Blogger provider quota or rate limit",
+          "ambiguous provider outcome"
+        ]
+      }
+    },
+    "instabox_blogger_publish_relay": {
+      "enabled": false,
+      "source_implemented": true,
+      "repository": "Trendyzima/Testagram-backend-",
+      "role": "bounded-signed-hybrid-Blogger-publish-relay",
+      "route": "Route 1: Main -> VPS -> member-owned Blogger -> Main receipt",
+      "required_for_route_one": true,
+      "required_for_route_two": false,
+      "authentication": [
+        "dedicated Cloudflare Access service-token pair",
+        "separate HMAC-SHA256 key",
+        "timestamp and one-use nonce over the exact request body digest"
+      ],
+      "state_directory": "/data/blueski-blogger-publish/state",
+      "max_state_files": 10000,
+      "terminal_record_retention_seconds": 2592000,
+      "persistent_state_contains": [
+        "operation_key",
+        "blog_id",
+        "payload_hash",
+        "status",
+        "terminal_post_id",
+        "terminal_post_url",
+        "updated_at"
+      ],
+      "never_persists": [
+        "Blogger access token",
+        "post body",
+        "cookies",
+        "media bytes"
+      ],
+      "writes_d1": false,
+      "authenticates_members": false,
+      "chooses_blog": false,
+      "shared_idempotency": "Blogger customMetaData.blueskiPublishKey",
+      "handoff_policy": "Route 2 only after a definitive pre-provider relay failure; never hand off provider quota or ambiguous outcomes.",
+      "enablement": "Disabled by default until dedicated secrets, private Access policy, VPS configuration and real member-owned Blogger acceptance are verified."
     }
   },
   "repositories": [
@@ -198,7 +264,7 @@
     {
       "id": "video-worker",
       "full_name": "Trendyzima/Testagram-backend-",
-      "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1 and blogger.blogs.reconcile.v1; no general-purpose backend, identity, generic database or media authority"
+      "role": "bounded Blogger video-feed metadata staging, signed Route 1 hybrid Blogger publishing relay, and separately allowlisted D1 command journal; no general-purpose backend, identity, generic database or media authority"
     },
     {
       "id": "federated-content",
