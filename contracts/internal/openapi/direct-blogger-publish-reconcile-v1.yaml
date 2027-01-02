@@ -58,7 +58,10 @@ paths:
         that Blogger was not contacted, or a recorded definitive direct Blogger
         provider quota rejection. Main performs an owner-scoped D1 compare-and-swap
         so a hybrid retry and direct handoff cannot both claim the operation.
-        The request contains no Blogger access token or post content.
+        The request contains no Blogger access token or post content. The direct
+        provider route supports text and links only; it does not support media
+        attachments. Media posts must use the signed Route 1 relay or Blogger's
+        native editor.
       security:
         - TestagramSession: []
       requestBody:
