@@ -224,12 +224,12 @@
     {
       "id": "main",
       "full_name": "Trendyzima/blogger-and-GitHub-",
-      "role": "sole product runtime, frontend, identity, authorization, D1, APIs, publishing, feeds, media lifecycle, production deployment"
+      "role": "sole production runtime, identity/authorization and canonical publishing/feed/D1 authority"
     },
     {
       "id": "flutter",
       "full_name": "Trendyzima/testagram-flutter-client-",
-      "role": "Android/native client; consumes reviewed Main APIs; no backend or media authority"
+      "role": "native client consuming Main APIs, with a direct Route 2 Google/Blogger OAuth publisher that still uses Main admission and receipt reconciliation"
     },
     {
       "id": "api-contracts",
