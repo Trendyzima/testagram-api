@@ -10,6 +10,8 @@ const architecture = JSON.parse(readFileSync("contracts/registry/ten-repository-
 const governance = JSON.parse(readFileSync("contracts/registry/api-governance.json", "utf8"));
 
 test("D1 journal is a private, bounded, allowlisted continuity protocol", () => {
+  assert.match(journal, /version: 1\\.1\\.2/);
+  assert.match(journal, /pending or leased commands/);
   for (const path of [
     "/v1/journal/commands:",
     "/v1/journal/lease:",
