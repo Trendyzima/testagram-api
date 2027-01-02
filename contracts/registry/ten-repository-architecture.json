@@ -356,7 +356,7 @@
       "algorithm",
       "community-notes",
       "video-worker",
-      "data-centre"
+      "federated-content"
     ],
     "authentication": "consumer-isolated HKDF-SHA-256 derived HMAC-SHA-256 over timestamp.event-id.exact-raw-body",
     "bodyLimitBytes": 16384,
