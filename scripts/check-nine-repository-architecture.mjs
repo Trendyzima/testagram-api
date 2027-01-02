@@ -57,12 +57,12 @@ if (candidateRoutes.length) {
   assert.ok(routes.candidateRoutes.sourceRef && routes.candidateRoutes.sourceRef !== routes.sourceRef, "Candidate routes must be pinned to a distinct source commit.");
   assert.ok(candidateRoutes.every((route) => route.status === "candidate" && route.reason && route.reason.length >= 20), "Candidate routes require explicit candidate maturity and release-boundary reasons.");
 }
-assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-" && item.role === "supporting-conformance"), "The tenth Data Centre repository must remain registered as supporting conformance.");
-assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository."), "API governance must not exclude the tenth integrated repository.");
+assert.ok(apiGovernance.repositories.some((item) => item.id === "federated-content" && item.fullName === "Trendyzima/federated-content" && item.role === "federated-content-processing-reference"), "Federated Content must be the tenth authoritative repository.");
+assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten authoritative repositories belong to the Testagram platform, including federated-content; Testagram-data-centre- is auxiliary conformance support outside the ten."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
 assert.equal(apiGovernance.repositories.length, 10);
-assert.ok(apiGovernance.repositories.some((item) => item.id === "data-centre" && item.fullName === "Trendyzima/Testagram-data-centre-"));
+assert.ok(apiGovernance.repositories.some((item) => item.id === "federated-content" && item.fullName === "Trendyzima/federated-content"));
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
@@ -103,7 +103,8 @@ assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzim
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/the-algorithm"));
 assert.ok(architecture.repositories.some((item) => item.full_name === "Trendyzima/communitynotes"));
 assert.deepEqual(architecture.excludedRepositories, []);
-assert.ok(architecture.repositories.some((item) => item.id === "data-centre" && item.full_name === "Trendyzima/Testagram-data-centre-"));
+assert.ok(architecture.repositories.some((item) => item.id === "federated-content" && item.full_name === "Trendyzima/federated-content"));
+assert.ok(architecture.supportingIntegrationRepositories.some((item) => item.full_name === "Trendyzima/Testagram-data-centre-" && item.runtime_boundary.includes("not counted in the ten")));
 assert.ok(!/^  \/api\/video\//m.test(openapi), "retired creator/HLS video routes must not be published");
 assert.ok(openapi.includes("https://api.blueski.top"), "OpenAPI must use the authoritative Main Worker custom domain");
 assert.ok(!openapi.includes("https://api.flixnet.testagram.site"), "retired API hostname must not be published");
@@ -178,7 +179,7 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "data-centre": ["Trendyzima/Testagram-data-centre-", "16220dac2d045825074ac21c0d09651aeff5d5df"],
+  "federated-content": ["Trendyzima/federated-content", "c8aa01fb1c5d4e86fac0848d448089efb54129d9"],
   "main": ["Trendyzima/blogger-and-GitHub-", "14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "54b1021c22469ab7ebca2b9852daa48ae88a9c50"],
   "actions-rank": ["Trendyzima/actions-rank", "218db6d99739b4d870f466ed8b95070320256397"],
@@ -189,10 +190,10 @@ const expectedPeerPins = {
   "video-worker": ["Trendyzima/Testagram-backend-", "b69c4a78512c65c3a8b9eac7e3e636f740a8bb5f"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
-  "Nine peer repositories are pinned, including Data Centre as the tenth integrated non-runtime conformance node.");
-assert.equal(sources.repositories["data-centre"].runtimeAllowed, false);
-assert.equal(sources.repositories["data-centre"].productionDependencyAllowed, false);
-assert.equal(sources.repositories["data-centre"].mediaBytesStoredForProduct, false);
+  "Nine peer repositories are pinned, including federated-content as the tenth authoritative platform organ.");
+assert.equal(sources.repositories["federated-content"].runtimeAllowed, false);
+assert.equal(sources.repositories["federated-content"].productionDependencyAllowed, false);
+assert.equal(sources.repositories["federated-content"].localIdentityAuthority, false);
 for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.equal(sources.repositories[id].fullName, fullName, id + " repository identity drifted");
   assert.equal(sources.repositories[id].ref, ref, id + " must pin the accepted immutable mainline SHA");
