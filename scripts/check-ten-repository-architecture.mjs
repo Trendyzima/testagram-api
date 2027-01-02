@@ -265,6 +265,8 @@ assert.ok(mainSource.sourcePaths.includes("src/page-experience.css"));
 assert.ok(mainSource.sourcePaths.includes("package-lock.json"));
 assert.ok(mainSource.sourcePaths.includes("src/hashtag-discovery.tsx"));
 assert.ok(mainSource.sourcePaths.includes("worker/migrations/20261221_blogger_only_video_reclassification.sql"));
+assert.ok(mainSource.sourcePaths.includes(".github/workflows/deploy.yml"));
+assert.ok(mainSource.sourcePaths.includes("src/video-experience.css"));
 assert.ok(sources.repositories.cdn.sourcePaths.includes("cloudflare/wrangler.toml"));
 assert.ok(mainSource.sourcePaths.includes("tool/test_blogger_dual_route_contract.mjs"));
 assert.equal(flutterSource.ref, expectedPeerPins["flutter-client"][1]);
