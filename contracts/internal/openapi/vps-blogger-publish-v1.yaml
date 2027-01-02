@@ -29,10 +29,13 @@ paths:
         fresh timestamp, one-use nonce and HMAC-SHA256 over the uppercase method, exact path, timestamp, nonce
         and SHA-256 digest of the exact request body.
 
-        Before writing, the VPS completes a paginated Blogger posts.list scan
-        for customMetaData.blueskiPublishKey. One match is reconciled and
-        returned; multiple matches or an incomplete scan fail closed. If no
-        match exists, the VPS makes one insert. For source_post_id, it first
+        Before writing, the VPS uses Blogger's documented labels filter to
+        enumerate the Main-issued tgpub_ publication marker across LIVE, DRAFT
+        and SCHEDULED posts with fetchBodies=false and complete pagination.
+        Every candidate is then checked for the exact marker and the matching
+        customMetaData.blueskiPublishKey operation key. One match is reconciled
+        and returned; multiple matches or an incomplete scan fail closed. If
+        no match exists, the VPS makes one insert. For source_post_id, it first
         checks the exact Main-verified draft, patches that post with the same
         operation key and publishes it in place. The VPS never blindly retries
         an ambiguous provider result. It admits at most four in-flight or queued publish requests and serializes publishing independently from metadata-ingestion jobs; a full queue returns 429 with failureStage=relay before provider contact.
