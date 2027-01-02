@@ -38,13 +38,13 @@
     {
       "id": "main",
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "role": "runtime-provider",
+      "role": "production-runtime-identity-authorization-and-canonical-publishing-authority",
       "apiDirection": "sole production product/runtime authority"
     },
     {
       "id": "flutter",
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "role": "native-client",
+      "role": "native-client-with-direct-route-two-Blogger-publisher",
       "apiDirection": "consumes reviewed Main APIs only"
     },
     {
@@ -86,7 +86,7 @@
     {
       "id": "video-worker",
       "fullName": "Trendyzima/Testagram-backend-",
-      "role": "bounded-video-staging-and-allowlisted-d1-command-journal",
+      "role": "bounded-video-staging-signed-route-one-Blogger-relay-and-allowlisted-d1-command-journal",
       "apiDirection": "private metadata-only Blogger feed worker; Main dispatches Cloudflare Access-authenticated jobs with timestamp and one-use nonce protection, receives manifests, independently verifies candidates and acknowledges durable D1 queueing. A separate loopback-bound source-only journal accepts only reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 command envelopes; Main revalidates current actor, Google subject, Blogger grant and blog ownership, re-fetches canonical member-owned Blogger content, then applies the operation in D1 before acknowledgment. No identity authority, generic SQL, feed database or public API authority."
     },
     {
