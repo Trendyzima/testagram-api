@@ -46,6 +46,14 @@ test("all direct Blogger operations use the current Main API and session auth", 
   assert.equal(new Set(operationIds).size, operationIds.length, "operation IDs must be unique");
 });
 
+test("Route 2 direct Blogger publishing is text-and-links only", () => {
+  assert.match(spec, /direct client route is limited to text and links/);
+  assert.match(spec, /does not accept media attachments/);
+  assert.match(spec, /Media posts use the signed Route 1 VPS relay/);
+  assert.match(operationSection("/api/posts/direct-admit"), /supports text and links only/);
+  assert.match(operationSection("/api/posts/direct-provider-claim"), /does not claim media attachments/);
+});
+
 test("direct route requests never send Blogger credentials or post content to Main", () => {
   const forbidden = /^\\s{16,}(access_token|accessToken|refresh_token|refreshToken|bloggerUrl|destinationUrl|postBody|content):/m;
   for (const path of paths) assert.doesNotMatch(operationSection(path), forbidden, path);
