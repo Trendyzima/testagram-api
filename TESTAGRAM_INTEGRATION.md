@@ -2,9 +2,9 @@
 
 This repository owns canonical API contracts and cross-repository compatibility policy. It does not host a gateway, product runtime, database, identity provider or media origin.
 
-The platform is a **greenfield build across ten integrated repositories**. The canonical ownership model and runtime connections are defined in [NEW_PLATFORM_ARCHITECTURE.md](docs/NEW_PLATFORM_ARCHITECTURE.md).
+The platform is a **greenfield build across exactly ten authoritative integrated repositories**. `Testagram-data-centre-` is auxiliary read-only conformance support outside the ten. The canonical ownership model and runtime connections are defined in [NEW_PLATFORM_ARCHITECTURE.md](docs/NEW_PLATFORM_ARCHITECTURE.md).
 
-## Ten integrated organs
+## Ten authoritative integrated organs
 
 1. `Trendyzima/blogger-and-GitHub-` — sole production webapp, Worker/API, D1 and product-state authority.
 2. `Trendyzima/testagram-flutter-client-` — native Android client consuming reviewed Main APIs.
@@ -15,7 +15,7 @@ The platform is a **greenfield build across ten integrated repositories**. The c
 7. `Trendyzima/the-algorithm` — deterministic ranking research and offline evaluation.
 8. `Trendyzima/communitynotes` — contextual-note methodology and scoring evaluation.
 9. `Trendyzima/Testagram-backend-` — optional bounded metadata-only video-feed discovery/staging worker.
-10. `Trendyzima/Testagram-data-centre-` — new-platform lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance fixtures.
+10. `Trendyzima/federated-content` — Go reference implementation for signed ActivityPub inbox/outbox processing and delivery-state conformance; no independent production runtime or local identity authority.
 
 ## Contract rules
 
