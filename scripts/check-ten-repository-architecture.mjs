@@ -280,6 +280,10 @@ assert.ok(mainSource.sourcePaths.includes("tool/test_blogger_dual_route_contract
 assert.equal(flutterSource.ref, expectedPeerPins["flutter-client"][1]);
 assert.ok(flutterSource.sourcePaths.includes("lib/core/direct_blogger_publisher.dart"));
 assert.ok(flutterSource.sourcePaths.includes("test/core/direct_blogger_publisher_test.dart"));
+assert.equal(sources.repositories["federated-content"].ref, "99a7d91c7b0c2b7c302d59d35a5ffe8ed564ea9d");
+assert.ok(sources.repositories["federated-content"].sourcePaths.includes("go.mod"));
+assert.ok(sources.repositories["federated-content"].sourcePaths.includes("internal/store/store.go"));
+assert.ok(sources.repositories["federated-content"].sourcePaths.includes(".github/workflows/fusion-mesh-adapter.yml"));
 assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal");
 assert.equal(videoWorker.maxScratchTtlSeconds, 14400);
 assert.equal(videoWorker.deleteAfterMainAck, true);
