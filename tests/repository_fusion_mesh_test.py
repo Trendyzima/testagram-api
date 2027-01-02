@@ -18,7 +18,7 @@ EXPECTED = {
     "algorithm": "Trendyzima/the-algorithm",
     "community-notes": "Trendyzima/communitynotes",
     "video-staging": "Trendyzima/Testagram-backend-",
-    "data-centre": "Trendyzima/Testagram-data-centre-",
+    "federated-content": "Trendyzima/federated-content",
 }
 
 class FusionMeshContractTests(unittest.TestCase):
@@ -47,7 +47,7 @@ class FusionMeshContractTests(unittest.TestCase):
         transport = GRAPH["transport"]
         self.assertIn("metadata-only immutable ledger records polled by all ten repositories", transport["notification_delivery"])
         self.assertIn("no cross-repository runtime dispatch", transport["notification_delivery"])
-        self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
+        self.assertEqual(GRAPH["status"], "authoritative-ten-registry-corrected-current-ten-receiver-reconciliation-pending-production-runtime-event-transport-not-implemented")
         self.assertIn("event_id plus SHA-256 canonical event digest", transport["idempotency_key"])
         self.assertIn("immutable", transport["source_reference"])
         self.assertIn("repository-scoped contents: write", transport["permissions"])
@@ -93,15 +93,15 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(receipts["required_receivers"], 10)
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
-        self.assertIn("10-node-controlled-reconciliation-complete", receipts["status"])
-        self.assertIn("Two ten-receiver controlled tests reconciled complete", transport["pull_ledger"]["status"])
+        self.assertIn("legacy ten-receiver receipts predate the authoritative registry correction", receipts["status"])
+        self.assertIn("historical receipt sets used the superseded registry", transport["pull_ledger"]["status"])
         self.assertIn("ten independent repository branches", transport["pull_ledger"]["reconciliation"])
         evidence = receipts["evidence"]
         self.assertEqual(evidence["event_id"], "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57")
         self.assertEqual(evidence["event_digest"], "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6")
         self.assertEqual(evidence["accepted_receipts_observed"], 10)
         self.assertEqual(evidence["required_receipts"], 10)
-        self.assertIn("not production event-transport activation", evidence["note"])
+        self.assertIn("superseded inventory", evidence["note"])
         controlled = transport["pull_ledger"]["controlled_test"]
         self.assertEqual(controlled["accepted_receipts_observed"], 10)
         self.assertTrue(controlled["reconciliation_workflow_run_verified"])
