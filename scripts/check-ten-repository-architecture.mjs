@@ -59,6 +59,10 @@ if (candidateRoutes.length) {
   assert.ok(candidateRoutes.every((route) => route.status === "candidate" && route.reason && route.reason.length >= 20), "Candidate routes require explicit candidate maturity and release-boundary reasons.");
 }
 assert.ok(apiGovernance.repositories.some((item) => item.id === "federated-content" && item.fullName === "Trendyzima/federated-content" && item.role === "federated-content-processing-reference"), "Federated Content must be the tenth authoritative repository.");
+assert.equal(apiGovernance.repositories.find((item) => item.id === "video-worker").role, "bounded-video-staging-signed-route-one-Blogger-relay-and-allowlisted-d1-command-journal");
+assert.equal(apiGovernance.repositories.find((item) => item.id === "flutter").role, "native-client-with-direct-route-two-Blogger-publisher");
+assert.ok(architecture.repositories.find((item) => item.id === "video-worker").role.includes("signed Route 1 hybrid Blogger publishing relay"));
+assert.ok(architecture.repositories.find((item) => item.id === "flutter").role.includes("direct Route 2"));
 assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten authoritative repositories belong to the Testagram platform, including federated-content; Testagram-data-centre- is auxiliary conformance support outside the ten."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
