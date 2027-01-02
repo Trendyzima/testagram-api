@@ -714,7 +714,7 @@ paths:
         - testagramWebSession: []
       responses:
         '200':
-          description: Member identity and member-owned connected Blogger blogs.
+          description: Member identity and member-owned connected Blogger blogs. The `bloggerOnboarding.googleClientId` field is the public Google OAuth web-client ID configured by Main; native Route 2 uses it as the expected Google ID-token audience before requesting the Blogger OAuth scope. It is a public client identifier, never a client secret. `googleSubject` and `googleEmail` are returned only after Main has verified the linked Google identity.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExtensibleObject' }
