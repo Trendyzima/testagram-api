@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Blueski bounded D1 command journal protocol
-  version: 1.1.1
+  version: 1.1.2
   license:
     name: MIT
     identifier: MIT
@@ -276,6 +276,120 @@ paths:
           description: Request body exceeds the bounded limit
         "503":
           description: Snapshot store is not configured
+  /v1/continuity/status:
+    post:
+      operationId: getD1ContinuityStatus
+      summary: Read one resource-scoped D1 continuity state
+      description: Returns only aggregate lifecycle state for the requested D1 resource. It contains no command, actor, feed or account data.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramTimestamp: []
+          TestagramNonce: []
+          TestagramSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [resource]
+              properties:
+                resource:
+                  type: string
+                  enum: [d1.rows_read, d1.rows_written]
+      responses:
+        "200":
+          description: Resource-scoped continuity state
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [resource, state, reason, observed_at]
+                properties:
+                  resource:
+                    type: string
+                    enum: [d1.rows_read, d1.rows_written]
+                  state:
+                    type: string
+                    enum: [unknown, primary, degraded, takeover, recovering]
+                  reason:
+                    type: string
+                  observed_at:
+                    type: integer
+        "400":
+          description: Invalid resource
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "503":
+          description: Continuity lifecycle controller is not configured
+  /v1/continuity/recovery:
+    post:
+      operationId: reportD1ContinuityRecovery
+      summary: Restore one D1 resource after verified recovery
+      description: |
+        Main reports recovery only after the UTC daily window advances, three
+        successful primary D1 probes complete, and all commands present in the
+        drained journal batch have reached terminal acknowledgement. The probes
+        establish availability, not usage counters; this operation must not
+        fabricate authoritative quota-consumption telemetry. Read and write
+        resources recover independently.
+      security:
+        - CloudflareAccessClientId: []
+          CloudflareAccessClientSecret: []
+          TestagramTimestamp: []
+          TestagramNonce: []
+          TestagramSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [resource, window_start, observed_at, healthy_probes, reconciliation_complete]
+              properties:
+                resource:
+                  type: string
+                  enum: [d1.rows_read, d1.rows_written]
+                window_start:
+                  type: integer
+                  description: UTC midnight Unix timestamp for the current daily quota window.
+                observed_at:
+                  type: integer
+                  description: Unix timestamp of the final successful primary probe.
+                healthy_probes:
+                  const: 3
+                reconciliation_complete:
+                  const: true
+      responses:
+        "202":
+          description: Recovery evidence accepted; resource state may have been restored to primary
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [resource, state, restored]
+                properties:
+                  resource:
+                    type: string
+                    enum: [d1.rows_read, d1.rows_written]
+                  state:
+                    type: string
+                    enum: [primary, unchanged]
+                  restored:
+                    type: boolean
+        "400":
+          description: Invalid recovery evidence
+        "401":
+          description: Missing, invalid, expired or replayed authentication
+        "409":
+          description: Recovery evidence rejected
+        "503":
+          description: Continuity lifecycle controller is not configured
   /v1/continuity/quota-signal:
     post:
       operationId: reportD1QuotaSignal
