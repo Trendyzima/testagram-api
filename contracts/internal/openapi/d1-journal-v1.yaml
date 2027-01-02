@@ -307,7 +307,7 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [resource, state, reason, observed_at]
+                required: [resource, state, reason, observed_at, pending_commands, leased_commands]
                 properties:
                   resource:
                     type: string
@@ -319,6 +319,12 @@ paths:
                     type: string
                   observed_at:
                     type: integer
+                  pending_commands:
+                    type: integer
+                    minimum: 0
+                  leased_commands:
+                    type: integer
+                    minimum: 0
         "400":
           description: Invalid resource
         "401":
