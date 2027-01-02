@@ -48,10 +48,10 @@ test("all direct Blogger operations use the current Main API and session auth", 
 
 test("Route 2 direct Blogger publishing is text-and-links only", () => {
   assert.match(spec, /direct client route is limited to text and links/);
-  assert.match(spec, /does not accept media attachments/);
+  assert.match(spec, /does not accept media attachments or drafts/);
   assert.match(spec, /Media posts use the signed Route 1 VPS relay/);
   assert.match(operationSection("/api/posts/direct-admit"), /supports text and links only/);
-  assert.match(operationSection("/api/posts/direct-provider-claim"), /does not claim media attachments/);
+  assert.match(operationSection("/api/posts/direct-provider-claim"), /does not claim media attachments or drafts/);
 });
 
 test("direct route requests never send Blogger credentials or post content to Main", () => {
