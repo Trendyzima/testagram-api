@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "72831cfb3c7bc69788128222a851da068e68ae01",
+      "ref": "afc7865acf18dfd14069c313fe37f7bf0c083186",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -184,7 +184,7 @@
           "Main CI passed on the merged PR head, including typecheck, build, D1 schema validation, automation tests and ten-node service checks.",
           "Main PR #1049 merged the validated public OAuth audience helper and cross-organ /api/me contract test; all PR checks passed.",
           "Main PR #1050 merged as afc7865acf18dfd14069c313fe37f7bf0c083186; the web direct Blogger route now records definitive provider failures, resumes only recorded direct-provider 429s with the same operation key, and returns the original providerAttemptId for safe reconciliation. Main CI, direct-route automation tests, OAuth contracts, fusion adapter and preview build checks passed.",
-          "Main PR #1051 merged as 72831cfb3c7bc69788128222a851da068e68ae01; dual-route publishing and Cloudflare/VPS boundary documentation now matches the implemented Route 1 relay and Route 2 direct client path."
+          "Main PR #1051 merged as afc7865acf18dfd14069c313fe37f7bf0c083186; dual-route publishing and Cloudflare/VPS boundary documentation now matches the implemented Route 1 relay and Route 2 direct client path."
         ],
         "blockers": [
           "No fresh read-only production D1 audit against this SHA is available; the last audit found five missing schema contracts.",
