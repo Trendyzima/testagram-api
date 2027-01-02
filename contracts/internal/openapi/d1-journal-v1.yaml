@@ -393,7 +393,7 @@ paths:
         "401":
           description: Missing, invalid, expired or replayed authentication
         "409":
-          description: Recovery evidence rejected
+          description: Recovery evidence rejected or the durable journal still contains pending or leased commands
         "503":
           description: Continuity lifecycle controller is not configured
   /v1/continuity/quota-signal:
