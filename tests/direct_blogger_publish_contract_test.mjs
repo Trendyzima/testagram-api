@@ -51,7 +51,7 @@ test("Route 2 direct Blogger publishing is text-and-links only", () => {
   assert.match(spec, /direct client route is limited to published text and links/);
   assert.match(spec, /does not accept media attachments or drafts/);
   assert.match(spec, /Media posts use the signed Route 1 VPS relay/);
-  assert.match(operationSection("/api/posts/direct-admit"), /supports text and links only/);
+  assert.match(operationSection("/api/posts/direct-admit"), /supports published text and links only/);
   assert.match(operationSection("/api/posts/direct-provider-claim"), /does not claim media attachments or drafts/);
 });
 
