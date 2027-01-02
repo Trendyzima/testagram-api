@@ -160,7 +160,13 @@
         "src/style.css",
         "src/ProfileAvatarUpload.tsx",
         "src/unified-discovery-mosaic.css",
-        "worker/video-classification.ts"
+        "worker/video-classification.ts",
+        "src/marketplace.tsx",
+        "src/home-discovery.tsx",
+        "src/page-experience.tsx",
+        "worker/migrations/20261211_shared_public_ingestion_topics.sql",
+        "src/trending-discovery.tsx",
+        "worker/migrations/20261211_indexed_public_video_classification.sql"
       ],
       "candidateRef": null,
       "candidateSourcePaths": [],
