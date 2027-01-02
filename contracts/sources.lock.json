@@ -267,7 +267,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "0ef10b3e9f08a4c22d2b6f0cb0a0a14fd5b5f4a2",
+      "ref": "0ef10b3b6b73bdd5281b0b18d36b96f8ffe27a13",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -291,7 +291,7 @@
         "tool/verify_fusion_mesh_node.py",
         "tool/verify_integration_contract.py"
       ],
-      "mainIntegratedRef": "0ef10b3e9f08a4c22d2b6f0cb0a0a14fd5b5f4a2",
+      "mainIntegratedRef": "0ef10b3b6b73bdd5281b0b18d36b96f8ffe27a13",
       "candidateRef": null,
       "candidateSourcePaths": []
     },
