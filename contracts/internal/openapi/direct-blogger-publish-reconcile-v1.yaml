@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Testagram Direct Blogger Publish Receipt Reconciliation
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Owner-authenticated Main endpoint called after the member's client publishes
     directly to Blogger. The request contains only blog ID, post ID and the
@@ -12,7 +12,8 @@ info:
     `customMetaData.blueskiPublishKey` equals the canonical operation key;
     Main verifies the published state through its own linked OAuth grant, then commits the
     canonical publication receipt, blogger_post_owners and blogger_public_posts
-    feed-index rows.
+    feed-index rows. The direct client route is limited to published text and links;
+    it does not accept media attachments or drafts. Media posts and draft creation use the signed Route 1 VPS relay or the creator's Blogger-native editor.
 servers:
   - url: https://api.blueski.top
 paths:
@@ -58,7 +59,8 @@ paths:
         that Blogger was not contacted, or a recorded definitive direct Blogger
         provider quota rejection. Main performs an owner-scoped D1 compare-and-swap
         so a hybrid retry and direct handoff cannot both claim the operation.
-        The request contains no Blogger access token or post content.
+        The request contains no Blogger access token or post content. The direct provider route supports published text and links only; it does not
+        support media attachments or drafts. Media posts and draft creation use the signed Route 1 relay or Blogger's native editor.
       security:
         - TestagramSession: []
       requestBody:
@@ -142,7 +144,7 @@ paths:
         identifier in any definitive provider-failure receipt. If Main cannot
         acknowledge that receipt, the client securely persists the exact receipt
         for same-key replay. The attempt identifier is not a replacement for the
-        canonical operation key. Repeated or ambiguous claims fail closed.
+        canonical operation key. Repeated or ambiguous claims fail closed. This operation does not claim media attachments or drafts; those use the signed Route 1 relay.
       security:
         - TestagramSession: []
       requestBody:
