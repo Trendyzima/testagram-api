@@ -202,7 +202,8 @@
         "accepted_receipts_observed": 10,
         "required_receipts": 10,
         "receipt_branch": "testagram-mesh-acknowledgments",
-        "note": "Historical CI-only receipt evidence used the superseded inventory containing Data Centre and omitting federated-content. It is not evidence of current authoritative ten-node reconciliation or production event transport."
+        "note": "Historical CI-only receipt evidence used the superseded inventory containing Data Centre and omitting federated-content. It is not evidence of current authoritative ten-node reconciliation or production event transport.",
+        "status": "historical-superseded-registry-evidence"
       },
       "additional_controlled_events": [
         {
@@ -241,7 +242,7 @@
         "reconciliation_workflow_run_commit": "3235e265cda795c9bb3b2fb4a2fe53540cbef290",
         "reconciliation_result": {
           "events_checked": 2,
-          "status": "complete",
+          "status": "historical-superseded-registry-evidence",
           "accepted_receipts": 20,
           "missing_nodes": 0,
           "conflicts": 0,
@@ -271,7 +272,8 @@
             }
           ]
         },
-        "note": "Historical receipt set used the superseded inventory with Data Centre instead of federated-content. It is retained for audit only and does not prove current ten-node reconciliation."
+        "note": "Historical receipt set used the superseded inventory with Data Centre instead of federated-content. It is retained for audit only and does not prove current ten-node reconciliation.",
+        "status": "historical-superseded-registry-evidence"
       }
     }
   },
