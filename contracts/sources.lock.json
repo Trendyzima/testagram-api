@@ -373,7 +373,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "19c9159efeee11a148f38dca1ca8212d4e139d19",
+      "ref": "b816738029d842837160de862bec9a0cd96117d4",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".env.example",
@@ -415,8 +415,7 @@
         "scripts/video-e2e-staging-acceptance.py",
         "tests/test_instabox_video_ingest_inspect.py",
         "tests/test_media_forensic_monitor_contract.py",
-        "tests/test_video_ingest_access_contract.py",
-        "tests/test_instabox_storage_refresh_workflow.py"
+        "tests/test_video_ingest_access_contract.py"
       ],
       "integrationMode": "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
@@ -489,7 +488,7 @@
           "Added signed resource-scoped lifecycle status, pending/leased journal reporting, UTC-window recovery, three primary probes and server-enforced empty-journal failback.",
           "Backend PR #822 merged as a6288a2ad84dffe40835bdab138ffb78eeca7bc0; durable VPS journal records now exclude encrypted Blogger refresh grants and retain grants only in process-local transient memory, with safe restart rejection. Backend CI, race tests, Go security and workflow syntax passed.",
           "Backend PR #823 merged as b816738029d842837160de862bec9a0cd96117d4; signed Blogger relay readiness, private ingress checks, bounded storage refresh and manual read-only preflight are integrated. Backend CI, fusion mesh, workflow syntax and read-only inspection passed. Production VPS deployment was not performed.",
-          "Backend PR #825 merged as 19c9159efeee11a148f38dca1ca8212d4e139d19; the wake path now verifies external Cloudflare Access and signed D1-journal ingress, plus the optional Blogger relay readiness path after local stack health. Backend CI, Go security, workflow syntax, fusion mesh and image validation passed; the image publishing job was skipped for the PR and no VPS deployment was performed."
+          "Backend PR #825 merged as 19c9159efeee11a148f38dca1ca8212d4e139d19 with workflow/test-only external D1-journal and optional Blogger-relay readiness verification. No video-ingestion or Blogger relay runtime implementation files changed, so the accepted immutable video-worker implementation source remains Backend PR #823 merge b816738029d842837160de862bec9a0cd96117d4. Backend CI, Go security, workflow syntax, fusion mesh and image validation passed; the image publishing job was skipped for the PR and no VPS deployment was performed."
         ],
         "deployment": "VPS runtime deployment not performed",
         "note": "The D1 journal remains disabled until private ingress, dedicated credentials and staging fault-injection gates are verified. Recovery probes establish availability only, not authoritative quota consumption."
