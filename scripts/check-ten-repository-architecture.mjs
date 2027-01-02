@@ -236,6 +236,17 @@ assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "70ba746b70
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
+const mainSource = sources.repositories.main;
+const flutterSource = sources.repositories["flutter-client"];
+assert.ok(sources.policy.includes("three separately bounded supporting components"));
+assert.ok(sources.policy.includes("Route 1"));
+assert.ok(sources.policy.includes("Route 2"));
+assert.equal(mainSource.ref, expectedPeerPins.main[1]);
+assert.ok(mainSource.sourcePaths.includes("src/blogger-direct.ts"));
+assert.ok(mainSource.sourcePaths.includes("tool/test_blogger_dual_route_contract.mjs"));
+assert.equal(flutterSource.ref, expectedPeerPins["flutter-client"][1]);
+assert.ok(flutterSource.sourcePaths.includes("lib/core/direct_blogger_publisher.dart"));
+assert.ok(flutterSource.sourcePaths.includes("test/core/direct_blogger_publisher_test.dart"));
 assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal");
 assert.equal(videoWorker.maxScratchTtlSeconds, 14400);
 assert.equal(videoWorker.deleteAfterMainAck, true);
