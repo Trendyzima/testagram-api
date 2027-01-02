@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The new Blueski platform contains ten authoritative integrated repositories: this API control-plane repository plus nine pinned peer repositories, including federated-content as the tenth platform organ; Data Centre remains auxiliary conformance support outside the ten. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains three separately bounded supporting components: (1) optional Blogger video-feed metadata ingestion/staging (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment); (2) the signed Route 1 Blogger publishing relay, disabled by default, called only by Main with a dedicated Cloudflare Access service-token pair and separate HMAC-SHA256 signature. It publishes only to the exact member-owned blog already verified by Main, writes no D1, authenticates no members and persists only bounded idempotency/terminal receipt state (10,000 files; 30-day terminal retention), never access tokens, post bodies, cookies or media bytes; and (3) a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 (24-hour command TTL, 16 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The D1 journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. Route 2 lets the client call the same member-owned Blogger API directly using Google identity and Blogger OAuth, bypassing the VPS only after a definitive pre-provider Route 1 relay failure; it still requires Main admission and canonical D1 receipt reconciliation and never bypasses Blogger provider quota or ambiguous provider outcomes. Main alone owns new-platform identity, authorization, canonical D1 publication ledger, feeds, media catalogue and deployment; each member's Blogger remains that member's durable publishing origin. The VPS is not a general-purpose backend, identity authority, generic database, permanent media origin or federation runtime. The federation source pin covers portable protocol primitives; federated-content separately pins inbox/outbox processing reference implementation and conformance. Neither is an independent production runtime. Source refs identify exact merged code for cross-repository contract validation; they do not assert production deployment or live-provider acceptance. Per-repository sourceVerification records keep code CI, QA, image publication, and production operational acceptance separate.",
+  "policy": "The new Blueski platform contains ten authoritative integrated repositories: this API control-plane repository plus nine pinned peer repositories, including federated-content as the tenth platform organ; Data Centre remains auxiliary conformance support outside the ten. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains three separately bounded supporting components: (1) optional Blogger video-feed metadata ingestion/staging (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment); (2) the signed Route 1 Blogger publishing relay, disabled by default, called only by Main with a dedicated Cloudflare Access service-token pair and separate HMAC-SHA256 signature. It publishes only to the exact member-owned blog already verified by Main, writes no D1, authenticates no members and persists only bounded idempotency/terminal receipt state (10,000 files; 30-day terminal retention), never access tokens, post bodies, cookies or media bytes; and (3) a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 (24-hour command TTL, 16 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The D1 journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. Route 2 lets the client call the same member-owned Blogger API directly using Google identity and Blogger OAuth, bypassing the VPS after a definitive pre-provider Route 1 relay failure; after a direct Blogger 429, the user may retry the same operation only after the shared provider quota window recovers. It still requires Main admission and canonical D1 receipt reconciliation and never bypasses Blogger provider quota or ambiguous provider outcomes. Main alone owns new-platform identity, authorization, canonical D1 publication ledger, feeds, media catalogue and deployment; each member's Blogger remains that member's durable publishing origin. The VPS is not a general-purpose backend, identity authority, generic database, permanent media origin or federation runtime. The federation source pin covers portable protocol primitives; federated-content separately pins inbox/outbox processing reference implementation and conformance. Neither is an independent production runtime. Source refs identify exact merged code for cross-repository contract validation; they do not assert production deployment or live-provider acceptance. Per-repository sourceVerification records keep code CI, QA, image publication, and production operational acceptance separate.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -267,7 +267,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "91d2665b40332b7da771e69815d9e624ecb275b9",
+      "ref": "29e8b7fd1832996b630a112c437a592b4c241d38",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -373,9 +373,10 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "3216b906c30770f1c45d1fc35602472cc3ae8adf",
+      "ref": "236357146d41732ad4aea0166ea1fabc315bb6fa",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
+        ".env.example",
         ".github/workflows/blueski-mesh-push.yml",
         ".github/workflows/ci.yml",
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -398,6 +399,8 @@
         "cmd/d1-journal/snapshots_test.go",
         "cmd/video-feed-ingest/Dockerfile",
         "cmd/video-feed-ingest/README.md",
+        "cmd/video-feed-ingest/blogger_publish.go",
+        "cmd/video-feed-ingest/blogger_publish_test.go",
         "cmd/video-feed-ingest/federation_relay_integration_test.go",
         "cmd/video-feed-ingest/main.go",
         "cmd/video-feed-ingest/main_test.go",
@@ -406,14 +409,13 @@
         "docker-compose.yml",
         "go.mod",
         "go.sum",
+        "internal/quota/lifecycle.go",
+        "internal/quota/lifecycle_test.go",
         "migrations/20261231_social_reply_idempotency.sql",
         "scripts/video-e2e-staging-acceptance.py",
-        "tests/test_media_forensic_monitor_contract.py",
-        "tests/test_video_ingest_access_contract.py",
         "tests/test_instabox_video_ingest_inspect.py",
-        ".env.example",
-        "cmd/video-feed-ingest/blogger_publish.go",
-        "cmd/video-feed-ingest/blogger_publish_test.go"
+        "tests/test_media_forensic_monitor_contract.py",
+        "tests/test_video_ingest_access_contract.py"
       ],
       "integrationMode": "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
@@ -450,7 +452,8 @@
           "apply the dedicated D1 command-ledger migration",
           "configure the Access-protected private ingest.blueski.top /v1/journal path to the loopback-bound continuity gateway; preserve the existing video-ingestion route; keep the journal on the dedicated internal Docker network",
           "verify the account-specific D1 write-capacity error classifier",
-          "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging"
+          "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging",
+          "verify authenticated status and recovery endpoints, empty-journal failback guard, and three-probe recovery in staging"
         ],
         "maxNonces": 2000,
         "nonceRetentionSeconds": 600,
@@ -461,20 +464,31 @@
           "timestamp and one-use nonce",
           "HMAC-SHA256 signature over canonical method, exact path, timestamp, nonce and exact body digest"
         ],
-        "note": "The journal binds to loopback by default. Root Compose may explicitly enable private-network binding only on the internal d1-journal-private Docker network, with no host-published journal port and only the continuity gateway attached. Cloudflare Access path routing targets the gateway, not the journal. The journal remains disabled until private ingress and quota gates are verified."
+        "note": "The journal binds to loopback by default. Root Compose may explicitly enable private-network binding only on the internal d1-journal-private Docker network, with no host-published journal port and only the continuity gateway attached. Cloudflare Access path routing targets the gateway, not the journal. The journal remains disabled until private ingress and quota gates are verified.",
+        "continuityStatusEndpoint": "POST /v1/continuity/status",
+        "verifiedRecoveryEndpoint": "POST /v1/continuity/recovery",
+        "failbackRequirements": [
+          "the UTC daily quota window has advanced",
+          "three successful primary D1 probes for the resource",
+          "zero pending and zero leased VPS journal commands",
+          "read and write quota resources recover independently"
+        ],
+        "probeEvidence": "availability evidence only; never fabricate authoritative quota usage counters"
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-vps-route-one-config-documentation-ci-passed-production-relay-disabled",
+        "status": "merged-d1-continuity-lifecycle-and-verified-failback-ci-passed",
         "evidence": [
           "Backend CI, Go security and workflow syntax passed on the merged VPS line",
           "go test -race ./cmd/video-feed-ingest/... passed, including atomic two-instance claim and lost-response reconciliation tests",
           "go vet ./cmd/video-feed-ingest/... passed",
           "VPS continuity image validation passed; PR validation did not deploy the image",
-          "VPS PR #817 merged as 3216b906c30770f1c45d1fc35602472cc3ae8adf; README now states Route 1 requires the signed relay while activation remains gated on private credentials, Access/tunnel configuration and real Blogger acceptance. All backend CI, workflow syntax, Go security, video-boundary and fusion-mesh checks passed."
+          "VPS PR #817 merged as 3216b906c30770f1c45d1fc35602472cc3ae8adf; README now states Route 1 requires the signed relay while activation remains gated on private credentials, Access/tunnel configuration and real Blogger acceptance. All backend CI, workflow syntax, Go security, video-boundary and fusion-mesh checks passed.",
+          "Backend PR #819 merged as 236357146d41732ad4aea0166ea1fabc315bb6fa; Backend CI, race tests, vet, build, changed-file gofmt, D1 journal access-contract tests, Go security scan, workflow syntax and fusion-mesh checks passed.",
+          "Added signed resource-scoped lifecycle status, pending/leased journal reporting, UTC-window recovery, three primary probes and server-enforced empty-journal failback."
         ],
         "deployment": "VPS runtime deployment not performed",
-        "note": "Image validation and unit tests are not live member-owned Blogger acceptance; Route 1 remains disabled until dedicated Access/HMAC configuration and a real Blogger-account acceptance test."
+        "note": "The D1 journal remains disabled until private ingress, dedicated credentials and staging fault-injection gates are verified. Recovery probes establish availability only, not authoritative quota consumption."
       },
       "bloggerPublishRelay": {
         "enabledByDefault": false,
