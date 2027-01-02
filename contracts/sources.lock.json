@@ -535,7 +535,7 @@
   "auxiliaryRepositories": [
     {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "814e78c781203e609392b268672caac987c7eaa2",
+      "ref": "74d19fe6ee28593bfca5b00ea6e0a78058f16912",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
         "README.md",

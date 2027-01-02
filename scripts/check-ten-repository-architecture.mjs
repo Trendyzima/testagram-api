@@ -244,7 +244,7 @@ const mainSource = sources.repositories.main;
 const flutterSource = sources.repositories["flutter-client"];
 const dataCentreSupport = sources.auxiliaryRepositories[0];
 assert.equal(dataCentreSupport.fullName, "Trendyzima/Testagram-data-centre-");
-assert.equal(dataCentreSupport.ref, "814e78c781203e609392b268672caac987c7eaa2");
+assert.equal(dataCentreSupport.ref, "74d19fe6ee28593bfca5b00ea6e0a78058f16912");
 assert.equal(dataCentreSupport.countsAsMeshNode, false);
 assert.equal(dataCentreSupport.runtimeAllowed, false);
 assert.equal(dataCentreSupport.productionDependencyAllowed, false);
