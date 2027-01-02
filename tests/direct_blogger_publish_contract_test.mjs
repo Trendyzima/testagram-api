@@ -48,6 +48,14 @@ test("direct route requests never send Blogger credentials or post content to Ma
   assert.equal(responseSchema.$id, "https://api.blueski.top/contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json");
 });
 
+test("resuming a provider-started direct admission returns the original fenced attempt ID", () => {
+  const admission = operationSection("/api/posts/direct-admit");
+  assert.match(admission, /providerStarted:\s*\ntype: boolean/);
+  assert.match(admission, /providerAttemptId:\s*\ntype: string/);
+  assert.ok(admission.includes("pattern: '" + attemptPattern + "'"));
+  assert.match(admission, /if:\s*\n\s*properties:\s*\n\s*providerStarted:\s*\n\s*const: true[\s\S]*then:\s*\n\s*required: \[providerAttemptId\]/);
+});
+
 test("Main-issued providerAttemptId is required in the successful claim response", () => {
   const claim = operationSection("/api/posts/direct-provider-claim");
   assert.match(claim, /required: \[claimed, providerStarted, publishStatus, route, providerAttemptId\]/);
@@ -65,5 +73,5 @@ test("definitive provider-failure receipts are fenced by the exact attempt ID", 
 test("the OpenAPI document has one security schema and no corruption inside regex patterns", () => {
   assert.equal((spec.match(/^    TestagramSession:$/gm) || []).length, 1);
   assert.doesNotMatch(spec, /pattern:[^\n]*\n\s+TestagramSession:/);
-  assert.equal((spec.match(/pattern:/g) || []).length, 11);
+  assert.equal((spec.match(/pattern:/g) || []).length, 12);
 });
