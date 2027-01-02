@@ -13,8 +13,7 @@ info:
     Main verifies the published state through its own linked OAuth grant, then commits the
     canonical publication receipt, blogger_post_owners and blogger_public_posts
     feed-index rows. The direct client route is limited to published text and links;
-    it does not accept media attachments or drafts. Media posts and draft creation
-    use the signed Route 1 VPS relay or the creator's Blogger-native editor.
+    it does not accept media attachments or drafts. Media posts and draft creation use the signed Route 1 VPS relay or the creator's Blogger-native editor.
 servers:
   - url: https://api.blueski.top
 paths:
