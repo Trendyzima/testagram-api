@@ -94,7 +94,7 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertIn("same event_id and event_digest", receipts["acceptance"])
         self.assertIn("only its own repository-scoped acknowledgment", receipts["permissions"])
         self.assertIn("legacy ten-receiver receipts predate the authoritative registry correction", receipts["status"])
-        self.assertIn("historical receipt sets used the superseded registry", transport["pull_ledger"]["status"])
+        self.assertIn("superseded Data Centre inventory", transport["pull_ledger"]["status"])
         self.assertIn("ten independent repository branches", transport["pull_ledger"]["reconciliation"])
         evidence = receipts["evidence"]
         self.assertEqual(evidence["event_id"], "f3b9c1a4-7e26-4d85-9a31-6c0e2f8b4d57")
@@ -117,11 +117,11 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(reconciliation["pending_events"], 0)
         self.assertEqual(reconciliation["unverified_events"], 0)
         self.assertEqual(len(reconciliation["event_results"]), 2)
-        self.assertTrue(all(event["accepted_receipts"] == 10 and event["expected_receivers"] == 10 and event["status"] == "complete" for event in reconciliation["event_results"]))
+        self.assertTrue(all(event["accepted_receipts"] == 10 and event["expected_receivers"] == 10 and event["status"] == "historical-superseded-registry-evidence" for event in reconciliation["event_results"]))
         self.assertEqual(len(receipts["additional_controlled_events"]), 1)
         self.assertEqual(receipts["additional_controlled_events"][0]["accepted_receipts_observed"], 10)
         self.assertIn("retention/archival acceptance", transport["pull_ledger"]["status"])
-        self.assertEqual(GRAPH["status"], "ci-control-plane-active-runtime-event-transport-not-implemented")
+        self.assertEqual(GRAPH["status"], "authoritative-ten-registry-corrected-current-ten-receiver-reconciliation-pending-production-runtime-event-transport-not-implemented")
 
     def test_media_and_research_boundaries_are_preserved(self):
         serialized = json.dumps(GRAPH).lower()
