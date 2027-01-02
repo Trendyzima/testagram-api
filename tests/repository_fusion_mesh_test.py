@@ -105,10 +105,11 @@ class FusionMeshContractTests(unittest.TestCase):
         controlled = transport["pull_ledger"]["controlled_test"]
         self.assertEqual(controlled["accepted_receipts_observed"], 10)
         self.assertTrue(controlled["reconciliation_workflow_run_verified"])
+        self.assertEqual(controlled["status"], "historical-superseded-registry-evidence")
         self.assertEqual(controlled["reconciliation_workflow_run_id"], 51633000014)
         self.assertEqual(controlled["reconciliation_workflow_run_commit"], "3235e265cda795c9bb3b2fb4a2fe53540cbef290")
         reconciliation = controlled["reconciliation_result"]
-        self.assertEqual(reconciliation["status"], "complete")
+        self.assertEqual(reconciliation["status"], "historical-superseded-registry-evidence")
         self.assertEqual(reconciliation["events_checked"], 2)
         self.assertEqual(reconciliation["accepted_receipts"], 20)
         self.assertEqual(reconciliation["missing_nodes"], 0)
