@@ -217,12 +217,12 @@ const expectedPeerPins = {
   "federated-content": ["Trendyzima/federated-content", "99a7d91c7b0c2b7c302d59d35a5ffe8ed564ea9d"],
   "main": ["Trendyzima/blogger-and-GitHub-", "afc7865acf18dfd14069c313fe37f7bf0c083186"],
   "flutter-client": ["Trendyzima/testagram-flutter-client-", "8f1210f6a626eb8954ce97fc3b79411ee8745393"],
-  "actions-rank": ["Trendyzima/actions-rank", "29e8b7fd1832996b630a112c437a592b4c241d38"],
+  "actions-rank": ["Trendyzima/actions-rank", "dcbdfc1a526e456457b215df91faadcee169afe5"],
   "federation": ["Trendyzima/federation", "220a5b621b5fc7378c829bf98a2a3405fd468bf0"],
   "cdn": ["Trendyzima/cdn-", "8567a0baf1b19813d38c83fe1bd18708c9ec6295"],
   "algorithm": ["Trendyzima/the-algorithm", "0def3c93079285eb1e2771fffe3f2022540f80a0"],
   "community-notes": ["Trendyzima/communitynotes", "099a5a58ead7e20b9e87a99f58983372683535fc"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "236357146d41732ad4aea0166ea1fabc315bb6fa"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "b816738029d842837160de862bec9a0cd96117d4"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including federated-content as the tenth authoritative platform organ.");
@@ -235,7 +235,7 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
-assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "70ba746b707f33ac78707432236997890387ac41",
+assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "dcbdfc1a526e456457b215df91faadcee169afe5",
   "Main's Actions Rank integration must match the current v123 integrated mainline ref");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
