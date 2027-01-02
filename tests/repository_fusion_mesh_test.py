@@ -27,6 +27,15 @@ class FusionMeshContractTests(unittest.TestCase):
         self.assertEqual(nodes, EXPECTED)
         self.assertEqual(len(GRAPH["nodes"]), 10)
 
+    def test_ten_organ_matrix_excludes_auxiliary_data_centre(self):
+        matrix = (ROOT / "contracts/registry/ten-organ-fusion-matrix.md").read_text()
+        legacy = json.loads((ROOT / "contracts/registry/nine-repository-architecture.json").read_text())
+        self.assertIn("| Federated Content — `federated-content` |", matrix)
+        self.assertNotIn("| Data Centre — `Testagram-data-centre-` |", matrix)
+        self.assertIn("Auxiliary conformance support outside the ten", matrix)
+        self.assertFalse(legacy["authoritative_membership"])
+        self.assertEqual(legacy["superseded_by"], "contracts/registry/repository-fusion-mesh-v1.json")
+
     def test_every_node_is_connected(self):
         edges = GRAPH["edges"]
         connected = {edge[key] for edge in edges for key in ("from", "to")}
