@@ -51,7 +51,7 @@
     {
       "id": "video-staging",
       "repository": "Trendyzima/Testagram-backend-",
-      "role": "bounded-temporary-video-feed-ingestion-and-staging-only"
+      "role": "bounded-video-feed-ingestion-and-staging-plus-signed-route-one-blogger-publish-relay-and-allowlisted-continuity"
     },
     {
       "id": "federated-content",
@@ -288,7 +288,10 @@
     "Algorithm and Community Notes outputs are offline research/evaluation inputs; Main owns live product decisions and state.",
     "The repository fusion mesh is a CI control plane, not a production runtime event bus; runtime events require a separately reviewed Main-owned transport.",
     "Data Centre is the tenth supporting integration node, not a product runtime, identity authority, database, durable media origin, or public API.",
-    "Data Centre source is consumed only through reviewed immutable pins and read-only CI checks; compatible runtime behavior must be implemented by Main under the approved Cloudflare/Blogger architecture."
+    "Data Centre source is consumed only through reviewed immutable pins and read-only CI checks; compatible runtime behavior must be implemented by Main under the approved Cloudflare/Blogger architecture.",
+    "Route 1 publishing uses a dedicated signed private HTTPS request/receipt contract between Main and the VPS; it is not carried by the CI fusion mesh.",
+    "Route 2 publishing is a direct client-to-member-owned-Blogger path and does not require the VPS; both routes share one operation key and Main's canonical receipt.",
+    "The VPS is required for Route 1 but never becomes the product API, identity authority, authorization authority, D1 database or permanent media origin."
   ],
   "cache_contracts": {
     "shared_public_aggregate_cache": {
