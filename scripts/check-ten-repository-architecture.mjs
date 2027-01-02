@@ -242,6 +242,14 @@ assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3
 const videoWorker = sources.repositories["video-worker"];
 const mainSource = sources.repositories.main;
 const flutterSource = sources.repositories["flutter-client"];
+const dataCentreSupport = sources.auxiliaryRepositories[0];
+assert.equal(dataCentreSupport.fullName, "Trendyzima/Testagram-data-centre-");
+assert.equal(dataCentreSupport.ref, "814e78c781203e609392b268672caac987c7eaa2");
+assert.equal(dataCentreSupport.countsAsMeshNode, false);
+assert.equal(dataCentreSupport.runtimeAllowed, false);
+assert.equal(dataCentreSupport.productionDependencyAllowed, false);
+assert.ok(dataCentreSupport.sourcePaths.includes("docs/DATA_CENTRE_INTEGRATION.md"));
+assert.ok(!dataCentreSupport.sourcePaths.includes(".github/workflows/fusion-mesh-adapter.yml"));
 assert.ok(sources.policy.includes("three separately bounded supporting components"));
 assert.ok(sources.policy.includes("Route 1"));
 assert.ok(sources.policy.includes("Route 2"));
