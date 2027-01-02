@@ -171,7 +171,9 @@
         "src/page-experience.css",
         "package-lock.json",
         "src/hashtag-discovery.tsx",
-        "worker/migrations/20261221_blogger_only_video_reclassification.sql"
+        "worker/migrations/20261221_blogger_only_video_reclassification.sql",
+        ".github/workflows/deploy.yml",
+        "src/video-experience.css"
       ],
       "candidateRef": null,
       "candidateSourcePaths": [],
