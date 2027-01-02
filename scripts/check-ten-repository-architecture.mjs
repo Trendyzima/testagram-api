@@ -222,7 +222,7 @@ const expectedPeerPins = {
   "cdn": ["Trendyzima/cdn-", "8567a0baf1b19813d38c83fe1bd18708c9ec6295"],
   "algorithm": ["Trendyzima/the-algorithm", "0def3c93079285eb1e2771fffe3f2022540f80a0"],
   "community-notes": ["Trendyzima/communitynotes", "099a5a58ead7e20b9e87a99f58983372683535fc"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "3216b906c30770f1c45d1fc35602472cc3ae8adf"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "236357146d41732ad4aea0166ea1fabc315bb6fa"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including federated-content as the tenth authoritative platform organ.");
