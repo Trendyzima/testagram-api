@@ -211,14 +211,14 @@ assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow req
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
   "federated-content": ["Trendyzima/federated-content", "c8aa01fb1c5d4e86fac0848d448089efb54129d9"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "3727444e34ec36e31aacc5cbab04ee2680b0d32a"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "8766475949841eaef9f9e1b3da60e3de10c34b50"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "cca732240899f7ce04e919888bb2a2889ba64d80"],
   "actions-rank": ["Trendyzima/actions-rank", "91d2665b40332b7da771e69815d9e624ecb275b9"],
   "federation": ["Trendyzima/federation", "220a5b621b5fc7378c829bf98a2a3405fd468bf0"],
   "cdn": ["Trendyzima/cdn-", "8567a0baf1b19813d38c83fe1bd18708c9ec6295"],
   "algorithm": ["Trendyzima/the-algorithm", "0def3c93079285eb1e2771fffe3f2022540f80a0"],
   "community-notes": ["Trendyzima/communitynotes", "099a5a58ead7e20b9e87a99f58983372683535fc"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "1b87c9c3225237c21d370110f62b36083815671f"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "ca33bd8c350525645b6ecb21382deb1a3dad38f6"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including federated-content as the tenth authoritative platform organ.");
@@ -243,6 +243,13 @@ assert.equal(videoWorker.defaultSpoolMaxBytes, 10485760);
 assert.equal(videoWorker.defaultSpoolMaxFiles, 100);
 assert.equal(videoWorker.mediaBytesDownloaded, false);
 assert.equal(videoWorker.persistentStateAllowed, false);
+assert.ok(videoWorker.integrationMode.includes("signed-blogger-publish-relay"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/blogger_publish.go"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/blogger_publish_test.go"));
+assert.ok(videoWorker.sourcePaths.includes(".env.example"));
+assert.ok(videoWorker.bloggerPublishRelay.neverPersists.includes("Blogger access token"));
+assert.ok(videoWorker.bloggerPublishRelay.neverPersists.includes("post body"));
+assert.equal(videoWorker.bloggerPublishRelay.enabledByDefault, false);
 assert.equal(videoWorker.publicApiAllowed, false);
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
