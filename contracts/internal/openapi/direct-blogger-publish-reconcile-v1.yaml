@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Testagram Direct Blogger Publish Receipt Reconciliation
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Owner-authenticated Main endpoint called after the member's client publishes
     directly to Blogger. The request contains only blog ID, post ID and the
@@ -96,9 +96,365 @@ paths:
                     const: direct
                   providerStarted:
                     type: boolean
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}        "400":
+          description: Invalid blog or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching canonical publication operation exists
+        "409":
+          description: Another route owns the operation or its provider outcome is ambiguous
+        "413":
+          description: Admission request exceeds the bounded request size
+        "429":
+          description: Main direct-route admission is rate limited; retry only with the same operation key
+  /api/posts/direct-provider-claim:
+    post:
+      operationId: claimDirectBloggerProviderInsert
+      summary: Obtain the one-time D1 claim immediately before direct Blogger insertion
+      description: |
+        Main atomically changes an admitted direct operation to the provider-started
+        state and returns a Main-issued providerAttemptId. The client retains that
+        identifier for the lifetime of the provider attempt and includes the same
+        identifier in any definitive provider-failure receipt. If Main cannot
+        acknowledge that receipt, the client securely persists the exact receipt
+        for same-key replay. The attempt identifier is not a replacement for the
+        canonical operation key. Repeated or ambiguous claims fail closed.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}$'
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
+      responses:
+        "200":
+          description: Main granted the one-time provider insert claim
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [claimed, providerStarted, publishStatus, route, providerAttemptId]
+                properties:
+                  claimed:
+                    const: true
+                  providerStarted:
+                    const: true
+                  publishStatus:
+                    const: processing
+                  route:
+                    const: direct
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
+        "400":
+          description: Invalid blog or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching direct operation exists
+        "409":
+          description: Provider claim was already consumed or the operation is ambiguous
+        "413":
+          description: Claim request exceeds the bounded request size
+  /api/posts/direct-provider-failure:
+    post:
+      operationId: recordDirectBloggerProviderFailure
+      summary: Record a definitive Blogger provider rejection against the direct operation
+      description: |
+        This receipt is accepted only after Main granted the one-time provider
+        insert claim and Blogger returned a definitive 4xx rejection other than
+        408. The receipt must carry the exact Main-issued providerAttemptId for the
+        active attempt. It never converts a timeout or ambiguous provider result
+        into a retryable failure. Main retains the canonical operation key and D1 state.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey, providerStatus, providerAttemptId]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}$'
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
+                providerAttemptId:
+                  type: string
+                  minLength: 32
+                  maxLength: 64
+                  pattern: '^[A-Za-z0-9_-]{32,64}$'
+                providerStatus:
+                  type: integer
+                  minimum: 400
+                  maximum: 499
+                  not:
+                    const: 408
+                providerErrorCode:
+                  type: string
+                  maxLength: 80
+                  pattern: '^[A-Za-z0-9_.-]{1,80}$'
+      responses:
+        "200":
+          description: Definitive provider rejection was recorded idempotently
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [recorded, publishStatus, route, failureStage, upstreamStatus, providerAttemptId]
+                properties:
+                  recorded:
+                    const: true
+                  publishStatus:
+                    const: failed
+                  route:
+                    const: direct
+                  failureStage:
+                    const: provider
+                  upstreamStatus:
+                    type: integer
+                    minimum: 400
+                    maximum: 499
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
+        "400":
+          description: Provider response is not a definitive retryable rejection
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching direct operation exists
+        "409":
+          description: Provider attempt ID is stale, the operation is no longer provider-started, or publication already succeeded
+        "413":
+          description: Failure receipt exceeds the bounded request size
+components:
+  securitySchemes:
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+                    description: |
+                      Returned only when providerStarted is true. This is the
+                      original Main-issued attempt identity and must be reused
+                      for a definitive provider-failure receipt; never claim a
+                      second provider attempt while the first is ambiguous.
                   publishMarker:
                     type: string
-                    pattern: '^tgpub_[A-Za-z0-9_-]{32}$'
+                    pattern: '^tgpub_[A-Za-z0-9_-]{32}        "400":
+          description: Invalid blog or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching canonical publication operation exists
+        "409":
+          description: Another route owns the operation or its provider outcome is ambiguous
+        "413":
+          description: Admission request exceeds the bounded request size
+        "429":
+          description: Main direct-route admission is rate limited; retry only with the same operation key
+  /api/posts/direct-provider-claim:
+    post:
+      operationId: claimDirectBloggerProviderInsert
+      summary: Obtain the one-time D1 claim immediately before direct Blogger insertion
+      description: |
+        Main atomically changes an admitted direct operation to the provider-started
+        state and returns a Main-issued providerAttemptId. The client retains that
+        identifier for the lifetime of the provider attempt and includes the same
+        identifier in any definitive provider-failure receipt. If Main cannot
+        acknowledge that receipt, the client securely persists the exact receipt
+        for same-key replay. The attempt identifier is not a replacement for the
+        canonical operation key. Repeated or ambiguous claims fail closed.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}$'
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
+      responses:
+        "200":
+          description: Main granted the one-time provider insert claim
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [claimed, providerStarted, publishStatus, route, providerAttemptId]
+                properties:
+                  claimed:
+                    const: true
+                  providerStarted:
+                    const: true
+                  publishStatus:
+                    const: processing
+                  route:
+                    const: direct
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
+        "400":
+          description: Invalid blog or operation identity
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching direct operation exists
+        "409":
+          description: Provider claim was already consumed or the operation is ambiguous
+        "413":
+          description: Claim request exceeds the bounded request size
+  /api/posts/direct-provider-failure:
+    post:
+      operationId: recordDirectBloggerProviderFailure
+      summary: Record a definitive Blogger provider rejection against the direct operation
+      description: |
+        This receipt is accepted only after Main granted the one-time provider
+        insert claim and Blogger returned a definitive 4xx rejection other than
+        408. The receipt must carry the exact Main-issued providerAttemptId for the
+        active attempt. It never converts a timeout or ambiguous provider result
+        into a retryable failure. Main retains the canonical operation key and D1 state.
+      security:
+        - TestagramSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [blogId, idempotencyKey, providerStatus, providerAttemptId]
+              properties:
+                blogId:
+                  type: string
+                  pattern: '^[0-9]{5,30}$'
+                idempotencyKey:
+                  type: string
+                  minLength: 16
+                  maxLength: 128
+                  pattern: '^[A-Za-z0-9_-]{16,128}$'
+                providerAttemptId:
+                  type: string
+                  minLength: 32
+                  maxLength: 64
+                  pattern: '^[A-Za-z0-9_-]{32,64}$'
+                providerStatus:
+                  type: integer
+                  minimum: 400
+                  maximum: 499
+                  not:
+                    const: 408
+                providerErrorCode:
+                  type: string
+                  maxLength: 80
+                  pattern: '^[A-Za-z0-9_.-]{1,80}$'
+      responses:
+        "200":
+          description: Definitive provider rejection was recorded idempotently
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [recorded, publishStatus, route, failureStage, upstreamStatus, providerAttemptId]
+                properties:
+                  recorded:
+                    const: true
+                  publishStatus:
+                    const: failed
+                  route:
+                    const: direct
+                  failureStage:
+                    const: provider
+                  upstreamStatus:
+                    type: integer
+                    minimum: 400
+                    maximum: 499
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
+        "400":
+          description: Provider response is not a definitive retryable rejection
+        "401":
+          description: Testagram session is missing or invalid
+        "403":
+          description: Blog is not connected with writable member ownership
+        "404":
+          description: No matching direct operation exists
+        "409":
+          description: Provider attempt ID is stale, the operation is no longer provider-started, or publication already succeeded
+        "413":
+          description: Failure receipt exceeds the bounded request size
+components:
+  securitySchemes:
+    TestagramSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+                allOf:
+                  - if:
+                      properties:
+                        providerStarted:
+                          const: true
+                      required: [providerStarted]
+                    then:
+                      required: [providerAttemptId]
         "400":
           description: Invalid blog or operation identity
         "401":
