@@ -29,6 +29,12 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /D1JournalBloggerBlogsReconcileCommand/);
   assert.match(journal, /D1PublicSnapshotPutRequest/);
   assert.match(journal, /D1QuotaSignalRequest/);
+  assert.ok(journal.includes("/v1/continuity/status:"), "resource-scoped lifecycle status must be contracted");
+  assert.ok(journal.includes("/v1/continuity/recovery:"), "verified D1 failback must be contracted");
+  assert.match(journal, /pending_commands/);
+  assert.match(journal, /leased_commands/);
+  assert.match(journal, /healthy_probes/);
+  assert.match(journal, /reconciliation_complete/);
   assert.match(journal, /encrypted_refresh_token/);
   assert.match(journal, /maximum 24-hour command lifetime/);
   assert.match(journal, /64 KiB request bodies/);
@@ -44,7 +50,7 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /X-Testagram-Signature/);
   assert.match(journal, /exact request body/);
   assert.match(journal, /TestagramSignature/);
-  assert.equal((journal.match(/TestagramSignature: \[\]/g) || []).length, 6,
+  assert.equal((journal.match(/TestagramSignature: \[\]/g) || []).length, 8,
     "every D1 continuity operation must require its separately scoped HMAC authentication in addition to Access");
   assert.match(video, /HMAC-SHA256/);
   assert.match(video, /X-Testagram-Signature/);
