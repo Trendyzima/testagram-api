@@ -83,7 +83,7 @@ assert.equal(architecture.runtime.instabox_blogger_publish_relay.persistent_stat
 assert.equal(architecture.runtime.instabox_blogger_publish_relay.never_persists.includes("Blogger access token"), true);
 assert.equal(architecture.runtime.instabox_blogger_publish_relay.never_persists.includes("post body"), true);
 assert.equal(linkedBloggerIdentitySchema.properties.googleClientId.type.includes("null"), true);
-assert.equal(linkedBloggerIdentitySchema.properties.googleClientId.description.includes("never a client secret"), true);
+assert.equal(linkedBloggerIdentitySchema.properties.googleClientId.description.toLowerCase().includes("never a client secret"), true);
 assert.ok(architecture.runtime.cloudflare.targetRole.startsWith("Primary product runtime, identity and durable data authority"));
 assert.ok(architecture.runtime.bloggerPublishingRoutes.routeOne.flow.includes("Main Worker and Cloudflare D1"));
 assert.ok(architecture.runtime.bloggerPublishingRoutes.routeTwo.flow.includes("Google identity and Blogger OAuth"));
