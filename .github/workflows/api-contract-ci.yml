@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - name: Install workspace dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Checkout all nine immutable peer sources and verify required files
+        run: npm run sources:checkout
       - name: Run complete API contract suite
         run: npm run check
 
