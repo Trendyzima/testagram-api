@@ -153,7 +153,14 @@
         "docs/architecture/direct-blogger-client-publishing-and-feed-reconciliation.md",
         "src/blogger-direct.ts",
         "tool/test_blogger_direct_route.mjs",
-        "tool/test_blogger_dual_route_contract.mjs"
+        "tool/test_blogger_dual_route_contract.mjs",
+        "src/blogger-media-picker.css",
+        "src/polls.tsx",
+        "src/explore-studio.tsx",
+        "src/style.css",
+        "src/ProfileAvatarUpload.tsx",
+        "src/unified-discovery-mosaic.css",
+        "worker/video-classification.ts"
       ],
       "candidateRef": null,
       "candidateSourcePaths": [],
@@ -305,7 +312,8 @@
         "docs/NINE_REPOSITORY_MEDIA_LIFECYCLE.md",
         ".github/workflows/blueski-mesh-push.yml",
         "internal/compat/blogger.go",
-        "internal/compat/blogger_test.go"
+        "internal/compat/blogger_test.go",
+        "cloudflare/wrangler.toml"
       ]
     },
     "algorithm": {
