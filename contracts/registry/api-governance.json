@@ -90,10 +90,10 @@
       "apiDirection": "private metadata-only Blogger feed worker; Main dispatches Cloudflare Access-authenticated jobs with timestamp and one-use nonce protection, receives manifests, independently verifies candidates and acknowledges durable D1 queueing. A separate loopback-bound source-only journal accepts only reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 command envelopes; Main revalidates current actor, Google subject, Blogger grant and blog ownership, re-fetches canonical member-owned Blogger content, then applies the operation in D1 before acknowledgment. No identity authority, generic SQL, feed database or public API authority."
     },
     {
-      "id": "data-centre",
-      "fullName": "Trendyzima/Testagram-data-centre-",
-      "role": "supporting-conformance",
-      "apiDirection": "new-platform data-lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance; no production API, identity, database or media-origin authority"
+      "id": "federated-content",
+      "fullName": "Trendyzima/federated-content",
+      "role": "federated-content-processing-reference",
+      "apiDirection": "ActivityPub inbox/outbox processing, signed-ingress and delivery-state conformance; Main retains production execution and authorization"
     }
   ],
   "api_surfaces": {
@@ -126,7 +126,8 @@
         "contracts/internal/openapi/federation-ingress-v1.yaml",
         "contracts/internal/openapi/backend-federation-provider-v1.yaml",
         "contracts/internal/federation-feed-v1.yaml"
-      ]
+      ],
+      "federated_content_reference": "Trendyzima/federated-content provides a Go reference implementation and signed inbox/outbox/delivery conformance only; it is not a production runtime or local identity authority."
     },
     "media_compatibility": {
       "contract_directory": "contracts/upstream/cdn/",
@@ -300,9 +301,18 @@
     "Actions Rank and CDN never host product API endpoints.",
     "The only approved VPS roles are bounded temporary Blogger video-metadata staging and the separate allowlisted reaction.set.v1 and blogger.blogs.reconcile.v1 D1 command journal; no general-purpose API, federation origin or outbound relay may be enabled without explicit user approval.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
-    "Exactly ten repositories belong to the Testagram ecosystem, including Testagram-data-centre- as the tenth supporting conformance repository.",
+    "Exactly ten authoritative repositories belong to the Testagram platform, including federated-content; Testagram-data-centre- is auxiliary conformance support outside the ten.",
     "An optional provider-agnostic VPS worker is permitted for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
     "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
     "Main's own Blogger synchronization and D1 catalogue remain authoritative when the optional VPS worker is idle, stopped or unavailable."
+  ],
+  "auxiliary_repositories": [
+    {
+      "fullName": "Trendyzima/Testagram-data-centre-",
+      "role": "read-only data-lifecycle and recovery conformance support outside the authoritative ten",
+      "counts_as_platform_organ": false,
+      "counts_as_mesh_receiver": false,
+      "production_runtime": false
+    }
   ]
 }

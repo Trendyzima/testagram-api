@@ -44,7 +44,7 @@
         "algorithm",
         "community-notes",
         "video-staging",
-        "data-centre"
+        "federated-content"
       ]
     },
     "repository": {
@@ -59,7 +59,7 @@
         "Trendyzima/the-algorithm",
         "Trendyzima/communitynotes",
         "Trendyzima/Testagram-backend-",
-        "Trendyzima/Testagram-data-centre-"
+        "Trendyzima/federated-content"
       ]
     },
     "ack_status": {

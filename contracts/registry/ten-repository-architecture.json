@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "architecture": "blueski-new-platform-ten-organ-provider-neutral-federation-architecture",
   "runtime": {
     "repository": "Trendyzima/blogger-and-GitHub-",
@@ -201,9 +201,9 @@
       "role": "optional bounded Blogger video-feed metadata ingestion/staging worker plus a separate source-only D1 command journal restricted to reaction.set.v1 and blogger.blogs.reconcile.v1; no general-purpose backend, identity, generic database or media authority"
     },
     {
-      "id": "data-centre",
-      "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth integrated supporting conformance organ: read-only D1 continuity, outbox retention, expiry, deletion, recovery, privacy and resource-boundary checks; no production runtime or media storage"
+      "id": "federated-content",
+      "full_name": "Trendyzima/federated-content",
+      "role": "ActivityPub inbox/outbox processing reference implementation, signed-ingress and delivery-state conformance harness; no independent production runtime, local identity authority or product database"
     }
   ],
   "excludedRepositories": [],
@@ -246,8 +246,8 @@
     {
       "id": "data-centre",
       "full_name": "Trendyzima/Testagram-data-centre-",
-      "role": "tenth supporting platform organ: data-lifecycle, retention, deletion, recovery, privacy and resource-boundary conformance fixtures for the new platform",
-      "runtime_boundary": "no production runtime, public API, identity/session authority, independent database, permanent media origin, HLS/FFmpeg service, node agent, or federation runtime",
+      "role": "auxiliary read-only data-lifecycle and recovery conformance support outside the authoritative ten; not a platform organ or runtime",
+      "runtime_boundary": "not counted in the ten authoritative repositories; no production runtime, public API, identity/session authority, independent database, permanent media origin or product-state ownership",
       "integrated_into": [
         "main",
         "flutter",
@@ -257,9 +257,10 @@
         "cdn-compat",
         "algorithm",
         "community-notes",
-        "video-worker"
+        "video-worker",
+        "federated-content"
       ],
-      "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; Data Centre supplies offline conformance fixtures for the new platform; API contracts publish only approved contracts; Main implements approved runtime behavior."
+      "integration_policy": "May supply optional read-only conformance fixtures; does not receive a platform-organ identity, mesh receiver slot or production authority."
     }
   ],
   "federationEventContract": {
