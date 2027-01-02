@@ -505,7 +505,7 @@
     },
     "federated-content": {
       "fullName": "Trendyzima/federated-content",
-      "ref": "c8aa01fb1c5d4e86fac0848d448089efb54129d9",
+      "ref": "99a7d91c7b0c2b7c302d59d35a5ffe8ed564ea9d",
       "checkoutPath": "source-repos/federated-content",
       "sourcePaths": [
         "README.md",
@@ -514,14 +514,17 @@
         "internal/activitypub/signature.go",
         "internal/activitypub/signature_test.go",
         "internal/httpapi/server_integration_test.go",
-        "internal/store/schema.sql"
+        "internal/store/schema.sql",
+        "go.mod",
+        "internal/store/store.go",
+        ".github/workflows/fusion-mesh-adapter.yml"
       ],
       "integrationMode": "ActivityPub inbox/outbox processing reference implementation and signed-ingress/delivery-state conformance only",
       "runtimeAllowed": false,
       "productionDependencyAllowed": false,
       "localIdentityAuthority": false,
       "productDatabaseAuthority": false,
-      "note": "Distinct from Trendyzima/federation: federation owns reusable portable ActivityPub/WebFinger protocol primitives and conformance; federated-content supplies the Go reference processing implementation and conformance surface. Main remains the only production runtime and authorization authority."
+      "note": "Distinct from Trendyzima/federation: federation owns reusable portable ActivityPub/WebFinger protocol primitives and conformance; federated-content supplies the Go reference processing implementation, signed inbox/outbox conformance and its own read-only ten-node mesh adapter. Main remains the only production runtime and authorization authority; this repository is not independently deployed."
     }
   },
   "snapshots": [],
