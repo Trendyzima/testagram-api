@@ -169,7 +169,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "54b1021c22469ab7ebca2b9852daa48ae88a9c50",
+      "ref": "3727444e34ec36e31aacc5cbab04ee2680b0d32a",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -235,7 +235,7 @@
     },
     "actions-rank": {
       "fullName": "Trendyzima/actions-rank",
-      "ref": "218db6d99739b4d870f466ed8b95070320256397",
+      "ref": "91d2665b40332b7da771e69815d9e624ecb275b9",
       "checkoutPath": "source-repos/actions-rank",
       "sourcePaths": [
         ".github/workflows/feed-ranking-evaluation.yml",
@@ -265,7 +265,7 @@
     },
     "federation": {
       "fullName": "Trendyzima/federation",
-      "ref": "c8aaefbcd078e5b81898e44ab36a4e006f2d7100",
+      "ref": "220a5b621b5fc7378c829bf98a2a3405fd468bf0",
       "checkoutPath": "source-repos/federation",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -283,7 +283,7 @@
     },
     "cdn": {
       "fullName": "Trendyzima/cdn-",
-      "ref": "f4b8b0ed407ede14bf43281d9080a02a8f7e335d",
+      "ref": "8567a0baf1b19813d38c83fe1bd18708c9ec6295",
       "checkoutPath": "source-repos/cdn",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -320,7 +320,7 @@
     },
     "community-notes": {
       "fullName": "Trendyzima/communitynotes",
-      "ref": "5faea82d18c8235ba8943620a3f74c45c39e77e1",
+      "ref": "099a5a58ead7e20b9e87a99f58983372683535fc",
       "checkoutPath": "source-repos/communitynotes",
       "sourcePaths": [
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -340,7 +340,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "b69c4a78512c65c3a8b9eac7e3e636f740a8bb5f",
+      "ref": "1b87c9c3225237c21d370110f62b36083815671f",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
