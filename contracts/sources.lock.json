@@ -373,7 +373,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "ca33bd8c350525645b6ecb21382deb1a3dad38f6",
+      "ref": "3216b906c30770f1c45d1fc35602472cc3ae8adf",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -465,12 +465,13 @@
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-ci-race-tests-vet-and-container-validation-passed",
+        "status": "merged-vps-route-one-config-documentation-ci-passed-production-relay-disabled",
         "evidence": [
           "Backend CI, Go security and workflow syntax passed on the merged VPS line",
           "go test -race ./cmd/video-feed-ingest/... passed, including atomic two-instance claim and lost-response reconciliation tests",
           "go vet ./cmd/video-feed-ingest/... passed",
-          "VPS continuity image validation passed; PR validation did not deploy the image"
+          "VPS continuity image validation passed; PR validation did not deploy the image",
+          "VPS PR #817 merged as 3216b906c30770f1c45d1fc35602472cc3ae8adf; README now states Route 1 requires the signed relay while activation remains gated on private credentials, Access/tunnel configuration and real Blogger acceptance. All backend CI, workflow syntax, Go security, video-boundary and fusion-mesh checks passed."
         ],
         "deployment": "VPS runtime deployment not performed",
         "note": "Image validation and unit tests are not live member-owned Blogger acceptance; Route 1 remains disabled until dedicated Access/HMAC configuration and a real Blogger-account acceptance test."
