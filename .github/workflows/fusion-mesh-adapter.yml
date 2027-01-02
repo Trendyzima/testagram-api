@@ -23,11 +23,11 @@ permissions:
 
 jobs:
   node:
-    uses: Trendyzima/actions-rank/.github/workflows/reusable-fusion-check.yml@29e8b7fd1832996b630a112c437a592b4c241d38
+    uses: Trendyzima/actions-rank/.github/workflows/reusable-fusion-check.yml@0ef10b3e9f08a4c22d2b6f0cb0a0a14fd5b5f4a2
     with:
       node_id: api-contracts
       repository: Trendyzima/testagram-api
-      orchestrator_ref: 29e8b7fd1832996b630a112c437a592b4c241d38
+      orchestrator_ref: 0ef10b3e9f08a4c22d2b6f0cb0a0a14fd5b5f4a2
       event_payload: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload) || '{}' }}
       dispatch_action: ${{ github.event_name == 'repository_dispatch' && github.event.action || '' }}
 
