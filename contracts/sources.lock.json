@@ -528,14 +528,14 @@
   "auxiliaryRepositories": [
     {
       "fullName": "Trendyzima/Testagram-data-centre-",
-      "ref": "788140cb69100721ea08a0ed813c2a5d2c078a86",
+      "ref": "814e78c781203e609392b268672caac987c7eaa2",
       "checkoutPath": "source-repos/data-centre",
       "sourcePaths": [
+        "README.md",
         "docs/BLOGGER_CLOUDFLARE_MEDIA_BOUNDARY.md",
+        "docs/DATA_CENTRE_INTEGRATION.md",
         "docs/fresh-platform-storage-contract.md",
         "scripts/validate-blogger-cloudflare-media-boundary.sh",
-        ".github/workflows/fusion-mesh-adapter.yml",
-        ".github/workflows/blueski-mesh-push.yml",
         "scripts/validate-d1-continuity-boundary.py",
         ".github/workflows/d1-continuity-conformance.yml"
       ],
