@@ -255,7 +255,7 @@
               "event_digest": "d069f78590479d6169234e0f612d1ef46a7b0bb5866e798532990fe802f7f968",
               "accepted_receipts": 10,
               "expected_receivers": 10,
-              "status": "complete",
+              "status": "historical-superseded-registry-evidence",
               "missing_nodes": [],
               "conflicts": [],
               "repository_fetch_failures": []
@@ -265,7 +265,7 @@
               "event_digest": "9c4e63f09db83fd0cee8566992c87f3b17ab6bedfc8994e2d5aacd3984d389b6",
               "accepted_receipts": 10,
               "expected_receivers": 10,
-              "status": "complete",
+              "status": "historical-superseded-registry-evidence",
               "missing_nodes": [],
               "conflicts": [],
               "repository_fetch_failures": []
