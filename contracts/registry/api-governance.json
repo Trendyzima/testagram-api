@@ -303,9 +303,9 @@
     "The only approved VPS roles are bounded temporary Blogger video-metadata staging, the signed Route 1 hybrid Blogger publishing relay, and the separate allowlisted D1 command journal; the VPS is not a general-purpose API, identity authority, database or federation origin.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "Exactly ten authoritative repositories belong to the Testagram platform, including federated-content; Testagram-data-centre- is auxiliary conformance support outside the ten.",
-    "An optional provider-agnostic VPS worker is permitted for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
-    "No always-on VPS, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted.",
-    "Main's own Blogger synchronization and D1 catalogue remain authoritative when the optional VPS worker is idle, stopped or unavailable."
+    "A bounded VPS worker is permitted for public Blogger video metadata discovery and the signed Route 1 publishing relay; it is not a second product backend, identity authority, generic database or permanent media store.",
+    "No general-purpose always-on VPS backend, self-hosted CI runner, second identity authority, second database or public video byte proxy is permitted; only the explicitly bounded Route 1 relay, metadata staging and allowlisted D1 journal may run there.",
+    "Main's Blogger synchronization and D1 catalogue remain authoritative when the VPS relay is idle, stopped or unavailable; Route 2 may bypass the VPS but still requires Main admission and canonical reconciliation."
   ],
   "auxiliary_repositories": [
     {
