@@ -166,7 +166,12 @@
         "src/page-experience.tsx",
         "worker/migrations/20261211_shared_public_ingestion_topics.sql",
         "src/trending-discovery.tsx",
-        "worker/migrations/20261211_indexed_public_video_classification.sql"
+        "worker/migrations/20261211_indexed_public_video_classification.sql",
+        "src/live-content-mosaic.css",
+        "src/page-experience.css",
+        "package-lock.json",
+        "src/hashtag-discovery.tsx",
+        "worker/migrations/20261221_blogger_only_video_reclassification.sql"
       ],
       "candidateRef": null,
       "candidateSourcePaths": [],
