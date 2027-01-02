@@ -206,5 +206,9 @@
       ],
       "integration_policy": "Actions Rank validates immutable source pins and architecture boundaries; Data Centre supplies offline conformance fixtures and historical source evidence; API contracts publish only approved contracts; Main alone implements approved runtime behavior."
     }
-  ]
+  ],
+  "status": "superseded-historical-inventory-not-authoritative",
+  "authoritative_membership": false,
+  "superseded_by": "contracts/registry/repository-fusion-mesh-v1.json",
+  "superseded_reason": "This historical snapshot predates federated-content membership and incorrectly lists auxiliary Testagram-data-centre- as an integrated node. Do not use it for current platform membership, node counts, source locks or acknowledgments."
 }
