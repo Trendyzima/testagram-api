@@ -235,6 +235,8 @@ for (const [id, [fullName, ref]] of Object.entries(expectedPeerPins)) {
   assert.match(ref, /^[a-f0-9]{40}$/, id + " source pin must be an immutable SHA");
   assert.ok(sources.repositories[id].sourcePaths.length > 0, id + " must declare contract-critical source paths");
 }
+assert.equal(sources.repositories["actions-rank"].candidateRef, "6101fa3ed67bd4b946f05a78f24f6df26e4063d5", "Actions Rank v128 candidate must be immutable and distinct from integrated mainline");
+assert.deepEqual(sources.repositories["actions-rank"].candidateSourcePaths, [".github/workflows/integration-contract.yml","INTEGRATION_CONTRACT.md","README.md","integration-contract.json","tests/test_mesh_ledger.py","tool/test_actions_rank_orchestration.py","tool/verify_integration_contract.py"]);
 assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "dcbdfc1a526e456457b215df91faadcee169afe5",
   "Main's Actions Rank integration must match the current v123 integrated mainline ref");
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
