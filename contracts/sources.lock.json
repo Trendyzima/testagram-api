@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5",
+      "ref": "8766475949841eaef9f9e1b3da60e3de10c34b50",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -149,7 +149,11 @@
         "worker/schema.sql",
         "worker/service-event-outbox.ts",
         "worker/video-ingest-vps.ts",
-        "wrangler.toml"
+        "wrangler.toml",
+        "docs/architecture/direct-blogger-client-publishing-and-feed-reconciliation.md",
+        "src/blogger-direct.ts",
+        "tool/test_blogger_direct_route.mjs",
+        "tool/test_blogger_dual_route_contract.mjs"
       ],
       "candidateRef": null,
       "candidateSourcePaths": [],
@@ -157,7 +161,8 @@
         "status": "merged-main-ci-and-ten-node-adapter-passed-production-release-blocked",
         "evidence": [
           "Main PR #1041 merged as 14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5; the exact mainline commit includes deterministic barrier tests for success-versus-stale-failure receipt arbitration, simultaneous direct admission and direct-provider-versus-hybrid ownership.",
-          "Main CI passed on the merged PR head, including typecheck, build, D1 schema validation, automation tests and ten-node service checks."
+          "Main CI passed on the merged PR head, including typecheck, build, D1 schema validation, automation tests and ten-node service checks.",
+          "Main PR #1049 merged the validated public OAuth audience helper and cross-organ /api/me contract test; all PR checks passed."
         ],
         "blockers": [
           "No fresh read-only production D1 audit against this SHA is available; the last audit found five missing schema contracts.",
@@ -169,7 +174,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "3727444e34ec36e31aacc5cbab04ee2680b0d32a",
+      "ref": "cca732240899f7ce04e919888bb2a2889ba64d80",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -222,13 +227,17 @@
         "test/core/backend_api_wallet_test.dart",
         "test/features/monetization/monetization_hub_screen_test.dart",
         "test/features/video/blogger_video_feed_client_test.dart",
-        "test/features/video/blogger_video_post_test.dart"
+        "test/features/video/blogger_video_post_test.dart",
+        ".github/workflows/flutter-ci.yml",
+        "lib/core/direct_blogger_publisher.dart",
+        "test/core/direct_blogger_publisher_test.dart"
       ],
       "sourceVerification": {
-        "status": "merged-client-ci-and-android-qa-passed",
+        "status": "merged-client-ci-android-qa-and-direct-route-tests-passed",
         "evidence": [
-          "Flutter client CI passed on this exact mainline SHA",
-          "Android QA build, analysis, unit and widget tests passed on the merged Flutter line"
+          "Flutter client CI passed on the merged mainline SHA, including analysis, unit/widget tests and Android build",
+          "Direct Route 2 uses the public OAuth audience returned by authenticated Main /api/me; the obsolete GOOGLE_SERVER_CLIENT_ID build variable was removed",
+          "Tests cover audience propagation, invalid audience rejection and missing-Main-client-ID fail-closed behavior"
         ],
         "note": "No live member-owned Blogger dual-route provider acceptance is claimed."
       }
@@ -340,7 +349,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "1b87c9c3225237c21d370110f62b36083815671f",
+      "ref": "ca33bd8c350525645b6ecb21382deb1a3dad38f6",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -377,14 +386,17 @@
         "scripts/video-e2e-staging-acceptance.py",
         "tests/test_media_forensic_monitor_contract.py",
         "tests/test_video_ingest_access_contract.py",
-        "tests/test_instabox_video_ingest_inspect.py"
+        "tests/test_instabox_video_ingest_inspect.py",
+        ".env.example",
+        "cmd/video-feed-ingest/blogger_publish.go",
+        "cmd/video-feed-ingest/blogger_publish_test.go"
       ],
-      "integrationMode": "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal",
+      "integrationMode": "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
       "persistentStateAllowed": false,
       "publicApiAllowed": false,
       "mediaBytesDownloaded": false,
-      "note": "The accepted Backend mainline remains pinned separately from the reviewed journal candidate. The candidate journal accepts reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 through dedicated Cloudflare Access service-token pairs plus timestamp and persisted one-use nonce validation. It performs no SQL, remains disabled until private ingress and quota gates are verified, and never becomes a general database or product API. Main revalidates identity, ownership and privacy and remains replay authority; Blogger remains each member's durable publishing origin. Video staging remains temporary metadata-only and expires within four hours.",
+      "note": "The VPS remains a bounded support organ, not a general backend. Video staging is temporary metadata-only and expires within four hours. The signed Route 1 Blogger relay has separate persistent, bounded idempotency/terminal-receipt state (10,000 files; 30-day terminal retention) and never persists access tokens, post bodies, cookies or media bytes. Main remains identity, ownership, D1 and replay authority; Blogger remains each member's durable publishing origin. Route 2 bypasses the VPS but still requires Main admission and canonical receipt reconciliation.",
       "maxScratchTtlSeconds": 14400,
       "deleteAfterMainAck": true,
       "defaultSpoolMaxBytes": 10485760,
@@ -429,13 +441,45 @@
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-ci-security-container-publication-passed",
+        "status": "merged-ci-race-tests-vet-and-container-validation-passed",
         "evidence": [
-          "Backend CI and Go security checks passed",
-          "Video-ingest, bounded D1 journal and continuity gateway images were published and digest-verified"
+          "Backend CI, Go security and workflow syntax passed on the merged VPS line",
+          "go test -race ./cmd/video-feed-ingest/... passed, including atomic two-instance claim and lost-response reconciliation tests",
+          "go vet ./cmd/video-feed-ingest/... passed",
+          "VPS continuity image validation passed; PR validation did not deploy the image"
         ],
         "deployment": "VPS runtime deployment not performed",
-        "note": "Image publication is not live relay acceptance; no production payload/token persistence or general backend role is authorized."
+        "note": "Image validation and unit tests are not live member-owned Blogger acceptance; Route 1 remains disabled until dedicated Access/HMAC configuration and a real Blogger-account acceptance test."
+      },
+      "bloggerPublishRelay": {
+        "enabledByDefault": false,
+        "runtimeEnabled": false,
+        "route": "Main -> signed VPS relay -> member-owned Blogger -> Main canonical receipt",
+        "maxStateFiles": 10000,
+        "terminalRecordRetentionSeconds": 2592000,
+        "persistentStateContains": [
+          "operation_key",
+          "blog_id",
+          "payload_hash",
+          "status",
+          "terminal_post_id",
+          "terminal_post_url",
+          "updated_at"
+        ],
+        "neverPersists": [
+          "Blogger access token",
+          "post body",
+          "cookies",
+          "media bytes"
+        ],
+        "writesD1": false,
+        "authenticatesMembers": false,
+        "choosesBlog": false,
+        "handoffToDirectRouteOnlyWhen": "relay failure is proven to occur before Blogger provider contact",
+        "neverHandoffFor": [
+          "Blogger provider quota or rate limit",
+          "ambiguous provider outcome"
+        ]
       }
     },
     "federated-content": {
