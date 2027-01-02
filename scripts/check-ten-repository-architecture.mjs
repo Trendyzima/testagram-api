@@ -11,6 +11,7 @@ const sources = readJson("contracts/sources.lock.json");
 const apiGovernance = readJson("contracts/registry/api-governance.json");
 const videoIngestJobSchema = readJson("contracts/schemas/vps-video-ingest-job-v1.schema.json");
 const videoIngestManifestSchema = readJson("contracts/schemas/vps-video-ingest-manifest-v1.schema.json");
+const linkedBloggerIdentitySchema = readJson("contracts/schemas/linked-blogger-identity-v1.schema.json");
 const videoIngestOpenApi = readFileSync("contracts/internal/openapi/vps-video-ingest-v1.yaml", "utf8");
 const newPlatformBlueprint = readFileSync("docs/NEW_PLATFORM_ARCHITECTURE.md", "utf8");
 assert.match(newPlatformBlueprint, /greenfield platform/i, "The canonical architecture must describe a new greenfield platform.");
@@ -58,6 +59,10 @@ if (candidateRoutes.length) {
   assert.ok(candidateRoutes.every((route) => route.status === "candidate" && route.reason && route.reason.length >= 20), "Candidate routes require explicit candidate maturity and release-boundary reasons.");
 }
 assert.ok(apiGovernance.repositories.some((item) => item.id === "federated-content" && item.fullName === "Trendyzima/federated-content" && item.role === "federated-content-processing-reference"), "Federated Content must be the tenth authoritative repository.");
+assert.equal(apiGovernance.repositories.find((item) => item.id === "video-worker").role, "bounded-video-staging-signed-route-one-Blogger-relay-and-allowlisted-d1-command-journal");
+assert.equal(apiGovernance.repositories.find((item) => item.id === "flutter").role, "native-client-with-direct-route-two-Blogger-publisher");
+assert.ok(architecture.repositories.find((item) => item.id === "video-worker").role.includes("signed Route 1 hybrid Blogger publishing relay"));
+assert.ok(architecture.repositories.find((item) => item.id === "flutter").role.includes("direct Route 2"));
 assert.ok(apiGovernance.non_negotiable_invariants.includes("Exactly ten authoritative repositories belong to the Testagram platform, including federated-content; Testagram-data-centre- is auxiliary conformance support outside the ten."), "API governance must not exclude the tenth integrated repository.");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.contract_file, "contracts/protocols/activitypub-main-worker-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.activitypub_protocol.runtime_owner, "Trendyzima/blogger-and-GitHub-");
@@ -66,6 +71,36 @@ assert.ok(apiGovernance.repositories.some((item) => item.id === "federated-conte
 assert.ok(apiGovernance.non_negotiable_invariants.includes("testagram-api is the central authority for API contracts, not a competing API server."));
 assert.equal(architecture.runtime.repository, "Trendyzima/blogger-and-GitHub-");
 assert.equal(architecture.runtime.vps_required, false);
+assert.equal(architecture.runtime.vps_required_for_route_one, true);
+assert.equal(architecture.runtime.vps_required_for_route_two, false);
+assert.equal(architecture.runtime.bloggerPublishingRoutes.routeOne.requiresVps, true);
+assert.equal(architecture.runtime.bloggerPublishingRoutes.routeTwo.requiresVps, false);
+assert.equal(architecture.runtime.bloggerPublishingRoutes.routeTwo.requiresMainForAdmissionAndCanonicalReconciliation, true);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.enabled, false);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.source_implemented, true);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.max_state_files, 10000);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.terminal_record_retention_seconds, 2592000);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.writes_d1, false);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.authenticates_members, false);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.chooses_blog, false);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.persistent_state_contains.includes("payload_hash"), true);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.never_persists.includes("Blogger access token"), true);
+assert.equal(architecture.runtime.instabox_blogger_publish_relay.never_persists.includes("post body"), true);
+assert.equal(linkedBloggerIdentitySchema.properties.googleClientId.type.includes("null"), true);
+assert.match(JSON.stringify(linkedBloggerIdentitySchema.properties.googleClientId), /client secret/i);
+assert.ok(architecture.runtime.cloudflare.targetRole.startsWith("Primary product runtime, identity and durable data authority"));
+assert.ok(architecture.runtime.bloggerPublishingRoutes.routeOne.flow.includes("Main Worker and Cloudflare D1"));
+assert.ok(architecture.runtime.bloggerPublishingRoutes.routeTwo.flow.includes("Google identity and Blogger OAuth"));
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.access_token_persisted, false);
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.post_body_persisted, false);
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.writes_d1, false);
+assert.ok(apiGovernance.api_surfaces.vps_blogger_publishing.shared_idempotency.includes("blueskiPublishKey"));
+assert.ok(apiGovernance.non_negotiable_invariants.some((item) => item.includes("signed Route 1 hybrid Blogger publishing relay")));
+assert.ok(apiGovernance.non_negotiable_invariants.some((item) => item.includes("No general-purpose always-on VPS backend")));
+assert.ok(apiGovernance.non_negotiable_invariants.some((item) => item.includes("Route 2 may bypass the VPS but still requires Main admission")));
+assert.ok(linkedBloggerIdentitySchema.required.includes("googleClientId"));
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.contract_file, "contracts/internal/openapi/vps-blogger-publish-v1.yaml");
+assert.equal(apiGovernance.api_surfaces.owner_linked_blogger_identity.endpoint, "GET /api/me");
 assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
 assert.equal(architecture.runtime.instabox_video_worker.downloads_video_bytes, false);
 assert.equal(videoIngestJobSchema.additionalProperties, false);
@@ -179,15 +214,15 @@ for (const operation of [
 assert.ok(dartClient.includes("getFollowRequests"), "Dart SDK missing follow request listing");
 assert.ok(tsClient.includes("listFollowRequests"), "TypeScript SDK missing follow request listing");
 const expectedPeerPins = {
-  "federated-content": ["Trendyzima/federated-content", "c8aa01fb1c5d4e86fac0848d448089efb54129d9"],
-  "main": ["Trendyzima/blogger-and-GitHub-", "14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5"],
-  "flutter-client": ["Trendyzima/testagram-flutter-client-", "3727444e34ec36e31aacc5cbab04ee2680b0d32a"],
+  "federated-content": ["Trendyzima/federated-content", "99a7d91c7b0c2b7c302d59d35a5ffe8ed564ea9d"],
+  "main": ["Trendyzima/blogger-and-GitHub-", "8766475949841eaef9f9e1b3da60e3de10c34b50"],
+  "flutter-client": ["Trendyzima/testagram-flutter-client-", "cca732240899f7ce04e919888bb2a2889ba64d80"],
   "actions-rank": ["Trendyzima/actions-rank", "91d2665b40332b7da771e69815d9e624ecb275b9"],
   "federation": ["Trendyzima/federation", "220a5b621b5fc7378c829bf98a2a3405fd468bf0"],
   "cdn": ["Trendyzima/cdn-", "8567a0baf1b19813d38c83fe1bd18708c9ec6295"],
   "algorithm": ["Trendyzima/the-algorithm", "0def3c93079285eb1e2771fffe3f2022540f80a0"],
   "community-notes": ["Trendyzima/communitynotes", "099a5a58ead7e20b9e87a99f58983372683535fc"],
-  "video-worker": ["Trendyzima/Testagram-backend-", "1b87c9c3225237c21d370110f62b36083815671f"]
+  "video-worker": ["Trendyzima/Testagram-backend-", "ca33bd8c350525645b6ecb21382deb1a3dad38f6"]
 };
 assert.deepEqual(Object.keys(sources.repositories).sort(), Object.keys(expectedPeerPins).sort(),
   "Nine peer repositories are pinned, including federated-content as the tenth authoritative platform organ.");
@@ -205,13 +240,64 @@ assert.equal(sources.repositories["actions-rank"].mainIntegratedRef, "70ba746b70
 assert.equal(sources.repositories.federation.mainIntegratedRef, "2029e9f90b5f6f3f39cececf1650f2f8622a1786",
   "Main's Federation integration must remain on the reviewed protocol package pin until deliberately upgraded");
 const videoWorker = sources.repositories["video-worker"];
-assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal");
+const mainSource = sources.repositories.main;
+const flutterSource = sources.repositories["flutter-client"];
+const dataCentreSupport = sources.auxiliaryRepositories[0];
+assert.equal(dataCentreSupport.fullName, "Trendyzima/Testagram-data-centre-");
+assert.equal(dataCentreSupport.ref, "814e78c781203e609392b268672caac987c7eaa2");
+assert.equal(dataCentreSupport.countsAsMeshNode, false);
+assert.equal(dataCentreSupport.runtimeAllowed, false);
+assert.equal(dataCentreSupport.productionDependencyAllowed, false);
+assert.ok(dataCentreSupport.sourcePaths.includes("docs/DATA_CENTRE_INTEGRATION.md"));
+assert.ok(!dataCentreSupport.sourcePaths.includes(".github/workflows/fusion-mesh-adapter.yml"));
+assert.ok(sources.policy.includes("three separately bounded supporting components"));
+assert.ok(sources.policy.includes("Route 1"));
+assert.ok(sources.policy.includes("Route 2"));
+assert.equal(mainSource.ref, expectedPeerPins.main[1]);
+assert.ok(mainSource.sourcePaths.includes("src/blogger-direct.ts"));
+assert.ok(mainSource.sourcePaths.includes("worker/video-classification.ts"));
+assert.ok(mainSource.sourcePaths.includes("src/blogger-media-picker.css"));
+assert.ok(mainSource.sourcePaths.includes("src/polls.tsx"));
+assert.ok(mainSource.sourcePaths.includes("src/explore-studio.tsx"));
+assert.ok(mainSource.sourcePaths.includes("src/style.css"));
+assert.ok(mainSource.sourcePaths.includes("src/ProfileAvatarUpload.tsx"));
+assert.ok(mainSource.sourcePaths.includes("src/unified-discovery-mosaic.css"));
+assert.ok(mainSource.sourcePaths.includes("src/marketplace.tsx"));
+assert.ok(mainSource.sourcePaths.includes("src/home-discovery.tsx"));
+assert.ok(mainSource.sourcePaths.includes("src/page-experience.tsx"));
+assert.ok(mainSource.sourcePaths.includes("worker/migrations/20261211_shared_public_ingestion_topics.sql"));
+assert.ok(mainSource.sourcePaths.includes("src/trending-discovery.tsx"));
+assert.ok(mainSource.sourcePaths.includes("worker/migrations/20261211_indexed_public_video_classification.sql"));
+assert.ok(mainSource.sourcePaths.includes("src/live-content-mosaic.css"));
+assert.ok(mainSource.sourcePaths.includes("src/page-experience.css"));
+assert.ok(mainSource.sourcePaths.includes("package-lock.json"));
+assert.ok(mainSource.sourcePaths.includes("src/hashtag-discovery.tsx"));
+assert.ok(mainSource.sourcePaths.includes("worker/migrations/20261221_blogger_only_video_reclassification.sql"));
+assert.ok(mainSource.sourcePaths.includes(".github/workflows/deploy.yml"));
+assert.ok(mainSource.sourcePaths.includes("src/video-experience.css"));
+assert.ok(sources.repositories.cdn.sourcePaths.includes("cloudflare/wrangler.toml"));
+assert.ok(mainSource.sourcePaths.includes("tool/test_blogger_dual_route_contract.mjs"));
+assert.equal(flutterSource.ref, expectedPeerPins["flutter-client"][1]);
+assert.ok(flutterSource.sourcePaths.includes("lib/core/direct_blogger_publisher.dart"));
+assert.ok(flutterSource.sourcePaths.includes("test/core/direct_blogger_publisher_test.dart"));
+assert.equal(sources.repositories["federated-content"].ref, "99a7d91c7b0c2b7c302d59d35a5ffe8ed564ea9d");
+assert.ok(sources.repositories["federated-content"].sourcePaths.includes("go.mod"));
+assert.ok(sources.repositories["federated-content"].sourcePaths.includes("internal/store/store.go"));
+assert.ok(sources.repositories["federated-content"].sourcePaths.includes(".github/workflows/fusion-mesh-adapter.yml"));
+assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal");
 assert.equal(videoWorker.maxScratchTtlSeconds, 14400);
 assert.equal(videoWorker.deleteAfterMainAck, true);
 assert.equal(videoWorker.defaultSpoolMaxBytes, 10485760);
 assert.equal(videoWorker.defaultSpoolMaxFiles, 100);
 assert.equal(videoWorker.mediaBytesDownloaded, false);
 assert.equal(videoWorker.persistentStateAllowed, false);
+assert.ok(videoWorker.integrationMode.includes("signed-blogger-publish-relay"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/blogger_publish.go"));
+assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/blogger_publish_test.go"));
+assert.ok(videoWorker.sourcePaths.includes(".env.example"));
+assert.ok(videoWorker.bloggerPublishRelay.neverPersists.includes("Blogger access token"));
+assert.ok(videoWorker.bloggerPublishRelay.neverPersists.includes("post body"));
+assert.equal(videoWorker.bloggerPublishRelay.enabledByDefault, false);
 assert.equal(videoWorker.publicApiAllowed, false);
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main.go"));
 assert.ok(videoWorker.sourcePaths.includes("cmd/video-feed-ingest/main_test.go"));
@@ -310,4 +396,4 @@ assert.ok(registeredOnlyRoutes.length > 0,
 assert.ok(!openapi.includes("/api/social/posts"), "Legacy Backend API paths must not leak into the Main Worker contract.");
 assert.ok(!openapi.includes("/api/feed/home"), "Legacy Backend feed paths must not leak into the Main Worker contract.");
 
-console.log("Ten-repository API governance passed: Main is the only product runtime, the VPS is a bounded four-hour Blogger video-feed metadata staging worker, and OpenAPI matches the source-audited route inventory.");
+console.log("Ten-repository API governance passed: Main remains the only product runtime; Route 1 uses the bounded signed VPS Blogger relay; Route 2 bypasses the VPS but retains Main admission and canonical receipts.");

@@ -55,4 +55,4 @@ done < <(node -e '
   for (const [key, entry] of Object.entries(lock.repositories)) {
     console.log([key, entry.fullName, entry.ref, entry.checkoutPath].join("\t"));
   }
-')
+' "$LOCK")

@@ -125,7 +125,7 @@ test("the shared Flutter media path does not depend on the retired video service
 
 
 test("Stories routes are contracted against the exact merged Main implementation", () => {
-  const acceptedMain = "14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5";
+  const acceptedMain = "8766475949841eaef9f9e1b3da60e3de10c34b50";
   assert.equal(inventory.sourceRef, acceptedMain);
   assert.equal(sources.repositories.main.ref, acceptedMain);
   assert.equal(inventory.candidateSourceRef, null);

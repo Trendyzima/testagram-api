@@ -2,28 +2,66 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://testagram.site/contracts/schemas/linked-blogger-identity-v1.schema.json",
   "title": "Owner-authenticated linked Blogger identity v1",
-  "description": "Identity binding returned only to the authenticated owner from GET /api/me. It contains no OAuth access token, refresh token or client secret.",
+  "description": "Identity binding returned only to the authenticated owner from GET /api/me. It contains the public OAuth web-client ID for direct Blogger authorization but no OAuth access token, refresh token or client secret.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "googleSubject", "googleEmail"],
+  "required": [
+    "status",
+    "googleSubject",
+    "googleEmail",
+    "googleClientId"
+  ],
   "properties": {
     "status": {
       "type": "string",
-      "enum": ["not_connected", "pending", "connected", "reauthorization_required", "error"]
+      "enum": [
+        "not_connected",
+        "pending",
+        "connected",
+        "reauthorization_required",
+        "error"
+      ]
     },
     "googleSubject": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1,
       "maxLength": 256,
       "description": "Google OIDC subject for the verified linked account; null unless google_identity_verified_at is present."
     },
     "googleEmail": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "email",
       "maxLength": 320,
       "description": "Verified Google email for the linked Blogger identity; null unless identity verification is complete."
     },
-    "last_error_code": { "type": ["string", "null"], "maxLength": 128 },
-    "updated_at": { "type": ["string", "null"], "format": "date-time" }
+    "last_error_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "googleClientId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256,
+      "pattern": "^[0-9]+-[A-Za-z0-9_-]+\\.apps\\.googleusercontent\\.com$",
+      "description": "Public Google OAuth web-client ID returned only as client configuration and used as the expected Google ID-token audience for direct Blogger Route 2; null when Main's client ID is missing or invalid. Never a client secret."
+    }
   }
 }

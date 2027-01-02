@@ -1,1 +1,1 @@
-import "./check-nine-repository-architecture.mjs";
+import "./check-ten-repository-architecture.mjs";

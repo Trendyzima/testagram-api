@@ -133,7 +133,7 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
         self.assertFalse(LINKED_BLOGGER_IDENTITY_SCHEMA["additionalProperties"])
         self.assertEqual(
             LINKED_BLOGGER_IDENTITY_SCHEMA["required"],
-            ["status", "googleSubject", "googleEmail"],
+            ["status", "googleSubject", "googleEmail", "googleClientId"],
         )
         self.assertEqual(
             LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleSubject"]["type"],
@@ -143,6 +143,8 @@ class VpsVideoIngestSchemaTests(unittest.TestCase):
             LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleEmail"]["type"],
             ["string", "null"],
         )
+        self.assertEqual(LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleClientId"]["type"], ["string", "null"])
+        self.assertIn("never a client secret", LINKED_BLOGGER_IDENTITY_SCHEMA["properties"]["googleClientId"]["description"].lower())
         serialized = json.dumps(LINKED_BLOGGER_IDENTITY_SCHEMA).lower()
         self.assertNotIn("access_token", serialized)
         self.assertNotIn("refresh_token", serialized)
