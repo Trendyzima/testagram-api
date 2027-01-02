@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_id": "testagram.repository-fusion-mesh",
-  "status": "ci-control-plane-active-runtime-event-transport-not-implemented",
+  "status": "authoritative-ten-registry-corrected-current-ten-receiver-reconciliation-pending-production-runtime-event-transport-not-implemented",
   "hubs": [
     "main",
     "api-contracts",
