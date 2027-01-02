@@ -373,7 +373,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "b816738029d842837160de862bec9a0cd96117d4",
+      "ref": "19c9159efeee11a148f38dca1ca8212d4e139d19",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".env.example",
@@ -487,7 +487,8 @@
           "Backend PR #819 merged as 236357146d41732ad4aea0166ea1fabc315bb6fa; Backend CI, race tests, vet, build, changed-file gofmt, D1 journal access-contract tests, Go security scan, workflow syntax and fusion-mesh checks passed.",
           "Added signed resource-scoped lifecycle status, pending/leased journal reporting, UTC-window recovery, three primary probes and server-enforced empty-journal failback.",
           "Backend PR #822 merged as a6288a2ad84dffe40835bdab138ffb78eeca7bc0; durable VPS journal records now exclude encrypted Blogger refresh grants and retain grants only in process-local transient memory, with safe restart rejection. Backend CI, race tests, Go security and workflow syntax passed.",
-          "Backend PR #823 merged as b816738029d842837160de862bec9a0cd96117d4; signed Blogger relay readiness, private ingress checks, bounded storage refresh and manual read-only preflight are integrated. Backend CI, fusion mesh, workflow syntax and read-only inspection passed. Production VPS deployment was not performed."
+          "Backend PR #823 merged as b816738029d842837160de862bec9a0cd96117d4; signed Blogger relay readiness, private ingress checks, bounded storage refresh and manual read-only preflight are integrated. Backend CI, fusion mesh, workflow syntax and read-only inspection passed. Production VPS deployment was not performed.",
+          "Backend main commit 19c9159efeee11a148f38dca1ca8212d4e139d19 adds the post-wake external signed D1 journal and Blogger relay ingress verification gate; this is code/CI evidence only and does not assert a production VPS deployment."
         ],
         "deployment": "VPS runtime deployment not performed",
         "note": "The D1 journal remains disabled until private ingress, dedicated credentials and staging fault-injection gates are verified. Recovery probes establish availability only, not authoritative quota consumption."
