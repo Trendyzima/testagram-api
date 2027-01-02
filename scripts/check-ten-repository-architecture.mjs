@@ -251,7 +251,7 @@ assert.ok(mainSource.sourcePaths.includes("tool/test_blogger_dual_route_contract
 assert.equal(flutterSource.ref, expectedPeerPins["flutter-client"][1]);
 assert.ok(flutterSource.sourcePaths.includes("lib/core/direct_blogger_publisher.dart"));
 assert.ok(flutterSource.sourcePaths.includes("test/core/direct_blogger_publisher_test.dart"));
-assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-allowlisted-d1-command-journal");
+assert.equal(videoWorker.integrationMode, "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal");
 assert.equal(videoWorker.maxScratchTtlSeconds, 14400);
 assert.equal(videoWorker.deleteAfterMainAck, true);
 assert.equal(videoWorker.defaultSpoolMaxBytes, 10485760);
