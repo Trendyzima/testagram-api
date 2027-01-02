@@ -292,8 +292,16 @@
         "tool/verify_integration_contract.py"
       ],
       "mainIntegratedRef": "dcbdfc1a526e456457b215df91faadcee169afe5",
-      "candidateRef": null,
-      "candidateSourcePaths": []
+      "candidateRef": "6101fa3ed67bd4b946f05a78f24f6df26e4063d5",
+      "candidateSourcePaths": [
+        ".github/workflows/integration-contract.yml",
+        "INTEGRATION_CONTRACT.md",
+        "README.md",
+        "integration-contract.json",
+        "tests/test_mesh_ledger.py",
+        "tool/test_actions_rank_orchestration.py",
+        "tool/verify_integration_contract.py"
+      ]
     },
     "federation": {
       "fullName": "Trendyzima/federation",
