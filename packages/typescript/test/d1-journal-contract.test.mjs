@@ -36,6 +36,7 @@ test("D1 journal is a private, bounded, allowlisted continuity protocol", () => 
   assert.match(journal, /leased_commands/);
   assert.match(journal, /healthy_probes/);
   assert.match(journal, /reconciliation_complete/);
+  assert.match(journal, /pending or leased commands/);
   assert.match(journal, /encrypted_refresh_token/);
   assert.match(journal, /maximum 24-hour command lifetime/);
   assert.match(journal, /64 KiB request bodies/);
