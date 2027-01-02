@@ -373,9 +373,10 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "3216b906c30770f1c45d1fc35602472cc3ae8adf",
+      "ref": "236357146d41732ad4aea0166ea1fabc315bb6fa",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
+        ".env.example",
         ".github/workflows/blueski-mesh-push.yml",
         ".github/workflows/ci.yml",
         ".github/workflows/fusion-mesh-adapter.yml",
@@ -398,6 +399,8 @@
         "cmd/d1-journal/snapshots_test.go",
         "cmd/video-feed-ingest/Dockerfile",
         "cmd/video-feed-ingest/README.md",
+        "cmd/video-feed-ingest/blogger_publish.go",
+        "cmd/video-feed-ingest/blogger_publish_test.go",
         "cmd/video-feed-ingest/federation_relay_integration_test.go",
         "cmd/video-feed-ingest/main.go",
         "cmd/video-feed-ingest/main_test.go",
@@ -406,14 +409,13 @@
         "docker-compose.yml",
         "go.mod",
         "go.sum",
+        "internal/quota/lifecycle.go",
+        "internal/quota/lifecycle_test.go",
         "migrations/20261231_social_reply_idempotency.sql",
         "scripts/video-e2e-staging-acceptance.py",
-        "tests/test_media_forensic_monitor_contract.py",
-        "tests/test_video_ingest_access_contract.py",
         "tests/test_instabox_video_ingest_inspect.py",
-        ".env.example",
-        "cmd/video-feed-ingest/blogger_publish.go",
-        "cmd/video-feed-ingest/blogger_publish_test.go"
+        "tests/test_media_forensic_monitor_contract.py",
+        "tests/test_video_ingest_access_contract.py"
       ],
       "integrationMode": "bounded-temporary-video-feed-staging-plus-signed-blogger-publish-relay-plus-allowlisted-d1-command-journal",
       "runtimeAllowed": true,
@@ -450,7 +452,8 @@
           "apply the dedicated D1 command-ledger migration",
           "configure the Access-protected private ingest.blueski.top /v1/journal path to the loopback-bound continuity gateway; preserve the existing video-ingestion route; keep the journal on the dedicated internal Docker network",
           "verify the account-specific D1 write-capacity error classifier",
-          "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging"
+          "fault-inject ordered replay, duplicate replay, acknowledgement recovery, authorization revalidation and expiry in staging",
+          "verify authenticated status and recovery endpoints, empty-journal failback guard, and three-probe recovery in staging"
         ],
         "maxNonces": 2000,
         "nonceRetentionSeconds": 600,
@@ -461,20 +464,31 @@
           "timestamp and one-use nonce",
           "HMAC-SHA256 signature over canonical method, exact path, timestamp, nonce and exact body digest"
         ],
-        "note": "The journal binds to loopback by default. Root Compose may explicitly enable private-network binding only on the internal d1-journal-private Docker network, with no host-published journal port and only the continuity gateway attached. Cloudflare Access path routing targets the gateway, not the journal. The journal remains disabled until private ingress and quota gates are verified."
+        "note": "The journal binds to loopback by default. Root Compose may explicitly enable private-network binding only on the internal d1-journal-private Docker network, with no host-published journal port and only the continuity gateway attached. Cloudflare Access path routing targets the gateway, not the journal. The journal remains disabled until private ingress and quota gates are verified.",
+        "continuityStatusEndpoint": "POST /v1/continuity/status",
+        "verifiedRecoveryEndpoint": "POST /v1/continuity/recovery",
+        "failbackRequirements": [
+          "the UTC daily quota window has advanced",
+          "three successful primary D1 probes for the resource",
+          "zero pending and zero leased VPS journal commands",
+          "read and write quota resources recover independently"
+        ],
+        "probeEvidence": "availability evidence only; never fabricate authoritative quota usage counters"
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-vps-route-one-config-documentation-ci-passed-production-relay-disabled",
+        "status": "merged-d1-continuity-lifecycle-and-verified-failback-ci-passed",
         "evidence": [
           "Backend CI, Go security and workflow syntax passed on the merged VPS line",
           "go test -race ./cmd/video-feed-ingest/... passed, including atomic two-instance claim and lost-response reconciliation tests",
           "go vet ./cmd/video-feed-ingest/... passed",
           "VPS continuity image validation passed; PR validation did not deploy the image",
-          "VPS PR #817 merged as 3216b906c30770f1c45d1fc35602472cc3ae8adf; README now states Route 1 requires the signed relay while activation remains gated on private credentials, Access/tunnel configuration and real Blogger acceptance. All backend CI, workflow syntax, Go security, video-boundary and fusion-mesh checks passed."
+          "VPS PR #817 merged as 3216b906c30770f1c45d1fc35602472cc3ae8adf; README now states Route 1 requires the signed relay while activation remains gated on private credentials, Access/tunnel configuration and real Blogger acceptance. All backend CI, workflow syntax, Go security, video-boundary and fusion-mesh checks passed.",
+          "Backend PR #819 merged as 236357146d41732ad4aea0166ea1fabc315bb6fa; Backend CI, race tests, vet, build, changed-file gofmt, D1 journal access-contract tests, Go security scan, workflow syntax and fusion-mesh checks passed.",
+          "Added signed resource-scoped lifecycle status, pending/leased journal reporting, UTC-window recovery, three primary probes and server-enforced empty-journal failback."
         ],
         "deployment": "VPS runtime deployment not performed",
-        "note": "Image validation and unit tests are not live member-owned Blogger acceptance; Route 1 remains disabled until dedicated Access/HMAC configuration and a real Blogger-account acceptance test."
+        "note": "The D1 journal remains disabled until private ingress, dedicated credentials and staging fault-injection gates are verified. Recovery probes establish availability only, not authoritative quota consumption."
       },
       "bloggerPublishRelay": {
         "enabledByDefault": false,
