@@ -4,7 +4,7 @@
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
-      "ref": "8766475949841eaef9f9e1b3da60e3de10c34b50",
+      "ref": "afc7865acf18dfd14069c313fe37f7bf0c083186",
       "checkoutPath": "source-repos/main",
       "sourcePaths": [
         ".github/workflows/account-session-persistence-audit.yml",
@@ -178,11 +178,13 @@
       "candidateRef": null,
       "candidateSourcePaths": [],
       "sourceVerification": {
-        "status": "merged-main-ci-and-ten-node-adapter-passed-production-release-blocked",
+        "status": "merged-main-and-flutter-ci-passed-production-release-blocked",
         "evidence": [
           "Main PR #1041 merged as 14b8e8e0cd5ffe1c61373ab704de04e6cc8acfe5; the exact mainline commit includes deterministic barrier tests for success-versus-stale-failure receipt arbitration, simultaneous direct admission and direct-provider-versus-hybrid ownership.",
           "Main CI passed on the merged PR head, including typecheck, build, D1 schema validation, automation tests and ten-node service checks.",
-          "Main PR #1049 merged the validated public OAuth audience helper and cross-organ /api/me contract test; all PR checks passed."
+          "Main PR #1049 merged the validated public OAuth audience helper and cross-organ /api/me contract test; all PR checks passed.",
+          "Main PR #1050 merged as afc7865acf18dfd14069c313fe37f7bf0c083186; the web direct Blogger route now records definitive provider failures, resumes only recorded direct-provider 429s with the same operation key, and returns the original providerAttemptId for safe reconciliation. Main CI, direct-route automation tests, OAuth contracts, fusion adapter and preview build checks passed.",
+          "Main PR #1051 merged as 72831cfb3c7bc69788128222a851da068e68ae01; this was documentation-only. The runtime route inventory and immutable Main implementation pin remain anchored to PR #1050's afc7865acf18dfd14069c313fe37f7bf0c083186."
         ],
         "blockers": [
           "No fresh read-only production D1 audit against this SHA is available; the last audit found five missing schema contracts.",
@@ -194,7 +196,7 @@
     },
     "flutter-client": {
       "fullName": "Trendyzima/testagram-flutter-client-",
-      "ref": "cca732240899f7ce04e919888bb2a2889ba64d80",
+      "ref": "8f1210f6a626eb8954ce97fc3b79411ee8745393",
       "checkoutPath": "source-repos/flutter-client",
       "sourcePaths": [
         ".github/workflows/native-store-release.yml",
@@ -257,7 +259,8 @@
         "evidence": [
           "Flutter client CI passed on the merged mainline SHA, including analysis, unit/widget tests and Android build",
           "Direct Route 2 uses the public OAuth audience returned by authenticated Main /api/me; the obsolete GOOGLE_SERVER_CLIENT_ID build variable was removed",
-          "Tests cover audience propagation, invalid audience rejection and missing-Main-client-ID fail-closed behavior"
+          "Tests cover audience propagation, invalid audience rejection and missing-Main-client-ID fail-closed behavior",
+          "Flutter PR #349 merged as 8f1210f6a626eb8954ce97fc3b79411ee8745393; resumed direct publishing retains the original providerAttemptId and records definitive provider failures against that attempt."
         ],
         "note": "No live member-owned Blogger dual-route provider acceptance is claimed."
       }
@@ -370,7 +373,7 @@
     },
     "video-worker": {
       "fullName": "Trendyzima/Testagram-backend-",
-      "ref": "ca33bd8c350525645b6ecb21382deb1a3dad38f6",
+      "ref": "3216b906c30770f1c45d1fc35602472cc3ae8adf",
       "checkoutPath": "source-repos/video-worker",
       "sourcePaths": [
         ".github/workflows/blueski-mesh-push.yml",
@@ -462,12 +465,13 @@
       },
       "candidateRef": null,
       "sourceVerification": {
-        "status": "merged-ci-race-tests-vet-and-container-validation-passed",
+        "status": "merged-vps-route-one-config-documentation-ci-passed-production-relay-disabled",
         "evidence": [
           "Backend CI, Go security and workflow syntax passed on the merged VPS line",
           "go test -race ./cmd/video-feed-ingest/... passed, including atomic two-instance claim and lost-response reconciliation tests",
           "go vet ./cmd/video-feed-ingest/... passed",
-          "VPS continuity image validation passed; PR validation did not deploy the image"
+          "VPS continuity image validation passed; PR validation did not deploy the image",
+          "VPS PR #817 merged as 3216b906c30770f1c45d1fc35602472cc3ae8adf; README now states Route 1 requires the signed relay while activation remains gated on private credentials, Access/tunnel configuration and real Blogger acceptance. All backend CI, workflow syntax, Go security, video-boundary and fusion-mesh checks passed."
         ],
         "deployment": "VPS runtime deployment not performed",
         "note": "Image validation and unit tests are not live member-owned Blogger acceptance; Route 1 remains disabled until dedicated Access/HMAC configuration and a real Blogger-account acceptance test."

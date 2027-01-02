@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Testagram Direct Blogger Publish Receipt Reconciliation
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Owner-authenticated Main endpoint called after the member's client publishes
     directly to Blogger. The request contains only blog ID, post ID and the
@@ -96,9 +96,27 @@ paths:
                     const: direct
                   providerStarted:
                     type: boolean
+                  providerAttemptId:
+                    type: string
+                    minLength: 32
+                    maxLength: 64
+                    pattern: '^[A-Za-z0-9_-]{32,64}$'
+                    description: |
+                      Returned only when providerStarted is true. This is the
+                      original Main-issued attempt identity and must be reused
+                      for a definitive provider-failure receipt; never claim a
+                      second provider attempt while the first is ambiguous.
                   publishMarker:
                     type: string
                     pattern: '^tgpub_[A-Za-z0-9_-]{32}$'
+                allOf:
+                  - if:
+                      properties:
+                        providerStarted:
+                          const: true
+                      required: [providerStarted]
+                    then:
+                      required: [providerAttemptId]
         "400":
           description: Invalid blog or operation identity
         "401":

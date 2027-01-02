@@ -7,6 +7,7 @@ import test from "node:test";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const specPath = resolve(root, "contracts/internal/openapi/direct-blogger-publish-reconcile-v1.yaml");
 const spec = readFileSync(specPath, "utf8");
+const hybridSpec = readFileSync(resolve(root, "contracts/internal/openapi/vps-blogger-publish-v1.yaml"), "utf8");
 const requestSchema = JSON.parse(readFileSync(resolve(root, "contracts/schemas/direct-blogger-publish-reconcile-request-v1.schema.json"), "utf8"));
 const responseSchema = JSON.parse(readFileSync(resolve(root, "contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json"), "utf8"));
 const attemptPattern = "^[A-Za-z0-9_-]{32,64}$";
@@ -24,6 +25,12 @@ function operationSection(path) {
   const end = candidates.length ? Math.min(...candidates) : spec.length;
   return spec.slice(start, end);
 }
+
+test("Route 1 duplicate preflight uses the Blogger label filter and verifies exact operation metadata", () => {
+  assert.match(hybridSpec, /documented labels filter/);
+  assert.match(hybridSpec, /LIVE, DRAFT/);
+  assert.match(hybridSpec, /customMetaData\.blueskiPublishKey/);
+});
 
 test("all direct Blogger operations use the current Main API and session auth", () => {
   assert.match(spec, /servers:\s*\n\s*- url: https:\/\/api\.blueski\.top/);
@@ -48,6 +55,14 @@ test("direct route requests never send Blogger credentials or post content to Ma
   assert.equal(responseSchema.$id, "https://api.blueski.top/contracts/schemas/direct-blogger-publish-reconcile-response-v1.schema.json");
 });
 
+test("resuming a provider-started direct admission returns the original fenced attempt ID", () => {
+  const admission = operationSection("/api/posts/direct-admit");
+  assert.match(admission, /providerStarted:[ \t]*\n[ \t]*type: boolean/);
+  assert.match(admission, /providerAttemptId:[ \t]*\n[ \t]*type: string/);
+  assert.ok(admission.includes("pattern: '" + attemptPattern + "'"));
+  assert.match(admission, /if:[ \t]*\n[ \t]*properties:[ \t]*\n[ \t]*providerStarted:[ \t]*\n[ \t]*const: true[\s\S]*then:[ \t]*\n[ \t]*required: \[providerAttemptId\]/);
+});
+
 test("Main-issued providerAttemptId is required in the successful claim response", () => {
   const claim = operationSection("/api/posts/direct-provider-claim");
   assert.match(claim, /required: \[claimed, providerStarted, publishStatus, route, providerAttemptId\]/);
@@ -65,5 +80,5 @@ test("definitive provider-failure receipts are fenced by the exact attempt ID", 
 test("the OpenAPI document has one security schema and no corruption inside regex patterns", () => {
   assert.equal((spec.match(/^    TestagramSession:$/gm) || []).length, 1);
   assert.doesNotMatch(spec, /pattern:[^\n]*\n\s+TestagramSession:/);
-  assert.equal((spec.match(/pattern:/g) || []).length, 11);
+  assert.equal((spec.match(/pattern:/g) || []).length, 12);
 });
