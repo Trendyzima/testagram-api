@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "The new Blueski platform contains ten integrated repositories: this API control-plane repository plus nine pinned peer repositories, including eight product/client/protocol/evaluation organs and the supporting Data Centre conformance organ. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 (24-hour command TTL, 16 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. Federation source pin intentionally excludes optional Instabox relay additions; Main's integrated protocol package remains pinned separately at mainIntegratedRef. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment. Source refs identify exact merged code for cross-repository contract validation; they do not assert production deployment or live-provider acceptance. Per-repository sourceVerification records keep code CI, QA, image publication, and production operational acceptance separate.",
+  "policy": "The new Blueski platform contains ten authoritative integrated repositories: this API control-plane repository plus nine pinned peer repositories, including federated-content as the tenth platform organ; Data Centre remains auxiliary conformance support outside the ten. The canonical inventory is contracts/registry/ten-repository-architecture.json. No repository is a legacy runtime or a data-transfer source. This lock pins the nine peer repositories at individually audited, CI-green immutable mainline commits selected to respect the approved runtime boundaries; API itself is validated at the checked-out CI commit. Every peer ref is an immutable SHA, never a floating branch. Testagram-backend- contains two separately bounded supporting components: the optional Blogger video-feed metadata ingestion/staging worker (10 MiB/100 files, four-hour maximum TTL, delete after Main's durable D1 acknowledgment) and a separate source-only D1 command journal restricted to reaction.set.v1, blogger.blogs.reconcile.v1 and blogger.blog.sync.v1 (24-hour command TTL, 16 MiB/1,000 records, Cloudflare Access plus timestamp/one-use nonce, no SQL). The journal remains disabled until its private ingress, migration, account-specific D1 write-capacity classifier and staging replay/idempotency checks are verified. The VPS is not a general-purpose backend, identity authority, generic database, media origin or federation runtime. The `federation` source pin covers portable protocol primitives; `federated-content` separately pins inbox/outbox processing reference implementation and conformance. Neither is an independent production runtime. Main alone owns new-platform identity, authorization, runtime, publishing, feeds, media catalogue and deployment. Source refs identify exact merged code for cross-repository contract validation; they do not assert production deployment or live-provider acceptance. Per-repository sourceVerification records keep code CI, QA, image publication, and production operational acceptance separate.",
   "repositories": {
     "main": {
       "fullName": "Trendyzima/blogger-and-GitHub-",
@@ -438,7 +438,30 @@
         "note": "Image publication is not live relay acceptance; no production payload/token persistence or general backend role is authorized."
       }
     },
-    "data-centre": {
+    "federated-content": {
+      "fullName": "Trendyzima/federated-content",
+      "ref": "c8aa01fb1c5d4e86fac0848d448089efb54129d9",
+      "checkoutPath": "source-repos/federated-content",
+      "sourcePaths": [
+        "README.md",
+        "api/openapi.yaml",
+        "api/events/post-published.v1.schema.json",
+        "internal/activitypub/signature.go",
+        "internal/activitypub/signature_test.go",
+        "internal/httpapi/server_integration_test.go",
+        "internal/store/schema.sql"
+      ],
+      "integrationMode": "ActivityPub inbox/outbox processing reference implementation and signed-ingress/delivery-state conformance only",
+      "runtimeAllowed": false,
+      "productionDependencyAllowed": false,
+      "localIdentityAuthority": false,
+      "productDatabaseAuthority": false,
+      "note": "Distinct from Trendyzima/federation: federation owns reusable portable ActivityPub/WebFinger protocol primitives and conformance; federated-content supplies the Go reference processing implementation and conformance surface. Main remains the only production runtime and authorization authority."
+    }
+  },
+  "snapshots": [],
+  "auxiliaryRepositories": [
+    {
       "fullName": "Trendyzima/Testagram-data-centre-",
       "ref": "16220dac2d045825074ac21c0d09651aeff5d5df",
       "checkoutPath": "source-repos/data-centre",
@@ -451,13 +474,10 @@
         "scripts/validate-d1-continuity-boundary.py",
         ".github/workflows/d1-continuity-conformance.yml"
       ],
-      "integrationMode": "offline-historical-conformance-and-source-inventory-only",
+      "role": "auxiliary read-only data-lifecycle and recovery conformance support outside the authoritative ten",
+      "countsAsMeshNode": false,
       "runtimeAllowed": false,
-      "productionDependencyAllowed": false,
-      "mediaBytesStoredForProduct": false,
-      "publicApiAllowed": false,
-      "note": "Pinned as the tenth integrated supporting repository. Current role is offline historical source inventory and Blogger/Cloudflare metadata-boundary conformance only; historical B2/R2/MinIO and independent runtime designs are not active Testagram media storage."
+      "productionDependencyAllowed": false
     }
-  },
-  "snapshots": []
+  ]
 }
