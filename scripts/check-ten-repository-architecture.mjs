@@ -84,6 +84,15 @@ assert.equal(architecture.runtime.instabox_blogger_publish_relay.never_persists.
 assert.equal(architecture.runtime.instabox_blogger_publish_relay.never_persists.includes("post body"), true);
 assert.equal(linkedBloggerIdentitySchema.properties.googleClientId.type.includes("null"), true);
 assert.equal(linkedBloggerIdentitySchema.properties.googleClientId.description.includes("never a client secret"), true);
+assert.ok(architecture.runtime.cloudflare.targetRole.startsWith("Primary product runtime, identity and durable data authority"));
+assert.ok(architecture.runtime.bloggerPublishingRoutes.routeOne.flow.includes("Main Worker and Cloudflare D1"));
+assert.ok(architecture.runtime.bloggerPublishingRoutes.routeTwo.flow.includes("Google identity and Blogger OAuth"));
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.access_token_persisted, false);
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.post_body_persisted, false);
+assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.writes_d1, false);
+assert.ok(apiGovernance.api_surfaces.vps_blogger_publishing.shared_idempotency.includes("blueskiPublishKey"));
+assert.ok(apiGovernance.non_negotiable_invariants.some((item) => item.includes("signed Route 1 hybrid Blogger publishing relay")));
+assert.ok(linkedBloggerIdentitySchema.required.includes("googleClientId"));
 assert.equal(apiGovernance.api_surfaces.vps_blogger_publishing.contract_file, "contracts/internal/openapi/vps-blogger-publish-v1.yaml");
 assert.equal(apiGovernance.api_surfaces.owner_linked_blogger_identity.endpoint, "GET /api/me");
 assert.equal(architecture.runtime.instabox_video_worker.enabled, true);
