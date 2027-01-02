@@ -112,7 +112,7 @@
         "Main Worker",
         "approved protocol adapters"
       ],
-      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; the vps-video-ingest-v1 contract runs on the optional bounded repository-nine worker behind Cloudflare Access and is called only by Main; the d1-journal-v1 contract describes a separate loopback-bound, source-only journal for reaction.set.v1 and blogger.blogs.reconcile.v1 that remains disabled until private ingress and D1 quota evidence are verified. Federation protocol primitives are consumed as a library; no separate Federation runtime or VPS egress relay is part of the approved new platform."
+      "description": "Private service contracts are active only where a real producer and consumer exist. Main-owned routes run on Main; vps-video-ingest-v1 runs on the optional bounded video worker; vps-blogger-publish-v1 is the signed Route 1 relay called only by Main with its own Access/HMAC credentials; d1-journal-v1 remains a separate loopback-bound source service for allowlisted D1 continuity and is disabled until private ingress and quota evidence are verified. Federation protocol primitives are consumed as a library; no separate Federation runtime or VPS egress relay is part of the approved runtime."
     },
     "activitypub_protocol": {
       "contract_file": "contracts/protocols/activitypub-main-worker-v1.yaml",
@@ -231,7 +231,7 @@
       "chooses_blog": false,
       "supports_source_draft_finalization": true,
       "direct_route_provider_quota_shared": true,
-      "status": "Source contract and draft implementation; production enablement requires passing CI, private Access ingress configuration, VPS image/configuration, and real Blogger-account acceptance. No production secrets or VPS settings are changed by this contract.",
+      "status": "Source implementation and focused Go tests exist; relay remains disabled by default. Production enablement requires passing race-enabled CI, dedicated private Access/HMAC ingress, persistent VPS state configuration and real member-owned Blogger acceptance.",
       "enablement": "VPS must require BLOGGER_PUBLISH_RELAY_ENABLED=true and all three dedicated publish credentials before accepting the route; default is disabled. Partial or absent configuration must not disable the independent metadata-ingestion worker."
     },
     "owner_linked_blogger_identity": {
@@ -246,7 +246,8 @@
         "OAuth client secret",
         "raw credential record"
       ],
-      "purpose": "Allows web/mobile direct Blogger Route 2 to compare a fresh Google identity assertion to the canonical linked account before direct authorization."
+      "purpose": "Allows web/mobile direct Blogger Route 2 to compare a fresh Google identity assertion to the canonical linked account before direct authorization.",
+      "google_client_id": "Public Google OAuth web-client ID used by native/web Route 2 as the expected Google ID-token audience; never a client secret. Null when Main's OAuth client configuration is missing or invalid."
     },
     "direct_blogger_publish_reconcile": {
       "endpoint": "POST /api/posts/direct-reconcile",
@@ -299,7 +300,7 @@
     "Blogger authorization and publishing remain member-owned and decentralized.",
     "Federation protocol code never becomes a second identity, database or production API authority.",
     "Actions Rank and CDN never host product API endpoints.",
-    "The only approved VPS roles are bounded temporary Blogger video-metadata staging and the separate allowlisted reaction.set.v1 and blogger.blogs.reconcile.v1 D1 command journal; no general-purpose API, federation origin or outbound relay may be enabled without explicit user approval.",
+    "The only approved VPS roles are bounded temporary Blogger video-metadata staging, the signed Route 1 hybrid Blogger publishing relay, and the separate allowlisted D1 command journal; the VPS is not a general-purpose API, identity authority, database or federation origin.",
     "The Algorithm and Community Notes do not create independent production services, databases or identity authorities.",
     "Exactly ten authoritative repositories belong to the Testagram platform, including federated-content; Testagram-data-centre- is auxiliary conformance support outside the ten.",
     "An optional provider-agnostic VPS worker is permitted for bounded public Blogger video metadata discovery; it is not a second product backend or permanent media store.",
