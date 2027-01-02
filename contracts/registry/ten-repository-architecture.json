@@ -26,8 +26,8 @@
     "instabox_video_worker": {
       "enabled": true,
       "repository": "Trendyzima/Testagram-backend-",
-      "role": "optional-bounded-video-discovery-worker",
-      "machine": "optional provider-agnostic VPS; no provider-specific dependency",
+      "role": "bounded-video-feed-metadata-worker-sharing-the-required-route-one-relay-host",
+      "machine": "provider-agnostic VPS required for Route 1 publishing; the video-discovery job itself remains separately optional",
       "scope": "public Blogger Atom feed metadata discovery and candidate validation only",
       "persistent_state": false,
       "downloads_video_bytes": false,
@@ -36,7 +36,7 @@
       "owns_public_api": false,
       "wake_policy": "bounded scheduled or operator-authorized jobs only; no keepalive traffic",
       "cleanup_policy": "per-job scratch cleanup, CPU/memory/disk/time limits, container --rm; never prune persistent volumes",
-      "fallback": "Main's own scheduled Blogger synchronization remains authoritative and continues when the optional VPS worker is unavailable"
+      "fallback": "Main scheduled Blogger synchronization remains the fallback for video discovery; Route 2 is an independent publishing path only after a definitive pre-provider Route 1 relay failure. Shared Blogger quota and ambiguous provider outcomes never trigger handoff."
     },
     "native_video_playback": {
       "youtube_required": false,
@@ -218,7 +218,8 @@
       "shared_idempotency": "Blogger customMetaData.blueskiPublishKey",
       "handoff_policy": "Route 2 only after a definitive pre-provider relay failure; never hand off provider quota or ambiguous outcomes.",
       "enablement": "Disabled by default until dedicated secrets, private Access policy, VPS configuration and real member-owned Blogger acceptance are verified."
-    }
+    },
+    "vps_role": "Required bounded VPS executor for Route 1 signed Blogger publishing and approved continuity work; never a general API, identity or database authority. Route 2 direct client publishing does not depend on the VPS."
   },
   "repositories": [
     {
