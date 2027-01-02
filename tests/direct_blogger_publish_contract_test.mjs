@@ -50,10 +50,10 @@ test("direct route requests never send Blogger credentials or post content to Ma
 
 test("resuming a provider-started direct admission returns the original fenced attempt ID", () => {
   const admission = operationSection("/api/posts/direct-admit");
-  assert.match(admission, /providerStarted:\s*\ntype: boolean/);
-  assert.match(admission, /providerAttemptId:\s*\ntype: string/);
+  assert.match(admission, /providerStarted:[ \t]*\n[ \t]*type: boolean/);
+  assert.match(admission, /providerAttemptId:[ \t]*\n[ \t]*type: string/);
   assert.ok(admission.includes("pattern: '" + attemptPattern + "'"));
-  assert.match(admission, /if:\s*\n\s*properties:\s*\n\s*providerStarted:\s*\n\s*const: true[\s\S]*then:\s*\n\s*required: \[providerAttemptId\]/);
+  assert.match(admission, /if:[ \t]*\n[ \t]*properties:[ \t]*\n[ \t]*providerStarted:[ \t]*\n[ \t]*const: true[\s\S]*then:[ \t]*\n[ \t]*required: \[providerAttemptId\]/);
 });
 
 test("Main-issued providerAttemptId is required in the successful claim response", () => {
